@@ -1,6 +1,6 @@
 import { bladeOutline } from './blade';
 import { fillPoly, makeGrid, type Grid } from './compose-grid';
-import { domeMask } from './dome';
+import { domeClearOf, domeMask } from './dome';
 import { familyOf, sampleLock, type HairProfile } from './grammar';
 import { aimOnShell, type View } from './head';
 import { defectCost, lockDefects, visibleMarks } from './lock-check';
@@ -56,9 +56,9 @@ const LENGTHS = [0, 0.5, 0.65] as const;
  */
 export function proposeDomeFill(P: HairProfile, specs: readonly LockSpec[], view: View, g: Grid, family: string, seed: number, k: number, partX?: number): DomeFill | null {
   const h = P.head; const F = familyOf(P, family); if (!F) return null;
-  const mask = domeMask(h, view, g); const bare = (i: number): boolean => mask[i] === 1 && !g.data[i];
+  const clear = domeClearOf(P); const mask = domeMask(h, view, g, clear); const bare = (i: number): boolean => mask[i] === 1 && !g.data[i];
   const zone = largestBare(g, bare); if (!zone || zone.cells < 4) return null;
-  const corridor = partX === undefined ? null : partCorridor(P, view, partX, g); const dome = domeMask(h, view, g);
+  const corridor = partX === undefined ? null : partCorridor(P, view, partX, g); const dome = mask;
   const marks = visibleMarks(h, view); const base = sampleLock(P, F, 300 + k, prng(seed * 131 + k * 17 + 5));
   const used = new Set(specs.map((s) => s.id)); let id = `${F.id}-dome${k}`; for (let n = 0; used.has(id); n++) id = `${F.id}-dome${k}x${n}`;
   const cx = (i: number): number => (i + 0.5) * g.cell;

@@ -36,6 +36,8 @@ export interface VerifyOpts {
    * (`style.partgap`, global). Le solveur local, le remplissage de calotte et la génération (`part-shape.ts`) partagent la même lecture.
    */
   readonly part?: number;
+  /** Hauteur (H) au-dessus des yeux sous laquelle la calotte n'est pas exigée (front dégagé, `dome.ts`) ; absent = 0,12. Dérivée de `HairProfile.hairlineH` par `repairCycle`. */
+  readonly domeClear?: number;
 }
 export const balanceLimit = (wind = 0): number => 0.4 + 0.35 * Math.min(1, Math.max(0, wind));
 export const domeLimit = (wind = 0): number => 0.7 - 0.25 * Math.min(1, Math.max(0, wind));
@@ -82,7 +84,7 @@ export function verifyComposed(h: HeadSpec, specs: readonly LockSpec[], view: Vi
   }
   A.push(chk('nez / bouche recouverts', faceHit, 0, 0));
   const c0 = project(view, v3(0, 0, h.cz)); const rx = h.rx * view.s; const ry = h.ry * view.s;
-  const dRatio = domeRatio(domeMask(h, view, comp.grid), comp.grid); // même région que le remplissage de calotte (`dome.ts`)
+  const dRatio = domeRatio(domeMask(h, view, comp.grid, opts.domeClear), comp.grid); // même région que le remplissage de calotte (`dome.ts`)
   const dLim = domeLimit(opts.wind); const bLim = balanceLimit(opts.wind);
   if (dRatio < dLim) D.push({ code: 'anat.dome', layer: 'anatomy', severity: 2, detail: `calotte couverte à ${(dRatio * 100).toFixed(0)} %` });
   A.push(chk('calotte couverte', dRatio, dLim, 1));

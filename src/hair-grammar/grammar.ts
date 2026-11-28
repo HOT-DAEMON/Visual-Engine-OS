@@ -59,6 +59,8 @@ export interface HairProfile {
   readonly name: string; readonly head: HeadSpec; readonly field: FlowField; readonly families: readonly FamilySpec[];
   /** Étape finale optionnelle du générateur (déterministe) : transforme la liste de mèches tirées, ex. remplacer une mèche marquée par un groupe de brins entrelacés (`weaveStrands`). */
   readonly post?: (specs: LockSpec[], seed: number) => LockSpec[];
+  /** FRONT DÉGAGÉ : implantation des cheveux à `hairlineH` H au-dessus de la ligne des yeux (ex. pixie de la réf. 32 : ≈ 0,36). Le contrôle `anat.dome` n'exige alors la calotte qu'au-dessus de cette ligne (`dome.ts`) ; absent = front couvert, comportement inchangé. */
+  readonly hairlineH?: number;
 }
 
 const pick = (g: () => number, a: Range): number => a.lo + (a.hi - a.lo) * g();

@@ -1,7 +1,7 @@
 import { analyzeComposition } from './compose';
 import { domeLimit, verifyComposed, type Defect, type Verdict, type VerifyOpts } from './compose-verify';
 import { joinLocks } from './branch';
-import { domeMask, domeRatio } from './dome';
+import { domeClearOf, domeMask, domeRatio } from './dome';
 import { emergeFrom } from './emerge';
 import { proposeDomeFill } from './repair-dome';
 import { familyOf, sampleLock, type HairProfile } from './grammar';
@@ -69,7 +69,9 @@ function localPhase(P: HairProfile, specs: readonly LockSpec[], view: View, seed
   return { trial, fixes };
 }
 
-export function repairCycle(P: HairProfile, specs0: readonly LockSpec[], view: View, seed = 1, maxAttempts = 12, opts: VerifyOpts = {}): RepairResult {
+export function repairCycle(P: HairProfile, specs0: readonly LockSpec[], view: View, seed = 1, maxAttempts = 12, opts0: VerifyOpts = {}): RepairResult {
+  // Front dégagé déclaré par la coupe : la vérification, le remplissage de calotte et le contrôle jugent la MÊME région (`dome.ts`).
+  const opts: VerifyOpts = opts0.domeClear === undefined && P.hairlineH !== undefined ? { ...opts0, domeClear: domeClearOf(P) } : opts0;
   let specs = [...specs0]; let verdict = verifyComposed(P.head, specs, view, undefined, undefined, opts); const journal: Attempt[] = [];
   // ── Phase 1 : solveur local, un seul contrôle global pour le lot.
   const lp = localPhase(P, specs, view, seed, verdict, opts.part);
@@ -113,7 +115,7 @@ export function repairCycle(P: HairProfile, specs0: readonly LockSpec[], view: V
   // dominante dans la plus grande zone nue (`repair-dome.ts`). Un ajout est gardé seulement si le score ne monte pas ET que la couverture progresse ; au premier refus on s'arrête.
   // Le défaut déclenche la phase ; une fois déclenchée, elle vise le seuil + `DOME_MARGIN` : le seuil détecte une panne, il n'est pas l'objectif de dessin (une zone nue juste sous le seuil
   // laisserait, en image, la moitié du front à nu). Le seuil lui-même n'est pas modifié.
-  const domeOf = (v: Verdict): number => domeRatio(domeMask(P.head, view, v.composition.grid), v.composition.grid);
+  const domeOf = (v: Verdict): number => domeRatio(domeMask(P.head, view, v.composition.grid, opts.domeClear), v.composition.grid);
   const fam = verdict.composition.masses[0]?.family; const target = domeLimit(opts.wind) + DOME_MARGIN; const triggered = verdict.defects.some((x) => x.code === 'anat.dome');
   for (let k = 0; fam && triggered && k < MAX_DOME_FILLS && domeOf(verdict) < target; k++) {
     const prop = proposeDomeFill(P, specs, view, verdict.composition.grid, fam, seed, k, opts.part); if (!prop) break;

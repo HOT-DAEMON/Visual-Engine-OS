@@ -26,7 +26,8 @@ from PIL import Image
 # eye = ligne des yeux, chin = menton, cx = axe du visage. `outer_only` : le masque contient aussi le visage (seules les étendues extérieures sont valides).
 # `manual` : valeurs LUES à la main sur la planche à grille (jamais présentées comme mesurées) ; elles complètent ce que la règle ne sépare pas.
 REFS: dict[str, dict] = {
-    '06': dict(file='06.jpg', eye=290, chin=432, cx=313, rule='bgdist', outer_only=True, roi_y=(0, 500), manual={}),
+    # Passe 13 : la règle `bgdist` seule ramassait le col noir du pull (y > 480 px) et lisait « retombée 0,74 H » ; `bgdist_sat` retire les pixels peu saturés (pull gris, S < 0,18).
+    '06': dict(file='06.jpg', eye=290, chin=432, cx=313, rule='bgdist_sat', outer_only=True, roi_y=(0, 500), manual={}),
     '32': dict(file='32.jpg', eye=265, chin=385, cx=245, rule='white', outer_only=False, roi_y=(0, 265), manual={}),
     '47': dict(file='47.jpg', eye=510, chin=725, cx=395, rule='pale', outer_only=False, roi_y=(0, 620),
                manual={'fringe_bottom_px': 462, 'fringe_bottom_unc_px': 10, 'side_lock_bottom_px': 1000, 'note': 'bas de frange et mèche latérale lus sur grille ; pointes ombrées non isolées par la règle'}),
@@ -49,6 +50,10 @@ def segment_ref(cfg: dict, root: Path) -> np.ndarray:
     elif rule == 'bgdist':       # fond clair uniforme : écart de couleur au fond (médiane des bords) ; masque = silhouette tête + cheveux
         edge = np.concatenate([lab[0:12].reshape(-1, 3), lab[:, :12].reshape(-1, 3), lab[:, -12:].reshape(-1, 3)])
         m = np.sqrt(((lab - np.median(edge, axis=0)) ** 2).sum(2)) > 14
+    elif rule == 'bgdist_sat':   # comme `bgdist`, moins les vêtements neutres : peau et cheveux sont saturés (S ≥ 0,18), un pull gris ou noir ne l'est pas
+        edge = np.concatenate([lab[0:12].reshape(-1, 3), lab[:, :12].reshape(-1, 3), lab[:, -12:].reshape(-1, 3)])
+        hsv = cv2.cvtColor(bgr, cv2.COLOR_BGR2HSV).astype(float)
+        m = (np.sqrt(((lab - np.median(edge, axis=0)) ** 2).sum(2)) > 14) & (hsv[..., 1] / 255 >= 0.18)
     elif rule == 'pale':         # cheveux blanc-jaune : L* haut, a* et b* bas (peau : a* ≈ 14 ; fond jaune : b* ≈ 47) ; hors bords de l'image
         L = lab[..., 0] / 255 * 100
         m = (L > 72) & (lab[..., 1] - 128 < 7) & (lab[..., 2] - 128 < 38)
@@ -160,7 +165,7 @@ def main() -> None:
         full = np.asarray(Image.open(dirp / f'{tag}-full.png').convert('RGB')).astype(int)
         a = next(q for q in anchors if q['tag'] == tag)
         sil = (255 * 3 - full.sum(2)) > 30
-        sil[int(a['eyeY'] + 0.75 * 2 * (a['chinY'] - a['eyeY'])):] = False
+        sil[int(a['eyeY'] + 1.0 * 2 * (a['chinY'] - a['eyeY'])):] = False  # coupure à 1,0 H sous les yeux (0,75 H en passe 11 : tronquait la retombée du carré)
         d['outer'] = descriptors(sil, a['eyeY'], a['chinY'], a['cx'])
         Image.fromarray((mask * 255).astype(np.uint8)).save(dirp / f'{tag}-mask.png')
         overlay(dirp / f'{tag}-full.png', mask, dirp / f'{tag}-overlay.png')

@@ -5,12 +5,13 @@ import { TWIN_BRAIDS } from '../../src/hair-grammar/profiles/braids';
 import { BOB } from '../../src/hair-grammar/profiles/bob';
 import { HIME } from '../../src/hair-grammar/profiles/hime';
 import { PIXIE } from '../../src/hair-grammar/profiles/pixie';
+import { PIXIE_CROP } from '../../src/hair-grammar/profiles/pixie-crop';
 import { SHAG } from '../../src/hair-grammar/profiles/shag';
 import { repaired } from './lib-cuts';
 import { viewAt } from './engine-kit';
 
 /** Verdict G/A/S rapide : `npx tsx scripts/hair-grammar/verify-cuts.ts [lacets, ex. 0,30,-30] [nb graines] [coupes, ex. top_bun,ponytail]` — liste, par coupe, les contrôles qui échouent après réparation. */
-const ALL: Record<string, HairProfile> = { double_buns: DOUBLE_BUNS, top_bun: TOP_BUN, ponytail: PONYTAIL, twin_braids: TWIN_BRAIDS, hime: HIME, pixie: PIXIE, bob: BOB, shag: SHAG };
+const ALL: Record<string, HairProfile> = { double_buns: DOUBLE_BUNS, top_bun: TOP_BUN, ponytail: PONYTAIL, twin_braids: TWIN_BRAIDS, hime: HIME, pixie: PIXIE, pixie_crop: PIXIE_CROP, bob: BOB, shag: SHAG };
 const yaws = (process.argv[2] ?? '0').split(',').map(Number); const nSeeds = Number(process.argv[3] ?? 8); const only = process.argv[4]?.split(',') ?? ['double_buns', 'top_bun', 'ponytail', 'twin_braids'];
 for (const [n, P] of Object.entries(ALL)) {
   if (!only.includes(n)) continue;
