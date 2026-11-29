@@ -44,10 +44,10 @@ const build = (host: HostSpec, o: Head3dSpec, iris: string | undefined, eyes: Ho
 const memo = memoPure('head-3d-svg', 'svg', build, 32);
 
 /** Les yeux posés sur l'hôte (forme, taille, regard) en yeux de la tête 3D ; `undefined` s'il manque un côté. */
-export const hostEyesOf = (host: HostSpec, eyes: readonly PlacedEye[]): HostEyes | undefined => (eyes.length ? hostEyesU(eyes, hostFace(host).lm.H) : undefined);
+export const hostEyesOf = (host: HostSpec, eyes: readonly PlacedEye[], sceneIntensity?: number): HostEyes | undefined => (eyes.length ? hostEyesU(eyes, hostFace(host).lm.H, sceneIntensity) : undefined);
 
 export function compileHead3d(o: Head3dSpec, host: HostSpec, eyes: readonly PlacedEye[] = [], scene?: LightSpec): CompiledObject {
-  const { svg, box } = memo(host, o, irisOf(eyes), hostEyesOf(host, eyes), o.lit ? lightModelOfSpec(scene ?? {}, o.lit) : null, o.lit ? hostFace(host).params.skin.light.shadow : null);
+  const { svg, box } = memo(host, o, irisOf(eyes), hostEyesOf(host, eyes, scene?.intensity), o.lit ? lightModelOfSpec(scene ?? {}, o.lit) : null, o.lit ? hostFace(host).params.skin.light.shadow : null);
   const vb = /viewBox="([^"]+)"/.exec(svg)?.[1] ?? `0 0 ${box.w} ${box.h}`;
   // Le <svg> du rendu (image PNG incrustée, pixels) devient un <svg> imbriqué à l'échelle native : l'objet se place par `transform`, comme `head_profile`.
   const inner = svg.replace(/^<svg[^>]*>/, `<svg x="${num(box.x)}" y="${num(box.y)}" width="${num(box.w)}" height="${num(box.h)}" viewBox="${vb}" overflow="visible">`);

@@ -13,9 +13,9 @@ import { check, type Check } from './types';
  */
 export const BAND_MIN_PX = 0.6, SHADOW_EXTRA_MIN_PX = 0.5, HIGHLIGHT_MIN_PX = 0.8, OPACITY_MIN = 0.25, REFLECTION_SCALE_MAX = 1.4;
 
-export function checkEyeAppearance(raw: EyeSpec, irisRx: number, hEff: number, pxPerUnit: number): Check[] {
+export function checkEyeAppearance(raw: EyeSpec, irisRx: number, hEff: number, pxPerUnit: number, sceneIntensity?: number): Check[] {
   const lv = eyeLevers(raw); const out: Check[] = [];
-  const pupilToIris = effectivePupilSize(raw.pupil);
+  const pupilToIris = effectivePupilSize(raw.pupil, sceneIntensity);   // passe 22 : `follow` lit l'intensité de scène, comme le rendu
   if (lv.highlightBand > 0) {
     out.push(check('geometry', 'band-clear-of-pupil', '>=', 1 - 0.32 * lv.highlightBand - pupilToIris, 0, 'la bande de lumière de l’iris atteint la pupille (largeur 0,32 × valeur > 1 − pupille / iris)', 'warn'));
     out.push(check('style', 'band-visible', '>=', 0.32 * lv.highlightBand * irisRx * pxPerUnit, BAND_MIN_PX, 'la bande de lumière de l’iris est plus fine que 0,6 px : paramètre orphelin à cette taille', 'warn'));

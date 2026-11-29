@@ -22,9 +22,9 @@ Légende : ✅ fait et testé · 🟡 partiel (précisé) · ⬜ non fait · ❔
 - 🟡 Dégradé angulaire : secteurs de 7,5° ; des traînées radiales fines peuvent apparaître sur les grands iris (augmenter `stepsFor` si besoin).
 
 ## 05 Pupille
-- ✅ A, C, D, E, F, G (par `light` explicite), H, I, J. ✅ (passe 21) G : `pupil.response.follow` lie `light` à `LightVector.intensity` (`EYES-PASS-21.md` § 3) ; 🟡 pas dans le rendu des têtes en rotation (`head-3d-eyes.ts`) ni `checkEyeAppearance`.
+- ✅ A, C, D, E, F, G (par `light` explicite), H, I, J. ✅ (passe 21) G : `pupil.response.follow` lie `light` à `LightVector.intensity` (`EYES-PASS-21.md` § 3) ; ✅ (passe 22) `follow` aussi dans les têtes en rotation (`head-3d-eyes.ts`) et `checkEyeAppearance` (`EYES-PASS-22.md` § 1) ; défaut de double application de la réponse lumineuse corrigé.
 - 🟡 Contours concentriques des profils : traits centrés recouverts par le remplissage — approximation correcte pour opacité 1, pas pour des contours translucides.
-- ✅ (passe 21) Le reflet primaire glisse hors des pupilles non rondes (`highlight-clearance.ts`, `EYES-PASS-21.md` § 2) ; 🟡 à petite échelle (iris de tête entière) il peut rester au contact, reflet secondaire non dégagé.
+- ✅ (passe 21) Le reflet primaire glisse hors des pupilles non rondes (`highlight-clearance.ts`, `EYES-PASS-21.md` § 2) ; ✅ (passe 22) repli au limbe quand aucune place (étoile 0,7, croix 0,6 / 0,7 : recouvrement −95 %). Pupille ronde : le reflet à cheval sur le bord est la convention (74 / 76, mesuré), non modifié ; ⬜ reflet secondaire non dégagé.
 - ⬜ Mode `fast` du flou de bord (`edge.softness`) : reste un filtre.
 
 ## 06 Cils — ✅ (2026-11-15) 10 familles tirées des réfs 12–16, 3 paramètres ajoutés (`bendDeg`, `rootFuse`, `span`), vérification dédiée : voir `EYES-LASHES.md` et `EYES-LASHES-VERIFY.md`. Reste à faire : fin de `EYES-LASHES.md` (écart visuel aplats/dégradés, mèches sur l'iris, cils non adaptés aux yeux très inclinés).
@@ -109,3 +109,9 @@ Archive déplacée telle quelle ; ses points ouverts encore valables sont repris
 - ✅ `regress` relancé : changement voulu du reflet des pupilles en fente, 25 références mises à jour (`EYES-PASS-21.md` § 4) ; tests `*eye*` (67 fichiers) et `hair-*` (60 fichiers) verts avant rebase. ⬜ Suite complète du dépôt non exécutée.
 - ⬜ Non touchés, inchangés depuis la passe 20 : bande de lumière discrète sur tête entière, cas à 60° de lacet (1 sur 20), audit des enveloppes 01 et 02, emerald / ice / fire, cornée, cils et liner non recalculés anisotropiquement.
 - ⬜ Hors yeux, signalé : `src/hair-grammar/profiles/bob.ts` (clé dupliquée dans un littéral, erreur `tsc` amont, non corrigée ici) ; `scripts/artefacts-figure-perf.ts` (chemin `/tmp/orig`, erreur `tsc` amont).
+
+## Passe 22 (détail : `EYES-PASS-22.md`)
+- ✅ `follow` dans les têtes en rotation et `checkEyeAppearance` ; ✅ double application de la réponse lumineuse corrigée (pupilles non rondes) ; ✅ reflet primaire : repli au limbe sur les grandes pupilles non rondes. `regress` EXIT 0 (0 changé).
+- ⬜ Pupille ronde : reflet à cheval sur le bord (74 / 76), convention conservée ; dégager = choix de style + régénération de toutes les références, à trancher.
+- ⬜ NON TRAITÉS dans cette passe : bande de lumière discrète sur tête entière, cas à 60° de lacet (1 sur 20), audit des enveloppes 01 et 02, emerald / ice / fire, cornée (fibres), microrelief cutané (07D), cils et liner non recalculés anisotropiquement, reflet secondaire non dégagé.
+- ⬜ Hors yeux, signalé, non corrigé : `src/hair-grammar/profiles/bob.ts` (clé dupliquée, erreur `tsc` amont), `scripts/artefacts-figure-perf.ts` (chemin `/tmp/orig`).

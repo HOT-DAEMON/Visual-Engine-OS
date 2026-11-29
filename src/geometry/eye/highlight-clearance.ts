@@ -61,5 +61,17 @@ export function clearHighlightOfPupil(at: Vec, radius: number, contours: readonl
       return { x: u.x * d, y: u.y * d };
     }
   }
-  return at;
+  // Repli (passe 22) : aucune position ne tient hors de la pupille → le limbe, dans la direction (≤ 70° de la lumière) où le recouvrement est le plus petit.
+  const overlap = (a: number, d: number): number => { const u = { x: Math.cos(a), y: Math.sin(a) }; return reach(contours, u) + radius * GAP - d; };
+  let best = at, bestOv = overlap(a0, d0);
+  for (let k = 0; k * STEP_DEG <= CLEARANCE_MAX_SWING_DEG; k++) {
+    for (const sgn of k === 0 ? [1] : [1, -1]) {
+      const a = a0 + sgn * k * STEP_DEG * (Math.PI / 180), u = { x: Math.cos(a), y: Math.sin(a) };
+      const d = 1 / Math.hypot(u.x / irisRx, u.y / irisRy) - radius;   // disque tangent au limbe
+      if (d < d0) continue;                                            // jamais plus près du centre que demandé
+      const ov = overlap(a, d);
+      if (ov < bestOv - 1e-9) { bestOv = ov; best = { x: u.x * d, y: u.y * d }; }
+    }
+  }
+  return best;
 }

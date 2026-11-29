@@ -27,7 +27,7 @@ const run = (host: HostSpec, o: Pick<Head3dSpec, 'skull' | 'variation' | 'hair' 
 const memo = memoPure('head-3d-verify', 'geometry', run, 16);
 
 /** `eyes` : les yeux POSÉS de l'hôte (comme `compileHead3d`) : la tête vérifiée est celle qui est rendue, avec ses yeux. */
-export const checkHead3d = (o: Head3dSpec, host: HostSpec, eyes: readonly PlacedEye[] = []): Check[] => memo(host, { skull: o.skull, variation: o.variation, hair: o.hair, hairline: o.hairline }, irisOf(eyes), hostEyesOf(host, eyes)).map((c) => ({ ...c, id: `head3d.${o.id}.${c.id}` }));
+export const checkHead3d = (o: Head3dSpec, host: HostSpec, eyes: readonly PlacedEye[] = [], scene?: LightSpec): Check[] => memo(host, { skull: o.skull, variation: o.variation, hair: o.hair, hairline: o.hairline }, irisOf(eyes), hostEyesOf(host, eyes, scene?.intensity)).map((c) => ({ ...c, id: `head3d.${o.id}.${c.id}` }));
 
 /**
  * Couche ÉCLAIRÉE (`head-turntable/verify-light.ts`, uniquement si la tête porte `lit`) : mêmes sujet, mêmes yeux, même modèle de lumière que le rendu ; ids `head3d.<id>.lit.*`.
@@ -35,7 +35,7 @@ export const checkHead3d = (o: Head3dSpec, host: HostSpec, eyes: readonly Placed
  */
 export const checkHead3dLit = (o: Head3dSpec, host: HostSpec, eyes: readonly PlacedEye[] = [], scene?: LightSpec): Check[] => {
   if (!o.lit) return [];
-  const { spec } = head3dSubject(host, { skull: o.skull, variation: o.variation, hair: o.hair, hairline: o.hairline }, irisOf(eyes), hostEyesOf(host, eyes));
+  const { spec } = head3dSubject(host, { skull: o.skull, variation: o.variation, hair: o.hair, hairline: o.hairline }, irisOf(eyes), hostEyesOf(host, eyes, scene?.intensity));
   return litChecks(spec, lightModelOfSpec(scene ?? {}, o.lit), hostFace(host).params.skin.light.shadow).map((c) => ({
     layer: c.layer, id: `head3d.${o.id}.${c.id}`, severity: c.kind === 'hard' ? 'error' : 'warn', ok: c.ok, value: c.value,
     limit: c.ok ? c.value : c.value < c.min ? c.min : c.max, message: `${c.label} [${c.min} ; ${c.max}]`,
