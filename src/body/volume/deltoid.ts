@@ -45,8 +45,9 @@ export function deltoidMass(ch: ArmChain, f: BodyFrame, m: number): Volume[] {
  * Identifiants `deltoid-wrap.*` (et non `deltoid.ant/post`, interdits par le contrat « masse unique » de verify/shoulder.ts : ce ne sont pas des chefs indépendants, mais des renforts de la même masse).
  * Cotes en multiples de `rU` (rayon du bras) et de `L` (longueur d'humérus).
  */
+// Itération 11 : les enveloppes de l'itération 09 (off 0,16–0,38 rU) étaient posées SUR la surface de la masse et y dessinaient deux croissants sombres durs de profil (planche artefacts/body-11/01). Elles sont maintenant enfoncées dans la masse (off 0–0,24, sections un peu plus petites, plus écartées vers l'avant/arrière) : elles élargissent la calotte sans arête propre. Mesure : part de pixels sombres de l'épaule de profil, avec − sans enveloppes, 1,00–1,43 % avant, 0,20–0,54 % après (src/verify/body-11.ts).
 const WRAP: readonly { readonly s: number; readonly fw: number; readonly off: number; readonly a: number; readonly b: number }[] = [
-  { s: 0.0, fw: 0.5, off: 0.16, a: 0.3, b: 0.26 }, { s: 0.04, fw: 0.64, off: 0.2, a: 0.42, b: 0.36 }, { s: 0.16, fw: 0.58, off: 0.3, a: 0.44, b: 0.4 }, { s: 0.3, fw: 0.36, off: 0.34, a: 0.28, b: 0.3 }, { s: 0.42, fw: 0.1, off: 0.38, a: 0.1, b: 0.16 },
+  { s: 0.0, fw: 0.6, off: 0.0, a: 0.3, b: 0.28 }, { s: 0.04, fw: 0.74, off: 0.0, a: 0.39, b: 0.37 }, { s: 0.16, fw: 0.7, off: 0.06, a: 0.41, b: 0.41 }, { s: 0.3, fw: 0.47, off: 0.12, a: 0.3, b: 0.32 }, { s: 0.42, fw: 0.16, off: 0.24, a: 0.12, b: 0.2 },
 ];
 function wrapHeads(ch: ArmChain, f: BodyFrame, m: number): Volume[] {
   const { sh, up, ant } = ch, s = ch.side, sd = s > 0 ? 'L' : 'R', rU = f.arm.armHalf, L = f.arm.upper, out = mul3(norm3(cross3(up, ant)), s) as P3, k = 0.82 + 0.18 * m;

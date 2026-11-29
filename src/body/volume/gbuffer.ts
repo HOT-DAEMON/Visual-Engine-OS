@@ -12,7 +12,7 @@ import { p3 } from './vec3';
  */
 export interface GBufferOpts extends Omit<VRenderOpts, 'skin' | 'light' | 'uid' | 'contact' | 'mode'> { readonly heightPx?: number; readonly ss?: number; /** Fondu des normales aux intersections peau/peau (itération 07, défaut : actif) ; `false` = ancien rendu. */ readonly seamBlend?: boolean; /** Relief du haut du dos (itération 08, défaut : actif) : normale de peau perturbée par le champ de `back-relief.ts` ; les volumes qu'il remplace (`RELIEF_REPLACES`) ne sont plus dessinés. `false` = ancien rendu. */ readonly backRelief?: boolean; /** Gain de la pente du champ (défaut 1 = pente physique) ; sert aux diagnostics. */ readonly reliefGain?: number }
 /** Pente maximale (tangente) de la perturbation de normale : 0,6 ≈ 31°. */
-export const RELIEF_SLOPE_MAX = 0.6;
+export const RELIEF_SLOPE_MAX = 0.7;
 /** Volumes du dos que le champ de relief remplace dans l'IMAGE (ils restent dans les données : repères, contrats, vérification). */
 export const RELIEF_REPLACES = /^(trapezius\.(middle|lower)|rhomboid|infraspinatus|teres-major|latissimus|scapular-spine|erector\.(medial|lateral))\.[LR]$/;
 /** Mesure sur le G-buffer : pixels de peau fondus, plus grand saut de normale (degrés) entre deux pixels voisins de peaux différentes, avant et après le fondu. */

@@ -69,13 +69,15 @@ export function finishRelief(shapes: readonly Shape[], H: number): BackRelief {
   });
   return { shapes, H, bbox };
 }
+/** Gain d'amplitude du champ (itération 11). Les amplitudes de l'itération 08/09 donnaient un dos « discret » (marge de 0,4/255 sur relief-soft, 1,7–3 % du corps pour le grand dorsal) ; avec la pente limitée à 0,6 l'amplitude ne servait à rien chez les adultes (saturation) : gain et limite de pente (`RELIEF_SLOPE_MAX`, gbuffer.ts) sont réglés ENSEMBLE. */
+export const BACK_RELIEF_GAIN = 1.8;
 export function makeBackRelief(tr: Trunk, f: BodyFrame): BackRelief {
   const fk = 1 - 0.65 * f.fat, H = f.h, y = f.y, lv = tr.spine.lv, u = (lv.t12 - lv.c7) / 12, ys = y.acr + 0.005 * H, XA = f.x.acr, vis = f.vis;
   const bx = (yy: number, x: number): number => PI - Math.asin(Math.min(0.97, x / tr.at(yy).X));
   const yu = (k: number): number => ys + k * u, yb = (k: number): number => ys + (k - SCAP_LIFT) * u;
   const shapes: Shape[] = [];
   // Amplitude en hauteurs de tête : terme de base (anatomie présente chez tout le monde) atténué par l'adiposité — l'omoplate d'un nourrisson ou d'un sujet obèse ne se devine pas —, plus un terme proportionnel à `vis`.
-  const ab = (base: number, mus: number): number => H * (base * fk + mus * vis);
+  const ab = (base: number, mus: number): number => BACK_RELIEF_GAIN * H * (base * fk + mus * vis);
   for (const s of [1, -1] as const) {
     /** Point posé (x, y monde) à k vertèbres sous l'acromion et à la fraction `xf` de x.acr du plan médian, côté s. */
     const sd = s > 0 ? 'L' : 'R';
@@ -112,7 +114,8 @@ export function makeBackRelief(tr: Trunk, f: BodyFrame): BackRelief {
   // Les bords supérieurs du losange sont déjà portés par le trapèze supérieur (volume) : le polygone n'a donc pas d'arête oblique vers C7.
   { const root = (s: number): Pt => { const q = tr.point(yu(0.8), s * bx(yu(0.8), 0.27 * XA), 0).p; return [q.x, q.y]; };
     const bot = PQ(1, c7 + 12 * u, 0.0), yT = y.base + 0.1 * H, topL = PQ(1, yT, 0), topR = PQ(-1, yT, 0), xr = Math.abs(root(1)[0]);
-    const kite: Pt[] = [[topR[0] - xr, topR[1]], [topL[0] + xr, topL[1]], root(1), bot, root(-1)];
+    // Itération 11 : le sommet plat de pleine largeur (±xr) dessinait un RECTANGLE aux arêtes verticales dès que l'amplitude montait (planche artefacts/body-11) ; le sommet est resserré à ±0,3 xr (apex près de C7) et les arêtes supérieures deviennent obliques vers la racine de l'épine.
+    const kite: Pt[] = [[topR[0] - 0.3 * xr, topR[1]], [topL[0] + 0.3 * xr, topL[1]], root(1), bot, root(-1)];
     shapes.push({ id: 'trapezius-diamond', kind: 'poly', pts: kite, amp: ab(0.008, 0.04), edge: 0.045 * H });
     for (const s of [1, -1] as const) shapes.push({ id: `trapezius-lower-border.${s > 0 ? 'L' : 'R'}`, kind: 'line', pts: [root(s), PQ(s, c7 + 8 * u, 0.2), bot], amp: ab(0.006, 0.032), w: 0.017 * H, fade: 0 });
   }
