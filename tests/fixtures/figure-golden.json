@@ -1,42 +1,42 @@
 {
   "c1-tres-muscle-soft": {
-    "svg": "ff3bf44336d3a01dc000d967be9d0ee9218c9ee4",
-    "body": "3d0aec74aa7d5a7fc316fff5be9fbea158be388f",
+    "svg": "8d43be202bb09b11d680f5c55d1c60e795932375",
+    "body": "415599b179e60fd319638a4a178e0b2a09ab4c67",
     "lit": "8327766339ebcedf9c523c1a4cee06182ffc09d3",
     "cast": "49bd9fcb9495fc9d3b7e9162e7d090fc26134fe6"
   },
   "c2-femme-cel2-haute": {
-    "svg": "a8c71a21fbc33df8d0c4dc24155df584892313c1",
-    "body": "1806f382554c778cda9e9281da7da31c73dbc65c",
+    "svg": "b3b18696746eb016ad4a596e86e4a5b38025cec9",
+    "body": "6d208290e0a31efb15a70bfe6040ccb8413d9530",
     "lit": "bb2683f226c1af8d35032e84bde20ad380223f86",
     "cast": "e1d9eea76ebad5f434d62f60b92ad1fe95fb21fc"
   },
   "c3-corpulent-dure-rasante": {
-    "svg": "373be41a344253eaaa7be10431d14080da3aa3a0",
+    "svg": "5b58d1799710bfb40d68721de4946e4a4b704244",
     "body": "6ad0c7e70a5469c1ddd103628267a6fc9e4cf762",
     "lit": "dd50c273577dc410c5b560eb75fa6802f33c4ce5",
     "cast": "7b35236e2bce4b1f541ace76bb2b4be28f26647d"
   },
   "c4-enfant-cel3-ss1": {
-    "svg": "54492cb47f1a19337d595ddf80b00421c8c17370",
+    "svg": "a400bc18e593d13f13403678666f6c7cba085878",
     "body": "33d7e5a285d5093608a79b53694365bcc3f2c844",
     "lit": "4996aa273ce77e805fcbda01a79fe08e136733df",
     "cast": "11706a4d17872dd2e0b9126155b5f2892d806b18"
   },
   "c5-mince-camera-35deg": {
-    "svg": "01876ae1900ea30c6f1ce60f3585fa6fc10f682b",
-    "body": "6f4898173df93b9b32dec8f6aa1ea410dc2608fd",
+    "svg": "ec60b5de46658c8b9be10caabc1cf911ffda4de9",
+    "body": "06689674dd9d6fbe4817c02156b154a1ce1879a4",
     "lit": "2e6d08488fc1fb5942fd026e235ef1f343c80727",
     "cast": "8a97a45507dbd1709ac99af2a1640a2b03145dcc"
   },
   "c6-muscle-rapide-ppu16": {
-    "svg": "924abc595793db4419585bd1017aa5e136f718d6",
-    "body": "4ee035e446da55390288f6a4accd2792aa933031",
+    "svg": "5f56208ad5e6f6aa756e64ca3106f2cc873e5bfb",
+    "body": "1c74a41a5c43f95a6adb8a7bbb60b24f9a62a9f9",
     "lit": "8a832fc8b7c1625aaccff1aa13a50ef546a4c531",
     "cast": "b36d7b524848eb1dddf47c03b3dddef04b05e410"
   },
   "c7-corps-seul-ancien-eclairage": {
-    "svg": "e409a20be18af12e3332a7e9442e85882a7626bb",
-    "body": "ea9f2aff2e9e6ea8e6f6f642918f608e84c3706c"
+    "svg": "3854e13d9b93f21c32b9b3415fd6b21e6f1643f7",
+    "body": "9221d79bf0216e837a2037f836154c3b5fa86c99"
   }
 }
