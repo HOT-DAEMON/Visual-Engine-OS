@@ -65,6 +65,9 @@ export interface HairProfile {
 
 const pick = (g: () => number, a: Range): number => a.lo + (a.hi - a.lo) * g();
 
+/** Étiquettes de masse des nappes de COUVERTURE (`frame.ts` : `nape` = arrière, `side` = côtés) : substrat anatomique qui évite le crâne nu, pas une masse de composition. La hiérarchie (`compose.ts`) ne les compte pas ; la couverture (`anat.dome`, `anat.lateral`) les compte. */
+export const COVER_LABELS: readonly string[] = ['nape', 'side'];
+
 /** Famille d'un profil par son identifiant OU par son groupe (`LockSpec.family` porte `group ?? id`) : la première qui correspond. */
 export const familyOf = (P: HairProfile, label: string): FamilySpec | undefined => P.families.find((f) => f.id === label) ?? P.families.find((f) => f.group === label);
 

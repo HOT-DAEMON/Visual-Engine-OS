@@ -2,7 +2,7 @@ import { DEFAULT_HEAD } from '../head';
 import { range as R, type FamilySpec, type HairProfile } from '../grammar';
 import type { LockSpec } from '../lock';
 import { weaveStrands } from '../weave';
-import { backCover, himeFrame } from './frame';
+import { backCover, himeFrame, sideCover } from './frame';
 import { HIME } from './hime';
 import { v3 } from '../vec';
 
@@ -24,6 +24,7 @@ const families: FamilySpec[] = [
   { ...base, id: 'sweepR', count: 16, el: R(28, 66), az: R(62, 130), aim: v3(0.1, 1, 0.1), length: R(0.42, 0.62), width: R(0.15, 0.22), taper: R(0.9, 1.15), tone: R(0.1, 0.8) },
   // Arrière du crâne : couverture commune des coupes attachées (`frame.ts`).
   backCover(),
+  ...sideCover(),
   // Mèches de base des tresses (une par côté) : racine à l'azimut ±74° (au-delà, l'oscillation latérale des brins part dans l'axe de PROFONDEUR et les croisements disparaissent de face : mesuré, 1 croisement visible contre 3), cap vers le bas et vers l'avant (devant l'épaule).
   { ...base, ...BRAID, id: 'braidL', count: 1, el: R(36, 36), az: R(-74, -74), aim: v3(-0.2, 1, 0.6) },
   { ...base, ...BRAID, id: 'braidR', count: 1, el: R(36, 36), az: R(74, 74), aim: v3(0.2, 1, 0.6) },

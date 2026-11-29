@@ -1,5 +1,6 @@
 import { PART_FLOOR, PART_SEVERITY, partOpenness } from './part-line';
 import { joinGap } from './branch';
+import { lateralCoverage } from './lateral';
 import { domeMask, domeRatio } from './dome';
 import { emergenceContinuity } from './emerge';
 import { analyzeComposition, type Composition } from './compose';
@@ -38,6 +39,8 @@ export interface VerifyOpts {
   readonly part?: number;
   /** Hauteur (H) au-dessus des yeux sous laquelle la calotte n'est pas exigée (front dégagé, `dome.ts`) ; absent = 0,12. Dérivée de `HairProfile.hairlineH` par `repairCycle`. */
   readonly domeClear?: number;
+  /** Couverture minimale (0–1) de la zone capillaire VISIBLE du crâne (côtés, arrière, dessus ; `lateral.ts`). Absent : contrôle désactivé (comportement d'origine, aucune coupe existante ne change). */
+  readonly lateral?: number;
 }
 export const balanceLimit = (wind = 0): number => 0.4 + 0.35 * Math.min(1, Math.max(0, wind));
 export const domeLimit = (wind = 0): number => 0.7 - 0.25 * Math.min(1, Math.max(0, wind));
@@ -88,6 +91,11 @@ export function verifyComposed(h: HeadSpec, specs: readonly LockSpec[], view: Vi
   const dLim = domeLimit(opts.wind); const bLim = balanceLimit(opts.wind);
   if (dRatio < dLim) D.push({ code: 'anat.dome', layer: 'anatomy', severity: 2, detail: `calotte couverte à ${(dRatio * 100).toFixed(0)} %` });
   A.push(chk('calotte couverte', dRatio, dLim, 1));
+  if (opts.lateral !== undefined) {
+    const lc = lateralCoverage(h, view, painted, { w: comp.grid.nx * comp.grid.cell, h: comp.grid.ny * comp.grid.cell });
+    A.push(chk('couverture du crâne visible (côtés / arrière)', lc.ratio, opts.lateral, 1));
+    if (lc.ratio < opts.lateral) D.push({ code: 'anat.lateral', layer: 'anatomy', severity: 1, detail: `${lc.bare} point(s) du crâne visible à nu sur ${lc.samples} (${(lc.ratio * 100).toFixed(0)} % couverts)` });
+  }
   let x0 = Infinity; let x1 = -Infinity; let y0 = Infinity; for (const p of painted) for (const q of [...p.blade.left, ...p.blade.right]) { x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); }
   A.push(chk('largeur cheveux / largeur tête', (x1 - x0) / (2 * rx), 0.9, 2.6), chk('hauteur du volume au-dessus du crâne (H)', (c0.y - ry - y0) / view.s, -0.1, 0.5));
   if (Math.abs(comp.balance.moment) > bLim) D.push({ code: 'anat.balance', layer: 'anatomy', severity: 1, detail: `moment G/D ${comp.balance.moment.toFixed(2)}` });

@@ -6,12 +6,13 @@ import { BOB } from '../../src/hair-grammar/profiles/bob';
 import { HIME } from '../../src/hair-grammar/profiles/hime';
 import { PIXIE } from '../../src/hair-grammar/profiles/pixie';
 import { PIXIE_CROP } from '../../src/hair-grammar/profiles/pixie-crop';
+import { LOB_WISPY } from '../../src/hair-grammar/profiles/lob';
 import { SHAG } from '../../src/hair-grammar/profiles/shag';
 import { appearance, head, scene } from './lib-cuts';
 import { png, save, sheetSvg, type Panel } from './engine-kit';
 
 /** Aperçu de développement : `npx tsx scripts/hair-grammar/preview-cuts.ts <sortie.png> <coupe> [lacets…]` — tête entière, rendu principal, mèches réparées. */
-const REG: Record<string, HairProfile> = { double_buns: DOUBLE_BUNS, top_bun: TOP_BUN, ponytail: PONYTAIL, twin_braids: TWIN_BRAIDS, bob: BOB, hime: HIME, pixie: PIXIE, pixie_crop: PIXIE_CROP, shag: SHAG };
+const REG: Record<string, HairProfile> = { double_buns: DOUBLE_BUNS, top_bun: TOP_BUN, ponytail: PONYTAIL, twin_braids: TWIN_BRAIDS, bob: BOB, hime: HIME, pixie: PIXIE, pixie_crop: PIXIE_CROP, lob_wispy: LOB_WISPY, shag: SHAG };
 const [out = 'preview.png', name = 'double_buns', ...yaws] = process.argv.slice(2);
 const P0 = REG[name]; if (!P0) throw new Error(`coupe inconnue ${name}`);
 // DROP=crown,sweepL : retire ces familles (diagnostic : isoler ce qui produit un défaut visible).

@@ -4,6 +4,7 @@ import { project, type HeadSpec, type View } from './head';
 import { relationsOf, type Relation } from './occlusion';
 import { paintLock, type PaintedLock } from './paint';
 import { walk, type LockSpec } from './lock';
+import { COVER_LABELS } from './grammar';
 import { v3, type V2 } from './vec';
 
 /**
@@ -58,8 +59,9 @@ export function analyzeComposition(h: HeadSpec, specs: readonly LockSpec[], view
   // 1 · masses par famille.
   const fam = new Map<string, { w: number; n: number; cx: number; cy: number }>(); const areas = painted.map((p) => area(bladeOutline(p.blade)));
   painted.forEach((p, i) => { const f = p.spec.family; const m = fam.get(f) ?? { w: 0, n: 0, cx: 0, cy: 0 }; const mid = p.blade.spine[Math.floor(p.blade.spine.length / 2)] as V2; m.w += areas[i] as number; m.n++; m.cx += mid.x * (areas[i] as number); m.cy += mid.y * (areas[i] as number); fam.set(f, m); });
-  const tot = [...fam.values()].reduce((s, m) => s + m.w, 0) || 1;
-  const masses: MassInfo[] = [...fam.entries()].sort((p, q) => q[1].w - p[1].w).map(([family, m], rank) => ({ family, weight: m.w, share: m.w / tot, rank, role: rank === 0 ? 'dominant' : m.w / tot >= 0.12 ? 'secondary' : 'accent', centroid: { x: m.cx / Math.max(1e-9, m.w), y: m.cy / Math.max(1e-9, m.w) }, count: m.n }));
+  // Les nappes de couverture (`COVER_LABELS`) sont du substrat : exclues des masses (et du total) pour que la hiérarchie ne juge que le dessin.
+  const comp = [...fam.entries()].filter(([f]) => !COVER_LABELS.includes(f)); const tot = comp.reduce((s, [, m]) => s + m.w, 0) || 1;
+  const masses: MassInfo[] = comp.sort((p, q) => q[1].w - p[1].w).map(([family, m], rank) => ({ family, weight: m.w, share: m.w / tot, rank, role: rank === 0 ? 'dominant' : m.w / tot >= 0.12 ? 'secondary' : 'accent', centroid: { x: m.cx / Math.max(1e-9, m.w), y: m.cy / Math.max(1e-9, m.w) }, count: m.n }));
   const hierarchy = { dominantShare: masses[0]?.share ?? 0, ratio: (masses[0]?.share ?? 0) / Math.max(1e-9, masses[1]?.share ?? 1e-9) };
   // 2 · direction de lecture (somme vectorielle des tangentes, pondérée par l'aire locale).
   let rx = 0; let ry = 0; let rw = 0;

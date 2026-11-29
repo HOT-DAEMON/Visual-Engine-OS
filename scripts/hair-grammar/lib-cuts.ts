@@ -2,6 +2,7 @@ import { resolveAppearance } from '../../src/appearance';
 import type { HairLock } from '../../src/face/hair';
 import { generate, type HairProfile } from '../../src/hair-grammar/grammar';
 import { repairCycle } from '../../src/hair-grammar/repair';
+import type { VerifyOpts } from '../../src/hair-grammar/compose-verify';
 import { DEFAULT_HEAD, landmarks, project } from '../../src/hair-grammar/head';
 import { frameFromEyes, grammarToHairLocks } from '../../src/hair-grammar/interop';
 import { MAIN_PRO, paintHairPro } from '../../src/hair-grammar/paint-pro';
@@ -21,7 +22,7 @@ export type View = ReturnType<typeof viewAt>;
 export const appearance = (hex: string, cel: boolean) => resolveAppearance(hex, Appearance.parse({ shading: { mode: cel ? 'cel' : 'smooth', bands: 3, highlightBand: 0.75, castShadow: 0.4 } }), { model: 'hair' });
 
 /** Génère puis RÉPARE (`repairCycle` : le solveur de la passe 8, localisé par mèche) à la vue demandée — aucun second solveur. */
-export const repaired = (P: HairProfile, seed: number, v: View, attempts = 24) => repairCycle(P, generate(P, seed), v, seed, attempts);
+export const repaired = (P: HairProfile, seed: number, v: View, attempts = 24, opts: VerifyOpts = {}) => repairCycle(P, generate(P, seed), v, seed, attempts, opts);
 
 /** `fix` = false : mèches brutes du générateur (pour montrer ce que le solveur corrige). */
 export function scene(P: HairProfile, yaw: number, seed: number, fix = true): { v: View; locks: HairLock[]; headW: number } {

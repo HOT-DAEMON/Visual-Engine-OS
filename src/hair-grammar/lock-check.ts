@@ -6,6 +6,7 @@ import type { PaintedLock } from './paint';
 import type { Report } from './verify';
 import { inPoly } from '../face/poly';
 import type { V2 } from './vec';
+import { COVER_LABELS } from './grammar';
 
 /**
  * CONTRÔLES LOCAUX D'UNE MÈCHE — les prédicats de géométrie et d'anatomie qui ne dépendent QUE de la mèche (et de sa mère), extraits de
@@ -40,8 +41,8 @@ export function visibleMarks(h: HeadSpec, view: View): Marks {
   };
 }
 
-/** Une mèche recouvre un repère si sa lame le contient ; les mèches `back` (derrière la tête) ne comptent ni pour les yeux (famille) ni pour le visage (couche). */
-export const coversEye = (p: PaintedLock, e: V2, clear = 0): boolean => p.spec.family !== 'back' && covers(p, e, clear);
+/** Une mèche recouvre un repère si sa lame le contient ; les mèches `back` (derrière la tête) ne comptent ni pour les yeux (famille) ni pour le visage (couche) ; passe 13 : une nappe de COUVERTURE (`COVER_LABELS`) au calque arrière, derrière la tête, ne peut pas non plus recouvrir un œil. */
+export const coversEye = (p: PaintedLock, e: V2, clear = 0): boolean => p.spec.family !== 'back' && !(p.layer === 'back' && COVER_LABELS.includes(p.spec.family)) && covers(p, e, clear);
 export const coversFace = (p: PaintedLock, q: V2, clear = 0): boolean => p.layer !== 'back' && covers(p, q, clear);
 /** `clear` > 0 : le repère est un petit disque de rayon `clear` (px) — centre et quatre points cardinaux. La vérification globale reste au centre (`clear` = 0). */
 function covers(p: PaintedLock, q: V2, clear: number): boolean {

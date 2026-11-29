@@ -23,7 +23,7 @@ const PROFILES: Record<string, HairProfile> = { bob: BOB, shag: SHAG, tousled: T
 
 /** Registre des coupes ajoutées par les passes suivantes (chargé à la demande, pour ne pas figer la liste ici). */
 async function register(): Promise<void> {
-  for (const [name, mod, key] of [['hime', '../../src/hair-grammar/profiles/hime', 'HIME'], ['pixie', '../../src/hair-grammar/profiles/pixie', 'PIXIE'], ['pixie_crop', '../../src/hair-grammar/profiles/pixie-crop', 'PIXIE_CROP']] as const) {
+  for (const [name, mod, key] of [['hime', '../../src/hair-grammar/profiles/hime', 'HIME'], ['pixie', '../../src/hair-grammar/profiles/pixie', 'PIXIE'], ['pixie_crop', '../../src/hair-grammar/profiles/pixie-crop', 'PIXIE_CROP'], ['lob_wispy', '../../src/hair-grammar/profiles/lob', 'LOB_WISPY']] as const) {
     try { const m = (await import(mod)) as Record<string, HairProfile>; if (m[key]) PROFILES[name] = m[key]; } catch { /* coupe pas encore écrite */ }
   }
 }

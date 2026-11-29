@@ -1,6 +1,6 @@
 import { DEFAULT_HEAD } from '../head';
 import { range as R, type FamilySpec, type HairProfile } from '../grammar';
-import { backCover, himeFrame } from './frame';
+import { backCover, himeFrame, sideCover } from './frame';
 import { HIME } from './hime';
 import { v3, type V3 } from '../vec';
 
@@ -50,11 +50,11 @@ const fromHime = (keep: readonly string[] = KEEP): FamilySpec[] => himeFrame(kee
 export const DOUBLE_BUNS: HairProfile = {
   name: 'double_buns', head: DEFAULT_HEAD,
   field: HIME.field,
-  families: [...fromHime(), backCover(), ...bunFamily({ id: 'bunL', el: 61, az: -83, count: 28, radius: 0.18, height: 0.2, swirl: 0.5 }), ...bunFamily({ id: 'bunR', el: 61, az: 83, count: 28, radius: 0.18, height: 0.2, swirl: -0.5 })],
+  families: [...fromHime(), backCover(), ...sideCover(), ...bunFamily({ id: 'bunL', el: 61, az: -83, count: 28, radius: 0.18, height: 0.2, swirl: 0.5 }), ...bunFamily({ id: 'bunR', el: 61, az: 83, count: 28, radius: 0.18, height: 0.2, swirl: -0.5 })],
 };
 
 /** Chignon haut unique (« top-knot ») : nœud sur le sommet, un peu en arrière ; cadre de visage de la hime (frange + mèches latérales). Cible : références 21, 12, 48. */
 export const TOP_BUN: HairProfile = {
   name: 'top_bun', head: DEFAULT_HEAD, field: HIME.field,
-  families: [...fromHime(KEEP_UP), backCover(), ...bunFamily({ id: 'bun', el: 80, az: 180, count: 34, radius: 0.24, height: 0.26, swirl: 0.55 })],
+  families: [...fromHime(KEEP_UP), backCover(), ...sideCover(), ...bunFamily({ id: 'bun', el: 80, az: 180, count: 34, radius: 0.24, height: 0.26, swirl: 0.55 })],
 };
