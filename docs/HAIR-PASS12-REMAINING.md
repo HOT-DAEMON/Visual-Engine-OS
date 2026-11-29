@@ -1,6 +1,6 @@
 # Moteur capillaire — reste à faire après la passe 12, par composant
 
-Bilan : `HAIR-PASS12.md` ; chignons : `HAIR-BUNS.md`. Reprend `HAIR-PASS11-REMAINING.md` (inchangé pour ce qui n'est pas cité ici).
+**Suite : `HAIR-PASS13-REMAINING.md` (carré, pixie fidèle, lob, couverture latérale, réfs 28/50 traités ou reclassés).** Bilan : `HAIR-PASS12.md` ; chignons : `HAIR-BUNS.md`. Reprend `HAIR-PASS11-REMAINING.md` (inchangé pour ce qui n'est pas cité ici).
 Statuts : FAIT · PARTIEL · NON FAIT (raison) · DÉCIDÉ DE NE PAS FAIRE (raison). Rien n'est « fait » sans preuve (tests, planches, JSON).
 
 ## Coupes

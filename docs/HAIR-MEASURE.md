@@ -47,4 +47,5 @@ Les chiffres « Réf. » du pixie et de la hime (hors bas de frange) ne servent 
 ## Limites assumées
 - Boîtes d'amorce posées à la main ; accessoires clairs (bijoux, col) exclus par ROI ; proportions de visage de référence ≠ moteur.
 - Valeurs lues = `manual` dans le JSON, jamais présentées comme mesurées.
-- Référence 04 (chignons) : mesurée en passe 12 (`HAIR-BUNS.md`). Références 28 et 50 : non mesurées (voir `HAIR-PASS12-REMAINING.md`).
+- Référence 04 (chignons) : mesurée en passe 12 (`HAIR-BUNS.md`). Réf. 50 : bas de frange mesuré en passe 13 (`measure-ref50.py`, −0,07 H médiane). Réf. 28 : non segmentable par couleur (fond noir) ; ancres lues (voir `HAIR-PASS13-REMAINING.md`).
+- **CORRECTION passe 13** : la ligne « Carré » du tableau ci-dessus (sommet 0,979, bas 0,736 « retombée correcte ») reposait sur une silhouette coupée à 0,75 H et polluée par le col noir. Règle refaite (`bgdist_sat`, coupe à 1,0 H) : réf. 06 = sommet 0,954, demi-largeur 0,972/0,968, bas 0,736, retombée latérale 0,669 ; le moteur s'arrêtait à 0,42 H. Voir `HAIR-PASS13.md`.

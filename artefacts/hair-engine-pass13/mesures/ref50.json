@@ -1,0 +1,39 @@
+{
+ "H_px": 584,
+ "eye_px": 398,
+ "chin_px": 690,
+ "rule": "V<0.30, close 9x9, composante touchant le haut ; r\u00e9sum\u00e9 sur x \u2265 360 px (frange libre, inclin\u00e9e vers le bas \u00e0 droite)",
+ "uncertainty_H": 0.03,
+ "fringe_bottom_px_by_col": {
+  "230": 380,
+  "240": 401,
+  "250": 400,
+  "260": 410,
+  "270": 410,
+  "280": 413,
+  "290": 397,
+  "300": 394,
+  "310": 387,
+  "320": 372,
+  "330": 372,
+  "340": 385,
+  "350": 412,
+  "360": 384,
+  "370": 338,
+  "380": 341,
+  "390": 351,
+  "400": 348,
+  "410": 353,
+  "420": 356,
+  "430": 359,
+  "440": 361,
+  "450": 364,
+  "460": 367
+ },
+ "fringe_bottom_H": {
+  "min": -0.10273972602739725,
+  "median": -0.07191780821917808,
+  "max": -0.023972602739726026
+ },
+ "note": "bas de frange majorant (sourcils coll\u00e9s) ; vue 3/4 inclin\u00e9e de \u2248 13\u00b0 : axe du visage non exploitable, pas de demi-largeur"
+}

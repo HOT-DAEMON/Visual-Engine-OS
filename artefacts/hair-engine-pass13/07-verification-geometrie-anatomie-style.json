@@ -1,0 +1,1405 @@
+{
+ "n": 168,
+ "ok": 152,
+ "byCut": {
+  "bob": "17/24",
+  "pixie_crop": "17/24",
+  "lob_wispy": "24/24",
+  "double_buns": "24/24",
+  "top_bun": "24/24",
+  "ponytail": "22/24",
+  "twin_braids": "24/24"
+ },
+ "rows": [
+  {
+   "cut": "bob",
+   "yaw": 0,
+   "seed": 1,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "bob",
+   "yaw": 0,
+   "seed": 2,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "bob",
+   "yaw": 0,
+   "seed": 3,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "bob",
+   "yaw": 0,
+   "seed": 4,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "bob",
+   "yaw": 30,
+   "seed": 1,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "bob",
+   "yaw": 30,
+   "seed": 2,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "bob",
+   "yaw": 30,
+   "seed": 3,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "bob",
+   "yaw": 30,
+   "seed": 4,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "bob",
+   "yaw": -30,
+   "seed": 1,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "bob",
+   "yaw": -30,
+   "seed": 2,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "bob",
+   "yaw": -30,
+   "seed": 3,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "bob",
+   "yaw": -30,
+   "seed": 4,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "bob",
+   "yaw": 60,
+   "seed": 1,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "bob",
+   "yaw": 60,
+   "seed": 2,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "bob",
+   "yaw": 60,
+   "seed": 3,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "bob",
+   "yaw": 60,
+   "seed": 4,
+   "ok": false,
+   "defects": [],
+   "failed": [
+    "style:rapport dominante / seconde (1.14)"
+   ]
+  },
+  {
+   "cut": "bob",
+   "yaw": -60,
+   "seed": 1,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "bob",
+   "yaw": -60,
+   "seed": 2,
+   "ok": false,
+   "defects": [],
+   "failed": [
+    "style:rapport dominante / seconde (1.03)"
+   ]
+  },
+  {
+   "cut": "bob",
+   "yaw": -60,
+   "seed": 3,
+   "ok": false,
+   "defects": [],
+   "failed": [
+    "style:rapport dominante / seconde (1.01)"
+   ]
+  },
+  {
+   "cut": "bob",
+   "yaw": -60,
+   "seed": 4,
+   "ok": false,
+   "defects": [],
+   "failed": [
+    "style:rapport dominante / seconde (1.15)"
+   ]
+  },
+  {
+   "cut": "bob",
+   "yaw": 90,
+   "seed": 1,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "bob",
+   "yaw": 90,
+   "seed": 2,
+   "ok": false,
+   "defects": [],
+   "failed": [
+    "style:rapport dominante / seconde (1.07)"
+   ]
+  },
+  {
+   "cut": "bob",
+   "yaw": 90,
+   "seed": 3,
+   "ok": false,
+   "defects": [],
+   "failed": [
+    "style:rapport dominante / seconde (1.02)"
+   ]
+  },
+  {
+   "cut": "bob",
+   "yaw": 90,
+   "seed": 4,
+   "ok": false,
+   "defects": [],
+   "failed": [
+    "style:rapport dominante / seconde (1.07)"
+   ]
+  },
+  {
+   "cut": "pixie_crop",
+   "yaw": 0,
+   "seed": 1,
+   "ok": false,
+   "defects": [
+    "anat.dome"
+   ],
+   "failed": [
+    "anatomy:calotte couverte (0.35)"
+   ]
+  },
+  {
+   "cut": "pixie_crop",
+   "yaw": 0,
+   "seed": 2,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "pixie_crop",
+   "yaw": 0,
+   "seed": 3,
+   "ok": false,
+   "defects": [
+    "geom.self"
+   ],
+   "failed": [
+    "geometry:axes qui se coupent (sans programme) (1.00)"
+   ]
+  },
+  {
+   "cut": "pixie_crop",
+   "yaw": 0,
+   "seed": 4,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "pixie_crop",
+   "yaw": 30,
+   "seed": 1,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "pixie_crop",
+   "yaw": 30,
+   "seed": 2,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "pixie_crop",
+   "yaw": 30,
+   "seed": 3,
+   "ok": false,
+   "defects": [],
+   "failed": [
+    "style:croisements francs par mèche (3.41)"
+   ]
+  },
+  {
+   "cut": "pixie_crop",
+   "yaw": 30,
+   "seed": 4,
+   "ok": false,
+   "defects": [],
+   "failed": [
+    "style:croisements francs par mèche (3.20)"
+   ]
+  },
+  {
+   "cut": "pixie_crop",
+   "yaw": -30,
+   "seed": 1,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "pixie_crop",
+   "yaw": -30,
+   "seed": 2,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "pixie_crop",
+   "yaw": -30,
+   "seed": 3,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "pixie_crop",
+   "yaw": -30,
+   "seed": 4,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "pixie_crop",
+   "yaw": 60,
+   "seed": 1,
+   "ok": false,
+   "defects": [],
+   "failed": [
+    "style:croisements francs par mèche (3.63)"
+   ]
+  },
+  {
+   "cut": "pixie_crop",
+   "yaw": 60,
+   "seed": 2,
+   "ok": false,
+   "defects": [],
+   "failed": [
+    "style:croisements francs par mèche (3.45)"
+   ]
+  },
+  {
+   "cut": "pixie_crop",
+   "yaw": 60,
+   "seed": 3,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "pixie_crop",
+   "yaw": 60,
+   "seed": 4,
+   "ok": false,
+   "defects": [],
+   "failed": [
+    "style:croisements francs par mèche (3.47)"
+   ]
+  },
+  {
+   "cut": "pixie_crop",
+   "yaw": -60,
+   "seed": 1,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "pixie_crop",
+   "yaw": -60,
+   "seed": 2,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "pixie_crop",
+   "yaw": -60,
+   "seed": 3,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "pixie_crop",
+   "yaw": -60,
+   "seed": 4,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "pixie_crop",
+   "yaw": 90,
+   "seed": 1,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "pixie_crop",
+   "yaw": 90,
+   "seed": 2,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "pixie_crop",
+   "yaw": 90,
+   "seed": 3,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "pixie_crop",
+   "yaw": 90,
+   "seed": 4,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "lob_wispy",
+   "yaw": 0,
+   "seed": 1,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "lob_wispy",
+   "yaw": 0,
+   "seed": 2,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "lob_wispy",
+   "yaw": 0,
+   "seed": 3,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "lob_wispy",
+   "yaw": 0,
+   "seed": 4,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "lob_wispy",
+   "yaw": 30,
+   "seed": 1,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "lob_wispy",
+   "yaw": 30,
+   "seed": 2,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "lob_wispy",
+   "yaw": 30,
+   "seed": 3,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "lob_wispy",
+   "yaw": 30,
+   "seed": 4,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "lob_wispy",
+   "yaw": -30,
+   "seed": 1,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "lob_wispy",
+   "yaw": -30,
+   "seed": 2,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "lob_wispy",
+   "yaw": -30,
+   "seed": 3,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "lob_wispy",
+   "yaw": -30,
+   "seed": 4,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "lob_wispy",
+   "yaw": 60,
+   "seed": 1,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "lob_wispy",
+   "yaw": 60,
+   "seed": 2,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "lob_wispy",
+   "yaw": 60,
+   "seed": 3,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "lob_wispy",
+   "yaw": 60,
+   "seed": 4,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "lob_wispy",
+   "yaw": -60,
+   "seed": 1,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "lob_wispy",
+   "yaw": -60,
+   "seed": 2,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "lob_wispy",
+   "yaw": -60,
+   "seed": 3,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "lob_wispy",
+   "yaw": -60,
+   "seed": 4,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "lob_wispy",
+   "yaw": 90,
+   "seed": 1,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "lob_wispy",
+   "yaw": 90,
+   "seed": 2,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "lob_wispy",
+   "yaw": 90,
+   "seed": 3,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "lob_wispy",
+   "yaw": 90,
+   "seed": 4,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "double_buns",
+   "yaw": 0,
+   "seed": 1,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "double_buns",
+   "yaw": 0,
+   "seed": 2,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "double_buns",
+   "yaw": 0,
+   "seed": 3,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "double_buns",
+   "yaw": 0,
+   "seed": 4,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "double_buns",
+   "yaw": 30,
+   "seed": 1,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "double_buns",
+   "yaw": 30,
+   "seed": 2,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "double_buns",
+   "yaw": 30,
+   "seed": 3,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "double_buns",
+   "yaw": 30,
+   "seed": 4,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "double_buns",
+   "yaw": -30,
+   "seed": 1,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "double_buns",
+   "yaw": -30,
+   "seed": 2,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "double_buns",
+   "yaw": -30,
+   "seed": 3,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "double_buns",
+   "yaw": -30,
+   "seed": 4,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "double_buns",
+   "yaw": 60,
+   "seed": 1,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "double_buns",
+   "yaw": 60,
+   "seed": 2,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "double_buns",
+   "yaw": 60,
+   "seed": 3,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "double_buns",
+   "yaw": 60,
+   "seed": 4,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "double_buns",
+   "yaw": -60,
+   "seed": 1,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "double_buns",
+   "yaw": -60,
+   "seed": 2,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "double_buns",
+   "yaw": -60,
+   "seed": 3,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "double_buns",
+   "yaw": -60,
+   "seed": 4,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "double_buns",
+   "yaw": 90,
+   "seed": 1,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "double_buns",
+   "yaw": 90,
+   "seed": 2,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "double_buns",
+   "yaw": 90,
+   "seed": 3,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "double_buns",
+   "yaw": 90,
+   "seed": 4,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "top_bun",
+   "yaw": 0,
+   "seed": 1,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "top_bun",
+   "yaw": 0,
+   "seed": 2,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "top_bun",
+   "yaw": 0,
+   "seed": 3,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "top_bun",
+   "yaw": 0,
+   "seed": 4,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "top_bun",
+   "yaw": 30,
+   "seed": 1,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "top_bun",
+   "yaw": 30,
+   "seed": 2,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "top_bun",
+   "yaw": 30,
+   "seed": 3,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "top_bun",
+   "yaw": 30,
+   "seed": 4,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "top_bun",
+   "yaw": -30,
+   "seed": 1,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "top_bun",
+   "yaw": -30,
+   "seed": 2,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "top_bun",
+   "yaw": -30,
+   "seed": 3,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "top_bun",
+   "yaw": -30,
+   "seed": 4,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "top_bun",
+   "yaw": 60,
+   "seed": 1,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "top_bun",
+   "yaw": 60,
+   "seed": 2,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "top_bun",
+   "yaw": 60,
+   "seed": 3,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "top_bun",
+   "yaw": 60,
+   "seed": 4,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "top_bun",
+   "yaw": -60,
+   "seed": 1,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "top_bun",
+   "yaw": -60,
+   "seed": 2,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "top_bun",
+   "yaw": -60,
+   "seed": 3,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "top_bun",
+   "yaw": -60,
+   "seed": 4,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "top_bun",
+   "yaw": 90,
+   "seed": 1,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "top_bun",
+   "yaw": 90,
+   "seed": 2,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "top_bun",
+   "yaw": 90,
+   "seed": 3,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "top_bun",
+   "yaw": 90,
+   "seed": 4,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "ponytail",
+   "yaw": 0,
+   "seed": 1,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "ponytail",
+   "yaw": 0,
+   "seed": 2,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "ponytail",
+   "yaw": 0,
+   "seed": 3,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "ponytail",
+   "yaw": 0,
+   "seed": 4,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "ponytail",
+   "yaw": 30,
+   "seed": 1,
+   "ok": false,
+   "defects": [
+    "style.speckle",
+    "style.speckle",
+    "style.speckle",
+    "style.speckle",
+    "style.speckle",
+    "style.speckle",
+    "style.speckle"
+   ],
+   "failed": [
+    "style:trous parasites (part des espaces négatifs) (0.88)"
+   ]
+  },
+  {
+   "cut": "ponytail",
+   "yaw": 30,
+   "seed": 2,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "ponytail",
+   "yaw": 30,
+   "seed": 3,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "ponytail",
+   "yaw": 30,
+   "seed": 4,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "ponytail",
+   "yaw": -30,
+   "seed": 1,
+   "ok": false,
+   "defects": [
+    "geom.degenerate"
+   ],
+   "failed": [
+    "geometry:lames dégénérées (1.00)"
+   ]
+  },
+  {
+   "cut": "ponytail",
+   "yaw": -30,
+   "seed": 2,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "ponytail",
+   "yaw": -30,
+   "seed": 3,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "ponytail",
+   "yaw": -30,
+   "seed": 4,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "ponytail",
+   "yaw": 60,
+   "seed": 1,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "ponytail",
+   "yaw": 60,
+   "seed": 2,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "ponytail",
+   "yaw": 60,
+   "seed": 3,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "ponytail",
+   "yaw": 60,
+   "seed": 4,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "ponytail",
+   "yaw": -60,
+   "seed": 1,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "ponytail",
+   "yaw": -60,
+   "seed": 2,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "ponytail",
+   "yaw": -60,
+   "seed": 3,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "ponytail",
+   "yaw": -60,
+   "seed": 4,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "ponytail",
+   "yaw": 90,
+   "seed": 1,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "ponytail",
+   "yaw": 90,
+   "seed": 2,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "ponytail",
+   "yaw": 90,
+   "seed": 3,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "ponytail",
+   "yaw": 90,
+   "seed": 4,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "twin_braids",
+   "yaw": 0,
+   "seed": 1,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "twin_braids",
+   "yaw": 0,
+   "seed": 2,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "twin_braids",
+   "yaw": 0,
+   "seed": 3,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "twin_braids",
+   "yaw": 0,
+   "seed": 4,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "twin_braids",
+   "yaw": 30,
+   "seed": 1,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "twin_braids",
+   "yaw": 30,
+   "seed": 2,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "twin_braids",
+   "yaw": 30,
+   "seed": 3,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "twin_braids",
+   "yaw": 30,
+   "seed": 4,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "twin_braids",
+   "yaw": -30,
+   "seed": 1,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "twin_braids",
+   "yaw": -30,
+   "seed": 2,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "twin_braids",
+   "yaw": -30,
+   "seed": 3,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "twin_braids",
+   "yaw": -30,
+   "seed": 4,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "twin_braids",
+   "yaw": 60,
+   "seed": 1,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "twin_braids",
+   "yaw": 60,
+   "seed": 2,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "twin_braids",
+   "yaw": 60,
+   "seed": 3,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "twin_braids",
+   "yaw": 60,
+   "seed": 4,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "twin_braids",
+   "yaw": -60,
+   "seed": 1,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "twin_braids",
+   "yaw": -60,
+   "seed": 2,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "twin_braids",
+   "yaw": -60,
+   "seed": 3,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "twin_braids",
+   "yaw": -60,
+   "seed": 4,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "twin_braids",
+   "yaw": 90,
+   "seed": 1,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "twin_braids",
+   "yaw": 90,
+   "seed": 2,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "twin_braids",
+   "yaw": 90,
+   "seed": 3,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  },
+  {
+   "cut": "twin_braids",
+   "yaw": 90,
+   "seed": 4,
+   "ok": true,
+   "defects": [],
+   "failed": []
+  }
+ ]
+}
