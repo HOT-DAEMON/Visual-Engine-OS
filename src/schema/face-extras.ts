@@ -41,6 +41,15 @@ export const FaceNeck = z
   })
   .strict();
 
+export const HairReference = z
+  .object({
+    id: z.string().min(1),
+    /** `ribbons` : structure (rubans, masses, tons) ; `bands` : bandes iso-ton précompilées ; `auto` : bandes si le profil en porte. */
+    layers: z.enum(['auto', 'bands', 'ribbons']).default('ribbons'),
+  })
+  .strict();
+export type HairReference = z.infer<typeof HairReference>;
+
 export const FaceHair = z
   .object({
     style: z.enum(HAIR_STYLES).default('bald'),
@@ -105,6 +114,8 @@ export const FaceHair = z
     sim: HairSim.default({}),
     /** Vent sur la chevelure (aucun par défaut) : `hair/wind.ts`. */
     wind: HairWind.default({}),
+    /** RESTITUTION d'une référence extraite par rubans (`hair-grammar/repr`, docs/HAIR-REPR.md) : absent (`null`) = rendu historique, identique à l'octet près. Sans représentation enregistrée sous cet `id`, ou hors du lacet de la référence, le rendu procédural reste celui de `style`. */
+    reference: HairReference.nullable().default(null),
   })
   .strict();
 

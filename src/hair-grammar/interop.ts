@@ -32,7 +32,9 @@ const area = (p: readonly V2[]): number => { let a = 0; for (let i = 0; i < p.le
 const KIND: Record<string, LockKind> = { fringe: 'fringe', nearSide: 'cheek', farSide: 'lock', sweep: 'flow', mass: 'lock' };
 
 /** Rang d'épaisseur du moteur principal d'après la largeur maximale de la lame relative à la largeur de tête (en unités image). */
-export function rankOf(b: Blade, headW: number): LockRank { const w = 2 * Math.max(...b.half) / headW; return w >= 0.3 ? 'mass' : w >= 0.13 ? 'main' : w >= 0.05 ? 'fine' : 'hairline'; }
+export function rankOf(b: Blade, headW: number): LockRank { return rankOfWidth(2 * Math.max(...b.half), headW); }
+/** Même seuils à partir d'une LARGEUR MAXIMALE complète (unités image) : sert aussi aux mèches dérivées de rubans (`repr/hybrid.ts`), qui n'ont pas de `Blade`. */
+export function rankOfWidth(fullWidth: number, headW: number): LockRank { const w = fullWidth / headW; return w >= 0.3 ? 'mass' : w >= 0.13 ? 'main' : w >= 0.05 ? 'fine' : 'hairline'; }
 
 export interface InteropOpts { readonly frame: Frame; readonly head: HeadSpec; readonly headW: number }
 /** Mèche peinte, éventuellement accompagnée de sa géométrie locale (`paintLockPro` → `ProLock`) : si elle y est, elle passe dans la `HairLock`. */
@@ -80,6 +82,7 @@ export function checkHairLockContract(locks: readonly HairLock[], headW: number)
     if (l.tier === undefined || l.tier < 0 || l.tier > 3) bad('tier ∈ [0, 3]');
     if (l.edge && (l.rank === 'fine' || l.rank === 'hairline')) bad('edge réservé à mass/main');
     if (!['front', 'back', 'over'].includes(l.layer)) bad('layer valide');
+    if (!['mass', 'main', 'fine', 'hairline'].includes(l.rank)) bad('rank valide (mass/main/fine/hairline)');
     if (l.geom) {
       const g = l.geom; const n = l.spine?.length ?? 0;
       if (g.width.length !== n || g.twist.length !== n || g.backface.length !== n || g.occlusion.length !== n) bad('geom : tableaux alignés sur la spine');

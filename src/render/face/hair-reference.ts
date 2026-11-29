@@ -1,0 +1,21 @@
+import type { ResolvedAppearance } from '../../appearance';
+import type { FaceLandmarks } from '../../face';
+import type { PosedFace } from '../../face/pose';
+import { contourGap, hairPalette, refMapFromFace, restituteGroup } from '../../hair-grammar/repr/restitute';
+import { getRepresentation } from '../../hair-grammar/repr/registry';
+import type { FaceParams } from '../../schema';
+
+/**
+ * RESTITUTION d'une référence extraite dans le rendu principal (docs/HAIR-REPR.md). Rend `null` — et le rendu procédural historique continue — tant que l'une des conditions manque :
+ *  - `hair.reference` absent ; aucune représentation FIDÈLE enregistrée sous cet `id` ;
+ *  - la tête n'est pas posée comme la référence : la distance œil proche → contour lointain de la tête posée doit valoir celle du profil à `contourTolU` près (`contourGap`). Un trait 3/4 posé sur une tête de face — ou d'un autre lacet — ne serait pas cohérent anatomiquement.
+ * Rien n'est recalculé : mêmes chemins que la scène de référence, mêmes niveaux de gris → teinte des cheveux (`hairPalette`), posés par une similitude (échelle + translation) lue sur les repères du visage.
+ */
+export interface ReferenceHair { readonly defs: string[]; readonly front: string[] }
+export function referenceHair(id: string, p: FaceParams, lm: FaceLandmarks, ra: ResolvedAppearance, posed: PosedFace | null): ReferenceHair | null {
+  const ref = p.hair.reference; if (!ref) return null;
+  const rep = getRepresentation(ref.id); if (!rep?.faithful) return null;
+  if (!posed || !(Math.abs(contourGap(rep.faithful, rep.anchor, lm, posed)) <= rep.anchor.contourTolU)) return null;
+  const g = restituteGroup(rep, refMapFromFace(rep.faithful, rep.anchor, lm, posed), hairPalette(ra), `${id}-ref`, { layers: ref.layers, scope: 'hair' });
+  return { defs: g.defs, front: [g.markup] };
+}

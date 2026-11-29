@@ -47,6 +47,8 @@ nl, lab, st, _ = cv2.connectedComponentsWithStats(core)
 for i in range(1, nl):
     if st[i, cv2.CC_STAT_AREA] < (4.5 * S) ** 2: core[lab == i] = 0
 solid = (cv2.dilate(core, disk(R_SOLID)) & ink).astype(np.uint8)
+for bx in CFG.get('solid_exclude_boxes', []):   # aucune masse pleine sur ces boîtes (ex. œil lointain qui touche une mèche : encre connexe) ; l'encre restante devient des traits fins
+    a_, b_ = loc(bx[0], bx[1]); c_, d_ = loc(bx[2], bx[3]); solid[int(b_):int(d_), int(a_):int(c_)] = 0
 thin = (ink & (cv2.dilate(solid, disk(1)) == 0)).astype(np.uint8)
 OX, OY = CFG['origin'][0] - x0, CFG['origin'][1] - y0; UNIT = CFG['unit']
 tf = lambda x, y: [round(float((x - OX) / UNIT), 4), round(float((y - OY) / UNIT), 4)]

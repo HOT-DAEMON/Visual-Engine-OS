@@ -6,6 +6,17 @@ export interface RibbonStyle { readonly ink: string; readonly paper: string; rea
 export const RIBBON_STYLE: RibbonStyle = { ink: '#111111', paper: '#ffffff', widthScale: 1, minW: 0.3 };
 const hex = (g: number): string => { const h = Math.max(0, Math.min(255, Math.round(g))).toString(16).padStart(2, '0'); return `#${h}${h}${h}`; };
 
+/**
+ * PALETTE INJECTABLE : comment un gris MESURÉ (0-255) devient une couleur de remplissage, et de quelle couleur est l'encre. Par défaut (`GRAY_PALETTE`) le gris reste un gris : la scène de référence
+ * est identique octet pour octet à celle d'avant. Le moteur principal en injecte une autre (gris → teinte des cheveux, `repr/restitute.ts`) : MÊMES chemins, MÊMES niveaux, autre couleur.
+ */
+export interface RibbonPalette { readonly ink: string; readonly gray: (g: number) => string }
+export const GRAY_PALETTE = (ink: string): RibbonPalette => ({ ink, gray: hex });
+/** Masque appliqué aux BANDES DE TON seulement (jamais à l'encre) : `defs` définit `<mask id="id">`. Absent : aucune différence avec la scène d'avant. */
+export interface ToneMask { readonly id: string; readonly defs: string }
+/** Contenu d'une scène sans enveloppe : `defs` (dégradés, œil) et `body` (bandes, ou tons + masses + rubans), dans l'ordre de peinture, sans papier. */
+export interface RibbonInner { readonly defs: string; readonly body: string }
+
 /** Un ruban n'a un dégradé propre que si son gris mesuré dépasse ce seuil quelque part (sinon : noir commun). */
 export const GRADIENT_MIN_GRAY = 90;
 /** Gain sur le gris mesuré : la pointe est déjà amincie par l'effilement, éclaircir en plus compterait deux fois le fondu. */
@@ -13,21 +24,56 @@ export const GRADIENT_GAIN = 0.7;
 const GRAY_FLOOR = 17; const GRAY_CEIL = 215; const STOPS = 5;
 const f1 = (v: number): string => (Math.round(v * 10) / 10).toString();
 /** Dégradé linéaire racine → pointe d'un ruban (axe = premier → dernier point, en pixels de cellule). */
-function ribbonGradient(r: Ribbon, id: string, f: { ox: number; oy: number; unit: number }): string | null {
+function ribbonGradient(r: Ribbon, id: string, f: { ox: number; oy: number; unit: number }, gray: (g: number) => string): string | null {
   const g = r.g; const n = r.p.length;
   if (!g || g.length !== n || n < 2) return null;
   const a = r.p[0] as readonly number[]; const b = r.p[n - 1] as readonly number[];
   const x1 = f.ox + (a[0] as number) * f.unit; const y1 = f.oy + (a[1] as number) * f.unit; const x2 = f.ox + (b[0] as number) * f.unit; const y2 = f.oy + (b[1] as number) * f.unit;
   if (Math.hypot(x2 - x1, y2 - y1) < 0.5) return null;
-  const stops = Array.from({ length: STOPS }, (_, k) => { const i = Math.round((k * (n - 1)) / (STOPS - 1)); return `<stop offset="${f1((i / (n - 1)) * 100)}%" stop-color="${hex(Math.max(GRAY_FLOOR, Math.min(GRAY_CEIL, (g[i] as number) * GRADIENT_GAIN)))}"/>`; }).join('');
+  const stops = Array.from({ length: STOPS }, (_, k) => { const i = Math.round((k * (n - 1)) / (STOPS - 1)); return `<stop offset="${f1((i / (n - 1)) * 100)}%" stop-color="${gray(Math.max(GRAY_FLOOR, Math.min(GRAY_CEIL, (g[i] as number) * GRADIENT_GAIN)))}"/>`; }).join('');
   return `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${f1(x1)}" y1="${f1(y1)}" x2="${f1(x2)}" y2="${f1(y2)}">${stops}</linearGradient>`;
+}
+
+const wrap = (inner: RibbonInner, view: { w: number; h: number; px: number }, paper: string): string =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${view.w} ${view.h}" width="${view.w * view.px}" height="${view.h * view.px}"><defs>${inner.defs}</defs><rect width="100%" height="100%" fill="${paper}"/>${inner.body}</svg>`;
+
+/** Couche à bandes iso-tons : un `<path>` évenodd par seuil, du plus clair au plus sombre ; le dernier seuil porte l'encre de la palette. */
+export function bandInner(P: RibbonProfile, pal: RibbonPalette): RibbonInner {
+  const b = P.bands ?? []; const last = b.length - 1;
+  return { defs: '', body: b.map((q, i) => `<path d="${q.d}" fill="${i === last ? pal.ink : pal.gray(q.gray)}" fill-rule="evenodd"/>`).join('') };
 }
 
 /** Scène à bandes : un `<path>` évenodd par seuil, du plus clair au plus sombre. Le dernier seuil porte l'encre : son gris est remplacé par l'encre de la scène. */
 export function bandScene(P: RibbonProfile, view: { w: number; h: number; px: number }, st: RibbonStyle = RIBBON_STYLE): string {
-  const b = P.bands ?? []; const last = b.length - 1;
-  const paths = b.map((q, i) => `<path d="${q.d}" fill="${i === last ? st.ink : hex(q.gray)}" fill-rule="evenodd"/>`).join('');
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${view.w} ${view.h}" width="${view.w * view.px}" height="${view.h * view.px}"><rect width="100%" height="100%" fill="${st.paper}"/>${paths}</svg>`;
+  const i = bandInner(P, GRAY_PALETTE(st.ink));
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${view.w} ${view.h}" width="${view.w * view.px}" height="${view.h * view.px}"><rect width="100%" height="100%" fill="${st.paper}"/>${i.body}</svg>`;
+}
+
+/**
+ * Couches de STRUCTURE (sans papier ni enveloppe) : bandes de ton → œil → masses pleines + rubans noirs → rubans à dégradé. `layers = 'auto'` prend les bandes si le profil en porte.
+ * C'est la brique commune de `ribbonScene` (référence, papier blanc) et de `repr/restitute.ts` (moteur principal, palette des cheveux) : un seul constructeur de chemins.
+ */
+export function ribbonInner(P: RibbonProfile, st: RibbonStyle = RIBBON_STYLE, pal: RibbonPalette = GRAY_PALETTE(st.ink), rolesIn: ReadonlySet<string> = new Set(['hair', 'face']), layers: 'auto' | 'bands' | 'ribbons' = 'auto', toneMask?: ToneMask): RibbonInner {
+  if (P.bands && layers !== 'ribbons') return bandInner(P, pal);
+  const f = P.frame;
+  // Si le profil porte une place d'œil, le vrai moteur d'yeux remplace l'encre tracée du rôle `eye` ; sinon la trace est conservée.
+  const eye = P.eyeSlot ? eyeInk(P.eyeSlot) : null;
+  const roles = eye ? rolesIn : new Set([...rolesIn, 'eye']);
+  const tones0 = [...P.tones].sort((a, b) => a.level - b.level).map((t) => `<path d="${tonePath(t, f)}" fill="${pal.gray(t.gray)}" fill-rule="evenodd"/>`).join('');
+  const tones = toneMask ? `<g mask="url(#${toneMask.id})">${tones0}</g>` : tones0;
+  const solids = P.solids.filter((s) => roles.has(s.role)).map((s) => solidPath(s, f)).join(' ');
+  // Rubans à gris mesuré clair quelque part : remplis un à un par un dégradé racine → pointe ; les autres restent dans le trait noir commun.
+  const kept = P.ribbons.filter((r) => roles.has(r.role));
+  const isGrad = (r: Ribbon): boolean => !!r.g && Math.max(...r.g) > GRADIENT_MIN_GRAY;
+  const gradDefs: string[] = []; const gradPaths: string[] = [];
+  const flat: Ribbon[] = [];
+  for (const r of kept) {
+    const d = isGrad(r) ? ribbonPath(r, f, st.widthScale, st.minW) : '';
+    const id = `rg${r.id}`; const gr = d ? ribbonGradient(r, id, f, pal.gray) : null;
+    if (d && gr) { gradDefs.push(gr); gradPaths.push(`<path d="${d}" fill="url(#${id})"/>`); } else flat.push(r);
+  }
+  const ink = flat.map((r) => ribbonPath(r, f, st.widthScale, st.minW)).filter(Boolean).join(' ');
+  return { defs: `${toneMask ? toneMask.defs : ''}${eye ? eye.defs : ''}${gradDefs.join('')}`, body: `${tones}${eye ? eye.markup : ''}<path d="${solids} ${ink}" fill="${pal.ink}" fill-rule="nonzero"/>${gradPaths.join('')}` };
 }
 
 /**
@@ -37,22 +83,5 @@ export function bandScene(P: RibbonProfile, view: { w: number; h: number; px: nu
 export function ribbonScene(P: RibbonProfile, view: { w: number; h: number; px: number }, st: RibbonStyle = RIBBON_STYLE, rolesIn: ReadonlySet<string> = new Set(['hair', 'face']), layers: 'auto' | 'bands' | 'ribbons' = 'auto'): string {
   // Profil à bandes iso-tons précompilées : papier → bandes (claires puis sombres) ; aucun chemin à reconstruire (construction = concaténation).
   if (P.bands && layers !== 'ribbons') return bandScene(P, view, st);
-  const f = P.frame;
-  // Si le profil porte une place d'œil, le vrai moteur d'yeux remplace l'encre tracée du rôle `eye` ; sinon la trace est conservée.
-  const eye = P.eyeSlot ? eyeInk(P.eyeSlot) : null;
-  const roles = eye ? rolesIn : new Set([...rolesIn, 'eye']);
-  const tones = [...P.tones].sort((a, b) => a.level - b.level).map((t) => `<path d="${tonePath(t, f)}" fill="${hex(t.gray)}" fill-rule="evenodd"/>`).join('');
-  const solids = P.solids.filter((s) => roles.has(s.role)).map((s) => solidPath(s, f)).join(' ');
-  // Rubans à gris mesuré clair quelque part : remplis un à un par un dégradé racine → pointe ; les autres restent dans le trait noir commun.
-  const kept = P.ribbons.filter((r) => roles.has(r.role));
-  const isGrad = (r: Ribbon): boolean => !!r.g && Math.max(...r.g) > GRADIENT_MIN_GRAY;
-  const gradDefs: string[] = []; const gradPaths: string[] = [];
-  const flat: Ribbon[] = [];
-  for (const r of kept) {
-    const d = isGrad(r) ? ribbonPath(r, f, st.widthScale, st.minW) : '';
-    const id = `rg${r.id}`; const gr = d ? ribbonGradient(r, id, f) : null;
-    if (d && gr) { gradDefs.push(gr); gradPaths.push(`<path d="${d}" fill="url(#${id})"/>`); } else flat.push(r);
-  }
-  const ink = flat.map((r) => ribbonPath(r, f, st.widthScale, st.minW)).filter(Boolean).join(' ');
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${view.w} ${view.h}" width="${view.w * view.px}" height="${view.h * view.px}"><defs>${eye ? eye.defs : ''}${gradDefs.join('')}</defs><rect width="100%" height="100%" fill="${st.paper}"/>${tones}${eye ? eye.markup : ''}<path d="${solids} ${ink}" fill="${st.ink}" fill-rule="nonzero"/>${gradPaths.join('')}</svg>`;
+  return wrap(ribbonInner(P, st, GRAY_PALETTE(st.ink), rolesIn, layers), view, st.paper);
 }

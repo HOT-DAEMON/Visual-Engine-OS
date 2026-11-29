@@ -15,7 +15,8 @@ const chk = (name: string, value: number, min: number, max: number): Check => ({
 const rep = (layer: Report['layer'], checks: Check[]): Report => ({ layer, checks, ok: checks.every((c) => c.ok) });
 export interface IsoLimits { readonly nodes: number; readonly inkFraction: readonly [number, number]; readonly hairInProtect: number; readonly faceInkInProtect: readonly [number, number] }
 export const ISO_LIMITS: IsoLimits = { nodes: 20000, inkFraction: [0.1, 0.2], hairInProtect: 0.05, faceInkInProtect: [0.03, 0.6] };
-const PX = 2;
+export const ISO_PX = 2;
+const PX = ISO_PX;
 
 /** Lit un chemin relatif `M x y l dx dy … z` : renvoie le nombre de sous-chemins, le nombre de nœuds et le dépassement maximal hors cellule (px). */
 export function scanPath(d: string, w: number, h: number): { rings: number; closed: number; nodes: number; overflow: number; bad: number } {
@@ -31,7 +32,7 @@ export function scanPath(d: string, w: number, h: number): { rings: number; clos
 }
 
 /** Part d'encre (gris < 140) dans une boîte du repère de tête, sur un raster RGBA rendu à `PX` fois la cellule. */
-function inkIn(rgba: Uint8Array, width: number, P: RibbonProfile, box: readonly [number, number, number, number]): number {
+export function inkIn(rgba: Uint8Array, width: number, P: RibbonProfile, box: readonly [number, number, number, number]): number {
   const a = toCell(P.frame, box[0], box[1]); const b = toCell(P.frame, box[2], box[3]);
   const x0 = Math.max(0, Math.floor(a.x * PX)); const x1 = Math.min(width, Math.ceil(b.x * PX)); const y0 = Math.max(0, Math.floor(a.y * PX)); const y1 = Math.ceil(b.y * PX);
   let n = 0; let ink = 0;

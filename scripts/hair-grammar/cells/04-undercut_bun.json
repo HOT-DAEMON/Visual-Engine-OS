@@ -1,0 +1,13 @@
+{"id":"04-undercut_bun","image":"artefacts/visual-inspiration-01.jpg","crop":[414,0,564,170],"origin":[480,94],"unit":109.5,"roi":[418,0,563,152],"ink_t":108,"cut_y":150,
+"face_boxes":[[432,84,455,104],[458,78,498,106],[512,84,532,110]],
+"face_polys":[[[447,106],[472,108],[500,104],[512,106],[564,106],[564,170],[443,170],[443,150],[444,132],[443,118]]],
+"tone_exclude_boxes":[[432,84,455,104],[458,78,498,106],[512,84,532,110]],
+"landmarks_px":{"crown_y":39.5,"face_contour_x":437,"nose_tip_y":117,"mouth_y":131,"chin_y":149},
+"limits":{"crown":[0.2,0.5],"overhang":[0.0,0.2],"width":[1.0,1.8],"fringe":[-0.6,0.1],"side":[-0.7,0.1]},
+"solid_exclude_boxes":[[441,84,457,104]],
+"ink_t_face":175,"face_width_cap_px":2.6,
+"style_limits":{"median":[1.2,5.0],"maxThin":[2,5.1],"ratio":[3,60],"tones":[3,8]},
+"tone_levels":[250,243,235,226,216,204,190,172],"tone_sigma":3.5,"eye_boxes":[],
+"trace_levels":[236,210,184,160,140,120,94,60],"trace_sigma":0.7,"trace_eps":0.9,
+"protect_boxes":[["oeil_loin",441,86,455,103],["oeil_proche",464,82,498,104],["nez",444,104,458,122],["bouche",456,126,478,137]],
+"trace_sigma_light":1.6,"trace_min_area_light":6.0}

@@ -1,0 +1,76 @@
+{
+  "representations": [
+    {
+      "id": "ref-01-tousled",
+      "ok": true,
+      "geometry": true,
+      "anatomy": true,
+      "style": true,
+      "fidelity": true,
+      "measures": {
+        "silhouette_iou": 1,
+        "ecart_gris_moyen": 0,
+        "trous_des_tons": 21,
+        "rubans_cheveux": 165,
+        "bandes": 0
+      },
+      "failing": []
+    },
+    {
+      "id": "ref-02-side_sweep",
+      "ok": true,
+      "geometry": true,
+      "anatomy": true,
+      "style": true,
+      "fidelity": true,
+      "measures": {
+        "silhouette_iou": 1,
+        "ecart_gris_moyen": 0,
+        "trous_des_tons": 4,
+        "rubans_cheveux": 104,
+        "bandes": 0
+      },
+      "failing": []
+    },
+    {
+      "id": "ref-03-swept_back",
+      "ok": true,
+      "geometry": true,
+      "anatomy": true,
+      "style": true,
+      "fidelity": true,
+      "measures": {
+        "silhouette_iou": 1,
+        "ecart_gris_moyen": 0,
+        "trous_des_tons": 20,
+        "rubans_cheveux": 76,
+        "bandes": 8,
+        "cheveux_dans_oeil_loin": 0,
+        "cheveux_dans_oeil_proche": 0.00842911877394636,
+        "cheveux_dans_nez": 0,
+        "cheveux_dans_bouche": 0
+      },
+      "failing": []
+    },
+    {
+      "id": "ref-04-undercut_bun",
+      "ok": true,
+      "geometry": true,
+      "anatomy": true,
+      "style": true,
+      "fidelity": true,
+      "measures": {
+        "silhouette_iou": 1,
+        "ecart_gris_moyen": 0,
+        "trous_des_tons": 5,
+        "rubans_cheveux": 103,
+        "bandes": 8,
+        "cheveux_dans_oeil_loin": 0.012037037037037037,
+        "cheveux_dans_oeil_proche": 0,
+        "cheveux_dans_nez": 0,
+        "cheveux_dans_bouche": 0
+      },
+      "failing": []
+    }
+  ]
+}

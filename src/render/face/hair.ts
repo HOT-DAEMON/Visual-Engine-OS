@@ -20,6 +20,7 @@ import { FADE, FLANK_FADE, HAIRLINE_FADE } from '../../face/hair/comb';
 import { polyPath } from './path';
 import { profileOf } from '../../face/hair/sim/profiles';
 import { sheenBands } from '../../face/hair/sim/sheen';
+import { referenceHair } from './hair-reference';
 
 export interface HairParts {
   readonly defs: string[];
@@ -48,6 +49,9 @@ const hueShift = (c: string, deg: number): string => (deg === 0 ? c : fromHsl({ 
  * pointe, ombrage cel, reflets colorés cohérents avec la couleur, effets (glow, bloom…).
  */
 export function renderHair(id: string, p: FaceParams, lm: FaceLandmarks, L: LightVector, rot: number, skinShadow: string, skin: string, posed: PosedFace | null = null): HairParts {
+  // Restitution fidèle d'une référence extraite (docs/HAIR-REPR.md) : prioritaire quand `hair.reference` est posé ET que la tête est au lacet de la référence ; sinon le rendu historique ci-dessous, inchangé.
+  const restituted = referenceHair(id, p, lm, hairAppearance(p.hair), posed);
+  if (restituted) return { defs: restituted.defs, back: [], front: restituted.front, over: [] };
   const geo0 = hairGeometry(p, lm);
   if (!geo0) return { defs: [], back: [], front: [], over: [] };
   // Pose de la tête : masses, mèches et éléments liés (lisière, raie, zones rasées, ombres, attaches) sont reprojetés par la pose commune (`face/pose/hair-pose.ts`), à lacet nul la géométrie est inchangée (même objet).

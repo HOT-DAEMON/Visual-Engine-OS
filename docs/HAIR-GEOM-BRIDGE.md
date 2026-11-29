@@ -28,3 +28,5 @@ Deux apparences pour une même mèche = incohérence. Rien de cela n'était déj
 3. Les mèches `part` (queue, chignon, tresse) et `sim` du principal n'ont pas de `geom` (aucun producteur) : elles gardent la formule.
 4. Pas de comparaison pixel à pixel sur une scène complète du générateur principal avec cheveux `grammar` (le pont est prouvé sur `lockMarkup` et `hairGloss`).
 5. Filtres SVG du principal (flou, grain) : toujours dépendants du SVG, non traités.
+
+Passe 14 : le contrat de représentation à trois niveaux (fidèle / procédural / hybride) est décrit dans `HAIR-REPR.md` ; aucune des deux méthodes n'est supprimée.

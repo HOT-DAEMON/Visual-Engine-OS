@@ -22,8 +22,11 @@ Statuts : FAIT · PARTIEL · NON FAIT (raison) · DÉCIDÉ DE NE PAS FAIRE (rais
 - Ancres (œil, menton, axe) posées à la main (±5 px) : NON FAIT, détection automatique.
 
 ## Intégration
-- Flux de production (`renderHair`) : NON FAIT. Le pont `grammarToHairLocks` produit des `HairLock` valides pour `bob`, `pixie_crop`, `lob_wispy` (test contrat), mais `HairGeometry` contient aussi `base`, calotte, limites et côtés que la grammaire ne produit pas, et le schéma `HAIR_STYLES` n'a pas de champ pour choisir une coupe de grammaire. Plan : champ de schéma optionnel (absent = rendu identique octet pour octet) + module qui assemble `HairGeometry` depuis les mèches (la calotte vient du moteur principal). À faire avec l'audit des paramètres du schéma (tests d'orphelins).
+- Flux de production (`renderHair`) : PARTIEL (passe 14 : champ de schéma `hair.reference` + branchement FAIT pour les représentations fidèles, voir `HAIR-REPR.md` ; l'assemblage de `HairGeometry` complet (`base`, calotte, limites, côtés) reste NON FAIT, voir `HAIR-REPR-REMAINING.md`). État AVANT la passe 14 : NON FAIT. Le pont `grammarToHairLocks` produit des `HairLock` valides pour `bob`, `pixie_crop`, `lob_wispy` (test contrat), mais `HairGeometry` contient aussi `base`, calotte, limites et côtés que la grammaire ne produit pas, et le schéma `HAIR_STYLES` n'a pas de champ pour choisir une coupe de grammaire. Plan : champ de schéma optionnel (absent = rendu identique octet pour octet) + module qui assemble `HairGeometry` depuis les mèches (la calotte vient du moteur principal). À faire avec l'audit des paramètres du schéma (tests d'orphelins).
 - Roulis, tangage, vent non validés sur les nouvelles coupes ; seul le lacet l'est. Teintes à racine et barbe non testées.
+
+## Passe 14
+Suite : `HAIR-REPR-REMAINING.md` (mesure des réfs 28, tresses, queue, chignons : toujours NON FAIT).
 
 ## Dette préexistante (non traitée)
 - Délais de 30 s dans `tests/hair-engine-part.test.ts` et `tests/hair-engine-art.test.ts` (raie) : inchangés. `scripts/artefacts-figure-perf.ts` importe `/tmp/orig/...` absent (TS2307). La dette `bob.ts` (`lift1` dupliquée) est corrigée.

@@ -1,0 +1,44 @@
+import type { HairLock } from '../../face/hair/types';
+import type { RibbonProfile } from '../ribbon';
+
+/**
+ * CONTRAT DE REPRÉSENTATION COMMUN aux deux méthodes capillaires (docs/HAIR-REPR.md). Ni l'une ni l'autre n'est supprimée, aucune n'est forcée dans le format de l'autre :
+ *  - `faithful`   : la reconstruction par RUBANS extraite d'une référence (bandes iso-ton, masses pleines, niveaux de gris, rôles, contours à trous, repères anatomiques), conservée TELLE QUELLE ;
+ *  - `procedural` : des mèches du moteur principal (`HairLock`, ou `LockSpec` 3D de la grammaire) qu'on peut régénérer, modifier, adapter à une autre tête ;
+ *  - `hybrid`     : les données extraites servent de CONTRAINTES et sont converties progressivement en mèches. Un ruban 2D n'a pas de racine 3D, de profondeur, d'orientation sur la coque ni de trajectoire
+ *                   spatiale : le lien (`RibbonLink`) le dit (`rootKnown: false`, `depthKnown: false`) au lieu de l'inventer.
+ * La représentation porte ses données ORIGINALES (même objet, jamais copié ni modifié), sa PROVENANCE et les RELATIONS entre ses niveaux.
+ */
+export type ReprTier = 'faithful' | 'procedural' | 'hybrid';
+export type LinkRelation = 'constrains' | 'derivedFrom' | 'replaces';
+
+export interface Provenance {
+  readonly kind: 'reference-extraction' | 'grammar-profile' | 'derived';
+  /** Source : image de référence (`references/hair/06.jpg`), profil (`bob`) ou identifiant de la représentation dont celle-ci dérive. */
+  readonly source: string;
+  readonly extractor?: string;
+  readonly note?: string;
+}
+
+/**
+ * Ancrage dans le repère de tête de la référence (origine = centre de l'œil PROCHE, unité = hauteur de tête) : de quel côté de l'IMAGE du moteur principal tombe l'œil proche, et sous quelle vue la référence
+ * a été extraite. Aucun lacet n'est stocké : il se MESURE des deux côtés (`restitute.ts` : `contourGap` compare la distance œil proche → contour lointain du profil, `faceContourU`, à celle de la tête posée, et
+ * `fitYaw` en déduit le lacet) ; `contourTolU` est l'écart toléré (fraction de la hauteur de tête) au-delà duquel le moteur principal ne restitue pas et garde ses mèches procédurales.
+ */
+export interface ReprAnchor { readonly eye: 'imageRight' | 'imageLeft'; readonly pose: 'three-quarter' | 'frontal' | 'profile'; readonly contourTolU: number }
+
+/** Lien ruban → mèche. `rootKnown` / `depthKnown` : toujours faux tant que la racine 3D et la profondeur ne sont pas reconstruites (ne jamais les déduire d'un trait 2D). */
+export interface RibbonLink { readonly ribbon: number; readonly lock: number; readonly relation: LinkRelation; readonly rootKnown: false; readonly depthKnown: false }
+
+export interface HairRepresentation {
+  readonly id: string;
+  readonly tiers: readonly ReprTier[];
+  readonly provenance: Provenance;
+  readonly anchor: ReprAnchor;
+  readonly faithful?: RibbonProfile;
+  readonly locks?: readonly HairLock[];
+  readonly links: readonly RibbonLink[];
+}
+
+/** Similitude cellule de référence (px) → repère du moteur principal : `x' = k·x + tx`, `y' = k·y + ty` (pas de rotation : la tête de référence est déjà verticale). */
+export interface RefMap { readonly k: number; readonly tx: number; readonly ty: number }
