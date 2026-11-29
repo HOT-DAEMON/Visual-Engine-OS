@@ -13,7 +13,7 @@ export type { Caruncle, FoldGeometry } from './canthi-fold';
 export { caruncleOf, foldGeometry } from './canthi-fold';
 export { linerGeometry, linerTopOffset, type LinerGeometry, type LinerSpec } from './liner';
 export { placeHighlights, hasDetailedHighlights, pupilOccludedByStar, type PlacedHighlight, type PlaceCtx } from './highlights';
-export { clearHighlightOfPupil, pupilKeepOut, CLEARANCE_MAX_SWING_DEG } from './highlight-clearance';
+export { clearHighlightOfPupil, pupilKeepOut, pupilContoursAll, CLEARANCE_MAX_SWING_DEG } from './highlight-clearance';
 export { polar, wobble, angularRange, radialRange, zoneOutline, angularCells, blendColor, type AngularCell } from './iris-layers';
 export { canthusLines, canthusOutline, canthusPoint, CANTHUS_MAX_LENGTH, CANTHUS_FAN_MAX_DEG, CANTHUS_COUNT_MAX, type CanthusStroke } from './canthus-lines';
 export { irregularEdges, eyeEdges, edgeFrames, edgePolygon, upperEdgeShift, EDGE_MAX_DEV, EDGE_UPPER_WEIGHT, type EdgeIrregularity } from './edge-irregularity';

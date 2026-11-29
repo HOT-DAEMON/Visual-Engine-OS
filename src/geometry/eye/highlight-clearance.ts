@@ -25,6 +25,15 @@ export function pupilKeepOut(eye: Pick<EyeSpec, 'pupil' | 'seed'>, irisRx: numbe
   return pupilContours(p, p.size, irisRx, irisRy, eye.seed).contours;
 }
 
+/**
+ * PASSE 23 — Contours de la pupille de TOUTE forme (ronde simple incluse), pour le reflet SECONDAIRE. Le primaire garde sa convention (pupille ronde : reflet à cheval sur le bord,
+ * `pupilKeepOut` = null) ; le secondaire est le petit reflet opposé à la source : il se pose sur l'iris, jamais sur la pupille (mesuré : 74 yeux sur 74 de 60 visages générés
+ * le posaient entièrement dans la pupille — à 55° d'élévation le vecteur médian est court, 0,6 × 0,30 = 0,18 R pour une pupille de 0,32 R).
+ */
+export function pupilContoursAll(eye: Pick<EyeSpec, 'pupil' | 'seed'>, irisRx: number, irisRy: number): readonly Contour[] {
+  return pupilContours(eye.pupil, eye.pupil.size, irisRx, irisRy, eye.seed).contours;
+}
+
 /** Étendue de la pupille (fonction d'appui) dans la direction unitaire `u`. */
 const reach = (contours: readonly Contour[], u: Vec): number => {
   let m = 0;

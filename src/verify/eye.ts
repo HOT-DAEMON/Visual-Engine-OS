@@ -1,5 +1,5 @@
 import { svgCostMs, svgFeatures, SVG_COST_MAX_MS } from './eye-cost';
-import { IRIS_FIT, applyTurnAbout, turnedHalfExtents, apparentWidthRatio, edgeFrames, edgePolygon, eyeEdges, eyeTurn, openingPolygon, eyeLashSet, upperFrame, lowerFrame, placeHighlights, pupilKeepOut, pupilOccludedByStar, pupilContours, scleraVessels, microLod, type Vec } from '../geometry/eye';
+import { IRIS_FIT, applyTurnAbout, turnedHalfExtents, apparentWidthRatio, edgeFrames, edgePolygon, eyeEdges, eyeTurn, openingPolygon, eyeLashSet, upperFrame, lowerFrame, placeHighlights, pupilKeepOut, pupilContoursAll, pupilOccludedByStar, pupilContours, scleraVessels, microLod, type Vec } from '../geometry/eye';
 import { halfVectorXY, lightVector, toLocal, type LightVector } from '../lighting/light';
 import { rotateLightForHeadTurn } from '../lighting/head-turn';
 import { compileEye, resolveEye, withAutoLod } from '../render/eye/eye';
@@ -12,7 +12,7 @@ import { checkEyeCornea } from './eye-cornea';
 import { checkEyeLashes, type LashMetrics } from './eye-lashes';
 import { checkCanthusLines } from './eye-canthus-lines';
 import { checkEyeAppearance } from './eye-appearance';
-import { checkEyeClearance } from './eye-clearance';
+import { checkEyeClearance, checkSecondaryHighlight } from './eye-clearance';
 import { isFlat } from '../render/eye/flat-finish';
 import { check, report, type Check, type Report } from './types';
 
@@ -89,12 +89,14 @@ export function verifyEye(input: unknown, light: LightVector = lightVector(REFER
   out.push(check('geometry', 'pupil-inside-iris', '<=', worst, IRIS_FIT, 'la pupille sort de l’iris'));
   if (eye.highlights.list.length) {
     const L = toLocal(rotateLightForHeadTurn(light, ht.yawDeg, ht.pitchDeg), eye.transform.rotationDeg);
-    const placed = placeHighlights(eye.highlights.list, { c, irisRx, irisRy, half: halfVectorXY(L), bbox: g.bbox, keepOut: pupilKeepOut(eye, irisRx, irisRy) });
+    const placed = placeHighlights(eye.highlights.list, { c, irisRx, irisRy, half: halfVectorXY(L), bbox: g.bbox, keepOut: pupilKeepOut(eye, irisRx, irisRy), keepOutSecondary: pupilContoursAll(eye, irisRx, irisRy) });
     const bad = placed.filter((p) => {
       const m = toDrawn({ x: p.cx, y: p.cy }); const h = turnJac ? turnedHalfExtents(p.rx, p.ry, turnJac) : { rx: p.rx, ry: p.ry }; // centre et demi-axes de l'ellipse comprimée, comme dessinée
       return m.x - h.rx < g.bbox.x - 1e-6 || m.x + h.rx > g.bbox.x + g.bbox.w + 1e-6 || m.y - h.ry < g.bbox.y - 1e-6 || m.y + h.ry > g.bbox.y + g.bbox.h + 1e-6;
     }).length;
     out.push(check('geometry', 'highlights-confined', '==', bad, 0, 'un reflet sort de la boîte de l’ouverture'));
+    const sec = placed.find((p) => p.item.role === 'secondary' && p.item.anchor === 'light');   // passe 23 : reflet secondaire (liste) hors de la pupille, côté opposé à la source
+    if (sec) out.push(...checkSecondaryHighlight(eye, { x: sec.cx - c.x, y: sec.cy - c.y }, Math.max(sec.rx, sec.ry), halfVectorXY(L), irisRx, irisRy, withAutoLod(eye, 1, apparentWidthRatio(g0, turned)).eyePx / eye.shape.width));
   }
   if (eye.microdetail?.vessels) {
     const vs = scleraVessels(g, c, irisRx, irisRy, eye.microdetail.vessels, eye.seed, microLod(lodEye.microdetail?.lod.eyePixels ?? null));

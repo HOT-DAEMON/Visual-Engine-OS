@@ -1,0 +1,68 @@
+{
+  "follow0_scene0.15": [],
+  "follow0_scene1": [],
+  "follow1_scene0.15": [
+    {
+      "id": "head-follow-matches-face",
+      "layer": "geometry",
+      "ok": true,
+      "value": 0
+    },
+    {
+      "id": "head-follow-direction",
+      "layer": "anatomy",
+      "ok": true,
+      "value": 0
+    },
+    {
+      "id": "head-follow-human-range",
+      "layer": "anatomy",
+      "ok": true,
+      "value": 0
+    },
+    {
+      "id": "head-follow-consensual",
+      "layer": "anatomy",
+      "ok": true,
+      "value": 0
+    },
+    {
+      "id": "head-follow-has-effect",
+      "layer": "style",
+      "ok": true,
+      "value": 0
+    }
+  ],
+  "follow1_scene1": [
+    {
+      "id": "head-follow-matches-face",
+      "layer": "geometry",
+      "ok": true,
+      "value": 0
+    },
+    {
+      "id": "head-follow-direction",
+      "layer": "anatomy",
+      "ok": true,
+      "value": 0
+    },
+    {
+      "id": "head-follow-human-range",
+      "layer": "anatomy",
+      "ok": true,
+      "value": 0
+    },
+    {
+      "id": "head-follow-consensual",
+      "layer": "anatomy",
+      "ok": true,
+      "value": 0
+    },
+    {
+      "id": "head-follow-has-effect",
+      "layer": "style",
+      "ok": true,
+      "value": 0
+    }
+  ]
+}

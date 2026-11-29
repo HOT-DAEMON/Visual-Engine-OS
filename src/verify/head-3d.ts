@@ -2,6 +2,7 @@ import { memoPure } from '../perf';
 import { head3dSubject, hostEyesOf, irisOf } from '../render/head-3d';
 import type { PlacedEye } from '../anatomy/relations';
 import type { HostEyes } from '../head-turntable';
+import { checkHeadEyesFollow } from './head-eyes-follow';
 import { litChecks } from '../head-turntable/verify-light';
 import { verifyHeadSubject } from '../head-turntable/verify-head';
 import { lightModelOfSpec } from '../relief';
@@ -27,7 +28,7 @@ const run = (host: HostSpec, o: Pick<Head3dSpec, 'skull' | 'variation' | 'hair' 
 const memo = memoPure('head-3d-verify', 'geometry', run, 16);
 
 /** `eyes` : les yeux POSÉS de l'hôte (comme `compileHead3d`) : la tête vérifiée est celle qui est rendue, avec ses yeux. */
-export const checkHead3d = (o: Head3dSpec, host: HostSpec, eyes: readonly PlacedEye[] = [], scene?: LightSpec): Check[] => memo(host, { skull: o.skull, variation: o.variation, hair: o.hair, hairline: o.hairline }, irisOf(eyes), hostEyesOf(host, eyes, scene?.intensity)).map((c) => ({ ...c, id: `head3d.${o.id}.${c.id}` }));
+export const checkHead3d = (o: Head3dSpec, host: HostSpec, eyes: readonly PlacedEye[] = [], scene?: LightSpec): Check[] => memo(host, { skull: o.skull, variation: o.variation, hair: o.hair, hairline: o.hairline }, irisOf(eyes), hostEyesOf(host, eyes, scene?.intensity)).concat(checkHeadEyesFollow(host, eyes, scene?.intensity)).map((c) => ({ ...c, id: `head3d.${o.id}.${c.id}` }));
 
 /**
  * Couche ÉCLAIRÉE (`head-turntable/verify-light.ts`, uniquement si la tête porte `lit`) : mêmes sujet, mêmes yeux, même modèle de lumière que le rendu ; ids `head3d.<id>.lit.*`.

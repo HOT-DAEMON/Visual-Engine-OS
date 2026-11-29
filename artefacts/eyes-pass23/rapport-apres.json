@@ -1,0 +1,9 @@
+{
+  "tag": "apres",
+  "visages": 60,
+  "yeux_a_secondaire_historique": 74,
+  "secondaire_sur_la_pupille": 0,
+  "recouvrement_median": 0,
+  "recouvrement_max": 0,
+  "note": "recouvrement en fraction du diamètre du disque ; > 1 = le disque est entièrement dans la pupille"
+}

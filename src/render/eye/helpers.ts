@@ -4,7 +4,7 @@ import { gazeOf } from '../../lighting/gaze3d';
 import { halfVectorXY, toLocal, type LightVector } from '../../lighting/light';
 import { mulberry32 } from '../../core/prng';
 import { el, num } from '../../core/svg';
-import { clearHighlightOfPupil, isIdentityJac, pupilKeepOut, type Jacobian, type OpeningGeometry, type Vec } from '../../geometry/eye';
+import { clearHighlightOfPupil, isIdentityJac, isLegacyPupil, pupilContours, pupilContoursAll, pupilKeepOut, type Contour, type Jacobian, type OpeningGeometry, type Vec } from '../../geometry/eye';
 import type { EyeSpec } from '../../schema';
 
 /** Point SVG formaté (voir core/svg.ts pour les garanties de `num`). */
@@ -110,9 +110,12 @@ export function highlightOffsets(eye: EyeSpec, worldLight: LightVector, reflecti
   const primary = { x: H.x * rx * 0.85, y: H.y * ry * 0.85 };
   // Passe 21 : une pupille non ronde (fente, croix, étoile, multiple) n'est plus recouverte par le disque primaire ; pupille ronde : position inchangée (octet pour octet).
   const keepOut = pupilKeepOut(eye, rx, ry);
+  // Passe 23 : le reflet secondaire (opposé à la source) quitte la pupille de toute forme, ronde comprise ; sans secondaire, position historique (non dessinée).
+  const secondary = { x: -H.x * rx * 0.6, y: -H.y * ry * 0.6 };
+  const sec = eye.highlights.secondary;
   return {
     primary: keepOut ? clearHighlightOfPupil(primary, eye.highlights.primary.size * rx * reflectionScale, keepOut, rx, ry) : primary,
-    secondary: { x: -H.x * rx * 0.6, y: -H.y * ry * 0.6 },
+    secondary: sec ? clearHighlightOfPupil(secondary, sec.size * rx * reflectionScale, pupilContoursAll(eye, rx, ry), rx, ry) : secondary,
   };
 }
 
@@ -121,6 +124,18 @@ export function pupilRadii(eye: EyeSpec, irisRx: number, irisRy: number): { rx: 
   if (shape === 'slit_vertical') return { rx: size * irisRx * 0.28, ry: irisRy * 0.82 };
   if (shape === 'slit_horizontal') return { rx: irisRx * 0.82, ry: size * irisRy * 0.28 };
   return { rx: size * irisRx, ry: size * irisRy };
+}
+
+/**
+ * Contours de la pupille tels que le rendu les dessine (taille déjà effective) : pupille historique = ellipse de `pupilRadii` (32 points), sinon `pupilContours` ; aucun contour si invisible.
+ * SOURCE UNIQUE du rendu de tête (`head-3d-eyes.ts`) et de la règle `follow` des têtes (`verify/head-eyes-follow.ts`, passe 23).
+ */
+export function eyePupilContours(eye: EyeSpec, irisRx: number, irisRy: number): readonly Contour[] {
+  const pu = eye.pupil;
+  if (!pu.visible) return [];
+  if (!isLegacyPupil(pu)) return pupilContours(pu, pu.size, irisRx, irisRy, eye.seed).contours;
+  const r = pupilRadii(eye, irisRx, irisRy);
+  return [Array.from({ length: 32 }, (_, i) => ({ x: r.rx * Math.cos((i / 32) * 2 * Math.PI), y: r.ry * Math.sin((i / 32) * 2 * Math.PI) }))];
 }
 
 /** Fibres de l'iris : géométrie déterministe (seed), donc éditable et identique d'un rendu à l'autre. */

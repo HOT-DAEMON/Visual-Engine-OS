@@ -31,6 +31,8 @@ export interface PlaceCtx {
   readonly bbox: { readonly x: number; readonly y: number; readonly w: number; readonly h: number };
   /** Passe 21 : contours de la pupille NON ronde (repère local de l'iris, `pupilKeepOut`) ; le reflet primaire ancré à la lumière glisse hors d'elle. Absent = comportement historique. */
   readonly keepOut?: readonly Contour[] | null;
+  /** Passe 23 : contours de la pupille de TOUTE forme (`pupilContoursAll`) ; le reflet SECONDAIRE ancré à la lumière s'écarte de la pupille, ronde comprise. Absent = position historique. */
+  readonly keepOutSecondary?: readonly Contour[] | null;
 }
 
 /** Empreinte déterministe [0 ; 1[ d'un reflet (position, taille, nombre de pointes) et d'un indice : le `jitter` ne tire pas de hasard au rendu. */
@@ -63,8 +65,9 @@ export function placeHighlights(items: readonly HighlightItem[], ctx: PlaceCtx):
       const k = it.role === 'secondary' ? -it.along * 0.7 : it.along;
       cx = ctx.c.x + ctx.half.x * ctx.irisRx * k;
       cy = ctx.c.y + ctx.half.y * ctx.irisRy * k;
-      if (ctx.keepOut && it.role !== 'secondary') {
-        const q = clearHighlightOfPupil({ x: cx - ctx.c.x, y: cy - ctx.c.y }, Math.max(rx, ry), ctx.keepOut, ctx.irisRx, ctx.irisRy);
+      const keep = it.role === 'secondary' ? ctx.keepOutSecondary : ctx.keepOut;
+      if (keep) {
+        const q = clearHighlightOfPupil({ x: cx - ctx.c.x, y: cy - ctx.c.y }, Math.max(rx, ry), keep, ctx.irisRx, ctx.irisRy);
         cx = ctx.c.x + q.x; cy = ctx.c.y + q.y;
       }
     } else if (it.anchor === 'iris') {

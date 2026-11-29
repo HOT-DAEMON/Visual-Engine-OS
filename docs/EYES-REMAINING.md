@@ -22,9 +22,9 @@ Légende : ✅ fait et testé · 🟡 partiel (précisé) · ⬜ non fait · ❔
 - 🟡 Dégradé angulaire : secteurs de 7,5° ; des traînées radiales fines peuvent apparaître sur les grands iris (augmenter `stepsFor` si besoin).
 
 ## 05 Pupille
-- ✅ A, C, D, E, F, G (par `light` explicite), H, I, J. ✅ (passe 21) G : `pupil.response.follow` lie `light` à `LightVector.intensity` (`EYES-PASS-21.md` § 3) ; ✅ (passe 22) `follow` aussi dans les têtes en rotation (`head-3d-eyes.ts`) et `checkEyeAppearance` (`EYES-PASS-22.md` § 1) ; défaut de double application de la réponse lumineuse corrigé.
+- ✅ A, C, D, E, F, G (par `light` explicite), H, I, J. ✅ (passe 21) G : `pupil.response.follow` lie `light` à `LightVector.intensity` (`EYES-PASS-21.md` § 3) ; ✅ (passe 22) `follow` aussi dans les têtes en rotation (`head-3d-eyes.ts`) et `checkEyeAppearance` (`EYES-PASS-22.md` § 1) ; défaut de double application de la réponse lumineuse corrigé ; ✅ (passe 23) règle de vérification dédiée à `follow` dans la tête (`head-follow-*`, 5 contrôles G/A/S, `EYES-PASS-23.md` § 5).
 - 🟡 Contours concentriques des profils : traits centrés recouverts par le remplissage — approximation correcte pour opacité 1, pas pour des contours translucides.
-- ✅ (passe 21) Le reflet primaire glisse hors des pupilles non rondes (`highlight-clearance.ts`, `EYES-PASS-21.md` § 2) ; ✅ (passe 22) repli au limbe quand aucune place (étoile 0,7, croix 0,6 / 0,7 : recouvrement −95 %). Pupille ronde : le reflet à cheval sur le bord est la convention (74 / 76, mesuré), non modifié ; ⬜ reflet secondaire non dégagé.
+- ✅ (passe 21) Le reflet primaire glisse hors des pupilles non rondes (`highlight-clearance.ts`, `EYES-PASS-21.md` § 2) ; ✅ (passe 22) repli au limbe quand aucune place (étoile 0,7, croix 0,6 / 0,7 : recouvrement −95 %). Pupille ronde : le reflet PRIMAIRE à cheval sur le bord est la convention (74 / 76, mesuré), non modifié ; ✅ (passe 23) le reflet SECONDAIRE quitte la pupille de toute forme, ronde comprise (74 yeux sur 74 → 0, `EYES-PASS-23.md` § 1–3).
 - ⬜ Mode `fast` du flou de bord (`edge.softness`) : reste un filtre.
 
 ## 06 Cils — ✅ (2026-11-15) 10 familles tirées des réfs 12–16, 3 paramètres ajoutés (`bendDeg`, `rootFuse`, `span`), vérification dédiée : voir `EYES-LASHES.md` et `EYES-LASHES-VERIFY.md`. Reste à faire : fin de `EYES-LASHES.md` (écart visuel aplats/dégradés, mèches sur l'iris, cils non adaptés aux yeux très inclinés).
@@ -115,3 +115,11 @@ Archive déplacée telle quelle ; ses points ouverts encore valables sont repris
 - ⬜ Pupille ronde : reflet à cheval sur le bord (74 / 76), convention conservée ; dégager = choix de style + régénération de toutes les références, à trancher.
 - ⬜ NON TRAITÉS dans cette passe : bande de lumière discrète sur tête entière, cas à 60° de lacet (1 sur 20), audit des enveloppes 01 et 02, emerald / ice / fire, cornée (fibres), microrelief cutané (07D), cils et liner non recalculés anisotropiquement, reflet secondaire non dégagé.
 - ⬜ Hors yeux, signalé, non corrigé : `src/hair-grammar/profiles/bob.ts` (clé dupliquée, erreur `tsc` amont), `scripts/artefacts-figure-perf.ts` (chemin `/tmp/orig`).
+
+## Passe 23 (détail : `EYES-PASS-23.md`)
+- ✅ Reflet secondaire hors de la pupille (chemin historique et liste, ancrage lumière) : 74 yeux sur 74 → 0 ; 4 contrôles G/A/S (`secondary-*`) ; `regress` EXIT 0 (34 cas exact / close) ; 59 fichiers de tests yeux verts.
+- ✅ Règle `follow` dans la tête 3D (`verify/head-eyes-follow.ts`) ; `eyePupilContours` source unique des contours de pupille (rendu de tête et règle).
+- ⬜ NON TRAITÉS dans cette passe : bande de lumière discrète sur tête entière, cas à 60° de lacet (1 sur 20), audit ligne à ligne des enveloppes 01 et 02, emerald / ice / fire, cornée (fibres), microrelief cutané (07D), cils et liner non recalculés anisotropiquement.
+- ⬜ Reflet secondaire ancré à l'IRIS (familles photo, étoiles) : position = donnée de la famille, non dégagée de la pupille (voulu) ; le contrôle `secondary-*` n'est émis que pour l'ancrage lumière.
+- ⬜ `follow` : pas de contrôle en pixels sur la tête entière (valeurs et aires seulement) ; la plage [0,15 ; 0,75] est une borne humaine, les styles stylisés avertissent.
+- ⬜ Hors yeux, signalé, non corrigé : `src/hair-grammar/profiles/bob.ts` (clé dupliquée, erreur `tsc` amont), `scripts/artefacts-figure-perf.ts` (chemin `/tmp/orig`), `scripts/body-refs/hand-shot.ts` et `scripts/hair-grammar/artefacts-pass13.ts` (variables inutilisées, erreur `tsc` amont).
