@@ -2,7 +2,8 @@ import type { BodyInput, NeckAnchor } from '../body';
 import { bodyFrame } from '../body/frame';
 import { reveal, tierOf } from '../body/muscle-tiers';
 import { BodyParams } from '../body/types';
-import { renderVolumesPixel, type Volume, type VolumeSet } from '../body/volume';
+import { bodyVolumes, renderVolumesPixel, type Volume, type VolumeSet } from '../body/volume';
+import { handShot } from './hand-render';
 import { finishRelief } from '../body/volume/back-relief';
 import type { VCheck } from './volume';
 
@@ -75,7 +76,10 @@ export function armBodyChecks(set: VolumeSet, raw: BodyInput, a: NeckAnchor): VC
   if (!wantWrap) out.push(chk('junction.sty.deltoid-wrap-visible', 'style', drawnWrap === 0, drawnWrap === 0 ? `non applicable : palier ${an.tier} non atteint à vis = ${(set.measures.vis as number).toFixed(2)} (enveloppes non dessinées, comme voulu) ; géométrie et anatomie contrôlées, style NON prouvé visuellement` : `${drawnWrap} enveloppes dessinées alors que leur palier n’est pas atteint`));
   else { const noWrap = without(set, /^deltoid-wrap/), s90 = diffOf(px(set, 90, 460, 'w1').pixels.rgba, px(noWrap, 90, 460, 'w0').pixels.rgba), s0f = diffOf(px(set, 0, 460, 'v1').pixels.rgba, px(noWrap, 0, 460, 'v0').pixels.rgba);
     out.push(chk('junction.sty.deltoid-wrap-visible', 'style', s90.pct >= 0.5 && s0f.pct >= 0.4, `retirer les enveloppes change ${s90.pct.toFixed(2)} % du corps de profil et ${s0f.pct.toFixed(2)} % de face (≥ 0,5 % / 0,4 %)`)); }
-  const noWeb = without(set, /^web\./), wd = diffOf(px(set, 0, 900, 'h1').pixels.rgba, px(noWeb, 0, 900, 'h0').pixels.rgba);
-  out.push(chk('junction.sty.hand-webs-visible', 'style', wd.n >= 200, `retirer les palmures change ${wd.n} pixels de face à 900 px (≥ 200 ; invisibles de dos : les mains au repos regardent vers l'avant)`));
+  // Itération 10 : mesuré en POSE OUVERTE (paume puis dos, doigts tendus et écartés). Au repos, la mesure dépendait du pouce replié en travers de la paume (466 px avec ce pouce non anatomique, 76–159 px avec le pouce écarté) : elle ne prouvait pas les palmures.
+  const OPEN = (pron: number) => ({ abduction: 28, elbowFlex: 4, pronation: pron, spread: 0.85, curl: [0.02, 0.02, 0.02, 0.03, 0.04] }), hasWebs = set.volumes.some((v) => /^web\./.test(v.id));
+  const openSet = (pron: number): VolumeSet => { const o = bodyVolumes({ ...(raw as object), pose: { left: OPEN(pron), right: OPEN(pron) } } as BodyInput, a, {}); return hasWebs ? o : without(o, /^web\./); };
+  const wp = [-1, 1].map((pron) => { const o = openSet(pron); return diffOf(handShot(o, 0, `h1${pron}`).pixels.rgba, handShot(o, 0, `h0${pron}`, /^web\./).pixels.rgba).n; });
+  out.push(chk('junction.sty.hand-webs-visible', 'style', wp[0]! >= 110 && wp[1]! >= 110, `retirer les palmures change ${wp[0]} pixels (main L ouverte, paume vers l'avant) et ${wp[1]} (dos vers l'avant) (≥ 110 ; observé 229–428 sur 13 archétypes)`));
   return out;
 }

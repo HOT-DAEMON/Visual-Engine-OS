@@ -116,5 +116,58 @@
    "neckWidth": 44,
    "height": 780
   }
+ },
+ "ref-05": {
+  "file": "references/anatomy/ref-05-mains.jpg",
+  "size": [
+   563,
+   286
+  ],
+  "note": "Mannequin polygroupé (4 vues : profil radial, dos, paume, profil ulnaire). RELEVÉ MANUEL de repères sur agrandissements ×4 (aucune segmentation automatique) ; incertitude ≈ ±6 px sur 286. Les deux panneaux ne sont pas à la même inclinaison : écarts de ~5 % entre vues. Mannequin stylisé : mesure de proportions, pas verdict d'anatomie.",
+  "dorsal": {
+   "panel_x": [
+    130,
+    285
+   ],
+   "wrist_base_y": 262,
+   "middle_tip_y": 12,
+   "hand_length_px": 250,
+   "diamonds": {
+    "count": 4,
+    "centres_y": [
+     160,
+     160,
+     148,
+     158
+    ],
+    "height_px": 40,
+    "width_px": 24,
+    "height_over_L": 0.16,
+    "width_over_L": 0.096,
+    "centre_from_wrist_over_L": 0.42,
+    "aspect": 1.67,
+    "lecture": "les losanges sont décalés ENTRE les doigts dans la figure ; le moteur les centre dans le couloir de chaque doigt (écart assumé)"
+   }
+  },
+  "palmar": {
+   "panel_x": [
+    285,
+    435
+   ],
+   "wrist_base_y": 252,
+   "middle_tip_y": 12,
+   "hand_length_px": 240,
+   "palm_over_L": 0.57,
+   "free_middle_finger_over_L": 0.43,
+   "thenar_length_over_L": 0.4,
+   "distal_palmar_pad_height_over_L": 0.2,
+   "palm_width_over_L_knuckles": 0.47
+  },
+  "non_mesure": [
+   "proportions des phalanges (segments de couleur trop ambigus : proximale/moyenne/distale non lisibles de façon fiable)",
+   "plis palmaires",
+   "éminences au repos : la figure est une pose ouverte"
+  ],
+  "utilise_par": "src/body/volume/hand-detail.ts, src/verify/body-10.ts"
  }
 }
