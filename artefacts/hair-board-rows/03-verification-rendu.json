@@ -1,0 +1,1021 @@
+{
+ "ref-01-tousled@321": {
+  "yawDeg": -36,
+  "ok": false,
+  "restituted": true,
+  "failing": [
+   "cheveux sur nez (part)=0.223"
+  ],
+  "measures": {
+   "restituted": 1,
+   "contour_gap": -0.0002716213526666178,
+   "encre_oeil_proche": 0.03559688175072791,
+   "encre_nez": 0.22333461686561418,
+   "encre_bouche": 0,
+   "miettes": 0,
+   "couverture_peau": 0.19734891368806945,
+   "volume au-dessus du crâne / H": 0.341021726038663,
+   "débord avant (au-delà du contour du visage) / H": 0.2741716213526666,
+   "largeur totale des cheveux / H": 1.3117,
+   "frange : au plus 0,1 H sous la pointe du nez": 0.14249187266168606,
+   "mèches latérales : ne descendent pas sous le menton (/H)": 0.00009999999999987796,
+   "bord_rectiligne": 0.1554652752254546,
+   "trait_median": 0.01679378791991795
+  }
+ },
+ "ref-01-tousled@7": {
+  "yawDeg": -34,
+  "ok": false,
+  "restituted": true,
+  "failing": [
+   "cheveux sur nez (part)=0.470"
+  ],
+  "measures": {
+   "restituted": 1,
+   "contour_gap": -0.0009134445673157909,
+   "encre_oeil_proche": 0.03829724554426278,
+   "encre_nez": 0.46958855098389984,
+   "encre_bouche": 0.03765880217785844,
+   "miettes": 0,
+   "couverture_peau": 0.27731622673256917,
+   "volume au-dessus du crâne / H": 0.36343007034422864,
+   "débord avant (au-delà du contour du visage) / H": 0.27481344456731593,
+   "largeur totale des cheveux / H": 1.3117,
+   "frange : au plus 0,1 H sous la pointe du nez": 0.1381068035858311,
+   "mèches latérales : ne descendent pas sous le menton (/H)": 0.00009999999999987796,
+   "bord_rectiligne": 0.1603471084181306,
+   "trait_median": 0.017150919153686613
+  }
+ },
+ "ref-01-tousled@42": {
+  "yawDeg": -25,
+  "ok": false,
+  "restituted": true,
+  "failing": [
+   "cheveux sur nez (part)=0.445"
+  ],
+  "measures": {
+   "restituted": 1,
+   "contour_gap": -0.0007302959273579601,
+   "encre_oeil_proche": 0.03733398121153223,
+   "encre_nez": 0.4449223085460599,
+   "encre_bouche": 0,
+   "miettes": 0,
+   "couverture_peau": 0.2117773385069673,
+   "volume au-dessus du crâne / H": 0.41949715554694567,
+   "débord avant (au-delà du contour du visage) / H": 0.27463029592735794,
+   "largeur totale des cheveux / H": 1.3117,
+   "frange : au plus 0,1 H sous la pointe du nez": 0.11084516575322462,
+   "mèches latérales : ne descendent pas sous le menton (/H)": 0.00009999999999987796,
+   "bord_rectiligne": 0.16914899239136352,
+   "trait_median": 0.018225748284387618
+  }
+ },
+ "ref-01-tousled@1000": {
+  "yawDeg": -30,
+  "ok": false,
+  "restituted": true,
+  "failing": [
+   "cheveux sur nez (part)=0.423"
+  ],
+  "measures": {
+   "restituted": 1,
+   "contour_gap": -0.00023079912848739115,
+   "encre_oeil_proche": 0.033712541620421754,
+   "encre_nez": 0.4227804738795318,
+   "encre_bouche": 0,
+   "miettes": 0,
+   "couverture_peau": 0.18991091506659746,
+   "volume au-dessus du crâne / H": 0.368261446204131,
+   "débord avant (au-delà du contour du visage) / H": 0.2741307991284874,
+   "largeur totale des cheveux / H": 1.3117,
+   "frange : au plus 0,1 H sous la pointe du nez": 0.1297879257180267,
+   "mèches latérales : ne descendent pas sous le menton (/H)": 0.00010000000000010001,
+   "bord_rectiligne": 0.12370249040806894,
+   "trait_median": 0.017235426322174258
+  }
+ },
+ "ref-02-side_sweep@321": {
+  "yawDeg": -75,
+  "ok": true,
+  "restituted": true,
+  "failing": [],
+  "measures": {
+   "restituted": 1,
+   "contour_gap": 0.03984583661820257,
+   "encre_oeil_proche": 0,
+   "encre_nez": 0,
+   "encre_bouche": 0,
+   "miettes": 0,
+   "couverture_peau": 0.17378969216669363,
+   "volume au-dessus du crâne / H": 0.29422172603866303,
+   "débord avant (au-delà du contour du visage) / H": 0.018554163381797384,
+   "largeur totale des cheveux / H": 1.1218,
+   "frange : au plus 0,1 H sous la pointe du nez": -0.1653081273383138,
+   "mèches latérales : ne descendent pas sous le menton (/H)": -0.34299999999999997,
+   "bord_rectiligne": 0.18471121808964908,
+   "trait_median": 0.03438254804906278
+  }
+ },
+ "ref-02-side_sweep@7": {
+  "yawDeg": -75,
+  "ok": true,
+  "restituted": true,
+  "failing": [],
+  "measures": {
+   "restituted": 1,
+   "contour_gap": 0.01224680468033712,
+   "encre_oeil_proche": 0,
+   "encre_nez": 0,
+   "encre_bouche": 0,
+   "miettes": 0,
+   "couverture_peau": 0.20460042639030965,
+   "volume au-dessus du crâne / H": 0.3166300703442287,
+   "débord avant (au-delà du contour du visage) / H": 0.046153195319662804,
+   "largeur totale des cheveux / H": 1.1218,
+   "frange : au plus 0,1 H sous la pointe du nez": -0.1696931964141689,
+   "mèches latérales : ne descendent pas sous le menton (/H)": -0.3430000000000001,
+   "bord_rectiligne": 0.18806142345336305,
+   "trait_median": 0.03511371613713354
+  }
+ },
+ "ref-02-side_sweep@42": {
+  "yawDeg": -71.5,
+  "ok": true,
+  "restituted": true,
+  "failing": [],
+  "measures": {
+   "restituted": 1,
+   "contour_gap": -0.0004769921832763202,
+   "encre_oeil_proche": 0,
+   "encre_nez": 0,
+   "encre_bouche": 0,
+   "miettes": 0,
+   "couverture_peau": 0.20269297410742612,
+   "volume au-dessus du crâne / H": 0.3726971555469457,
+   "débord avant (au-delà du contour du visage) / H": 0.0588769921832763,
+   "largeur totale des cheveux / H": 1.1218,
+   "frange : au plus 0,1 H sous la pointe du nez": -0.1969548342467754,
+   "mèches latérales : ne descendent pas sous le menton (/H)": -0.3430000000000001,
+   "bord_rectiligne": 0.18777089981059622,
+   "trait_median": 0.03731425388401252
+  }
+ },
+ "ref-02-side_sweep@1000": {
+  "yawDeg": -75,
+  "ok": true,
+  "restituted": true,
+  "failing": [],
+  "measures": {
+   "restituted": 1,
+   "contour_gap": 0.011649392321976926,
+   "encre_oeil_proche": 0,
+   "encre_nez": 0,
+   "encre_bouche": 0,
+   "miettes": 0,
+   "couverture_peau": 0.1893919737069711,
+   "volume au-dessus du crâne / H": 0.32146144620413103,
+   "débord avant (au-delà du contour du visage) / H": 0.046750607678023054,
+   "largeur totale des cheveux / H": 1.1218,
+   "frange : au plus 0,1 H sous la pointe du nez": -0.1780120742819733,
+   "mèches latérales : ne descendent pas sous le menton (/H)": -0.34299999999999997,
+   "bord_rectiligne": 0.19031152370472143,
+   "trait_median": 0.03528673081344552
+  }
+ },
+ "ref-03-swept_back@321": {
+  "yawDeg": -23.5,
+  "ok": true,
+  "restituted": true,
+  "failing": [],
+  "measures": {
+   "restituted": 1,
+   "contour_gap": 0.00034329305600822035,
+   "encre_oeil_proche": 0.0056223431000594236,
+   "encre_oeil_loin": 0,
+   "encre_nez": 0.0004756619628983669,
+   "encre_bouche": 0,
+   "miettes": 0.0000263674836192008,
+   "couverture_peau": 0.016827052671303036,
+   "volume au-dessus du crâne / H": 0.313821726038663,
+   "débord avant (au-delà du contour du visage) / H": 0.06035670694399181,
+   "largeur totale des cheveux / H": 1.0657,
+   "frange : au plus 0,1 H sous la pointe du nez": -0.1936081273383138,
+   "mèches latérales : ne descendent pas sous le menton (/H)": -0.4839,
+   "bord_rectiligne": 0.09851264964781284,
+   "trait_median": 0.016197558762997784
+  }
+ },
+ "ref-03-swept_back@7": {
+  "yawDeg": -23.5,
+  "ok": true,
+  "restituted": true,
+  "failing": [],
+  "measures": {
+   "restituted": 1,
+   "contour_gap": 0.0012550291376910994,
+   "encre_oeil_proche": 0.004953379953379953,
+   "encre_oeil_loin": 0,
+   "encre_nez": 0,
+   "encre_bouche": 0,
+   "miettes": 0.00004180543749390337,
+   "couverture_peau": 0.015047945009034502,
+   "volume au-dessus du crâne / H": 0.33623007034422864,
+   "débord avant (au-delà du contour du visage) / H": 0.05944497086230893,
+   "largeur totale des cheveux / H": 1.0657,
+   "frange : au plus 0,1 H sous la pointe du nez": -0.1979931964141689,
+   "mèches latérales : ne descendent pas sous le menton (/H)": -0.48389999999999994,
+   "bord_rectiligne": 0.10887766620984177,
+   "trait_median": 0.016542010781366377
+  }
+ },
+ "ref-03-swept_back@42": {
+  "yawDeg": -13.5,
+  "ok": true,
+  "restituted": true,
+  "failing": [],
+  "measures": {
+   "restituted": 1,
+   "contour_gap": 0.0007974889511882521,
+   "encre_oeil_proche": 0.004828411811652035,
+   "encre_oeil_loin": 0,
+   "encre_nez": 0,
+   "encre_bouche": 0,
+   "miettes": 0.00003414523104939677,
+   "couverture_peau": 0.017436610781658004,
+   "volume au-dessus du crâne / H": 0.39229715554694566,
+   "débord avant (au-delà du contour du visage) / H": 0.059902511048811835,
+   "largeur totale des cheveux / H": 1.0657,
+   "frange : au plus 0,1 H sous la pointe du nez": -0.2252548342467754,
+   "mèches latérales : ne descendent pas sous le menton (/H)": -0.4839000000000001,
+   "bord_rectiligne": 0.10242049080577975,
+   "trait_median": 0.017578680297959656
+  }
+ },
+ "ref-03-swept_back@1000": {
+  "yawDeg": -18,
+  "ok": true,
+  "restituted": true,
+  "failing": [],
+  "measures": {
+   "restituted": 1,
+   "contour_gap": -0.0003370694142235675,
+   "encre_oeil_proche": 0.0051813471502590676,
+   "encre_oeil_loin": 0,
+   "encre_nez": 0,
+   "encre_bouche": 0,
+   "miettes": 0.000039063262954354575,
+   "couverture_peau": 0.018227815256875973,
+   "volume au-dessus du crâne / H": 0.341061446204131,
+   "débord avant (au-delà du contour du visage) / H": 0.061037069414223544,
+   "largeur totale des cheveux / H": 1.0657,
+   "frange : au plus 0,1 H sous la pointe du nez": -0.20631207428197332,
+   "mèches latérales : ne descendent pas sous le menton (/H)": -0.4839000000000001,
+   "bord_rectiligne": 0.10467133803759678,
+   "trait_median": 0.016623517695351503
+  }
+ },
+ "ref-04-undercut_bun@321": {
+  "yawDeg": -29,
+  "ok": false,
+  "restituted": true,
+  "failing": [
+   "cheveux sur oeil_loin (part)=0.157",
+   "plus long bord rectiligne / H (taches rectangulaires)=0.265"
+  ],
+  "measures": {
+   "restituted": 1,
+   "contour_gap": -0.0005848627384932858,
+   "encre_oeil_proche": 0,
+   "encre_oeil_loin": 0.1569843731361088,
+   "encre_nez": 0,
+   "encre_bouche": 0,
+   "miettes": 0.0000073709349293864435,
+   "couverture_peau": 0.02901099789746078,
+   "volume au-dessus du crâne / H": 0.266421726038663,
+   "débord avant (au-delà du contour du visage) / H": 0.17698486273849334,
+   "largeur totale des cheveux / H": 1.3025000000000002,
+   "frange : au plus 0,1 H sous la pointe du nez": -0.46720812733831385,
+   "mèches latérales : ne descendent pas sous le menton (/H)": 0.02859999999999996,
+   "bord_rectiligne": 0.264752745928497,
+   "trait_median": 0.024346023907573358
+  }
+ },
+ "ref-04-undercut_bun@7": {
+  "yawDeg": -28,
+  "ok": false,
+  "restituted": true,
+  "failing": [
+   "plus long bord rectiligne / H (taches rectangulaires)=0.283"
+  ],
+  "measures": {
+   "restituted": 1,
+   "contour_gap": 0.00003663806459092145,
+   "encre_oeil_proche": 0,
+   "encre_oeil_loin": 0,
+   "encre_nez": 0,
+   "encre_bouche": 0,
+   "miettes": 0.0005083973212720452,
+   "couverture_peau": 0.008164514001089876,
+   "volume au-dessus du crâne / H": 0.28883007034422864,
+   "débord avant (au-delà du contour du visage) / H": 0.17636336193540914,
+   "largeur totale des cheveux / H": 1.3025000000000002,
+   "frange : au plus 0,1 H sous la pointe du nez": -0.4715931964141689,
+   "mèches latérales : ne descendent pas sous le menton (/H)": 0.028599999999999848,
+   "bord_rectiligne": 0.2830819321455886,
+   "trait_median": 0.02486375853640959
+  }
+ },
+ "ref-04-undercut_bun@42": {
+  "yawDeg": -18.5,
+  "ok": false,
+  "restituted": true,
+  "failing": [
+   "plus long bord rectiligne / H (taches rectangulaires)=0.256"
+  ],
+  "measures": {
+   "restituted": 1,
+   "contour_gap": -0.000353213547519049,
+   "encre_oeil_proche": 0,
+   "encre_oeil_loin": 0,
+   "encre_nez": 0,
+   "encre_bouche": 0,
+   "miettes": 0.0000031811776083270507,
+   "couverture_peau": 0.007138150669887986,
+   "volume au-dessus du crâne / H": 0.34489715554694567,
+   "débord avant (au-delà du contour du visage) / H": 0.1767532135475191,
+   "largeur totale des cheveux / H": 1.3025000000000002,
+   "frange : au plus 0,1 H sous la pointe du nez": -0.4988548342467754,
+   "mèches latérales : ne descendent pas sous le menton (/H)": 0.028599999999999848,
+   "bord_rectiligne": 0.2560512270144494,
+   "trait_median": 0.026421942779141814
+  }
+ },
+ "ref-04-undercut_bun@1000": {
+  "yawDeg": -23,
+  "ok": false,
+  "restituted": true,
+  "failing": [
+   "plus long bord rectiligne / H (taches rectangulaires)=0.269"
+  ],
+  "measures": {
+   "restituted": 1,
+   "contour_gap": 0.0005108527745376623,
+   "encre_oeil_proche": 0,
+   "encre_oeil_loin": 0.00105736188210415,
+   "encre_nez": 0,
+   "encre_bouche": 0,
+   "miettes": 0.000005459662647445014,
+   "couverture_peau": 0.01364923888600588,
+   "volume au-dessus du crâne / H": 0.293661446204131,
+   "débord avant (au-delà du contour du visage) / H": 0.1758891472254624,
+   "largeur totale des cheveux / H": 1.3025000000000002,
+   "frange : au plus 0,1 H sous la pointe du nez": -0.47991207428197336,
+   "mèches latérales : ne descendent pas sous le menton (/H)": 0.02859999999999996,
+   "bord_rectiligne": 0.2691548692395346,
+   "trait_median": 0.024986268928595817
+  }
+ },
+ "ref-05-messy_fringe@321": {
+  "yawDeg": -47,
+  "ok": false,
+  "restituted": true,
+  "failing": [
+   "cheveux sur nez (part)=0.237"
+  ],
+  "measures": {
+   "restituted": 1,
+   "contour_gap": -0.001099664156485436,
+   "encre_oeil_proche": 0,
+   "encre_nez": 0.2366191759722757,
+   "encre_bouche": 0,
+   "miettes": 0,
+   "couverture_peau": 0.10285594910776862,
+   "volume au-dessus du crâne / H": 0.34152172603866293,
+   "débord avant (au-delà du contour du visage) / H": 0.2920996641564854,
+   "largeur totale des cheveux / H": 1.4296,
+   "frange : au plus 0,1 H sous la pointe du nez": -0.041708127338313944,
+   "mèches latérales : ne descendent pas sous le menton (/H)": -0.09179999999999988,
+   "bord_rectiligne": 0.1893289985418903,
+   "trait_median": 0.0340844334706027
+  }
+ },
+ "ref-05-messy_fringe@7": {
+  "yawDeg": -43,
+  "ok": false,
+  "restituted": true,
+  "failing": [
+   "cheveux sur nez (part)=0.288"
+  ],
+  "measures": {
+   "restituted": 1,
+   "contour_gap": 0.00045157691499136954,
+   "encre_oeil_proche": 0,
+   "encre_nez": 0.28752642706131076,
+   "encre_bouche": 0,
+   "miettes": 0,
+   "couverture_peau": 0.15574718687559155,
+   "volume au-dessus du crâne / H": 0.3639300703442287,
+   "débord avant (au-delà du contour du visage) / H": 0.2905484230850086,
+   "largeur totale des cheveux / H": 1.4296,
+   "frange : au plus 0,1 H sous la pointe du nez": -0.04609319641416891,
+   "mèches latérales : ne descendent pas sous le menton (/H)": -0.0918000000000001,
+   "bord_rectiligne": 0.14055116910725027,
+   "trait_median": 0.03480926195097342
+  }
+ },
+ "ref-05-messy_fringe@42": {
+  "yawDeg": -35,
+  "ok": false,
+  "restituted": true,
+  "failing": [
+   "cheveux sur nez (part)=0.216"
+  ],
+  "measures": {
+   "restituted": 1,
+   "contour_gap": -0.0007410622810929968,
+   "encre_oeil_proche": 0,
+   "encre_nez": 0.21624649859943978,
+   "encre_bouche": 0,
+   "miettes": 0,
+   "couverture_peau": 0.10669399907265051,
+   "volume au-dessus du crâne / H": 0.4199971555469456,
+   "débord avant (au-delà du contour du visage) / H": 0.291741062281093,
+   "largeur totale des cheveux / H": 1.4296,
+   "frange : au plus 0,1 H sous la pointe du nez": -0.07335483424677526,
+   "mèches latérales : ne descendent pas sous le menton (/H)": -0.09179999999999999,
+   "bord_rectiligne": 0.13500882878943693,
+   "trait_median": 0.03699071989079854
+  }
+ },
+ "ref-05-messy_fringe@1000": {
+  "yawDeg": -40.5,
+  "ok": false,
+  "restituted": true,
+  "failing": [
+   "cheveux sur nez (part)=0.236"
+  ],
+  "measures": {
+   "restituted": 1,
+   "contour_gap": 0.000041165974302148634,
+   "encre_oeil_proche": 0,
+   "encre_nez": 0.23551241792749072,
+   "encre_bouche": 0,
+   "miettes": 0,
+   "couverture_peau": 0.1010313959522574,
+   "volume au-dessus du crâne / H": 0.3687614462041309,
+   "débord avant (au-delà du contour du visage) / H": 0.29095883402569783,
+   "largeur totale des cheveux / H": 1.4296,
+   "frange : au plus 0,1 H sous la pointe du nez": -0.0544120742819732,
+   "mèches latérales : ne descendent pas sous le menton (/H)": -0.09179999999999999,
+   "bord_rectiligne": 0.1971083638370329,
+   "trait_median": 0.034980776500034144
+  }
+ },
+ "ref-06-wavy_swept@321": {
+  "yawDeg": -29,
+  "ok": true,
+  "restituted": true,
+  "failing": [],
+  "measures": {
+   "restituted": 1,
+   "contour_gap": -0.0000848627384932854,
+   "encre_oeil_proche": 0,
+   "encre_oeil_loin": 0.0007992007992007992,
+   "encre_nez": 0,
+   "encre_bouche": 0,
+   "miettes": 0,
+   "couverture_peau": 0,
+   "volume au-dessus du crâne / H": 0.382421726038663,
+   "débord avant (au-delà du contour du visage) / H": 0.1299848627384933,
+   "largeur totale des cheveux / H": 1.2163,
+   "frange : au plus 0,1 H sous la pointe du nez": -0.2043081273383138,
+   "mèches latérales : ne descendent pas sous le menton (/H)": -0.441,
+   "bord_rectiligne": 0.15084749477321344,
+   "trait_median": 0.017489388602991474
+  }
+ },
+ "ref-06-wavy_swept@7": {
+  "yawDeg": -28,
+  "ok": true,
+  "restituted": true,
+  "failing": [],
+  "measures": {
+   "restituted": 1,
+   "contour_gap": 0.0005366380645909219,
+   "encre_oeil_proche": 0,
+   "encre_oeil_loin": 0,
+   "encre_nez": 0,
+   "encre_bouche": 0,
+   "miettes": 0,
+   "couverture_peau": 0,
+   "volume au-dessus du crâne / H": 0.40483007034422863,
+   "débord avant (au-delà du contour du visage) / H": 0.1293633619354091,
+   "largeur totale des cheveux / H": 1.2163,
+   "frange : au plus 0,1 H sous la pointe du nez": -0.2086931964141689,
+   "mèches latérales : ne descendent pas sous le menton (/H)": -0.4410000000000001,
+   "bord_rectiligne": 0.1662858902113947,
+   "trait_median": 0.01786131225472689
+  }
+ },
+ "ref-06-wavy_swept@42": {
+  "yawDeg": -18.5,
+  "ok": true,
+  "restituted": true,
+  "failing": [],
+  "measures": {
+   "restituted": 1,
+   "contour_gap": 0.00014678645248095146,
+   "encre_oeil_proche": 0,
+   "encre_oeil_loin": 0,
+   "encre_nez": 0,
+   "encre_bouche": 0,
+   "miettes": 0,
+   "couverture_peau": 0,
+   "volume au-dessus du crâne / H": 0.46089715554694555,
+   "débord avant (au-delà du contour du visage) / H": 0.12975321354751906,
+   "largeur totale des cheveux / H": 1.2163,
+   "frange : au plus 0,1 H sous la pointe du nez": -0.23595483424677527,
+   "mèches latérales : ne descendent pas sous le menton (/H)": -0.441,
+   "bord_rectiligne": 0.16449351553655536,
+   "trait_median": 0.018980660935220245
+  }
+ },
+ "ref-06-wavy_swept@1000": {
+  "yawDeg": -23,
+  "ok": true,
+  "restituted": true,
+  "failing": [],
+  "measures": {
+   "restituted": 1,
+   "contour_gap": 0.0010108527745376628,
+   "encre_oeil_proche": 0,
+   "encre_oeil_loin": 0.000749063670411985,
+   "encre_nez": 0,
+   "encre_bouche": 0,
+   "miettes": 0,
+   "couverture_peau": 0,
+   "volume au-dessus du crâne / H": 0.4096614462041311,
+   "débord avant (au-delà du contour du visage) / H": 0.12888914722546235,
+   "largeur totale des cheveux / H": 1.2163,
+   "frange : au plus 0,1 H sous la pointe du nez": -0.21701207428197342,
+   "mèches latérales : ne descendent pas sous le menton (/H)": -0.4410000000000002,
+   "bord_rectiligne": 0.14817111488439025,
+   "trait_median": 0.017949319720134138
+  }
+ },
+ "ref-07-undercut_pompadour@321": {
+  "yawDeg": -28.5,
+  "ok": true,
+  "restituted": true,
+  "failing": [],
+  "measures": {
+   "restituted": 1,
+   "contour_gap": 0.0005043980221240973,
+   "encre_oeil_proche": 0,
+   "encre_oeil_loin": 0,
+   "encre_nez": 0,
+   "encre_bouche": 0,
+   "miettes": 0,
+   "couverture_peau": 0.0010782252412528978,
+   "volume au-dessus du crâne / H": 0.375121726038663,
+   "débord avant (au-delà du contour du visage) / H": 0.12589560197787586,
+   "largeur totale des cheveux / H": 1.2014,
+   "frange : au plus 0,1 H sous la pointe du nez": -0.257308127338314,
+   "mèches latérales : ne descendent pas sous le menton (/H)": -0.1403000000000001,
+   "bord_rectiligne": 0.07696300753735379,
+   "trait_median": 0.030109572424468278
+  }
+ },
+ "ref-07-undercut_pompadour@7": {
+  "yawDeg": -28,
+  "ok": true,
+  "restituted": true,
+  "failing": [],
+  "measures": {
+   "restituted": 1,
+   "contour_gap": -0.0014633619354090799,
+   "encre_oeil_proche": 0,
+   "encre_oeil_loin": 0,
+   "encre_nez": 0,
+   "encre_bouche": 0,
+   "miettes": 0,
+   "couverture_peau": 0.000124284170976778,
+   "volume au-dessus du crâne / H": 0.39753007034422866,
+   "débord avant (au-delà du contour du visage) / H": 0.12786336193540904,
+   "largeur totale des cheveux / H": 1.2014,
+   "frange : au plus 0,1 H sous la pointe du nez": -0.26169319641416894,
+   "mèches latérales : ne descendent pas sous le menton (/H)": -0.14029999999999992,
+   "bord_rectiligne": 0.08908172689896145,
+   "trait_median": 0.030749872802171858
+  }
+ },
+ "ref-07-undercut_pompadour@42": {
+  "yawDeg": -18,
+  "ok": true,
+  "restituted": true,
+  "failing": [],
+  "measures": {
+   "restituted": 1,
+   "contour_gap": 0.0010049541148152707,
+   "encre_oeil_proche": 0,
+   "encre_oeil_loin": 0,
+   "encre_nez": 0,
+   "encre_bouche": 0,
+   "miettes": 0,
+   "couverture_peau": 0.00011591868609219807,
+   "volume au-dessus du crâne / H": 0.4535971555469456,
+   "débord avant (au-delà du contour du visage) / H": 0.12539504588518469,
+   "largeur totale des cheveux / H": 1.2014,
+   "frange : au plus 0,1 H sous la pointe du nez": -0.28895483424677526,
+   "mèches latérales : ne descendent pas sous le menton (/H)": -0.14029999999999998,
+   "bord_rectiligne": 0.08379858338654707,
+   "trait_median": 0.032676933314612126
+  }
+ },
+ "ref-07-undercut_pompadour@1000": {
+  "yawDeg": -23,
+  "ok": true,
+  "restituted": true,
+  "failing": [],
+  "measures": {
+   "restituted": 1,
+   "contour_gap": -0.0009891472254622835,
+   "encre_oeil_proche": 0,
+   "encre_oeil_loin": 0,
+   "encre_nez": 0,
+   "encre_bouche": 0,
+   "miettes": 0,
+   "couverture_peau": 0.0002378481231620827,
+   "volume au-dessus du crâne / H": 0.40236144620413083,
+   "débord avant (au-delà du contour du visage) / H": 0.12738914722546224,
+   "largeur totale des cheveux / H": 1.2014,
+   "frange : au plus 0,1 H sous la pointe du nez": -0.2700120742819732,
+   "mèches latérales : ne descendent pas sous le menton (/H)": -0.1403000000000001,
+   "bord_rectiligne": 0.07340587342896399,
+   "trait_median": 0.03090138565454911
+  }
+ },
+ "ref-08-curled_updo@321": {
+  "yawDeg": -39,
+  "ok": true,
+  "restituted": true,
+  "failing": [],
+  "measures": {
+   "restituted": 1,
+   "contour_gap": 0.0005305734821814401,
+   "encre_oeil_proche": 0,
+   "encre_nez": 0,
+   "encre_bouche": 0,
+   "miettes": 0.0003704111196684637,
+   "couverture_peau": 0.028485363092349992,
+   "volume au-dessus du crâne / H": 0.31632172603866304,
+   "débord avant (au-delà du contour du visage) / H": 0.18816942651781854,
+   "largeur totale des cheveux / H": 1.3767,
+   "frange : au plus 0,1 H sous la pointe du nez": -0.07680812733831394,
+   "mèches latérales : ne descendent pas sous le menton (/H)": 0.12680000000000025,
+   "bord_rectiligne": 0.07542374738660672,
+   "trait_median": 0.020967392018359104
+  }
+ },
+ "ref-08-curled_updo@7": {
+  "yawDeg": -36.5,
+  "ok": true,
+  "restituted": true,
+  "failing": [],
+  "measures": {
+   "restituted": 1,
+   "contour_gap": 0.000049945917854177235,
+   "encre_oeil_proche": 0,
+   "encre_nez": 0,
+   "encre_bouche": 0,
+   "miettes": 0.0003661832660059868,
+   "couverture_peau": 0.056042600789682505,
+   "volume au-dessus du crâne / H": 0.3387300703442287,
+   "débord avant (au-delà du contour du visage) / H": 0.18865005408214586,
+   "largeur totale des cheveux / H": 1.3767,
+   "frange : au plus 0,1 H sous la pointe du nez": -0.08119319641416892,
+   "mèches latérales : ne descendent pas sous le menton (/H)": 0.1267999999999999,
+   "bord_rectiligne": 0.07522456938134522,
+   "trait_median": 0.021413277759928257
+  }
+ },
+ "ref-08-curled_updo@42": {
+  "yawDeg": -28,
+  "ok": true,
+  "restituted": true,
+  "failing": [],
+  "measures": {
+   "restituted": 1,
+   "contour_gap": -0.001317058748115385,
+   "encre_oeil_proche": 0,
+   "encre_nez": 0,
+   "encre_bouche": 0,
+   "miettes": 0.0003863180093856277,
+   "couverture_peau": 0.004526929741074261,
+   "volume au-dessus du crâne / H": 0.39479715554694567,
+   "débord avant (au-delà du contour du visage) / H": 0.19001705874811542,
+   "largeur totale des cheveux / H": 1.3767,
+   "frange : au plus 0,1 H sous la pointe du nez": -0.10845483424677525,
+   "mèches latérales : ne descendent pas sous le menton (/H)": 0.12680000000000008,
+   "bord_rectiligne": 0.08535040900481645,
+   "trait_median": 0.022755224189383364
+  }
+ },
+ "ref-08-curled_updo@1000": {
+  "yawDeg": -33,
+  "ok": true,
+  "restituted": true,
+  "failing": [],
+  "measures": {
+   "restituted": 1,
+   "contour_gap": 0.00013854168782984067,
+   "encre_oeil_proche": 0,
+   "encre_nez": 0,
+   "encre_bouche": 0,
+   "miettes": 0.0003832219452998236,
+   "couverture_peau": 0.007151660612350804,
+   "volume au-dessus du crâne / H": 0.343561446204131,
+   "débord avant (au-delà du contour du visage) / H": 0.18856145831217014,
+   "largeur totale des cheveux / H": 1.3767,
+   "frange : au plus 0,1 H sous la pointe du nez": -0.08951207428197319,
+   "mèches latérales : ne descendent pas sous le menton (/H)": 0.12680000000000008,
+   "bord_rectiligne": 0.0652496652701902,
+   "trait_median": 0.021518786709933544
+  }
+ },
+ "ref-09-tousled_top_knot@321": {
+  "yawDeg": -41,
+  "ok": true,
+  "restituted": true,
+  "failing": [],
+  "measures": {
+   "restituted": 1,
+   "contour_gap": -0.00024070649464391636,
+   "encre_oeil_proche": 0,
+   "encre_nez": 0.0007701193685021178,
+   "encre_bouche": 0,
+   "miettes": 0.00041436313476615744,
+   "couverture_peau": 0.012001994716696317,
+   "volume au-dessus du crâne / H": 0.396421726038663,
+   "débord avant (au-delà du contour du visage) / H": 0.29694070649464394,
+   "largeur totale des cheveux / H": 1.4042,
+   "frange : au plus 0,1 H sous la pointe du nez": -0.048508127338313806,
+   "mèches latérales : ne descendent pas sous le menton (/H)": -0.4175,
+   "bord_rectiligne": 0.10928747070304236,
+   "trait_median": 0.01679378791991795
+  }
+ },
+ "ref-09-tousled_top_knot@7": {
+  "yawDeg": -38,
+  "ok": true,
+  "restituted": true,
+  "failing": [],
+  "measures": {
+   "restituted": 1,
+   "contour_gap": 0.0004757843870107914,
+   "encre_oeil_proche": 0,
+   "encre_nez": 0,
+   "encre_bouche": 0,
+   "miettes": 0.0004150597513100323,
+   "couverture_peau": 0.01021042266178453,
+   "volume au-dessus du crâne / H": 0.41883007034422864,
+   "débord avant (au-delà du contour du visage) / H": 0.29622421561298923,
+   "largeur totale des cheveux / H": 1.4042,
+   "frange : au plus 0,1 H sous la pointe du nez": -0.05289319641416891,
+   "mèches latérales : ne descendent pas sous le menton (/H)": -0.4175000000000001,
+   "bord_rectiligne": 0.11283685407201784,
+   "trait_median": 0.017150919153686613
+  }
+ },
+ "ref-09-tousled_top_knot@42": {
+  "yawDeg": -29.5,
+  "ok": true,
+  "restituted": true,
+  "failing": [],
+  "measures": {
+   "restituted": 1,
+   "contour_gap": -0.00016105287219780884,
+   "encre_oeil_proche": 0,
+   "encre_nez": 0,
+   "encre_bouche": 0,
+   "miettes": 0.00040155351014236327,
+   "couverture_peau": 0.01156746467530566,
+   "volume au-dessus du crâne / H": 0.47489715554694567,
+   "débord avant (au-delà du contour du visage) / H": 0.29686105287219783,
+   "largeur totale des cheveux / H": 1.4042,
+   "frange : au plus 0,1 H sous la pointe du nez": -0.08015483424677539,
+   "mèches latérales : ne descendent pas sous le menton (/H)": -0.4175000000000001,
+   "bord_rectiligne": 0.11949057260674305,
+   "trait_median": 0.018225748284387618
+  }
+ },
+ "ref-09-tousled_top_knot@1000": {
+  "yawDeg": -35,
+  "ok": true,
+  "restituted": true,
+  "failing": [],
+  "measures": {
+   "restituted": 1,
+   "contour_gap": -0.0009137729663838967,
+   "encre_oeil_proche": 0,
+   "encre_nez": 0,
+   "encre_bouche": 0,
+   "miettes": 0.0003903620944945484,
+   "couverture_peau": 0.012676223836706453,
+   "volume au-dessus du crâne / H": 0.4236614462041309,
+   "débord avant (au-delà du contour du visage) / H": 0.2976137729663839,
+   "largeur totale des cheveux / H": 1.4042,
+   "frange : au plus 0,1 H sous la pointe du nez": -0.0612120742819732,
+   "mèches latérales : ne descendent pas sous le menton (/H)": -0.4175,
+   "bord_rectiligne": 0.11282754619637057,
+   "trait_median": 0.017235426322174258
+  }
+ },
+ "ref-10-layered_dark_fringe@321": {
+  "yawDeg": -18,
+  "ok": false,
+  "restituted": true,
+  "failing": [
+   "cheveux sur nez (part)=0.068"
+  ],
+  "measures": {
+   "restituted": 1,
+   "contour_gap": -0.0007180032726410435,
+   "encre_oeil_proche": 0,
+   "encre_nez": 0.0681132075471698,
+   "encre_bouche": 0,
+   "miettes": 0,
+   "couverture_peau": 0.06828535231009758,
+   "volume au-dessus du crâne / H": 0.36542172603866296,
+   "débord avant (au-delà du contour du visage) / H": 0.266918003272641,
+   "largeur totale des cheveux / H": 1.3635,
+   "frange : au plus 0,1 H sous la pointe du nez": 0.013891872661686192,
+   "mèches latérales : ne descendent pas sous le menton (/H)": -0.21700000000000003,
+   "bord_rectiligne": 0.10774821055229529,
+   "trait_median": 0.037661808412123694
+  }
+ },
+ "ref-10-layered_dark_fringe@7": {
+  "yawDeg": -19,
+  "ok": true,
+  "restituted": true,
+  "failing": [],
+  "measures": {
+   "restituted": 1,
+   "contour_gap": 0.0011209398377854396,
+   "encre_oeil_proche": 0,
+   "encre_nez": 0.0005813953488372093,
+   "encre_bouche": 0,
+   "miettes": 0,
+   "couverture_peau": 0.10593791527643667,
+   "volume au-dessus du crâne / H": 0.3878300703442286,
+   "débord avant (au-delà du contour du visage) / H": 0.26507906016221455,
+   "largeur totale des cheveux / H": 1.3635,
+   "frange : au plus 0,1 H sous la pointe du nez": 0.009506803585831086,
+   "mèches latérales : ne descendent pas sous le menton (/H)": -0.21699999999999997,
+   "bord_rectiligne": 0.11481644800310588,
+   "trait_median": 0.03846271218489483
+  }
+ },
+ "ref-10-layered_dark_fringe@42": {
+  "yawDeg": -8.5,
+  "ok": true,
+  "restituted": true,
+  "failing": [],
+  "measures": {
+   "restituted": 1,
+   "contour_gap": 0.0002492099381478097,
+   "encre_oeil_proche": 0,
+   "encre_nez": 0,
+   "encre_bouche": 0,
+   "miettes": 0,
+   "couverture_peau": 0.07501769285208776,
+   "volume au-dessus du crâne / H": 0.44389715554694553,
+   "débord avant (au-delà du contour du visage) / H": 0.2659507900618522,
+   "largeur totale des cheveux / H": 1.3635,
+   "frange : au plus 0,1 H sous la pointe du nez": -0.017754834246775264,
+   "mèches latérales : ne descendent pas sous le menton (/H)": -0.21700000000000003,
+   "bord_rectiligne": 0.1707008180096329,
+   "trait_median": 0.040873127809366326
+  }
+ },
+ "ref-10-layered_dark_fringe@1000": {
+  "yawDeg": -12.5,
+  "ok": true,
+  "restituted": true,
+  "failing": [],
+  "measures": {
+   "restituted": 1,
+   "contour_gap": -0.00046711416800582217,
+   "encre_oeil_proche": 0,
+   "encre_nez": 0.0009733036707452725,
+   "encre_bouche": 0,
+   "miettes": 0,
+   "couverture_peau": 0.053667185608026295,
+   "volume au-dessus du crâne / H": 0.39266144620413085,
+   "débord avant (au-delà du contour du visage) / H": 0.26666711416800576,
+   "largeur totale des cheveux / H": 1.3635,
+   "frange : au plus 0,1 H sous la pointe du nez": 0.0011879257180267971,
+   "mèches latérales : ne descendent pas sous le menton (/H)": -0.21700000000000003,
+   "bord_rectiligne": 0.11146817816990827,
+   "trait_median": 0.03865222826097068
+  }
+ },
+ "ref-12-cornrow_long_side@321": {
+  "yawDeg": -48,
+  "ok": true,
+  "restituted": true,
+  "failing": [],
+  "measures": {
+   "restituted": 1,
+   "contour_gap": 0.0007090432631535748,
+   "encre_oeil_proche": 0,
+   "encre_oeil_loin": 0,
+   "encre_nez": 0,
+   "encre_bouche": 0,
+   "miettes": 0.0009931629211101624,
+   "couverture_peau": 0.0001280392473987816,
+   "volume au-dessus du crâne / H": 0.22112172603866298,
+   "débord avant (au-delà du contour du visage) / H": 0.2679909567368464,
+   "largeur totale des cheveux / H": 1.0958,
+   "frange : au plus 0,1 H sous la pointe du nez": 0.5365918726616861,
+   "mèches latérales : ne descendent pas sous le menton (/H)": 0.17810000000000015,
+   "bord_rectiligne": 0.21549642110459058,
+   "trait_median": 0.019178704547598607
+  }
+ },
+ "ref-12-cornrow_long_side@7": {
+  "yawDeg": -44,
+  "ok": false,
+  "restituted": true,
+  "failing": [
+   "plus long bord rectiligne / H (taches rectangulaires)=0.392"
+  ],
+  "measures": {
+   "restituted": 1,
+   "contour_gap": 0.0014616489627539142,
+   "encre_oeil_proche": 0,
+   "encre_oeil_loin": 0,
+   "encre_nez": 0,
+   "encre_bouche": 0,
+   "miettes": 0.000987763243699413,
+   "couverture_peau": 0.005305978068623983,
+   "volume au-dessus du crâne / H": 0.24353007034422863,
+   "débord avant (au-delà du contour du visage) / H": 0.267238351037246,
+   "largeur totale des cheveux / H": 1.0958,
+   "frange : au plus 0,1 H sous la pointe du nez": 0.5322068035858311,
+   "mèches latérales : ne descendent pas sous le menton (/H)": 0.17809999999999993,
+   "bord_rectiligne": 0.3919595983554303,
+   "trait_median": 0.019586552642967554
+  }
+ },
+ "ref-12-cornrow_long_side@42": {
+  "yawDeg": -36,
+  "ok": false,
+  "restituted": true,
+  "failing": [
+   "plus long bord rectiligne / H (taches rectangulaires)=0.292"
+  ],
+  "measures": {
+   "restituted": 1,
+   "contour_gap": 0.0006765587228512726,
+   "encre_oeil_proche": 0,
+   "encre_oeil_loin": 0,
+   "encre_nez": 0,
+   "encre_bouche": 0,
+   "miettes": 0.0010134517435026772,
+   "couverture_peau": 0.0008663396539522171,
+   "volume au-dessus du crâne / H": 0.29959715554694555,
+   "débord avant (au-delà du contour du visage) / H": 0.2680234412771486,
+   "largeur totale des cheveux / H": 1.0958,
+   "frange : au plus 0,1 H sous la pointe du nez": 0.5049451657532248,
+   "mèches latérales : ne descendent pas sous le menton (/H)": 0.17810000000000004,
+   "bord_rectiligne": 0.29174321623464533,
+   "trait_median": 0.02081402023009947
+  }
+ },
+ "ref-12-cornrow_long_side@1000": {
+  "yawDeg": -42,
+  "ok": true,
+  "restituted": true,
+  "failing": [],
+  "measures": {
+   "restituted": 1,
+   "contour_gap": -0.0008941499839231204,
+   "encre_oeil_proche": 0,
+   "encre_oeil_loin": 0,
+   "encre_nez": 0,
+   "encre_bouche": 0,
+   "miettes": 0.0009993994639992112,
+   "couverture_peau": 0,
+   "volume au-dessus du crâne / H": 0.24836144620413092,
+   "débord avant (au-delà du contour du visage) / H": 0.26959414998392306,
+   "largeur totale des cheveux / H": 1.0958,
+   "frange : au plus 0,1 H sous la pointe du nez": 0.5238879257180267,
+   "mèches latérales : ne descendent pas sous le menton (/H)": 0.1781000000000001,
+   "bord_rectiligne": 0.21478014818104274,
+   "trait_median": 0.019683060829465273
+  }
+ }
+}

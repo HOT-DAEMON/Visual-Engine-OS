@@ -68,9 +68,10 @@ def rings_of(mask, simplify, min_area):
         pts = cv2.approxPolyDP(np.ascontiguousarray(pts, dtype=np.float32).reshape(-1, 1, 2), simplify, True)[:, 0, :] / S
         if len(pts) >= 3: out.append(pts)
     return out
-solids = []
+solids = []; hair_geo = []   # hair_geo : géométrie (px sur-échantillonnés) des masses et traits de RÔLE cheveux, pour l'option `tone_near_hair_px`
 for ring in rings_of(solid, 1.0, 2.0 * S * S):
-    solids.append({'role': role_of(ring * S), 'ring': [tf(x, y) for x, y in ring]})
+    rl = role_of(ring * S); solids.append({'role': rl, 'ring': [tf(x, y) for x, y in ring]})
+    if rl == 'hair': hair_geo.append((True, ring * S))
 print('masses pleines', len(solids), 'dont cheveux', sum(s['role'] == 'hair' for s in solids))
 
 # --- 2. traits fins : squelette de l'encre complète, branches, spline lissante, largeur = 2 x distance, effilement des pointes libres
@@ -118,6 +119,7 @@ for path in branches:
     role = role_of(np.stack([xs, ys], 1)); is_f = role != 'hair'
     if is_f and 'face_width_cap_px' in CFG: ww = np.minimum(ww, CFG['face_width_cap_px'] * S)   # un trait de visage reste un trait
     ww = np.maximum(ww * f, 0.3 * S)
+    if not is_f: hair_geo.append((False, np.stack([xs, ys], 1)))
     gy = np.clip(np.round(ys).astype(int), 0, big.shape[0] - 1); gx = np.clip(np.round(xs).astype(int), 0, big.shape[1] - 1)
     gl = ndi.gaussian_filter1d(gsm[gy, gx].astype(float), 1.5, mode='nearest')   # gris le long du ruban, lissé
     ribs.append({'role': role, 'p': [tf(x / S, y / S) + [round(float(q) / S / UNIT, 4)] for x, y, q in zip(xs, ys, ww)], 'g': [int(round(v)) for v in gl]})
@@ -134,6 +136,13 @@ ff = cv2.dilate(ink, np.ones((9, 9), np.uint8)).copy(); m_ = np.zeros((ff.shape[
 cv2.floodFill(ff, m_, (0, 0), 2); filled = cv2.erode((ff != 2).astype(np.uint8), np.ones((9, 9), np.uint8)) * roi
 zone = filled.copy(); zone[int((CFG['cut_y'] - y0) * S):, :] = 0; zone[tone_ex > 0] = 0
 if CFG.get('tone_exclude_face_poly', True): zone[face_m > 0] = 0
+if CFG.get('tone_near_hair_px'):   # option : le ton de cheveux n'existe qu'aux abords de la géométrie de RÔLE cheveux (r px de cellule) ; la peau ombrée entre les yeux / sur la tempe, loin de toute mèche, n'est pas du cheveu
+    hg = np.zeros_like(big, np.uint8)
+    for filled_, pts_ in hair_geo:
+        q = np.round(pts_).astype(np.int32).reshape(-1, 1, 2)
+        if filled_: cv2.fillPoly(hg, [q], 1)
+        else: cv2.polylines(hg, [q], False, 1, 2)
+    zone = zone * cv2.dilate(hg, disk(int(round(CFG['tone_near_hair_px'] * S)))).astype(np.uint8)
 LEVELS = CFG.get('tone_levels', [246, 236, 222, 205, 180])
 tones = []
 for li, lv in enumerate(LEVELS, start=1):

@@ -30,7 +30,10 @@ Chaque `RibbonLink` relie une mèche à son ruban d'origine : `relation`, `prove
 - `toneExclusion` : masque SVG (solides visage/œil + boîtes `protect`) appliqué aux seules bandes de ton, jamais à l'encre (artefact 04 : taches de ton sur le visage supprimées).
 
 ## Couche hybride (`repr/hybrid.ts`)
-`ribbonsToLocks(P, map, headW)` → `{locks, links, dropped}` : une `HairLock` 2D par ruban cheveux (calque `front`, `profile: 'ribbon'`, ton d'après le gris), rang d'après la largeur. Sur ref-04 : 103 mèches ← 103 liens, rangs fine 45 / hairline 58 (aucune `mass`/`main` : les masses pleines restent des solides, pas des mèches). Artefact 05.
+`ribbonsToLocks(P, map, headW)` → `{locks, links, dropped}` : une `HairLock` 2D par ruban cheveux (calque `front`, `profile: 'ribbon'`, ton d'après le gris), rang d'après la largeur. Sur ref-04 : 103 mèches ← 103 liens, rangs fine 45 / hairline 58 (aucune `mass`/`main` avec les rubans seuls : les masses pleines restent des solides, pas des mèches). Artefact 05.
 
 ## Ce qui n'est PAS ce contrat
 Pas de rotation 3D des cheveux restitués (2D plat), pas de racine ni de profondeur : voir `HAIR-REPR-REMAINING.md`.
+
+## Passe 15
+Cellules 05-12 : `HAIR-BOARD-ROWS.md` ; vérification du rendu dans la tête du moteur : `HAIR-RENDER-VERIFY.md` ; masses → mèches : `solidsToLocks` (`repr/hybrid.ts`, `SolidLink`).

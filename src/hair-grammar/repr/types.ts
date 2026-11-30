@@ -30,6 +30,9 @@ export interface ReprAnchor { readonly eye: 'imageRight' | 'imageLeft'; readonly
 /** Lien ruban → mèche. `rootKnown` / `depthKnown` : toujours faux tant que la racine 3D et la profondeur ne sont pas reconstruites (ne jamais les déduire d'un trait 2D). */
 export interface RibbonLink { readonly ribbon: number; readonly lock: number; readonly relation: LinkRelation; readonly rootKnown: false; readonly depthKnown: false }
 
+/** Lien masse pleine (`SolidMass`, rang d'index `solid` dans `faithful.solids`) → mèche : mêmes règles que `RibbonLink` (racine et profondeur jamais supposées). */
+export interface SolidLink { readonly solid: number; readonly lock: number; readonly relation: LinkRelation; readonly rootKnown: false; readonly depthKnown: false }
+
 export interface HairRepresentation {
   readonly id: string;
   readonly tiers: readonly ReprTier[];
@@ -38,6 +41,8 @@ export interface HairRepresentation {
   readonly faithful?: RibbonProfile;
   readonly locks?: readonly HairLock[];
   readonly links: readonly RibbonLink[];
+  /** Liens des masses pleines → mèches (optionnel : absent = aucune masse convertie). */
+  readonly solidLinks?: readonly SolidLink[];
 }
 
 /** Similitude cellule de référence (px) → repère du moteur principal : `x' = k·x + tx`, `y' = k·y + ty` (pas de rotation : la tête de référence est déjà verticale). */

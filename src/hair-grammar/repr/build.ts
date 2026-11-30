@@ -1,6 +1,6 @@
 import type { HairLock } from '../../face/hair/types';
 import type { RibbonProfile } from '../ribbon';
-import type { HairRepresentation, Provenance, ReprAnchor, RibbonLink } from './types';
+import type { HairRepresentation, Provenance, ReprAnchor, RibbonLink, SolidLink } from './types';
 
 export const DEFAULT_ANCHOR: ReprAnchor = { eye: 'imageRight', pose: 'three-quarter', contourTolU: 0.05 };
 
@@ -15,9 +15,9 @@ export function proceduralRepresentation(id: string, locks: readonly HairLock[],
 }
 
 /** Niveau 3 : la reconstruction fidèle ET les mèches qui en dérivent, reliées. La couche fidèle de `base` reste la même (l'objet n'est pas touché). */
-export function hybridRepresentation(base: HairRepresentation, locks: readonly HairLock[], links: readonly RibbonLink[], note: string): HairRepresentation {
+export function hybridRepresentation(base: HairRepresentation, locks: readonly HairLock[], links: readonly RibbonLink[], note: string, solidLinks: readonly SolidLink[] = []): HairRepresentation {
   if (!base.faithful) throw new Error('hybridRepresentation : la base doit porter une couche fidèle');
-  return { ...base, id: `${base.id}+hybrid`, tiers: [...new Set([...base.tiers, 'hybrid' as const])], provenance: { kind: 'derived', source: base.id, note }, locks, links };
+  return { ...base, id: `${base.id}+hybrid`, tiers: [...new Set([...base.tiers, 'hybrid' as const])], provenance: { kind: 'derived', source: base.id, note }, locks, links, ...(solidLinks.length ? { solidLinks } : {}) };
 }
 
 /** Inventaire d'un profil : ce que la restitution doit retrouver. Aucun chiffre n'est supposé : tout est compté. */

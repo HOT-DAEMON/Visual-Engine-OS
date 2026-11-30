@@ -13,10 +13,10 @@ import { FaceParams } from '../src/schema';
 
 /** Cellules 05-12 de la planche (docs/HAIR-BOARD-ROWS.md). Comptes = valeurs EXACTES mesurées par l'extracteur, pas des fourchettes lâches ; les bornes d'encre et d'anatomie sont dans le profil. */
 const MEASURED: Record<string, { hair: number; solids: number; cell: { w: number; h: number } }> = {
-  'ref-05-messy_fringe': { hair: 132, solids: 14, cell: { w: 152, h: 195 } }, 'ref-06-wavy_swept': { hair: 131, solids: 6, cell: { w: 142, h: 195 } },
-  'ref-07-undercut_pompadour': { hair: 93, solids: 10, cell: { w: 144, h: 195 } }, 'ref-08-curled_updo': { hair: 189, solids: 16, cell: { w: 150, h: 195 } },
-  'ref-09-tousled_top_knot': { hair: 133, solids: 3, cell: { w: 152, h: 179 } }, 'ref-10-layered_dark_fringe': { hair: 140, solids: 25, cell: { w: 142, h: 179 } },
-  'ref-12-cornrow_long_side': { hair: 120, solids: 14, cell: { w: 150, h: 179 } },
+  'ref-05-messy_fringe': { hair: 132, solids: 14, cell: { w: 152, h: 195 } }, 'ref-06-wavy_swept': { hair: 127, solids: 4, cell: { w: 142, h: 195 } },
+  'ref-07-undercut_pompadour': { hair: 88, solids: 9, cell: { w: 144, h: 195 } }, 'ref-08-curled_updo': { hair: 189, solids: 16, cell: { w: 150, h: 195 } },
+  'ref-09-tousled_top_knot': { hair: 125, solids: 2, cell: { w: 152, h: 179 } }, 'ref-10-layered_dark_fringe': { hair: 140, solids: 25, cell: { w: 142, h: 179 } },
+  'ref-12-cornrow_long_side': { hair: 119, solids: 13, cell: { w: 150, h: 179 } },
 };
 const RA = resolveAppearance('#2b1d14', Appearance.parse({}), { model: 'hair' });
 const fails = (cs: readonly { ok: boolean; name: string; value: number }[]): string[] => cs.filter((c) => !c.ok).map((c) => `${c.name}=${c.value}`);

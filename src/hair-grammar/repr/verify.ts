@@ -52,6 +52,8 @@ export function verifyRepresentation(rep0: HairRepresentation, o: ReprVerifyOpts
   geo.push(chk('niveau fidèle déclaré sans données', rep0.tiers.includes('faithful') && !P ? 1 : 0, 0, 0), chk('niveau hybride sans mèches ni liens', rep0.tiers.includes('hybrid') && !((rep0.locks?.length ?? 0) > 0 && rep0.links.length > 0) ? 1 : 0, 0, 0));
   const nLocks = rep0.locks?.length ?? 0;
   geo.push(chk('liens orphelins (ruban absent ou mèche hors plage)', rep0.links.filter((l) => !P?.ribbons.some((r) => r.id === l.ribbon) || l.lock < 0 || l.lock >= nLocks).length, 0, 0));
+  const sl = rep0.solidLinks ?? [];
+  geo.push(chk('liens de masses orphelins (masse absente ou mèche hors plage)', sl.filter((l) => !P?.solids[l.solid] || P.solids[l.solid]?.role !== 'hair' || l.lock < 0 || l.lock >= nLocks).length, 0, 0), chk('liens de masses qui supposent une racine ou une profondeur 3D', sl.filter((l) => (l.rootKnown as boolean) || (l.depthKnown as boolean)).length, 0, 0));
   geo.push(chk('liens qui supposent une racine ou une profondeur 3D', rep0.links.filter((l) => (l.rootKnown as boolean) || (l.depthKnown as boolean)).length, 0, 0));
   if (rep0.locks) geo.push(chk('violations du contrat HairLock', checkHairLockContract(rep0.locks, o.headW ?? 400).length, 0, 0));
   if (P) {
