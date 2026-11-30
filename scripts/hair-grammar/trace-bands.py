@@ -9,6 +9,8 @@ CFG = json.load(open(sys.argv[1])); PROF = sys.argv[2]
 S = 4
 x0, y0, x1, y1 = CFG['crop']
 img = cv2.imread(CFG['image'], 0)[y0:y1, x0:x1]
+for pl in CFG.get('paper_polys', []):   # polygones repeints en papier (intrusions des rangées voisines : col, chemise) ; défaut = liste vide -> sortie des autres cellules inchangée
+    cv2.fillPoly(img, [np.array([[px - x0, py - y0] for px, py in pl], np.int32)], 255)
 big = cv2.resize(img, None, fx=S, fy=S, interpolation=cv2.INTER_LANCZOS4).astype(np.float32)
 rx0, ry0, rx1, ry1 = CFG['roi']                      # hors zone d'intérêt = papier (voisine, col du costume)
 m = np.zeros(big.shape, bool); m[(ry0 - y0) * S:(ry1 - y0) * S, (rx0 - x0) * S:(rx1 - x0) * S] = True

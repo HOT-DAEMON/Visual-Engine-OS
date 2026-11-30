@@ -35,6 +35,16 @@ export function profileExtent(P: RibbonProfile): { w: number; h: number } {
   return { w: Math.ceil(mx) + 4, h: Math.ceil(my) + 4 };
 }
 
+/**
+ * Un ruban porte son propre dégradé si son gris mesuré dépasse 90 quelque part, qu'il a un gris par point et que ses deux bouts ne coïncident pas (≥ 0,5 px de cellule : une BOUCLE n'a pas d'axe racine → pointe).
+ * Règle recopiée du constructeur à dessein (le décompte reste indépendant de lui) ; sans la condition des bouts, un ruban en boucle (ref-05) faisait compter un dégradé qui n'existe pas.
+ */
+const hasOwnGradient = (unit: number) => (r: RibbonProfile['ribbons'][number]): boolean => {
+  if (!r.g || r.g.length !== r.p.length || r.p.length < 2 || !(Math.max(...r.g) > 90)) return false;
+  const a = r.p[0] as readonly number[]; const b = r.p[r.p.length - 1] as readonly number[];
+  return Math.hypot(((b[0] as number) - (a[0] as number)) * unit, ((b[1] as number) - (a[1] as number)) * unit) >= 0.5;
+};
+
 export function verifyRepresentation(rep0: HairRepresentation, o: ReprVerifyOpts = {}): ReprVerdict {
   const P = rep0.faithful; const measures: Record<string, number> = {};
   const geo: Check[] = []; const ana: Check[] = []; const sty: Check[] = []; const fid: Check[] = [];
@@ -61,7 +71,7 @@ export function verifyRepresentation(rep0: HairRepresentation, o: ReprVerifyOpts
     // Décompte sur une copie SANS place d'œil : tous les rôles sont alors peints, aucun chemin du moteur d'yeux ne se mêle au compte. La présence de l'œil est vérifiée à part.
     const Pc: RibbonProfile = { ...P, eyeSlot: undefined }; const repC: HairRepresentation = { ...rep0, faithful: Pc };
     const body = (layers: 'bands' | 'ribbons'): string => restituteGroup(repC, { k: 1, tx: 0, ty: 0 }, GRAY_PALETTE(RIBBON_STYLE.ink), 'v', { scope: 'all', layers }).markup;
-    const gradients = Pc.ribbons.filter((r) => !!r.g && Math.max(...r.g) > 90 && r.p.length >= 2).length; const structure = body('ribbons');
+    const gradients = Pc.ribbons.filter(hasOwnGradient(Pc.frame.unit)).length; const structure = body('ribbons');
     const expectStructure = inv.tones + 1 + gradients; const gotStructure = (structure.match(/<path /g) ?? []).length;
     fid.push(chk('chemins de la structure : tons + 1 encre + dégradés (attendu − obtenu)', expectStructure - gotStructure, 0, 0));
     if (P.bands) fid.push(chk('bandes iso-ton rendues (attendu − obtenu)', inv.bands - (body('bands').match(/<path /g) ?? []).length, 0, 0));

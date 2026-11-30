@@ -59,7 +59,8 @@ export function verifyIso(P: RibbonProfile, cell: { w: number; h: number }, L: I
   }
   let ink = 0; for (let i = 0; i < full.rgba.length; i += 4) if (0.299 * (full.rgba[i] as number) + 0.587 * (full.rgba[i + 1] as number) + 0.114 * (full.rgba[i + 2] as number) < 140) ink++;
   const frac = ink / (full.rgba.length / 4); measures['part_encre'] = frac;
+  const inkBounds = P.isoLimits?.inkFraction ?? L.inkFraction;   // borne propre au profil si elle existe (mesurée sur sa référence), sinon la borne globale
   const tiny = scans.reduce((s, _q, i) => s + (bands[i] as { d: string }).d.split('z').filter((r) => r.length > 0 && r.length < 14).length, 0);
-  const style = rep('style', [chk('part d\'encre du rendu', frac, L.inkFraction[0], L.inkFraction[1]), chk('niveaux de gris distincts', new Set(bands.map((b) => b.gray)).size, 4, 12), chk('anneaux minuscules (bruit)', tiny, 0, 0.1 * nodes / 10 + 40)]);
+  const style = rep('style', [chk('part d\'encre du rendu', frac, inkBounds[0], inkBounds[1]), chk('niveaux de gris distincts', new Set(bands.map((b) => b.gray)).size, 4, 12), chk('anneaux minuscules (bruit)', tiny, 0, 0.1 * nodes / 10 + 40)]);
   return { geometry, anatomy: rep('anatomy', an), style, measures };
 }

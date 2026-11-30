@@ -10,4 +10,5 @@
 "tone_levels":[250,243,235,226,216,204,190,172],"tone_sigma":3.5,"eye_boxes":[],
 "trace_levels":[236,210,184,160,140,120,94,60],"trace_sigma":0.7,"trace_eps":0.9,
 "protect_boxes":[["oeil_loin",441,86,455,103],["oeil_proche",464,82,498,104],["nez",444,104,458,122],["bouche",456,126,478,137]],
-"trace_sigma_light":1.6,"trace_min_area_light":6.0}
+"trace_sigma_light":1.6,"trace_min_area_light":6.0,
+"iso_limits":{"inkFraction":[0.2,0.32]}}

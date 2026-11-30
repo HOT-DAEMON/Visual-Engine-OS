@@ -27,9 +27,11 @@ export interface AnatomyLimits { readonly crown: readonly [number, number]; read
 export interface StyleLimits { readonly median: readonly [number, number]; readonly maxThin: readonly [number, number]; readonly ratio: readonly [number, number]; readonly tones?: readonly [number, number] }
 /** Bande iso-ton PRÉCOMPILÉE : région « plus sombre que `level` » (0-255) remplie de `gray`, chemin SVG relatif en pixels de cellule (évenodd). Couche de rendu fidèle au pixel ; les rubans restent la couche de structure. */
 export interface IsoBand { readonly level: number; readonly gray: number; readonly d: string }
+/** Bornes PROPRES au profil pour la vérification des bandes iso-tons (part d'encre du rendu, mesurée sur la référence) : portées DANS le profil plutôt que dans chaque test. Absentes = bornes globales de `ISO_LIMITS`. */
+export interface ProfileIsoLimits { readonly inkFraction: readonly [number, number] }
 /** Zone du visage que les cheveux ne doivent pas recouvrir : boîte [u0, v0, u1, v1] dans le repère de tête. */
 export interface ProtectBox { readonly name: string; readonly box: readonly [number, number, number, number] }
-export interface RibbonProfile { readonly frame: HeadFrame & { readonly cell: number }; readonly bands?: readonly IsoBand[]; readonly protect?: readonly ProtectBox[]; readonly ribbons: readonly Ribbon[]; readonly solids: readonly SolidMass[]; readonly tones: readonly ToneMass[]; readonly landmarks?: FaceLandmarks; readonly limits?: AnatomyLimits; readonly styleLimits?: StyleLimits; readonly eyeSlot?: EyeSlot }
+export interface RibbonProfile { readonly frame: HeadFrame & { readonly cell: number }; readonly bands?: readonly IsoBand[]; readonly protect?: readonly ProtectBox[]; readonly ribbons: readonly Ribbon[]; readonly solids: readonly SolidMass[]; readonly tones: readonly ToneMass[]; readonly landmarks?: FaceLandmarks; readonly limits?: AnatomyLimits; readonly styleLimits?: StyleLimits; readonly isoLimits?: ProfileIsoLimits; readonly eyeSlot?: EyeSlot }
 
 /** Repère → pixels de cellule. */
 export const toCell = (f: HeadFrame, u: number, v: number): V2 => ({ x: f.ox + u * f.unit, y: f.oy + v * f.unit });

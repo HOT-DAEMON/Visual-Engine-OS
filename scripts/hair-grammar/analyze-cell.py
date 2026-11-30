@@ -11,6 +11,8 @@ CFG = json.load(open(sys.argv[1])); OUT_JSON = sys.argv[2]; CHK = sys.argv[3]
 S = 4
 x0, y0, x1, y1 = CFG['crop']
 img = cv2.imread(CFG['image'], 0)[y0:y1, x0:x1]
+for pl in CFG.get('paper_polys', []):   # polygones repeints en papier (intrusions des rangées voisines : col, chemise) ; défaut = liste vide -> sortie des autres cellules inchangée
+    cv2.fillPoly(img, [np.array([[px - x0, py - y0] for px, py in pl], np.int32)], 255)
 H0, W0 = img.shape
 big = cv2.resize(img, None, fx=S, fy=S, interpolation=cv2.INTER_LANCZOS4)
 sm = cv2.GaussianBlur(big, (0, 0), 1.2)
@@ -152,5 +154,6 @@ if 'protect_boxes' in CFG:   # zones que les cheveux ne doivent pas recouvrir (y
 if 'limits' in CFG: out['limits'] = CFG['limits']
 if 'style_limits' in CFG: out['styleLimits'] = CFG['style_limits']
 if 'eye_slot' in CFG: out['eyeSlot'] = CFG['eye_slot']
+if 'iso_limits' in CFG: out['isoLimits'] = CFG['iso_limits']   # bornes propres au profil (part d'encre) : portées DANS le profil, plus dans chaque test
 json.dump(out, open(OUT_JSON, 'w'), separators=(',', ':'))
 cv2.imwrite(CHK + '/extraction-masks.png', np.hstack([ink * 255, solid * 255, thin * 255, zone * 255, face_m * 255]))
