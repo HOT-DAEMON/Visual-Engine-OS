@@ -16,6 +16,8 @@ Part de `BODY-JUNCTIONS-11.md`. Rien ci-dessous n'est présenté comme fait. Pla
 - Grand dorsal en « sabres », angle inférieur de l'omoplate, losange du trapèze inférieur : non revus.
 
 ## Tête de dos
+
+> **Mise à jour itération 12** : le constat « cou d'enfant plus long que celui de l'adulte » ci-dessous est un effet de mesure (seuil +50 % = raideur de l'épaule) ; à +25 % les 13 archétypes ont le même cou (celui de l'hôte). Voir `BODY-JUNCTIONS-12.md` §1 et `-12-REMAINING.md`.
 - **Moteur dédié absent** : la tête de dos est la tête 3D du pipeline recalée sur le corps ; elle a le style cel de `head_3d` (contours, cheveux), pas le rendu ombré du corps. Le raccord nuque/cou reste une rupture de rendu visible (`05-raccord-nuque-avec-cou-remonte.png`), seulement plafonnée à 95/255.
 - **Cou du corps remonté pour la vue de dos seulement** (0,12 h) : le cou est donc plus haut de dos que de face. Le remonter dans toutes les vues est justifié anatomiquement (la base du crâne est au-dessus du menton) mais change les empreintes de tous les rendus : non fait.
 - **Cou trop long et fin chez `baby`, `toddler`, `child`** vu de dos (planche `04-tete-de-dos-baby.png`) : non corrigé. Mesuré (`scripts/body-11/neck-len.ts`, longueur de cou visible depuis la coupe jusqu'au premier élargissement > 1,5 × la largeur du cou, en hauteurs de tête visibles) : adultes 0,39–0,43, aînés 0,41–0,46, enfants 0,47–0,49 (baby 0,49) : l'enfant a un cou PLUS long que l'adulte, l'inverse de la réalité. Régler la remontée de cou (0,12 h) ne suffit pas (au mieux ≈ 14 unités sur 49) : la longueur vient du corps, pas du raccord. Aucun contrôle ajouté : le dépôt ne contient aucune référence mesurée de longueur de cou d'enfant pour fixer une borne, et je n'en invente pas.
@@ -31,6 +33,8 @@ Non traitée. Aucune référence mesurée dans le dépôt ; je n'en ai pas inven
 Non touchés dans cette itération : voir `BODY-JUNCTIONS-10-REMAINING.md` (doigts encore en cylindres segmentés, losanges, pouce, seuils de pixels sur la main L seule).
 
 ## Dette de tests
+
+> **Mise à jour itération 12** : `body-legs3d` corrigé (les « trous » étaient les doigts, voir `BODY-JUNCTIONS-12.md` §3) ; `figure-layers` régénéré à nouveau ; la suite du corps/cou et le reste du dépôt ont été exécutés (résultats dans `BODY-JUNCTIONS-12.md`, §Tests).
 - `tests/body-legs3d.test.ts` (« teenMale : aucun échec, 3 couches présentes ») échoue AUSSI sans les modifications de cette itération : non investigué.
 - `tests/figure-layers.test.ts` : 6 des 7 empreintes étaient périmées avant l'itération (cause inconnue : empreintes jamais régénérées, ou variance d'environnement). Régénérées ici, donc l'identité « couches ≡ monolithique » n'est plus vérifiée contre un état antérieur à l'itération.
 - Seule la suite du corps/cou a été relancée ; la suite complète du dépôt n'a pas été exécutée.
