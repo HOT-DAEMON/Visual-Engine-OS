@@ -1,0 +1,18 @@
+diff --git a/src/body/volume/limb.ts b/src/body/volume/limb.ts
+index 96b0383..09f4d7e 100644
+--- a/src/body/volume/limb.ts
++++ b/src/body/volume/limb.ts
+@@ -62,11 +62,11 @@ export function armVolumes(ch: ArmChain, f: BodyFrame, vis: number): Volume[] {
+   // Deltoïde : UNE masse continue (voir deltoid.ts) ; les trois chefs sont des sillons, pas des volumes.
+   out.push(...deltoidMass(ch, f, m));
+   // Biceps (2 chefs) et brachial en avant ; triceps (long, latéral, médial) en arrière.
+-  out.push(vol(spec('biceps.long', 'biceps — chef long', 'arm', 4, 1, { fibres: [1.35, 1.6, 1.8], origin: 'scapula', insertion: 'radius' }), fusiform(sh, el, ant, 0.15, 0.88, rU * 0.5, rU * 0.12 * s, rU * 0.5 * m, rU * 0.52 * m, 0.45)));
++  out.push(vol(spec('biceps.long', 'biceps — chef long', 'arm', 4, 1, { fibres: [1.35, 1.6, 1.8], origin: 'scapula', insertion: 'radius' }), fusiform(sh, el, ant, 0.15 + Number(process.env.MU_T0 ?? 0), 0.88, rU * 0.5 * Number(process.env.MU_OFF ?? 1), rU * 0.12 * s, rU * 0.5 * m, rU * 0.52 * m, 0.45)));
+   out.push(vol(spec('biceps.short', 'biceps — chef court', 'arm', 4, 2, { fibres: [1.35, 1.6, 1.8], origin: 'coracoid', insertion: 'radius' }), fusiform(sh, el, ant, 0.18, 0.88, rU * 0.46, -rU * 0.2 * s, rU * 0.42 * m, rU * 0.46 * m, 0.45)));
+   out.push(vol(spec('brachialis', 'brachial', 'arm', 3, 3, { origin: 'humerus', insertion: 'ulna' }), fusiform(sh, el, ant, 0.45, 0.97, rU * 0.35, rU * 0.35 * s, rU * 0.34 * m, rU * 0.3 * m, 0.5)));
+   const back = mul3(ant, -1);
+-  out.push(vol(spec('triceps.long', 'triceps — chef long', 'arm', 4, 2, { fibres: [1.3, 1.57, 1.85], origin: 'scapula', insertion: 'olecranon' }), fusiform(sh, el, back, 0.1, 0.9, rU * 0.5, rU * 0.05 * s, rU * 0.5 * m, rU * 0.52 * m, 0.4)));
++  out.push(vol(spec('triceps.long', 'triceps — chef long', 'arm', 4, 2, { fibres: [1.3, 1.57, 1.85], origin: 'scapula', insertion: 'olecranon' }), fusiform(sh, el, back, 0.1 + Number(process.env.MU_T0 ?? 0), 0.9, rU * 0.5 * Number(process.env.MU_OFF ?? 1), rU * 0.05 * s, rU * 0.5 * m, rU * 0.52 * m, 0.4)));
+   out.push(vol(spec('triceps.lat', 'triceps — chef latéral', 'arm', 4, 2, { origin: 'humerus', insertion: 'olecranon' }), fusiform(sh, el, back, 0.22, 0.92, rU * 0.42, rU * 0.42 * s, rU * 0.36 * m, rU * 0.4 * m, 0.45)));
+   out.push(vol(spec('triceps.med', 'triceps — chef médial', 'arm', 3, 3, { origin: 'humerus', insertion: 'olecranon' }), fusiform(sh, el, back, 0.45, 0.96, rU * 0.34, -rU * 0.34 * s, rU * 0.3 * m, rU * 0.3 * m, 0.55)));
+   // Avant-bras : brachio-radial, fléchisseurs (face paume), extenseurs (face dos), + tendons et veines (tubes minces dessinés au trait).
