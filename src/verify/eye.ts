@@ -1,5 +1,5 @@
 import { svgCostMs, svgFeatures, SVG_COST_MAX_MS } from './eye-cost';
-import { IRIS_FIT, applyTurnAbout, turnedHalfExtents, apparentWidthRatio, edgeFrames, edgePolygon, eyeEdges, eyeTurn, openingPolygon, eyeLashSet, upperFrame, lowerFrame, placeHighlights, pupilKeepOut, pupilContoursAll, pupilOccludedByStar, pupilContours, scleraVessels, microLod, type Vec } from '../geometry/eye';
+import { pointInPolygon, irisShareInOpening, IRIS_FIT, applyTurnAbout, turnedHalfExtents, apparentWidthRatio, edgeFrames, edgePolygon, eyeEdges, eyeTurn, openingPolygon, eyeLashSet, upperFrame, lowerFrame, placeHighlights, pupilKeepOut, pupilContoursAll, pupilOccludedByStar, pupilContours, scleraVessels, microLod, type Vec } from '../geometry/eye';
 import { halfVectorXY, lightVector, toLocal, type LightVector } from '../lighting/light';
 import { rotateLightForHeadTurn } from '../lighting/head-turn';
 import { compileEye, resolveEye, withAutoLod } from '../render/eye/eye';
@@ -32,14 +32,6 @@ const lum = (hex: string): number => {
 };
 const ccw = (a: Vec, b: Vec, c: Vec): number => (c.y - a.y) * (b.x - a.x) - (b.y - a.y) * (c.x - a.x);
 const crosses = (a: Vec, b: Vec, c: Vec, d: Vec): boolean => ccw(a, c, d) * ccw(b, c, d) < 0 && ccw(a, b, c) * ccw(a, b, d) < 0;
-const inside = (p: Vec, poly: readonly Vec[]): boolean => {
-  let c = false;
-  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-    const a = poly[i] as Vec; const b = poly[j] as Vec;
-    if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) c = !c;
-  }
-  return c;
-};
 const area = (poly: readonly Vec[]): number => Math.abs(poly.reduce((s, p, i) => { const q = poly[(i + 1) % poly.length] as Vec; return s + (p.x * q.y - q.x * p.y); }, 0)) / 2;
 
 export interface EyeMetrics {
@@ -61,7 +53,7 @@ export function verifyEye(input: unknown, light: LightVector = lightVector(REFER
   const lodEye = withAutoLod(eye, 1, apparentWidthRatio(g0, turned)).eye; // exactement l'œil que le rendu dessine (LOD, raccourcissement de rotation compris)
   const edges = eyeEdges(lodEye, g); const fr = edges ? edgeFrames(g, edges) : null; // bords irréguliers : cils et contour lus sur le tracé réellement dessiné
   const { rx: irisRx, ry: irisRy } = irisRadii(eye);
-  const c = irisCenter(eye, g, turned?.jac ?? null);
+  const c = irisCenter(eye, g, turned?.jac ?? null, turned?.centerAt ?? null);
   const poly = edges ? edgePolygon(edges) : openingPolygon(g);
   const compiled = compileEye(raw, light);
   const svg = compiled.defs.join('') + compiled.markup;
@@ -81,8 +73,7 @@ export function verifyEye(input: unknown, light: LightVector = lightVector(REFER
   // Rotation de tête (modèle `sphere`) : le rendu dessine l'iris dans son repère puis lui applique la matrice locale de la projection (`turnT`, globe-inner.ts) — on mesure l'iris TEL QUE DESSINÉ.
   const turnJac = turned?.jac ?? null;
   const toDrawn = (p: Vec): Vec => (turnJac ? applyTurnAbout(p, c, turnJac) : p);
-  const ring = Array.from({ length: 24 }, (_, i) => toDrawn({ x: c.x + Math.cos((i / 24) * Math.PI * 2) * irisRx, y: c.y + Math.sin((i / 24) * Math.PI * 2) * irisRy }));
-  const irisVisible = [c, ...ring].filter((p) => inside(p, poly)).length / (ring.length + 1);
+  const irisVisible = irisShareInOpening(c, irisRx, irisRy, turnJac, poly);
   out.push(check('geometry', 'iris-meets-opening', '>=', irisVisible, 0.2, 'l’iris est presque entièrement hors de l’ouverture'));
   const pc = pupilContours(eye.pupil, eye.pupil.size, irisRx, irisRy, eye.seed);
   const worst = Math.max(...pc.contours.flatMap((k) => k.map((p) => Math.hypot(p.x / irisRx, p.y / irisRy))));
@@ -108,7 +99,7 @@ export function verifyEye(input: unknown, light: LightVector = lightVector(REFER
   out.push(...checkEyeCornea(raw, eye, g0, light.intensity)); // cornée (réfraction) et bords palpébraux irréguliers : geometry / anatomy / style (eye-cornea.ts)
   out.push(...checkEyeEnvelope(g0, eye.shape.style, irisRy)); // enveloppe vs références mesurées (geometry / anatomy / style)
   const lashTh = eye.lids.thickness * eye.shape.height;
-  const lashCheck = checkEyeLashes(eye, g, lashTh, eyeLashSet(lodEye, g, lashTh, edges), fr?.upper ?? ((t) => upperFrame(g, t)), fr?.lower ?? ((t) => lowerFrame(g, t)), poly); // cils : géométrie / anatomie / style (eye-lashes.ts)
+  const lashCheck = checkEyeLashes(eye, g, lashTh, eyeLashSet(lodEye, g, lashTh, edges, turned?.jac ?? null), fr?.upper ?? ((t) => upperFrame(g, t)), fr?.lower ?? ((t) => lowerFrame(g, t)), poly); // cils : géométrie / anatomie / style (eye-lashes.ts)
   out.push(...lashCheck.checks);
   out.push(...checkCanthusLines(lodEye, g, lashTh, poly, isFlat(lodEye))); // plis des canthi (07G) : géométrie, anatomie, style
   out.push(...checkEyeAppearance(raw, irisRx, g.hEff, withAutoLod(eye, 1, apparentWidthRatio(g0, turned)).eyePx / eye.shape.width, light.intensity)); // leviers d'apparence (passe 20) : bande, ombre portée, reflets, opacité
@@ -122,7 +113,7 @@ export function verifyEye(input: unknown, light: LightVector = lightVector(REFER
   out.push(check('anatomy', 'pupil-to-iris', '<=', pupilToIris, 0.8, 'pupille dilatée au-delà de 80 % du rayon de l’iris', 'warn'));
   out.push(check('anatomy', 'iris-aspect', '<=', eye.iris.aspect, 1.35, 'iris trop allongé verticalement', 'warn'));
   out.push(check('anatomy', 'iris-visible-fraction', '>=', irisVisible, 0.5, 'plus de la moitié de l’iris est cachée par les paupières', 'warn'));
-  out.push(check('anatomy', 'iris-center-in-opening', '==', Number(inside(c, poly)), 1, 'le centre de l’iris est hors de l’ouverture (regard impossible)'));
+  out.push(check('anatomy', 'iris-center-in-opening', '==', Number(pointInPolygon(c, poly)), 1, 'le centre de l’iris est hors de l’ouverture (regard impossible)'));
   const refl = eye.highlights.list.filter((h) => h.kind === 'reflection' && h.anchor === 'light' && h.role === 'primary');
   if (refl.length) {
     const L = toLocal(rotateLightForHeadTurn(light, ht.yawDeg, ht.pitchDeg), eye.transform.rotationDeg);

@@ -16,7 +16,7 @@ import type { EyeLook } from './look';
 import { compileEffects } from '../../appearance';
 import type { EyeSpec } from '../../schema';
 import { el, num, urlRef } from '../../core/svg';
-import { NEUTRAL_LEVERS, type EyeLevers } from './appearance-levers';
+import { NEUTRAL_LEVERS, bandWidth, type EyeLevers } from './appearance-levers';
 import { P, highlightOffsets, irisFibers, limbalRing, openingPath, polygonPath, pupilRadii, smoothThrough } from './helpers';
 
 export interface GlobeInner {
@@ -106,7 +106,7 @@ export function renderGlobeInner(
   // Bande de lumière (`appearance.shading.highlightBand`, passe 20) : croissant du côté de la lumière, aplat à bord dur, borné à l'iris (marge de 7 % du rayon) par clip ; la pupille se peint par-dessus.
   // Même repère et même sens que la lueur (`direction2D(L)` pointe vers la lumière) ; largeur = 0,32 × valeur × rayon, jamais moins d'un demi-pixel de large (sinon : orphelin).
   if (levers.highlightBand > 0) {
-    const d = direction2D(L); const w = 0.32 * levers.highlightBand; const bid = `${id}-band`;
+    const d = direction2D(L); const w = bandWidth(levers.highlightBand, irisRx, pxPerUnit, pupilRadii(eye, irisRx, irisRy).rx / irisRx); const bid = `${id}-band`;   // passe 24 : relevée à `BAND_READABLE_PX` sur les petits iris
     defs.push(el('clipPath', { id: bid }, [el('ellipse', { cx: c.x, cy: c.y, rx: irisRx * 0.93, ry: irisRy * 0.93 })]));   // 7 % de marge : l'anneau limbique garde le contour de l'iris lisible contre la sclère
     const bx = irisRx * 1.05, by = irisRy * 1.05;   // boîte de l'iris seulement : un rectangle plus grand agrandit la boîte englobante du filtre qui enveloppe l'iris (rendu corrompu sur l'œil de galerie 9)
     // Trou = MÊME ellipse que le clip (93 % du rayon), décalée de w·R : l'épaisseur du croissant du côté de la lumière vaut alors exactement w·R (un trou à 100 % du rayon laissait

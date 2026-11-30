@@ -1,5 +1,5 @@
 import { darken } from '../../core/color';
-import { creaseCurve, cubicTopY, eyeLashSet, upperEdgeShift, type EdgeIrregularity, type FoldGeometry, type OpeningGeometry, type Vec } from '../../geometry/eye';
+import { creaseCurve, cubicTopY, eyeLashSet, upperEdgeShift, type EdgeIrregularity, type FoldGeometry, type Jacobian, type OpeningGeometry, type Vec } from '../../geometry/eye';
 import { direction2D, type LightVector } from '../../lighting/light';
 import { dominantColor, gradientStop as stop } from '../../materials';
 import { clamp01 } from '../../core/math';
@@ -43,6 +43,8 @@ export function renderLidsAndFold(
   look: EyeLook | null = null,
   /** EYE-07E : bords irréguliers de l'ouverture (même tracé que le clip) ; `null` = courbes de Bézier de l'enveloppe. */
   edges: EdgeIrregularity | null = null,
+  /** Passe 24 : matrice locale de la rotation de tête (modèle `sphere`) — épaisseur anisotrope du liner et des cils ; `null` = de face. */
+  jac: Jacobian | null = null,
 ): LidsAndFold {
   const defs: string[] = [];
   const outside: string[] = [];
@@ -131,7 +133,7 @@ export function renderLidsAndFold(
   }
 
   if (eye.lids.liner) {
-    const linerMarkup = renderLiner(eye, g, th, lidColor, id);
+    const linerMarkup = renderLiner(eye, g, th, lidColor, id, jac);
     defs.push(...linerMarkup.defs);
     lids.push(...linerMarkup.markup);
   }
@@ -140,7 +142,7 @@ export function renderLidsAndFold(
   // voir eye-lashes.ts (`material: null` = hérite de `lidColor`, comportement historique).
   const lightDir = direction2D(L);
   // Les cils (graines, racines sur le liner) viennent du point d'entrée commun avec la vérification : geometry/eye/lashes.ts `eyeLashSet`.
-  const { upper: upLashes, lower: loLashes } = eyeLashSet(eye, g, th, edges);
+  const { upper: upLashes, lower: loLashes } = eyeLashSet(eye, g, th, edges, jac);
   if (upLashes.length > 0) {
     const upColor = eye.lashes.upper.material ? dominantColor(eye.lashes.upper.material.base) : lidColor;
     lids.push(

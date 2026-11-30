@@ -35,4 +35,14 @@ const cubicDeriv = (a: Vec, b: Vec, c: Vec, d: Vec, t: number): Vec => {
   };
 };
 
+/** Point dans un polygone (lancer de rayon, règle pair-impair). Définition UNIQUE (passe 24) : remplace les trois copies de `lash-clearance`, `verify/eye` et `anatomy/relations`. */
+export const pointInPolygon = (p: Vec, poly: readonly Vec[]): boolean => {
+  let c = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const a = poly[i] as Vec; const b = poly[j] as Vec;
+    if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) c = !c;
+  }
+  return c;
+};
+
 export { norm, cubicDeriv };

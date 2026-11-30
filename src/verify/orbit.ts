@@ -1,5 +1,6 @@
 import { halfWidthAt, noseGeometry, rightSamples, type FaceLandmarks } from '../face';
-import { inside, type PlacedEye } from '../anatomy/relations';
+import type { PlacedEye } from '../anatomy/relations';
+import { pointInPolygon } from '../geometry/eye';
 import { openingInHost, publishedOrbits, sideOf, type PublishedOrbits } from '../anatomy/orbit';
 import { faceComponents } from '../render/face/components';
 import type { FaceParams } from '../schema';
@@ -19,7 +20,7 @@ export function verifyOrbits(id: string, params: FaceParams, lm: FaceLandmarks, 
     // Contenance : l'ouverture tient dans le POLYGONE d'ombre réellement émis (et non seulement dans l'ellipse théorique).
     const poly = comps.find((c) => c.id === (side === 'left' ? 'orbitL' : 'orbitR'))?.polys[0];
     const eyesOfSide = eyes.filter((e) => sideOf(e) === side);
-    const missed = poly ? eyesOfSide.flatMap((e) => openingInHost(e)).filter((p) => !inside(p, poly)).length : -1;
+    const missed = poly ? eyesOfSide.flatMap((e) => openingInHost(e)).filter((p) => !pointInPolygon(p, poly)).length : -1;
     out.push(check('geometry', `orbit.shadow-contains-eye.${id}.${side}`, '==', missed, 0, "le polygone d'ombre de l'orbite ne contient pas toute l'ouverture de l'œil"));
     // Dans le crâne : 48 points de l'ellipse sous la demi-largeur du contour à leur hauteur.
     let over = -Infinity;

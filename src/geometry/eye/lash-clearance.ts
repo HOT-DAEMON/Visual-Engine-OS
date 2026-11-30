@@ -1,6 +1,6 @@
 import { rad } from '../../core/math';
 import type { Lash } from './lashes';
-import { cubicAt, type Vec } from './primitives';
+import { cubicAt, pointInPolygon, type Vec } from './primitives';
 
 /**
  * DÉGAGEMENT DE L'OUVERTURE : un cil ne doit jamais retomber dans l'ouverture (sur l'iris ou la sclère). Deux causes réelles, mesurées sur la galerie : (1) les yeux très inclinés,
@@ -11,14 +11,6 @@ import { cubicAt, type Vec } from './primitives';
  */
 export const CLEARANCE = { stepDeg: 2, maxDeg: 50, rootSkip: 0.5, samples: 12 } as const;
 
-const inside = (p: Vec, poly: readonly Vec[]): boolean => {
-  let c = false;
-  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-    const a = poly[i] as Vec; const b = poly[j] as Vec;
-    if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) c = !c;
-  }
-  return c;
-};
 const rotAbout = (p: Vec, o: Vec, a: number): Vec => ({ x: o.x + (p.x - o.x) * Math.cos(a) - (p.y - o.y) * Math.sin(a), y: o.y + (p.x - o.x) * Math.sin(a) + (p.y - o.y) * Math.cos(a) });
 const along = (l: Lash, s: number): Vec => {
   if (l.ctrl2) return cubicAt(l.base, l.ctrl, l.ctrl2, l.tip, s);
@@ -34,7 +26,7 @@ const segDist = (p: Vec, a: Vec, b: Vec): number => {
 export function signedDepth(p: Vec, poly: readonly Vec[]): number {
   let d = Infinity;
   for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) d = Math.min(d, segDist(p, poly[i] as Vec, poly[j] as Vec));
-  return inside(p, poly) ? d : -d;
+  return pointInPolygon(p, poly) ? d : -d;
 }
 /** Profondeur d'un point DANS l'ouverture (distance au contour), 0 s'il est dehors. */
 export function depthInOpening(p: Vec, poly: readonly Vec[]): number {

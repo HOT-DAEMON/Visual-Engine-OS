@@ -1,7 +1,7 @@
 import { lighten } from '../../core/color';
 import { el, urlRef } from '../../core/svg';
 import { gradientStop as stop } from '../../materials';
-import { linerGeometry, type OpeningGeometry } from '../../geometry/eye';
+import { linerGeometry, type Jacobian, type OpeningGeometry } from '../../geometry/eye';
 import type { EyeSpec } from '../../schema';
 import { P, smoothThrough } from './helpers';
 
@@ -16,12 +16,12 @@ export interface LinerRender {
  * sur le bord haut, et un liner inférieur effilé si demandé. La géométrie est dans
  * geometry/eye/liner.ts ; ici, uniquement le dessin.
  */
-export function renderLiner(eye: EyeSpec, g: OpeningGeometry, th: number, lidColor: string, id: string): LinerRender {
+export function renderLiner(eye: EyeSpec, g: OpeningGeometry, th: number, lidColor: string, id: string, jac: Jacobian | null = null): LinerRender {
   const liner = eye.lids.liner;
   if (!liner) return { defs: [], markup: [] };
   const defs: string[] = [];
   const markup: string[] = [];
-  const geo = linerGeometry(g, liner, th);
+  const geo = linerGeometry(g, liner, th, jac);
   const color = liner.color ?? lidColor;
 
   let fill = color;

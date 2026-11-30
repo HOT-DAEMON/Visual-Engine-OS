@@ -1,0 +1,40 @@
+{
+  "rotation": [
+    {
+      "yaw": 30,
+      "yeux": 120,
+      "centre hors ouverture avant": 0,
+      "après": 0,
+      "iris < 0,2 avant": 0,
+      "après ": 0,
+      "verifyEye (3 règles) échecs après": 0
+    },
+    {
+      "yaw": 45,
+      "yeux": 120,
+      "centre hors ouverture avant": 0,
+      "après": 0,
+      "iris < 0,2 avant": 0,
+      "après ": 0,
+      "verifyEye (3 règles) échecs après": 0
+    },
+    {
+      "yaw": 60,
+      "yeux": 120,
+      "centre hors ouverture avant": 3,
+      "après": 0,
+      "iris < 0,2 avant": 0,
+      "après ": 0,
+      "verifyEye (3 règles) échecs après": 0
+    },
+    {
+      "yaw": 70,
+      "yeux": 120,
+      "centre hors ouverture avant": 10,
+      "après": 0,
+      "iris < 0,2 avant": 0,
+      "après ": 0,
+      "verifyEye (3 règles) échecs après": 0
+    }
+  ]
+}

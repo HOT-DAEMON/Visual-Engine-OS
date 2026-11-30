@@ -58,7 +58,7 @@ export function compileEye(rawEye: EyeSpec, worldLight: LightVector, opts: { rea
   const headLight = rotateLightForHeadTurn(worldLight, eye.headTurn.yawDeg, eye.headTurn.pitchDeg);
   const L = toLocal(headLight, rot);
   const { rx: irisRx, ry: irisRy } = irisRadii(eye);
-  const c = irisCenter(eye, g, turned?.jac ?? null);
+  const c = irisCenter(eye, g, turned?.jac ?? null, turned?.centerAt ?? null);
   const skin = dominantColor((eye.skin ?? DEFAULT_SKIN).base);
   const lidColor = dominantColor(eye.lids.material.base);
   const look = resolveEyeLook(eye, skin);
@@ -82,7 +82,7 @@ export function compileEye(rawEye: EyeSpec, worldLight: LightVector, opts: { rea
   const globe = renderGlobeInner(eye, g, c, L, rot, headLight, skin, id, irisRx, irisRy, turned, look, eyePx / eye.shape.width, edges, levers);
   defs.push(...globe.defs);
 
-  const lids = renderLidsAndFold(eye, g, L, skin, lidColor, th, globe.fold, id, look, edges);
+  const lids = renderLidsAndFold(eye, g, L, skin, lidColor, th, globe.fold, id, look, edges, turned?.jac ?? null);
   defs.push(...lids.defs);
 
   const brow = renderEyebrow(eye, g, L, rot, id);

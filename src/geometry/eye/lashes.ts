@@ -6,6 +6,7 @@ import type { Frame, OpeningGeometry } from './opening';
 import { lowerFrame, upperFrame } from './opening';
 import type { Vec } from './primitives';
 import { linerTopOffset } from './liner';
+import { ribbonWidthFactor, type Jacobian } from './turn3d';
 import { clearLashesFromOpening } from './lash-clearance';
 import { openingPolygon } from './opening-polygon';
 import { thinLashes } from './lod';
@@ -68,6 +69,9 @@ function bentLash(base: Vec, dir: Vec, N: Vec, T: Vec, len: number, bendDeg: num
  * ensuite — c'est ce qui garantit qu'ajouter un paramètre plus tard ne décale pas les tirages
  * existants pour une seed donnée.
  */
+/** Épaisseur minimale d'un cil (unités de l'œil) : plancher partagé par le tirage et par la réduction anisotrope de la rotation. */
+export const LASH_MIN_WIDTH = 0.3;
+
 function buildLashes(
   frameAt: (t: number) => Frame,
   p: LashGroupParams,
@@ -113,7 +117,7 @@ function buildLashes(
     const outer = 1 + p.outerLength * smoothstep((t - 0.5) / 0.5);
     const len = lengthPx * f * (1 + (jLen - 0.5) * 2 * p.lengthVariation) * outer;
     const curl = clamp(p.curl * (1 + (jCurl - 0.5) * 2 * p.curlVariation), 0, 1.5);
-    const width = Math.max(0.3, baseWidthPx * (1 + (jThick - 0.5) * 2 * p.thicknessVariation));
+    const width = Math.max(LASH_MIN_WIDTH, baseWidthPx * (1 + (jThick - 0.5) * 2 * p.thicknessVariation));
 
     const shift = (rootShift ? Math.max(shiftPx, rootShift(t)) : shiftPx) - p.rootFuse * lidPx * 0.9;
     const base: Vec = { x: pos.x + N.x * shift, y: pos.y + N.y * shift };
@@ -161,9 +165,9 @@ export function lowerLashes(g: OpeningGeometry, lashes: EyeSpec['lashes']['lower
  * Point d'entrée UNIQUE des cils d'un œil : le rendu (render/eye/lids-fold.ts) et la vérification (verify/eye-lashes.ts) appellent la même fonction, avec les mêmes graines et le même
  * décalage de racine (le liner, s'il existe, porte les racines sur son bord haut), pour que la vérification porte sur les cils réellement dessinés.
  */
-export function eyeLashSet(eye: EyeSpec, g: OpeningGeometry, th: number, edges: EdgeIrregularity | null = null): { upper: Lash[]; lower: Lash[]; rootShift: ((t: number) => number) | undefined } {
+export function eyeLashSet(eye: EyeSpec, g: OpeningGeometry, th: number, edges: EdgeIrregularity | null = null, jac: Jacobian | null = null): { upper: Lash[]; lower: Lash[]; rootShift: ((t: number) => number) | undefined } {
   const liner = eye.lids.liner;
-  const rootShift = liner ? (t: number) => linerTopOffset(liner, th, t) * 0.88 : undefined;
+  const rootShift = liner ? (t: number) => linerTopOffset(liner, th * ribbonWidthFactor(upperFrame(g, t).T, jac), t) * 0.88 : undefined;   // passe 24 : même épaisseur de liner que `linerGeometry`
   // EYE-07E : avec un bord irrégulier, les racines s'accrochent au tracé PERTURBÉ (même polyligne que le clip de l'ouverture et les traits de paupière) et le dégagement
   // se fait contre le contour réellement dessiné. `edges = null` : enveloppe, résultat identique à l'ancien (testé).
   const fr = edges ? edgeFrames(g, edges) : null;
@@ -171,9 +175,11 @@ export function eyeLashSet(eye: EyeSpec, g: OpeningGeometry, th: number, edges: 
   const center: Vec = { x: g.bbox.x + g.bbox.w / 2, y: g.bbox.y + g.bbox.h / 2 };
   // LOD des cils (EYE-07) : lu sur l'œil EFFECTIF (`microdetail.lod.eyePixels` résolu par `withAutoLod`) ; sans microdétails ou LOD non résolu : pleine précision, comme avant.
   const px = eye.microdetail?.lod.eyePixels ?? null; const ppu = px === null ? null : px / eye.shape.width;
+  // Passe 24 : sous la matrice locale de la rotation, l'épaisseur d'un cil (ruban d'encre peint sur la paupière) est celle de SA direction tournée (`ribbonWidthFactor`), pas un scalaire isotrope.
+  const ribbon = (ls: Lash[]): Lash[] => (jac ? ls.map((l) => ({ ...l, baseWidth: Math.max(LASH_MIN_WIDTH, l.baseWidth * ribbonWidthFactor({ x: l.tip.x - l.base.x, y: l.tip.y - l.base.y }, jac)) })) : ls);
   return {
-    upper: thinLashes(clearLashesFromOpening(upperLashes(g, eye.lashes.upper, th, (eye.seed ^ 0xa5a5a5a5) >>> 0, rootShift, fr?.upper), poly, center, th), ppu),
-    lower: thinLashes(clearLashesFromOpening(lowerLashes(g, eye.lashes.lower, th, (eye.seed ^ 0x5a5a5a5a) >>> 0, fr?.lower), poly, center, th), ppu),
+    upper: ribbon(thinLashes(clearLashesFromOpening(upperLashes(g, eye.lashes.upper, th, (eye.seed ^ 0xa5a5a5a5) >>> 0, rootShift, fr?.upper), poly, center, th), ppu)),
+    lower: ribbon(thinLashes(clearLashesFromOpening(lowerLashes(g, eye.lashes.lower, th, (eye.seed ^ 0x5a5a5a5a) >>> 0, fr?.lower), poly, center, th), ppu)),
     rootShift,
   };
 }

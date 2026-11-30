@@ -38,5 +38,26 @@ export function eyeLevers(eye: Pick<EyeSpec, 'appearance'>): EyeLevers {
   };
 }
 
+/** Épaisseur minimale LISIBLE du croissant de lumière (pixels finaux) : sur une tête entière l'iris ne fait que ≈ 20 px et 0,32 × valeur × rayon tombait sous 2 px (passe 24). */
+export const BAND_READABLE_PX = 1.6;
+/** Part du rayon de l'iris que la bande ne franchit jamais vers l'intérieur (0,93 : clip du croissant ; + 0,05 : elle ne touche pas la pupille). */
+export const BAND_PUPIL_GAP = 0.98;
+/** Largeur maximale du croissant (part du rayon) : celle de la valeur 1 du levier. Le plancher de lisibilité ne la dépasse jamais : sur un iris minuscule la bande reste invisible (paramètre orphelin signalé), au lieu de couvrir l'iris. */
+export const BAND_MAX_FRACTION = 0.32;
+/** Rayon d'iris (pixels) sous lequel il n'y a plus de place pour un croissant lisible : le levier garde sa largeur nominale (et `band-visible` signale le paramètre orphelin à cette taille). */
+export const BAND_MIN_IRIS_PX = 6;
+
+/**
+ * Largeur EFFECTIVE du croissant (part du rayon de l'iris) : 0,32 × valeur, relevée à `BAND_READABLE_PX` pixels quand l'iris est petit à l'écran, mais jamais au-delà de la place
+ * qui reste entre le bord de l'iris et la pupille (`BAND_PUPIL_GAP − pupille / iris`). Source UNIQUE du rendu (`globe-inner.ts`) et de la vérification (`verify/eye-appearance.ts`).
+ * `pxPerUnit = null` (pleine précision) ou valeur 0 : largeur nominale, comme avant (identique à l'octet hors tête réduite).
+ */
+export function bandWidth(value: number, irisRx: number, pxPerUnit: number | null, pupilToIris: number): number {
+  const nominal = 0.32 * value;
+  if (value <= 0 || pxPerUnit === null || irisRx * pxPerUnit < BAND_MIN_IRIS_PX) return nominal;
+  const floor = BAND_READABLE_PX / Math.max(irisRx * pxPerUnit, 1e-6);
+  return Math.max(nominal, Math.min(floor, BAND_MAX_FRACTION, Math.max(0, BAND_PUPIL_GAP - pupilToIris)));
+}
+
 /** Fini EFFECTIF : `shaded` + `shading.mode: 'cel'` = fini `cel` (aplats, ombre portée dure) ; un fini explicite (`flat`, `cel`) n'est jamais écrasé. */
 export const effectiveFinish = (eye: Pick<EyeSpec, 'finish' | 'appearance'>): EyeSpec['finish'] => (eye.finish === 'shaded' && eyeLevers(eye).cel ? 'cel' : eye.finish);

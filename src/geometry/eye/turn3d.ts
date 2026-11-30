@@ -1,7 +1,8 @@
 import { rad } from '../../core/math';
-import { cubicAt, type Vec } from './primitives';
+import { cubicAt, pointInPolygon, type Vec } from './primitives';
 import type { EyeSpec } from '../../schema';
 import { openingGeometry, type OpeningGeometry } from './opening';
+import { openingPolygon } from './opening-polygon';
 
 /**
  * Rotation 3D RÉELLE de l'enveloppe palpébrale (modèle `sphere`) : chaque point de l'ouverture est repris sur la sphère de la tête,
@@ -34,6 +35,12 @@ export interface TurnedOpening {
   readonly shift: Vec;
   /** Composante z (0…1, en fraction du rayon) de la normale de surface au centre après rotation : ≤ 0 = œil derrière le crâne. */
   readonly facing: number;
+  /**
+   * Passe 24 : image EXACTE (projection sur la sphère, même `recenter` que l'ouverture) du centre de la boîte de l'œil de face décalé de `offset`
+   * (le regard). Remplace « centre de la boîte tournée + matrice locale × décalage », faux dès que la sphère courbe l'ouverture : à lacet 60° la boîte
+   * tournée est excentrée de ≈ 11 unités sur un œil de 34, et le centre d'iris sortait de l'ouverture (mesuré, `EYES-PASS-24.md` § 1).
+   */
+  readonly centerAt: (offset: Vec, iris?: { readonly rx: number; readonly ry: number }) => Vec;
 }
 
 /** Applique la rotation à un point d'écran (relatif au centre de l'œil). */
@@ -91,7 +98,60 @@ export function turnOpening(g: OpeningGeometry, t: TurnParams, recenter = true):
   const sy = Math.hypot(jac.b, jac.d);
   const sx = Math.hypot(jac.a, jac.c);
   const out: OpeningGeometry = { ...g, pi, po, u1, u2, l1, l2, w: g.w * sx, h: g.h * sy, hEff: g.hEff * sy, bbox: { x: minX, y: minY, w: maxX - minX, h: maxY - minY } };
-  return { g: out, jac, shift: sh, facing: facingOf(t) };
+  const cx = g.bbox.x + g.bbox.w / 2; const cy = g.bbox.y + g.bbox.h / 2;
+  return { g: out, jac, shift: sh, facing: facingOf(t), centerAt: (o, iris) => keepInsideOpening(m({ x: cx + o.x, y: cy + o.y }), out, iris ? { rx: iris.rx, ry: iris.ry, jac } : null) };
+}
+
+/** Marge de rappel (fraction de la distance au centroïde) : le point rappelé n'est pas posé EXACTEMENT sur la limite. */
+export const KEEP_INSIDE_MARGIN = 0.06;
+/** Part minimale de l'iris (centre + anneau de 24 points, comme dessiné) que le rendu garde dans l'ouverture ; supérieure au seuil 0,2 de `iris-meets-opening` pour que l'écart reste net. */
+export const IRIS_FIT_MIN_SHARE = 0.3;
+
+/**
+ * Part de l'iris (centre + 24 points de l'anneau, transformés par la matrice locale comme dessinés) qui tombe dans le contour `poly`.
+ * Définition UNIQUE : lue par `verifyEye` (`iris-meets-opening`) et par le rappel du rendu (`keepInsideOpening`).
+ */
+export function irisShareInOpening(c: Vec, rx: number, ry: number, jac: Jacobian | null, poly: readonly Vec[]): number {
+  let n = pointInPolygon(c, poly) ? 1 : 0;
+  for (let i = 0; i < 24; i++) {
+    const q = { x: c.x + Math.cos((i / 24) * Math.PI * 2) * rx, y: c.y + Math.sin((i / 24) * Math.PI * 2) * ry };
+    if (pointInPolygon(jac ? applyTurnAbout(q, c, jac) : q, poly)) n++;
+  }
+  return n / 25;
+}
+
+/**
+ * Passe 24 : l'ouverture DESSINÉE est la cubique des six points de contrôle tournés, pas l'image exacte de l'ouverture de face par la sphère ; près du limbe
+ * (lacet 60° + azimut 22° = 82°) les deux divergent de quelques unités sur un œil de 34, et un œil presque de profil (34 de large pour un iris de 70) ne laisse
+ * plus de place au centre exact. Le centre est donc ramené vers le centroïde du contour (dichotomie) jusqu'à être dedans — et, si l'iris est donné,
+ * jusqu'à ce que `IRIS_FIT_MIN_SHARE` de l'iris dessiné reste visible — plus `KEEP_INSIDE_MARGIN`. Un point qui satisfait déjà la condition ne bouge pas.
+ */
+export function keepInsideOpening(p: Vec, g: OpeningGeometry, iris: { readonly rx: number; readonly ry: number; readonly jac: Jacobian | null } | null = null): Vec {
+  const poly = openingPolygon(g);
+  const ok = (q: Vec): boolean => pointInPolygon(q, poly) && (!iris || irisShareInOpening(q, iris.rx, iris.ry, iris.jac, poly) >= IRIS_FIT_MIN_SHARE);
+  if (ok(p)) return p;
+  const o = { x: poly.reduce((s, q) => s + q.x, 0) / poly.length, y: poly.reduce((s, q) => s + q.y, 0) / poly.length };
+  if (!pointInPolygon(o, poly)) return p; // contour dégénéré (œil derrière le crâne, plié) : rien de sûr à faire
+  const at = (t: number): Vec => ({ x: p.x + (o.x - p.x) * t, y: p.y + (o.y - p.y) * t });
+  if (!ok(o)) { // même le centroïde ne donne pas assez d'iris (œil presque de profil, iris plus large que l'ouverture) : le point du segment qui en montre le plus, dedans
+    let best = 1; let bestShare = -1;
+    for (let k = 0; k <= 24; k++) { const q = at(k / 24); if (!pointInPolygon(q, poly)) continue; const sh = iris ? irisShareInOpening(q, iris.rx, iris.ry, iris.jac, poly) : 1; if (sh > bestShare + 1e-9) { bestShare = sh; best = k / 24; } }
+    return at(best);
+  }
+  let lo = 0; let hi = 1; for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (ok(at(m))) hi = m; else lo = m; }
+  return at(Math.min(1, hi + (1 - hi) * KEEP_INSIDE_MARGIN));
+}
+
+/**
+ * Passe 24 — épaisseur ANISOTROPE d'un ruban peint sur la surface (liner, cils d'encre) sous la matrice locale `jac` de la rotation.
+ * Un ruban de largeur `w` dessiné de face le long de la direction `s` (donc de normale `n`) devient, une fois tourné, un ruban dont la direction est
+ * `t = J s / |J s|` et dont la largeur MESURÉE PERPENDICULAIREMENT à `t` vaut `w · f`, avec f = |det J| / |J s| = |adj(J) t̂| (t̂ = direction TOURNÉE, unitaire).
+ * Vérifié : J = diag(a, 1) → un ruban vertical se réduit de a (sa largeur est en x), un ruban horizontal garde 1. Identité → 1 exactement.
+ */
+export function ribbonWidthFactor(t: Vec, j: Jacobian | null): number {
+  if (!j || isIdentityJac(j)) return 1;
+  const n = Math.hypot(t.x, t.y) || 1; const x = t.x / n; const y = t.y / n;
+  return Math.hypot(j.d * x - j.b * y, -j.c * x + j.a * y);
 }
 
 /** Vrai si la matrice locale est l'identité (œil de face) : le rendu n'ajoute alors aucune transformation. */

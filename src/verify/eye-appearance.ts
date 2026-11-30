@@ -1,5 +1,5 @@
 import type { EyeSpec } from '../schema';
-import { eyeLevers } from '../render/eye/appearance-levers';
+import { bandWidth, eyeLevers } from '../render/eye/appearance-levers';
 import { effectivePupilSize } from '../geometry/eye';
 import { check, type Check } from './types';
 
@@ -17,8 +17,9 @@ export function checkEyeAppearance(raw: EyeSpec, irisRx: number, hEff: number, p
   const lv = eyeLevers(raw); const out: Check[] = [];
   const pupilToIris = effectivePupilSize(raw.pupil, sceneIntensity);   // passe 22 : `follow` lit l'intensité de scène, comme le rendu
   if (lv.highlightBand > 0) {
-    out.push(check('geometry', 'band-clear-of-pupil', '>=', 1 - 0.32 * lv.highlightBand - pupilToIris, 0, 'la bande de lumière de l’iris atteint la pupille (largeur 0,32 × valeur > 1 − pupille / iris)', 'warn'));
-    out.push(check('style', 'band-visible', '>=', 0.32 * lv.highlightBand * irisRx * pxPerUnit, BAND_MIN_PX, 'la bande de lumière de l’iris est plus fine que 0,6 px : paramètre orphelin à cette taille', 'warn'));
+    const bw = bandWidth(lv.highlightBand, irisRx, pxPerUnit, pupilToIris);   // largeur EFFECTIVE (relevée sur les petits iris, passe 24), celle que le rendu dessine
+    out.push(check('geometry', 'band-clear-of-pupil', '>=', 1 - bw - pupilToIris, 0, 'la bande de lumière de l’iris atteint la pupille (largeur 0,32 × valeur > 1 − pupille / iris)', 'warn'));
+    out.push(check('style', 'band-visible', '>=', bw * irisRx * pxPerUnit, BAND_MIN_PX, 'la bande de lumière de l’iris est plus fine que 0,6 px : paramètre orphelin à cette taille', 'warn'));
   }
   if (lv.castShadow > 0) out.push(check('style', 'cast-shadow-visible', '>=', 0.1 * lv.castShadow * hEff * pxPerUnit, SHADOW_EXTRA_MIN_PX, 'la profondeur d’ombre ajoutée par shading.castShadow est inférieure à 0,5 px : paramètre orphelin à cette taille', 'warn'));
   if (lv.opacity < 1) out.push(check('anatomy', 'eye-opacity-readable', '>=', lv.opacity, OPACITY_MIN, 'l’œil est presque transparent (opacité < 0,25) : il n’est plus lisible', 'warn'));

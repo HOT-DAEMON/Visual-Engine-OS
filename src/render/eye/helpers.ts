@@ -87,8 +87,10 @@ export function irisRadii(eye: EyeSpec): { rx: number; ry: number } {
  * (turn3d.ts). Sans elle (passe 17), l'ouverture se comprimait (× 0,15 à lacet 60°) mais pas le décalage : le centre de l'iris sortait de l'ouverture (3 yeux sur 100 à 45–60°).
  * `null` / identité : résultat inchangé à l'octet près.
  */
-export function irisCenter(eye: EyeSpec, g: OpeningGeometry, jac: Jacobian | null = null): Vec {
+export function irisCenter(eye: EyeSpec, g: OpeningGeometry, jac: Jacobian | null = null, centerAt: ((offset: Vec, iris?: { readonly rx: number; readonly ry: number }) => Vec) | null = null): Vec {
   const gaze = gazeOf(eye);
+  // Passe 24 : œil tourné (modèle `sphere`) → le centre du regard est PROJETÉ sur la sphère (`TurnedOpening.centerAt`), pas linéarisé autour du centre de la boîte tournée.
+  if (centerAt && jac && !isIdentityJac(jac)) return centerAt({ x: gaze.dx, y: gaze.dy }, irisRadii(eye));
   const d = jac && !isIdentityJac(jac) ? { x: jac.a * gaze.dx + jac.b * gaze.dy, y: jac.c * gaze.dx + jac.d * gaze.dy } : { x: gaze.dx, y: gaze.dy };
   return {
     x: g.bbox.x + g.bbox.w / 2 + d.x,

@@ -45,7 +45,7 @@ describe('reflets et rotation sphérique de la tête', () => {
       expect(turned.w / turned.h).toBeCloseTo(a, 1);
       expect(Math.abs(turned.w / turned.h - a)).toBeLessThan(0.06);
       // position : décalage horizontal au centre de l'iris = a × décalage de face
-      const c = irisCenter(e, t.g); const c0 = irisCenter(e, g0); void c; void c0;
+      const c = irisCenter(e, t.g, t.jac, t.centerAt); const c0 = irisCenter(e, g0);   // passe 24 : le centre RÉEL du rendu (projection exacte), plus la reconstruction par l'ancienne formule
       const { rx } = irisRadii(e);
       const off0 = base.cx - (CX + c0.x); const off = turned.cx - (CX + c.x);
       expect(off0).toBeGreaterThan(0.4 * rx * 0.8);

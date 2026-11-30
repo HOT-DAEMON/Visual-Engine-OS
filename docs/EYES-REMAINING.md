@@ -4,9 +4,9 @@ Légende : ✅ fait et testé · 🟡 partiel (précisé) · ⬜ non fait · ❔
 
 ## 01 Enveloppe palpébrale / 02 Canthi
 - ❔ EYE-01A→01K, EYE-02A→02G : géométrie existante (12 styles, pli, caroncule, plica…) non retravaillée ; un audit ligne à ligne contre le TODO reste à faire.
-- ✅ (passe 18) Rotation : l'iris et les reflets sont mesurés tels que dessinés et le centre de l'iris suit la matrice locale (`EYES-PASS-18.md` § 1) ; ⬜ 1 cas sur 20 à 60°.
-- ✅ Rotation 3D de chaque enveloppe (modèle `sphere`). 🟡 Les cils, le liner et le sourcil dérivent de l'ouverture tournée mais leur épaisseur n'est pas
-  recalculée anisotropiquement ; le sourcil n'est pas reprojeté sur la sphère du front.
+- ✅ (passe 18) Rotation : l'iris et les reflets sont mesurés tels que dessinés et le centre de l'iris suit la matrice locale (`EYES-PASS-18.md` § 1) ; ✅ (passe 24) le cas résiduel à 60° est résolu (cause réelle : centre de la boîte tournée excentré, pas un cisaillement) : projection exacte + rappel dans le contour dessiné, 0 échec sur 480 poses (`EYES-PASS-24.md` § 1).
+- ✅ Rotation 3D de chaque enveloppe (modèle `sphere`). ✅ (passe 24) l'épaisseur des cils et du liner suit la matrice locale (ruban peint : |adj(J)·t̂|, `EYES-PASS-24.md` § 3).
+  🟡 Le trait de paupière et le sourcil ne sont pas recalculés anisotropiquement ; le sourcil n'est pas reprojeté sur la sphère du front.
 - ✅ (passe 15 : correction d'un constat périmé) Intégration au visage : `face/pose/eye-pose.ts` passe déjà `headTurn.model = 'sphere'`, l'azimut et `parallax: false` aux yeux des visages en rotation.
 - ✅ (passe 15) Reflets : suivent la matrice locale de la projection sphérique comme l'iris (`EYES-PASS-15.md`). La pupille la suivait déjà (constat antérieur faux). 🟡 Matrice locale au centre seulement, pas de reprojection point par point.
 
@@ -123,3 +123,9 @@ Archive déplacée telle quelle ; ses points ouverts encore valables sont repris
 - ⬜ Reflet secondaire ancré à l'IRIS (familles photo, étoiles) : position = donnée de la famille, non dégagée de la pupille (voulu) ; le contrôle `secondary-*` n'est émis que pour l'ancrage lumière.
 - ⬜ `follow` : pas de contrôle en pixels sur la tête entière (valeurs et aires seulement) ; la plage [0,15 ; 0,75] est une borne humaine, les styles stylisés avertissent.
 - ⬜ Hors yeux, signalé, non corrigé : `src/hair-grammar/profiles/bob.ts` (clé dupliquée, erreur `tsc` amont), `scripts/artefacts-figure-perf.ts` (chemin `/tmp/orig`), `scripts/body-refs/hand-shot.ts` et `scripts/hair-grammar/artefacts-pass13.ts` (variables inutilisées, erreur `tsc` amont).
+
+## Passe 24 (détail : `EYES-PASS-24.md`)
+- ✅ Rotation à 60° / 70° : centre d'iris = projection exacte sur la sphère + rappel dans le contour dessiné ; 0 échec sur 480 poses (avant : 3 à 60°, 10 à 70°).
+- ✅ Cils et liner : épaisseur anisotrope (`ribbonWidthFactor`). ✅ `pointInPolygon` et `irisShareInOpening` : une seule définition (trois copies supprimées).
+- 🟡 Bande de lumière : largeur relevée à 1,6 px sur les petits iris (`bandWidth`) ; gain mesuré mais subtil (écart moyen 29 → 72 sur les pixels touchés) : pas d'opacité adaptative.
+- ⬜ **Non traités dans cette passe** : audit ligne à ligne des enveloppes 01 / 02 ; emerald / ice / fire ; cornée ; microrelief (07D) ; règles `verifyEye` dédiées au centre d'iris sous rotation et à l'épaisseur anisotrope (couvertes par `tests/eye-pass24.test.ts` seulement).

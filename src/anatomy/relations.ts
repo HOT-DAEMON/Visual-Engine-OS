@@ -1,6 +1,6 @@
 import type { EyeSpec } from '../schema';
 import type { FaceLandmarks } from '../face';
-import { openingGeometry, openingPolygon, type Vec } from '../geometry/eye';
+import { openingGeometry, openingPolygon, pointInPolygon, type Vec } from '../geometry/eye';
 import { irisCenter, irisRadii } from '../render/eye/helpers';
 import { check, type Check, type VerifyLayer } from '../verify/types';
 import type { PublishedOrbit } from './orbit';
@@ -42,14 +42,6 @@ export function toHostFrame(p: Vec, pe: PlacedEye): Vec {
   const b = rad(-h.rotationDeg), dx = (wx - h.x) / h.scale, dy = (wy - h.y) / h.scale;
   return { x: dx * Math.cos(b) - dy * Math.sin(b), y: dx * Math.sin(b) + dy * Math.cos(b) };
 }
-export const inside = (p: Vec, poly: readonly Vec[]): boolean => {
-  let c = false;
-  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-    const a = poly[i] as Vec, b = poly[j] as Vec;
-    if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) c = !c;
-  }
-  return c;
-};
 
 /**
  * Relations de l'œil `pe` avec le visage `lm` : 1 géométrique, 4 anatomiques, 2 visuelles.
@@ -75,7 +67,7 @@ export function eyeRelations(pe: PlacedEye, lm: FaceLandmarks, published?: Publi
     const u = i / 8, v = j / 8;
     if (u * u + v * v > 1) continue;
     tot++;
-    if (!inside(toHostFrame({ x: ic.x + u * ir.rx, y: ic.y + v * ir.ry }, pe), poly)) out++;
+    if (!pointInPolygon(toHostFrame({ x: ic.x + u * ir.rx, y: ic.y + v * ir.ry }, pe), poly)) out++;
   }
   return [
     rel('eye.canthus-anchor', 'geometric', ['eye', 'face'], Math.hypot(pi.x - canthus.x, pi.y - canthus.y), 0.5, '<=', 'px', "le canthus interne n'est pas sur son ancre"),
@@ -85,7 +77,7 @@ export function eyeRelations(pe: PlacedEye, lm: FaceLandmarks, published?: Publi
     rel('eye.in-orbit-prior', 'anatomical', ['eye', 'orbit'], priorRatio, 1, '<=', 'rapport', "l'ouverture de l'œil sort de l'orbite a priori (dette résorbée par la publication, docs/ORBIT-PUBLISH.md)", 'warn'),
     rel('eye.below-brow', 'anatomical', ['eye', 'brow'], Math.min(...poly.map((p) => p.y)) - lm.browLimitY, 0, '>=', 'px', "l'œil remonte au-dessus de la limite de l'arcade"),
     rel('eye.above-nose', 'anatomical', ['eye', 'nose'], lm.lowerLimitY - Math.max(...poly.map((p) => p.y)), 0, '>=', 'px', "l'œil descend sur le nez"),
-    rel('lid.iris-centered', 'visual', ['eye', 'iris'], inside(toHostFrame(ic, pe), poly) ? 1 : 0, 1, '>=', 'bool', "le centre de l'iris est hors de la fente palpébrale"),
+    rel('lid.iris-centered', 'visual', ['eye', 'iris'], pointInPolygon(toHostFrame(ic, pe), poly) ? 1 : 0, 1, '>=', 'bool', "le centre de l'iris est hors de la fente palpébrale"),
     rel('lid.iris-coverage', 'visual', ['eye', 'iris'], out / tot, 0.6, '<=', 'part', "les paupières recouvrent plus de 60 % de l'iris", 'warn'),
   ];
 }

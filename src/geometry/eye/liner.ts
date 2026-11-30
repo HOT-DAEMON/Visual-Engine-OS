@@ -3,6 +3,7 @@ import type { EyeSpec } from '../../schema';
 import type { OpeningGeometry } from './opening';
 import { lowerFrame, upperFrame } from './opening';
 import { cubicAt, cubicDeriv, norm, type Vec } from './primitives';
+import { ribbonWidthFactor, type Jacobian } from './turn3d';
 
 export type LinerSpec = NonNullable<EyeSpec['lids']['liner']>;
 
@@ -56,7 +57,7 @@ const rot = (v: Vec, n: Vec, a: number): Vec => ({
  * cubique qui prolonge le liner au-delà du canthus externe, d'épaisseur décroissante jusqu'à la
  * pointe ; son départ est tangent à la paupière puis relevé de `liftDeg`.
  */
-export function linerGeometry(g: OpeningGeometry, p: LinerSpec, th: number): LinerGeometry {
+export function linerGeometry(g: OpeningGeometry, p: LinerSpec, th: number, jac: Jacobian | null = null): LinerGeometry {
   const NL = 30;
   const NW = 18;
   const top: Vec[] = [];
@@ -66,19 +67,21 @@ export function linerGeometry(g: OpeningGeometry, p: LinerSpec, th: number): Lin
   for (let i = 0; i <= NL; i++) {
     const t = t0 + ((1 - t0) * i) / NL;
     const f = upperFrame(g, t);
-    const eTop = linerTopOffset(p, th, t);
+    const k = ribbonWidthFactor(f.T, jac);   // passe 24 : épaisseur du liner = ruban peint sur la paupière, raccourci par la rotation (jac = null : 1)
+    const eTop = linerTopOffset(p, th * k, t);
     top.push({ x: f.pos.x + f.N.x * eTop, y: f.pos.y + f.N.y * eTop });
-    const eBot = linerBottomOffset(p, th, t);
+    const eBot = linerBottomOffset(p, th * k, t);
     bottom.push({ x: f.pos.x + f.N.x * eBot, y: f.pos.y + f.N.y * eBot });
     const eG = eBot + (eTop - eBot) * 0.72;
     if (t > p.start + 0.2) gloss.push({ x: f.pos.x + f.N.x * eG, y: f.pos.y + f.N.y * eG });
   }
   const f1 = upperFrame(g, 1);
-  const eTop1 = linerTopOffset(p, th, 1);
-  const eBot1 = linerBottomOffset(p, th, 1);
+  const k1 = ribbonWidthFactor(f1.T, jac);
+  const eTop1 = linerTopOffset(p, th * k1, 1);
+  const eBot1 = linerBottomOffset(p, th * k1, 1);
   const mid = (eTop1 + eBot1) / 2;
   const M0: Vec = { x: f1.pos.x + f1.N.x * mid, y: f1.pos.y + f1.N.y * mid };
-  const hw0 = ((eTop1 - eBot1) / 2) * p.wing.thickness;
+  const hw0 = ((linerTopOffset(p, th, 1) - linerBottomOffset(p, th, 1)) / 2) * p.wing.thickness;   // de face : la matrice agit sur la direction LOCALE de l'aile
   const Lw = p.wing.length * g.w;
   // Direction de l'aile mesurée par rapport à l'HORIZONTALE de l'œil (vers l'extérieur, relevée de
   // `liftDeg`), et non par rapport à la tangente de la paupière : celle-ci plonge déjà à l'extérieur
@@ -106,7 +109,7 @@ export function linerGeometry(g: OpeningGeometry, p: LinerSpec, th: number): Lin
     // Profil : `sharpness` 0 = bout arrondi (demi-ellipse), 1 = aiguille (effilement quasi linéaire).
     const round = Math.sqrt(Math.max(0, 1 - u * u));
     const needle = (1 - u) ** 1.3;
-    const hw = hw0 * (round * (1 - p.wing.sharpness) + needle * p.wing.sharpness);
+    const hw = hw0 * ribbonWidthFactor(tn, jac) * (round * (1 - p.wing.sharpness) + needle * p.wing.sharpness);
     wingTop.push({ x: c.x + n.x * hw, y: c.y + n.y * hw });
     wingBot.push({ x: c.x - n.x * hw, y: c.y - n.y * hw });
   }
@@ -126,7 +129,7 @@ export function linerGeometry(g: OpeningGeometry, p: LinerSpec, th: number): Lin
       const k = i / NLw;
       const t = 1 - p.lowerReach * k;
       const f = lowerFrame(g, t);
-      const w = th * 0.55 * (1 - k) ** 0.8;
+      const w = th * ribbonWidthFactor(f.T, jac) * 0.55 * (1 - k) ** 0.8;
       up.push({ x: f.pos.x + f.N.x * w, y: f.pos.y + f.N.y * w });
       dn.push({ x: f.pos.x - f.N.x * w * 0.35, y: f.pos.y - f.N.y * w * 0.35 });
     }
