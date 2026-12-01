@@ -114,3 +114,19 @@ Mais il y a une subtilité essentielle : les rotations ne commutent pas.
 Le moteur doit donc savoir si une rotation est :
 - intrinsèque : autour des axes locaux de l'objet ;- extrinsèque : autour des axes du monde ;- relative au parent ;- relative à la caméra.
 Il faut définir un ordre explicite et ne jamais laisser cet ordre varier selon le module.
+## 3.6 Les méthodes mathématiques à maîtriser
+Le moteur ne doit pas utiliser les angles d'Euler pour tout.
+
+Représentation	Euler XYZ - Utilité:	Paramétrage lisible, édition humaine
+Représentation	Axe-angle - Utilité:	Rotation autour d'un axe quelconque
+Représentation	Quaternion - Utilité: Interpolation et composition stables
+Représentation	Matrice 3×3 - Utilité:	Rotation seule
+Représentation	Matrice 4×4 - Utilité	:Translation, rotation, échelle
+Représentation	Matrice de transformation - Utilité:	Hiérarchie parent-enfant
+
+Ceci est une Recommandation, si tu as mieux a proposer, tu as la liberté de le faire :
+- L'interface artistique peut exposer des angles XYZ.
+- Le moteur interne peut composer les rotations avec des quaternions ou matrices.
+- Les transformations doivent être convertibles et vérifiables.
+- L'interpolation doit éviter les retournements inattendus.
+Il faut aussi traiter le gimbal lock, les rotations équivalentes et la normalisation des quaternions.
