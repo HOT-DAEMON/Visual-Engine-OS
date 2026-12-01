@@ -39,7 +39,21 @@ Le moteur doit connaître :
 - le pivot ;- la distance au pivot ;- l'angle ;- la position résultante ;- les limites de déplacement ;
 - les relations avec les éléments voisins (inférieur, supérieur, intérieur, supérieur, latéral, médial,antérieur, postérieux).
 Exemples parmi tant d'autres qui doivent être maitriser par le moteur en place:
-- une main qui tourne autour du poignet ;
-- une mâchoire qui pivote autour de l'articulation ;
-- un avant-bras qui tourne autour du coude ;
-- une mèche qui s'enroule autour de son point d'attache.
+- une main qui tourne autour du poignet ;- une mâchoire qui pivote autour de l'articulation ;- un avant-bras qui tourne autour du coude ;
+- une mèche de cheveux qui s'enroule autour de son point d'attache.
+## 2.3 Rotation autour d'un centre mobile
+Le pivot peut changer pendant l'animation.
+Exemples :
+- une tête qui tourne pendant qu'elle s'incline ;- une mâchoire qui s'ouvre pendant que la tête tourne ;- un personnage qui tourne sur lui-même en avançant ;- une caméra qui suit un objet en mouvement.
+Données à connaître (les tests doivent prouvé chaqu'une de ses données visuellement mais varié leurs valeurs pour voir visuellement les cohérances sans perdre leur fonction de base:
+- position du pivot dans le temps ;- trajectoire du pivot ;- vitesse ;- accélération ;- orientation instantanée ;- éventuelle contrainte anatomique.
+## 2.4 Inclinaison et cisaillement 2D
+Le moteur doit différencier :
+- skewX : inclinaison horizontale ;- skewY : inclinaison verticale ;- cisaillement combiné ;- inclinaison locale ;- inclinaison perspective.
+Ce sont des opérations particulièrement utiles pour les effets graphiques d'anime, les cheveux emportés par le vent, les expressions et les dessins dynamiques.
+Attention : un cisaillement n'est pas une rotation spatiale. Il doit rester une opération graphique distincte.
+## 2.5 Mise à l'échelle orientée
+Il faut pouvoir agrandir ou réduire un composant atomique:
+- uniformément ;- horizontalement ;- verticalement ;- autour d'un pivot ;- dans un repère local tourné ;- selon la perspective.
+Exemples parmi tant d'autre:
+- un œil proche paraît plus grand ;- un bras qui vient vers la caméra devient visuellement plus large ;- une bouche s'étire pendant une expression ;- un visage devient plus étroit dans une vue de profil.
