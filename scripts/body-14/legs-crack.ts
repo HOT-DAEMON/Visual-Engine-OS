@@ -1,0 +1,20 @@
+/** Itération 14 : fissure injectée à mi-hauteur de la peau de la jambe (genou) → le compteur de trous de `legs3d.sty.no-translucent-hole` doit s'allumer. Usage : tsx legs-crack.ts [archétype] [fraction de pixel] */
+import { ARCHETYPES, legGeometry, type BodyInput } from '../../src/body';
+import { bodyVolumes, renderVolumesPixel, type VolumeSet } from '../../src/body/volume';
+import { interiorHoles } from '../../src/verify/legs3d';
+import { referenceAnchor } from '../../tests/body-helpers';
+const [arch = 'adultMale', gapPx = '0.3'] = process.argv.slice(2);
+const A = referenceAnchor(), raw = ARCHETYPES[arch as keyof typeof ARCHETYPES] as BodyInput, set = bodyVolumes(raw, A, {}), lf = legGeometry(raw, {}, A).frame;
+const ARM = new Set(['shoulder', 'arm', 'forearm', 'hand']);
+const legsOnly = (s: VolumeSet): VolumeSet => { const vs = s.volumes.filter((v) => !ARM.has(v.group)); return { ...s, volumes: vs, byId: new Map(vs.map((v) => [v.id, v])) }; };
+const count = (s: VolumeSet): { holes: number; solid: number; pxPerUnit: number } => { const m = renderVolumesPixel(s, { skin: '#c99a76', heightPx: 520, camera: { yaw: 0, pitch: 0, pivot: { x: 0, y: 0, z: 0 } }, uid: 'l3h' }), py = m.pixels.h / (m.bounds.y1 - m.bounds.y0); return { ...interiorHoles(m.pixels.rgba, m.pixels.w, m.pixels.h, Math.round((lf.y.crotch - m.bounds.y0) * py)), pxPerUnit: py }; };
+const base = legsOnly(set), c0 = count(base);
+const env = base.byId.get('leg.env.L')!;
+console.log(arch, 'stations leg.env.L', env.stations.length, 'groupe', env.group, 'sections y', env.stations.map((s) => s.c.y.toFixed(0)).join(' '));
+console.log('sain  : trous', c0.holes, 'opaques', c0.solid, 'px/unité', c0.pxPerUnit.toFixed(3));
+const m = Math.floor(env.stations.length / 2), gap = Number(gapPx) / c0.pxPerUnit, st = env.stations;
+const shift = (s: typeof st[number], d: number) => ({ ...s, c: { x: s.c.x + s.t.x * d, y: s.c.y + s.t.y * d, z: s.c.z + s.t.z * d } });
+const A1 = { ...env, stations: st.slice(0, m + 1) }, B1 = { ...env, id: env.id + '.b', name: env.name + '.b', stations: [shift(st[m]!, gap), ...st.slice(m + 1)] };
+const cracked = { ...base, volumes: [...base.volumes.filter((v) => v.id !== env.id), A1, B1] }; (cracked as { byId: unknown }).byId = new Map(cracked.volumes.map((v) => [v.id, v]));
+const c1 = count(cracked as VolumeSet);
+console.log('fissure', gapPx, 'px à la section', m, ': trous', c1.holes, 'opaques', c1.solid, `(${(100 * c1.holes / Math.max(1, c1.solid)).toFixed(3)} %, seuil 0,1 %)`);
