@@ -23,6 +23,38 @@ function slab(vs: readonly Volume[], y: number, _tol?: number): { x0: number; x1
 const mid = (v: Volume): { c: Volume['stations'][number]['c'] } => ({ c: v.stations[(v.stations.length / 2) | 0]!.c });
 const SIDES = ['L', 'R'] as const;
 /** Atomes 2D du bas du corps qui DOIVENT avoir un volume 3D de même identifiant (une seule source). Les lignes de repère (plis, ligaments) restent 2D ; les tendons du pied sont portés. */
+/**
+ * Pixels « translucides à l'intérieur » d'un rendu RGBA (itération 14 : extrait du contrôle `legs3d.sty.no-translucent-hole`, logique inchangée, pour pouvoir être testé avec un défaut injecté).
+ * Un pixel est un trou s'il est partiellement couvert (0,04 < alpha < 0,9) SANS aucun pixel entièrement transparent (alpha ≤ 0,04) dans un carré de ±2 px : un bord de silhouette n'en est donc pas un.
+ * Conséquence connue (documentée dans BODY-JUNCTIONS-14.md) : une fente qui rejoint le fond (jambe tranchée) n'est PAS comptée ici, seul un voile ou une fissure partielle l'est.
+ */
+export function interiorHoles(rgba: ArrayLike<number>, w: number, h: number, fromRow: number): { holes: number; solid: number } {
+  const al = (x: number, y: number): number => rgba[(y * w + x) * 4 + 3]! / 255;
+  let holes = 0, solid = 0;
+  for (let y = Math.max(0, fromRow); y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+    const q = al(x, y); if (q >= 0.9) { solid++; continue; } if (q <= 0.04) continue;
+    let e = false; for (let dy = -2; dy <= 2 && !e; dy++) for (let dx = -2; dx <= 2; dx++) if (al(x + dx, y + dy) <= 0.04) { e = true; break; }
+    if (!e) holes++;
+  }
+  return { holes, solid };
+}
+/**
+ * Creux de couverture d'une jambe (itération 14), sur un rendu RGBA de face SANS bras : pour chaque jambe (moitié gauche / droite de l'image, séparées par la colonne `axisCol`) et chaque rangée y de l'étendue de la jambe,
+ * `cov(y)` = somme de l'alpha ; le creux est le MINIMUM sur y de `cov(y) / min(cov(y − 3), cov(y + 3))`, en ignorant les rangées où un des deux voisins est quasi vide (bout du pied : la forme se termine, ce n'est pas un creux).
+ * 1 = silhouette continue ; une fissure traversante de quelques pixels ramène le rapport vers 0. Complète `interiorHoles`, qui ne compte pas une fente rejoignant le fond.
+ */
+export function legDip(rgba: ArrayLike<number>, w: number, h: number, fromRow: number, axisCol: number): { L: number; R: number } {
+  const cov = (y: number, x0: number, x1: number): number => { let s = 0; for (let x = Math.max(0, x0); x < Math.min(w, x1); x++) s += rgba[(y * w + x) * 4 + 3]! / 255; return s; };
+  const one = (x0: number, x1: number): number => {
+    const c: number[] = []; for (let y = 0; y < h; y++) c.push(cov(y, x0, x1));
+    const y0 = Math.max(3, fromRow), top = Math.max(...c); let dip = 1;
+    for (let y = y0; y < h - 3; y++) { const ref = Math.min(c[y - 3]!, c[y + 3]!); if (ref < 0.15 * top) continue; dip = Math.min(dip, c[y]! / ref); }
+    return dip;
+  };
+  return { L: one(0, axisCol), R: one(axisCol, w) };
+}
+/** Seuil du creux de couverture (voir `legDip`) : sains ≥ 0,918 (baby), fissures de 3 px (520 px de haut) ≤ 0,665 sauf baby (0,918 inchangé de 1 à 3 px, 0,870 à 4 px). */
+export const LEG_DIP_MIN = 0.88;
 export const PORTED_2D = (a: Atom): boolean => !a.id.startsWith('pelvis.') && a.part !== 'pelvis' && (['muscle', 'bone', 'landmark', 'nail', 'fat'].includes(a.kind) || /^foot\.(toe\.\d|dorsum|tendon\.\d)/.test(a.id));
 /**
  * VÉRIFICATION DES JAMBES 3D (itération 06), 3 couches. `legs` = les MÊMES paramètres que ceux passés à `bodyVolumes({ legs })`.
@@ -78,10 +110,11 @@ export function verifyLegs3D(set: VolumeSet, raw: BodyInput, a: NeckAnchor, legs
   // qui ne sont pas des jambes (échec antérieur à l'itération 11 ; localisé par `scripts/body-12/legs-holes.ts`). Les trous du corps entier, mains comprises, restent mesurés par `junction.sty.no-translucent-hole`.
   const ARM_GROUPS = new Set(['shoulder', 'arm', 'forearm', 'hand']), legsOnly = ((): VolumeSet => { const vs = set.volumes.filter((v) => !ARM_GROUPS.has(v.group)); return { ...set, volumes: vs, byId: new Map(vs.map((v) => [v.id, v])) }; })();
   const ml2 = renderVolumesPixel(legsOnly, { skin: '#c99a76', heightPx: 520, camera: { yaw: 0, pitch: 0, pivot: { x: 0, y: 0, z: 0 } }, uid: 'l3h' }), W2 = ml2.pixels.w, H2 = ml2.pixels.h, R2 = ml2.pixels.rgba, py2 = H2 / (ml2.bounds.y1 - ml2.bounds.y0);
-  const al2 = (x: number, y: number): number => R2[(y * W2 + x) * 4 + 3]! / 255;
-  let holes = 0, solid = 0; for (let y = Math.round((lf.y.crotch - ml2.bounds.y0) * py2); y < H2 - 1; y++) for (let x = 1; x < W2 - 1; x++) { const q = al2(x, y); if (q >= 0.9) { solid++; continue; } if (q <= 0.04) continue; let e = false; for (let dy = -2; dy <= 2 && !e; dy++) for (let dx = -2; dx <= 2; dx++) if (al2(x + dx, y + dy) <= 0.04) { e = true; break; } if (!e) holes++; }
+  const { holes, solid } = interiorHoles(R2, W2, H2, Math.round((lf.y.crotch - ml2.bounds.y0) * py2));
   C.push(chk('legs3d.sty.relief-matches-trunk', 'style', vis < 0.25 || (ratio >= 0.4 && ratio <= 3), `écart-type de luminance cuisse / tronc (image de face) = ${ratio.toFixed(2)} (bande 0,4–3 si définition ≥ 0,25 ; ici ${vis.toFixed(2)}) : les jambes ne sont plus des tubes lisses sous un tronc sculpté`));
   C.push(chk('legs3d.sty.no-translucent-hole', 'style', holes <= 0.001 * Math.max(1, solid), `${holes} pixels translucides à l'intérieur des jambes sur ${solid} opaques (≤ 0,1 %)`));
+  const px2 = W2 / (ml2.bounds.x1 - ml2.bounds.x0), dip = legDip(R2, W2, H2, Math.round((lf.y.crotch - ml2.bounds.y0) * py2), Math.round((lf.axisX - ml2.bounds.x0) * px2));
+  C.push(chk('legs3d.geo.silhouette-continuity', 'geometry', Math.min(dip.L, dip.R) >= LEG_DIP_MIN, `creux minimal de couverture rangée par rangée : gauche ${dip.L.toFixed(3)} · droite ${dip.R.toFixed(3)} (≥ ${LEG_DIP_MIN} : aucune fissure traversante dans la jambe ; sains 0,918–0,988 sur 13 archétypes, fissure de 3 px et plus détectée sur 6 archétypes sur 7, voir docs/BODY-JUNCTIONS-14.md)`));
   const failures = C.filter((c) => !c.ok);
   return { ok: failures.length === 0, checks: C, failures };
 }

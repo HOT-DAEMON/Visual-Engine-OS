@@ -1,5 +1,6 @@
 export { BodyParams, ArmPose, type BodyInput, type NeckAnchor, type Atom, type Level } from './types';
 export { anchorFromFace, anchorFromLandmarks } from './anchor';
+export { AGE_NECK_NODES, ageNeckScale, withAgeNeck } from './age-neck';
 export { bodyGeometry, type BodyGeo } from './geometry';
 export { renderBody, type BodyRenderOpts, type BodyMarkup } from './render';
 export { composeFigure } from './compose';

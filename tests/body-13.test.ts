@@ -20,8 +20,8 @@ describe('itération 13 — raccord du col : plusieurs hôtes et négatif sur la
   it.each([3, 42])('hôte %i (cou ≈ 0,39–0,43 h) : baby et adultMale passent pincement et marche', (sd) => {
     for (const n of ['baby', 'adultMale']) expect({ n, bad: bad(probe(n, sd)) }).toEqual({ n, bad: [] });
   }, 120000);
-  // LIMITE CONNUE (docs/BODY-JUNCTIONS-13-REMAINING.md) : l'hôte 7 a un cou de 0,29–0,31 h ; sa marche mesure 10–14 % (seuil 8,5 %), comme l'ancienne géométrie sur cet hôte. `it.fails` : ce test PASSE tant que le défaut existe ; quand il est corrigé il échoue, et il faut alors le convertir en `it`.
-  it.fails('hôte 7 (cou fin) : adultMale passe la marche', () => {
+  // Itération 14 : cause localisée (clés `yt0`/`yt` de `trunk.ts` sur un cou fin) et corrigée par `torso.neckFlare` ; le test n'est plus `it.fails`. Marge faible : 8,3 % contre un seuil de 8,5 % (1 px = 1,2 % de la largeur du cou ici), voir docs/BODY-JUNCTIONS-14.md.
+  it('hôte 7 (cou fin) : adultMale passe la marche et le pincement (corrigé à l\'itération 14)', () => {
     expect(collarMeasure(probe('adultMale', 7)).step).toBeLessThanOrEqual(COLLAR_STEP_MAX);
     expect(collarMeasure(probe('adultMale', 7)).pinch).toBeLessThanOrEqual(COLLAR_PINCH_MAX);
   }, 120000);
