@@ -1,1 +1,7 @@
-
+# RENFORCEMENT UNIVERSEL DE ROTATION 2D × 3D DE TOUT LE PROJET
+Vérifier que chaque instruction demandé dans ce demandé existe d'abord avant d'implémenter pour éviter de dupliquer deux composant qui existe deja
+L'objectif principal est de construire un moteur qui puisse prendre un élément dessiné — œil, visage, crâne, cheveux, main, bras, corps, vêtement, arme, objet, décor, etc. et lui faire subir pratiquement n'importe quelle transformation spatiale ou graphique, tout en conservant son identité visuelle.
+Le moteur ne doit pas mémoriser des milliers de dessins de poses. Il doit connaître suffisamment bien la structure, la géométrie, les relations, les contraintes et les règles de représentation pour reconstruire le dessin correspondant à une nouvelle situation.
+## IMPORTANT 
+Pour obtenir une vraie capacité de rotation générale sans redessiner chaque pose, il faut enregistrer une description suffisamment riche des formes, des surfaces, des profondeurs, des articulations et des variantes de vue. Il faut aussi permettre des approximations artistiques contrôlées lorsque l'information n'existe pas.
+L'objectif est donc une capacité de génération généralisable, pas une promesse mathématiquement impossible de retrouver une partie invisible à partir d'un dessin frontal seul.
