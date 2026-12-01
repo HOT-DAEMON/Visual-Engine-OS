@@ -15,18 +15,10 @@ Déformations stylisées, perspectives exagérées, raccourcis anatomiques, smea
 ## IMPORTANT
 Ces trois mondes doivent communiquer, mais ne doivent pas être confondus.
 Par exemple (ceci est un exemple parmis tant d'autres) , une tête peut avoir :
-- une rotation spatiale de 35° autour de l'axe vertical ;
-- une inclinaison de 12° autour de l'axe horizontal ;
-- un roulis de 8° ;
-- une déformation graphique qui agrandit légèrement l'œil proche ;
-- un ajustement artistique de la mâchoire pour préserver la lisibilité.
+- une rotation spatiale de 35° autour de l'axe vertical ;- une inclinaison de 12° autour de l'axe horizontal ;- un roulis de 8° ;- une déformation graphique qui agrandit légèrement l'œil proche ;- un ajustement artistique de la mâchoire pour préserver la lisibilité.
 Le moteur doit comprendre chacune de ces opérations comme une information indépendante.
 # 2. Le vocabulaire complet des rotations 2D
 La 2D n'est pas simplement une image que l'on fait pivoter. Le moteur doit connaître plusieurs familles de transformations.
 ## 2.1 Rotation plane classique (vérifiez que cette fonctionnalité n'est pas deja implementé de facon explicitte)
 Chaque élément ou composant du moteur doit pouvoir tourner autour :
-- de son centre géométrique ;
-- de son centre anatomique ;
-- d'un point d'articulation ;
-- d'un point arbitraire défini par l'artiste ;
-- d'un pivot hérité de son parent.
+- de son centre géométrique ;- de son centre anatomique ;- d'un point d'articulation ;- d'un point arbitraire défini par l'artiste ;- d'un pivot hérité de son parent.
