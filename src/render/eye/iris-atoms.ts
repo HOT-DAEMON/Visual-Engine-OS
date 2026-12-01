@@ -78,6 +78,14 @@ function clip(poly: Pt[], a: number, b: number, c: number): Pt[] {
  * Chaque cellule : ton selon l'orientation face à la lumière + hasard, arêtes sombres franches, biseau clair sur les arêtes tournées vers la lumière, et une TABLE lumineuse
  * (cellule rétrécie vers son centroïde, décalée vers la lumière) sur une facette sur trois. Dispersion (`facets.dispersion`) : liseré spectral sur les arêtes opposées à la lumière.
  */
+/**
+ * PROFONDEUR DE GEMME (passe 26, `facets.depth`) : le ton d'une facette taillée ne varie pas assez dans les gemmes de la réf. 07 (lum. 18 à 250 dans une même bande). Le choix « sombre / éclairée / ordinaire »
+ * est un HACHAGE de l'indice de la facette (jamais le PRNG partagé) : sans `depth`, ni la couleur ni l'opacité ne changent d'un octet.
+ */
+const depthRole = (i: number, o: { depth: number }): 'dark' | 'lit' | null => { if (!(o.depth > 0)) return null; const h = hash01(i, 5); return h < 0.3 * o.depth ? 'dark' : h > 1 - 0.25 * o.depth ? 'lit' : null; };
+const depthCol = (col: string, i: number, o: { depth: number; lit?: string | undefined }, pal: IrisPalette): string => { const r = depthRole(i, o); return r === 'dark' ? mix(darken(pal.dark, 0.6), '#000000', 0.92) : r === 'lit' ? mix(col, o.lit ?? lighten(pal.light, 0.5), 0.8) : col; };
+const depthOpacity = (op: number, i: number, o: { depth: number }): number => (depthRole(i, o) === null ? op : Math.max(op, 0.6 + 0.35 * o.depth * hash01(i, 6)));
+
 export function cutFacets(f: IrisFrame, pal: IrisPalette, rnd: Rnd, o: NonNullable<IrisDetail['facets']>, rhoFrom: number, spectral: (deg: number) => string): string {
   const n = o.count * o.rings; const sigma = 0.5 + 0.6 * o.cut; const r0 = 0.55 / Math.sqrt(n);
   const seeds = Array.from({ length: n }, () => { const rho = Math.sqrt(rhoFrom * rhoFrom + rnd() * (0.97 * 0.97 - rhoFrom * rhoFrom)); const a = rnd() * TAU; const r = r0 * Math.exp(sigma * gauss(rnd) - sigma * sigma / 2); return { x: Math.cos(a) * rho, y: Math.sin(a) * rho, w: r * r }; });
@@ -96,7 +104,7 @@ export function cutFacets(f: IrisFrame, pal: IrisPalette, rnd: Rnd, o: NonNullab
     const tilt = rnd() * TAU; const toward = 0.5 + 0.5 * Math.cos(tilt - LIGHT); const t = Math.min(1, Math.max(0, 0.55 * toward + 0.45 * rnd()));
     const col = t < 0.5 ? mix(darken(pal.dark, 0.35), pal.mid, t * 2) : mix(pal.mid, lighten(pal.light, 0.35), (t - 0.5) * 2);
     const ring = cell.map(toFrame);
-    out.push(el('path', { d: `M${ring.map(P).join('L')}Z`, fill: col, 'fill-opacity': 0.3 + 0.62 * o.contrast * Math.abs(t - 0.5) * 2, stroke: darken(pal.edge, 0.8), 'stroke-width': f.rx * 0.0085, 'stroke-opacity': 0.45 + 0.45 * o.contrast, 'stroke-linejoin': 'round' }));
+    out.push(el('path', { d: `M${ring.map(P).join('L')}Z`, fill: depthCol(col, i, o, pal), 'fill-opacity': depthOpacity(0.3 + 0.62 * o.contrast * Math.abs(t - 0.5) * 2, i, o), stroke: darken(pal.edge, 0.8), 'stroke-width': f.rx * 0.0085, 'stroke-opacity': 0.45 + 0.45 * o.contrast, 'stroke-linejoin': 'round' }));
     for (let k = 0; k < cell.length; k++) {
       const p = cell[k]!; const q = cell[(k + 1) % cell.length]!; const ex = q.x - p.x, ey = q.y - p.y; const len = Math.hypot(ex, ey); if (len < 1e-6) continue;
       const nx = ey / len, ny = -ex / len; const facing = (nx * (p.x + q.x - 2 * cx) + ny * (p.y + q.y - 2 * cy)) >= 0 ? 1 : -1; const lit = facing * (nx * lx + ny * ly);   // normale sortante · direction de la lumière
@@ -107,13 +115,14 @@ export function cutFacets(f: IrisFrame, pal: IrisPalette, rnd: Rnd, o: NonNullab
     }
     if (o.shard > 0 && hash01(i, 0) < o.shard && !subPixel(f, Math.sqrt(cellArea(cell)) * f.rx, 3)) {   // éclats : corde par le centroïde -> deux triangles / trapèzes étroits de tons distincts
       const phi = hash01(i, 1) * Math.PI; const nx = Math.cos(phi), ny = Math.sin(phi); const dt = 0.14 + 0.1 * hash01(i, 2);
-      const halves: [Pt[], string][] = [[clip(cell, nx, ny, nx * cx + ny * cy), lighten(col, dt)], [clip(cell, -nx, -ny, -(nx * cx + ny * cy)), darken(col, dt)]];
+      const halves: [Pt[], string][] = [[clip(cell, nx, ny, nx * cx + ny * cy), lighten(depthCol(col, i, o, pal), dt)], [clip(cell, -nx, -ny, -(nx * cx + ny * cy)), darken(depthCol(col, i, o, pal), dt)]];
       for (const [h, hc] of halves) if (h.length >= 3) out.push(el('path', { d: `M${h.map(toFrame).map(P).join('L')}Z`, fill: hc, 'fill-opacity': 0.5 * (0.5 + o.contrast * 0.5) }));
       const tt = chordParams(cell, cx, cy, -ny, nx);   // la corde est LIMITÉE à la facette (intersections de sa droite avec le contour)
       if (tt) out.push(el('path', { d: `M${P(toFrame({ x: cx - ny * tt[0], y: cy + nx * tt[0] }))}L${P(toFrame({ x: cx - ny * tt[1], y: cy + nx * tt[1] }))}`, fill: 'none', stroke: darken(pal.edge, 0.8), 'stroke-width': f.rx * 0.006, 'stroke-opacity': 0.35 + 0.3 * o.contrast, 'stroke-linecap': 'round' }));
     }
     if (i % 3 === 0) {
-      const sh = 0.5 + 0.12 * rnd();
+      const sh = 0.5 + 0.12 * rnd();   // (le tirage reste consommé même pour une facette sombre : les tirages suivants ne bougent pas)
+      if (depthRole(i, o) === 'dark') return;   // passe 26 : pas de table lumineuse sur une facette vue à contre-jour
       if (subPixel(f, Math.sqrt(cellArea(cell)) * f.rx, 2.5)) return;   // LOD : table de moins de ~2,5 px
       const table = cell.map((p) => toFrame({ x: cx + (p.x - cx) * sh + lx * 0.012, y: cy + (p.y - cy) * sh + ly * 0.012 }));
       out.push(el('path', { d: `M${table.map(P).join('L')}Z`, fill: lighten(pal.light, 0.75), 'fill-opacity': 0.18 + 0.4 * o.contrast * toward }));

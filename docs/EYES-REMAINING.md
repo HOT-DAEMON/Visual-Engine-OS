@@ -138,3 +138,9 @@ Archive déplacée telle quelle ; ses points ouverts encore valables sont repris
 - ⬜ NON TRAITÉS : emerald / ice / fire ; cornée 03C / 03E / 03H (fibres réfractées) ; microrelief cutané (07D) ; ~20 contrôles 01 / 02 sans feuille (bombement, tension de la paupière inférieure, netteté et profil des bords, longueur du pli, enveloppe périoculaire, etc.).
 - ⬜ Vérifications NON exécutées : environ 150 fichiers de tests hors yeux (sandbox à 1 CPU) ; `face-engine-verify` a dépassé 90 s sans verdict. Les ~48 fichiers yeux et 13 suites de composition tête + yeux sont verts.
 - ⬜ Préexistant, signalé : `tests/engine.test.ts` (empreinte de `first-eye`) échoue sur `784cd49` non modifié ; erreurs `tsc` d'autres auteurs (`artefacts-figure-perf.ts`, `hand-shot.ts`, `artefacts-pass13.ts`).
+
+## Passe 26 (détail : `EYES-PASS-26.md`)
+- ✅ emerald et fire recalés sur le **profil radial** mesuré des réfs 07 / 10a (écart 49,6 → 35,1 et 48,4 → 31,5) ; `facets.depth` / `facets.lit` (facettes à contre-jour / plein jour) ; rosaces par `accent` ; rebord d'emerald plus noir ; 10 tests, planches 01–04.
+- ⬜ **ice non amélioré** (écart 69 : halo des six étoiles calibrées à 0,39 R ; séparer taille et halo) · ⬜ emerald : part sombre 0,049 / 0,101, rebord 72–86 / 101–106, facettes trop grandes, bulles trop nettes · ⬜ fentes radiales (04), cellules de fire/ice
+- ⬜ NON TRAITÉS : cornée 03C / 03E / 03H (fibres réfractées) ; microrelief cutané (07D) ; ~20 contrôles 01 / 02 sans feuille ; suite complète (~150 fichiers hors yeux) et `face-engine-verify` non relancés (1 CPU) ; `tests/engine.test.ts` (empreinte de `first-eye`) à vérifier sur base non modifiée.
+

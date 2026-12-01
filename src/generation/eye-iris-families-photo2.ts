@@ -74,7 +74,7 @@ export function photoIrisFamily2(f: Photo2IrisFamily, rnd: () => number): PhotoI
       };
     case 'emerald-facets': // 07 : gemme à facettes, vert franc partout, plus clair en bas, collerette claire à r = 0,46, bulles dans la moitié basse, limbe presque noir ; passe 14 : vide interne resserré (0,34 -> 0,22 : petite pupille à fin halo sombre comme la réf.), 36 facettes (cellules 50 -> 97 pour 105), `cut` 0,5
       return {
-        base: stops(vC, vM, S[7] as string),
+        base: stops(dC, '#2e8340', S[7] as string),   // passe 26 : milieu 0,55 assombri (profil radial de 07 : 140 niveaux de luminance, pas 190)
         layers: [
           { color: bM, mask: 'ring', inner: 0.4, outer: 0.58, feather: 0.4, irregularity: 0.6, opacity: 0.4, glow: 0.3 },
           { color: S[4] as string, mask: 'half', angleDeg: 180, gradient: 'radial', inner: 0.2, feather: 0.6, opacity: 0.7, glow: 0.3 },
@@ -82,8 +82,8 @@ export function photoIrisFamily2(f: Photo2IrisFamily, rnd: () => number): PhotoI
           { color: S[5] as string, mask: 'sector', angleDeg: 230, span: 70, inner: 0.3, outer: 0.9, feather: 0.5, opacity: 0.6, irregularity: 0.7 },
         ],
         highlights: [...radiant(hl(true), { size: 0.3, rays: 1.0, tint: '#8cf0a8', jitter: 0.3 }), flare(0.55, -0.3, 0.2, { shape: 'star', points: 5, inner: 0.5, rays: 0.45, tint: '#b6ffcb', jitter: 0.4 }), flare(-0.5, 0.25, 0.17, { shape: 'star', points: 5, inner: 0.5, rays: 0.35, tint: '#b6ffcb', jitter: 0.5 })], pupil, irisAspect: M.irisAspect, limbalRing: 0.85, fibers: 96, glow: { color: '#9af0b4', strength: 0.1 },
-        detail: { density: 0.2, contrast: 0.4, collarette: { radius: 0.46, irregularity: 0.5, opacity: 0.5 }, innerZone: { color: dC, strength: 0.5 }, crypts: 0, facets: { count: 36, rings: 4, contrast: 0.8, dispersion: 0.1, rays: 0, cut: 0.5, shard: 0.3, dust: 0.5 }, bubbles: { count: 22, size: 0.088, opacity: 0.95, zone: 'lower', crisp: 0.8, sizeSpread: 0.5, rim: 0.65 }, voids: [{ inner: 0.1, outer: 0.22, strength: 0.95 }, { inner: 0.8, outer: 1, strength: 0.95 }], limbal: { width: 0.2, strength: 0.9 }, topShade: 0.5, bottomGlow: { color: S[4] as string, strength: 0.5 }, pupilHalo: 0.1, sparkles: 6 } as Detail,
-        lift: 0.4, vibrance: 0.28, // calibrée par bissection sur la saturation des pics mesurée (scripts/eye-refs/calibrate-vibrance.ts)
+        detail: { density: 0.2, contrast: 0.4, collarette: { radius: 0.46, irregularity: 0.5, opacity: 0.5 }, innerZone: { color: dC, strength: 0.5 }, crypts: 0, facets: { count: 36, rings: 4, contrast: 0.8, dispersion: 0.1, rays: 0, cut: 0.5, shard: 0.3, dust: 0.5, depth: 1, lit: '#d6ee8f' }, accent: { color: '#c4e85a', reach: 0.5, spikes: 48, opacity: 0.55 }, bubbles: { count: 22, size: 0.088, opacity: 0.95, zone: 'lower', crisp: 0.8, sizeSpread: 0.5, rim: 0.65 }, voids: [{ inner: 0.1, outer: 0.22, strength: 0.95 }, { inner: 0.8, outer: 1, strength: 0.45 }], limbal: { width: 0.15, strength: 0.6 }, topShade: 0.5, bottomGlow: { color: S[4] as string, strength: 0.5 }, pupilHalo: 0.1, sparkles: 6 } as Detail,
+        lift: 0.15, vibrance: 0.45, // calibrée par bissection sur la saturation des pics mesurée (scripts/eye-refs/calibrate-vibrance.ts)
       };
     case 'lime-cyan': // 08 : style cel-shading, citron en bas, vert plus froid en haut, cyan autour d'une pupille bleue ; aspect tiré entre les deux yeux mesurés
       return {
@@ -103,12 +103,12 @@ export function photoIrisFamily2(f: Photo2IrisFamily, rnd: () => number): PhotoI
         layers: [
           { color: dM, mask: 'full', opacity: 0.3, feather: 0 },
           { color: vC, mask: 'ring', inner: 0.03, outer: 0.24, feather: 0.4, opacity: 0.8, glow: 0.4 },
-          { color: '#ff9a5a', mask: 'ring', inner: 0.27, outer: 0.52, feather: 0.35, irregularity: 0.3, opacity: 1, glow: 0.6 },
-          { color: vL, mask: 'ring', inner: 0.78, outer: 0.95, feather: 0.5, opacity: 0.55 },
+          { color: '#ff9a5a', mask: 'ring', inner: 0.27, outer: 0.36, feather: 0.35, irregularity: 0.3, opacity: 1, glow: 0.6 },
+          { color: vL, mask: 'ring', inner: 0.78, outer: 0.95, feather: 0.5, opacity: 1 },
         ],
         highlights: [...radiant(hl(true), { size: 0.2, rays: 1.0, tint: '#ffb070', jitter: 0.4 }), flare(0, 0, 0.42, { rays: 1.6, tint: '#ff9a55', jitter: 0.3 }), flare(-0.45, -0.2, 0.15, { shape: 'star', points: 5, inner: 0.5, rays: 0.9, tint: '#ffc890', intensity: 0.4, jitter: 0.5 })], pupil, irisAspect: M.irisAspect, limbalRing: 0.9, fibers: 8, glow: { color: vM, strength: 0.12 },
-        detail: { density: 0.2, contrast: 0.2, collarette: { radius: 0.43, irregularity: 0.6, opacity: 0.4 }, innerZone: null, crypts: 0, accent: { color: vM, reach: 0.3, spikes: 6, opacity: 0.6 }, voids: [{ inner: 0.1, outer: 0.28, strength: 0.9 }, { inner: 0.84, outer: 1, strength: 0.7 }], embers: { count: 30, ringRho: 0.4, spread: 0.5, size: 0.024, streak: 1, opacity: 0.9, color: S[3] as string, shape: 'lance', scatter: 0.35 }, limbal: { width: 0.16, strength: 0.8 }, topShade: 0.3, bottomGlow: { color: vM, strength: 0.4 }, pupilHalo: 0.1, sparkles: 14 } as Detail,
-        lift: 0.5, vibrance: 0.152, // calibrée par bissection sur la saturation des pics mesurée (scripts/eye-refs/calibrate-vibrance.ts)
+        detail: { density: 0.2, contrast: 0.2, collarette: { radius: 0.43, irregularity: 0.6, opacity: 0.4 }, innerZone: null, crypts: 0, accent: { color: '#ff9a4a', reach: 0.9, spikes: 16, opacity: 0.3 }, voids: [{ inner: 0.1, outer: 0.28, strength: 0.9 }, { inner: 0.84, outer: 1, strength: 0.7 }], embers: { count: 30, ringRho: 0.4, spread: 0.5, size: 0.024, streak: 1, opacity: 0.9, color: S[3] as string, shape: 'lance', scatter: 0.35 }, limbal: { width: 0.16, strength: 0.8 }, topShade: 0.3, bottomGlow: { color: vM, strength: 0.4 }, pupilHalo: 0.1, sparkles: 14 } as Detail,
+        lift: 0.5, vibrance: 0.4, // calibrée par bissection sur la saturation des pics mesurée (scripts/eye-refs/calibrate-vibrance.ts)
       };
     case 'ice-star': // 10b : marine presque noire, cœur violet-bleu, anneau cyan givré à r = 0,46, collerette pâle au limbe, étoile à six pointes, éclats de glace
       return {

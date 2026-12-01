@@ -95,6 +95,10 @@ export const IrisDetail = z
         shard: Unit.default(0),
         /** Poussière de gemme (passe 16, opt-in, 0 = aucune ; réf. 07) : jusqu'à 60 grains en losange, turquoise clair, concentrés côté lumière (haut-gauche) de la couronne de facettes. Sans effet si `cut` = 0. */
         dust: Unit.default(0),
+        /** Profondeur de gemme (passe 26, opt-in, 0 = aucune ; réf. 07 : écart de luminance de 130 niveaux DANS une même bande de rayon) : part des facettes taillées rendue presque noire (0,30 × valeur : facettes vues à contre-jour, part sombre mesurée 0,2 à 0,25 en bordure) et part éclairée de la teinte `lit` (0,25 × valeur : facettes plein jour). Choix par hachage de la facette : les facettes existantes ne bougent pas. Sans effet si `cut` = 0. */
+        depth: Unit.default(0),
+        /** Teinte des facettes éclairées de `depth` (passe 26 ; réf. 07 : #d6ee8f, jaune-vert clair des facettes plein jour). Absent : clair de la palette de l'iris. Sans effet si `depth` = 0. */
+        lit: Hex.optional(),
       })
       .strict()
       .optional(),
