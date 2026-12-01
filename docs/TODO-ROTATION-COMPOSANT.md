@@ -130,3 +130,22 @@ Ceci est une Recommandation, si tu as mieux a proposer, tu as la liberté de le 
 - Les transformations doivent être convertibles et vérifiables.
 - L'interpolation doit éviter les retournements inattendus.
 Il faut aussi traiter le gimbal lock, les rotations équivalentes et la normalisation des quaternions.
+## 4. Le moteur doit connaître les repères spatiaux
+Une erreur architecturale serait de stocker toutes les rotations dans un seul repère global.
+Un œil, une tête, une main et une caméra n'ont pas le même repère.
+### 4.1 Les repères indispensables
+Repère	local	: représente la Position propre de l'élément
+Repère	parent:	représente la Position par rapport à son parent
+Repère	anatomical:	représente le Repère anatomique
+Repère	world:	représente le Repère global de la scène
+Repère	camera:	représente le Repère de la caméra
+Repère	screen:	représente le Repère de l'écran
+Repère	image:	représente le Repère du dessin final
+Repère	surface:	représente le Repère tangent à une surface
+Repère	joint:	représente le Repère d'une articulation
+Repère	motion:	représente le Repère d'une trajectoire
+
+Exemple :
+Un œil est attaché à une orbite. L'orbite appartient au crâne. Le crâne appartient à la tête. La tête appartient au corps.
+Si le corps tourne, la tête suit. Si la tête tourne, l'orbite suit. Mais l'œil peut également tourner indépendamment dans son orbite.
+Il faut donc une véritable hiérarchie de transformations pour chaque composant.
