@@ -102,10 +102,15 @@ Exemples :
 Le roulis doit être disponible pour chaque élément, pas uniquement pour la tête entière.
 ## 3.5 Rotations combinées
 Le moteur doit accepter toutes les combinaisons :
-X	Y	Z	Résultat
 X	= 0° - Y = 45°- Z	= 0°	: Trois-quarts
 X	= 20° - Y = 45°- Z	= 0°	:Trois-quarts vers le haut
 X	= −20° - Y = 45°- Z	= 0°	:Trois-quarts vers le bas
 X	= 0° - Y = 	45° - Z	= 20° :	Trois-quarts incliné
 X	= 20° - Y = 45° - Z	= 20° :	Trois rotations combinées
 X	= −30° - Y = −60° - Z	= 45° :	Pose oblique complexe
+### TRES IMPORTANT
+Le moteur doit pouvoir prouver a travers les tests toutes les combinaisons par incrémentation et décrémentation des valeurs des différents axes (X, Y, Z) pour prouver visuellement au pixel qu'il maitrise a l'extreme toutes ses combinaisons tout en gardant l'identité visuellement du composants qui utilise la rotation combinée..
+Mais il y a une subtilité essentielle : les rotations ne commutent pas.
+Le moteur doit donc savoir si une rotation est :
+- intrinsèque : autour des axes locaux de l'objet ;- extrinsèque : autour des axes du monde ;- relative au parent ;- relative à la caméra.
+Il faut définir un ordre explicite et ne jamais laisser cet ordre varier selon le module.
