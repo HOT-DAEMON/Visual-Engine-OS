@@ -5,3 +5,12 @@ Le moteur ne doit pas mémoriser des milliers de dessins de poses. Il doit conna
 ## IMPORTANT 
 Pour obtenir une vraie capacité de rotation générale sans redessiner chaque pose, il faut enregistrer une description suffisamment riche des formes, des surfaces, des profondeurs, des articulations et des variantes de vue. Il faut aussi permettre des approximations artistiques contrôlées lorsque l'information n'existe pas.
 L'objectif est donc une capacité de génération généralisable, pas une promesse mathématiquement impossible de retrouver une partie invisible à partir d'un dessin frontal seul.
+# 1. Les trois mondes que le moteur doit maîtriser
+### A. Le monde graphique 2D
+Transformations dans le plan de dessin : rotation, miroir, déformation, inclinaison, perspective graphique, déplacement et composition.
+### B. Le monde spatial 3D
+Position et orientation dans l'espace, rotations XYZ, articulations, profondeur, perspective, projection et occultation.
+### C. Le monde artistique
+Déformations stylisées, perspectives exagérées, raccourcis anatomiques, smear frames, expressions, poses dynamiques et conventions de l'animation japonaise.
+## IMPORTANT
+Ces trois mondes doivent communiquer, mais ne doivent pas être confondus.
