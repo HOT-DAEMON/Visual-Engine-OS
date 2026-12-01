@@ -9,7 +9,7 @@ import type { HairRepresentation } from '../src/hair-grammar/repr/types';
 import { Appearance } from '../src/schema/appearance';
 import { FaceParams } from '../src/schema';
 
-/** Couche de vérification du RENDU restitué (docs/HAIR-RENDER-VERIFY.md) : 11 références × 4 graines. */
+/** Couche de vérification du RENDU restitué (docs/HAIR-RENDER-VERIFY.md) : 12 références × 4 graines. */
 const SEEDS = [321, 7, 42, 1000];
 const lmOf = (seed: number): FaceLandmarks => { const f = generateRandomFace(seed, { id: 'h', hair: { style: 'bald' as never, color: '#2b1d14', seed: 4 } }); const h = f.objects[0] as unknown as { face: Record<string, unknown>; width: number; height: number }; return faceLandmarks(FaceParams.parse(h.face), h.width, h.height); };
 const failing = (rep: HairRepresentation, lm: FaceLandmarks, o = {}): string[] => { const v = verifyRestitution(rep, lm, o); return [...v.geometry.checks, ...v.anatomy.checks, ...v.style.checks].filter((c) => !c.ok).map((c) => c.name); };
@@ -24,14 +24,16 @@ const KNOWN: Record<string, Record<number, string[]>> = {
   'ref-12-cornrow_long_side': { 7: [EDGE], 42: [EDGE] },
 };
 const FAITHFUL = ALL_BUILTIN.filter((r) => r.faithful);
+/** Couche de rendu vérifiée : la référence au crayon (h09) est restituée par ses BANDES de ton (`layers: 'bands'`), pas par les rubans. */
+const OPTS = (id: string): { layers?: 'bands' } => (id === 'ref-h09-braided_updo' ? { layers: 'bands' } : {});
 
 describe('vérification du rendu restitué', () => {
-  it('couvre les 11 références fidèles', () => expect(FAITHFUL.length).toBe(11));
+  it('couvre les 12 références fidèles', () => expect(FAITHFUL.length).toBe(12));
   describe.each(FAITHFUL.map((r) => [r.id, r] as const))('%s', (id, rep) => {
     it.each(SEEDS)('graine %i : restitué au lacet ajusté, échecs = échecs connus', (seed) => {
-      const lm = lmOf(seed); const v = verifyRestitution(rep, lm);
+      const lm = lmOf(seed); const v = verifyRestitution(rep, lm, OPTS(id));
       expect(v.restituted, `lacet ${v.yawDeg}°, écart ${v.measures['contour_gap']}`).toBe(true);
-      expect(failing(rep, lm).sort()).toEqual([...(KNOWN[id]?.[seed] ?? [])].sort());
+      expect(failing(rep, lm, OPTS(id)).sort()).toEqual([...(KNOWN[id]?.[seed] ?? [])].sort());
     });
   });
   it('hors du lacet de la référence : repli procédural, rien à contrôler (et pas de faux vert silencieux : restituted = 0)', () => {

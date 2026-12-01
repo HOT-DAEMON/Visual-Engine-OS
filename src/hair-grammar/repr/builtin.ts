@@ -5,6 +5,7 @@ import undercut from '../profiles/undercut_bun.ribbons.json';
 import type { RibbonProfile } from '../ribbon';
 import { DEFAULT_ANCHOR, faithfulRepresentation } from './build';
 import { BOARD } from './builtin-board';
+import { HAIR_REFS } from './builtin-refs';
 import { registerRepresentation } from './registry';
 import type { HairRepresentation } from './types';
 
@@ -17,5 +18,5 @@ export const BUILTIN: readonly HairRepresentation[] = [
   faithfulRepresentation('ref-04-undercut_bun', undercut as unknown as RibbonProfile, { kind: 'reference-extraction', source: 'cellule 04 (planche de coiffures, rangée 1, colonne 4)', extractor: EXTRACTOR, note: 'chignon bas + côtés rasés + longue mèche latérale ; extraction avec solid_exclude_boxes (œil lointain)' }),
 ];
 for (const r of BUILTIN) registerRepresentation(r);
-/** Cellules 05-12 (rangées 2 et 3) : `builtin-board.ts`. Importer ce module enregistre aussi celles-là. */
-export const ALL_BUILTIN: readonly HairRepresentation[] = [...BUILTIN, ...BOARD];
+/** Cellules 05-12 (rangées 2 et 3) : `builtin-board.ts` ; images de `references/hair/` : `builtin-refs.ts`. Importer ce module enregistre aussi celles-là. */
+export const ALL_BUILTIN: readonly HairRepresentation[] = [...BUILTIN, ...BOARD, ...HAIR_REFS];

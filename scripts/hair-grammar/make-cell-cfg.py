@@ -7,6 +7,7 @@ import sys, json, os, cv2, numpy as np
 IMG = 'artefacts/visual-inspiration-01.jpg'
 ENV_UP = 1.0
 TONE_NEAR_HAIR_PX = 9   # px de cellule : portée du ton de cheveux autour de l'encre de cheveux (la peau ombrée plus loin n'est pas du cheveu)
+TONE_SKIN_TAPER_PX = 8  # px de cellule : demi-largeur de la rampe continue de la portée du ton à la bordure du polygone de peau (plus de bord rectiligne sur le front ; voir analyze-cell.py)
 HERE = os.path.dirname(os.path.abspath(__file__))
 # id, crop, iris proche, iris lointain (None = cachée par les cheveux), nez, bouche (y, x0, x1), menton y, contour x, sommet y, roi, polygones « papier » (intrusions)
 CELLS = [
@@ -36,26 +37,32 @@ def build(c):
     ex, ey = c['eye']; fx, fy = c['far']; nx, ny = c['nose']; my, mx0, mx1 = c['mouth']; cy = c['chin']; fc = c['contour']
     x0, y0, x1, y1 = c['crop']; unit = 2 * (cy - ey); crown = cy - unit   # sommet du CRÂNE = menton − unité (convention 01-04 : 149 − 109,5 = 39,5), pas le haut des cheveux
     far_box = [fx - 16, fy - 11, fx + 8, fy + 10]; near_box = [ex - 22, ey - 16, ex + 18, ey + 12]; ear_box = [ex + 32, ey - 12, ex + 54, ey + 16]
+    extra_boxes = c.get('face_extra_boxes', [])   # boîtes « visage » ajoutées (boucles d'oreille, collier…) : jamais du cheveu
     poly = [[fc, ny - 8], [ex - 12, ey + 15], [ex + 18, ey + 16], [ex + 34, ey + 24], [ex + 44, cy - 10], [x1, cy - 10], [x1, y1], [fc, y1], [fc, cy + 2], [fc + 1, my + 2]]
     prot = [['oeil_proche', ex - 7, ey - 4, ex + 9, ey + 7], ['nez', nx - c.get('nose_dx', 7), ny - 11, nx + c.get('nose_dx', 7) + 1, ny + 6], ['bouche', mx0 - 2, my - 5, mx1 + 2, my + 6]]
     if c['far_visible']: prot.insert(0, ['oeil_loin', fx - 6, fy - 4, fx + 6, fy + 6])
-    fb = [far_box, near_box, ear_box] if c['far_visible'] else [near_box, ear_box]
+    fb = ([far_box, near_box, ear_box] if c['far_visible'] else [near_box, ear_box]) + extra_boxes
     # Nuque : derrière l'oreille et sous son bas, le trait est le dos du COU (ou l'ombre de nuque), pas une mèche : rôle visage (le rendu moteur ne peint que les cheveux). Coupes à nuque couverte (05, 08) : inchangé.
     neck = [[ex + 30, ey + 14], [x1, ey + 14], [x1, y1], [ex + 30, y1]] if c.get('bare_nape') else None
+    poly = c.get('poly', poly); neck = c.get('neck', neck)   # surcharges : visage à front dégagé (la formule par défaut suppose un front couvert)
     # Peau du haut du visage (front sous la ligne des sourcils, tempe, entre-yeux) : jamais du ton de cheveux. Au-dessus de ey−18 (l'implantation), le ton de cheveux reste.
-    skin = [[fc, ey - 18], [ex + 33, ey - 18], [ex + 33, ey + 16], [ex + 18, ey + 16], [ex - 12, ey + 15], [fc, ny - 8]]
+    skin = c.get('skin', [[fc, ey - 18], [ex + 33, ey - 18], [ex + 33, ey + 16], [ex + 18, ey + 16], [ex - 12, ey + 15], [fc, ny - 8]])
     cfg = {
-        'id': c['id'], 'image': IMG, 'crop': c['crop'], 'origin': [ex, ey], 'unit': unit, 'roi': c['roi'], 'ink_t': 108, 'cut_y': cy + 1,
+        'id': c['id'], 'image': c.get('image', IMG), 'crop': c['crop'], 'origin': [ex, ey], 'unit': unit, 'roi': c['roi'], 'ink_t': 108, 'cut_y': cy + 1,
         'face_boxes': fb, 'face_polys': [poly] + ([neck] if neck else []), 'tone_exclude_boxes': fb, 'tone_exclude_polys': [skin],
         'landmarks_px': {'crown_y': crown, 'face_contour_x': fc, 'nose_tip_y': ny, 'mouth_y': my, 'chin_y': cy},
         'limits': {'crown': [0.0, 1.5], 'overhang': [0.0, 1.0], 'width': [0.5, 3.0], 'fringe': [-1.0, 1.0], 'side': [-1.0, 1.0]},
-        'ink_t_face': 175, 'face_width_cap_px': 2.6,
+        'ink_t_face': c.get('ink_t_face', 175), 'face_width_cap_px': 2.6,
         'style_limits': {'median': [1.2, 5.0], 'maxThin': [2, 5.1], 'ratio': [3, 60], 'tones': [3, 8]},
         'tone_levels': [250, 243, 235, 226, 216, 204, 190, 172], 'tone_sigma': 3.5, 'eye_boxes': [],
         'trace_levels': [236, 210, 184, 160, 140, 120, 94, 60], 'trace_sigma': 0.7, 'trace_eps': 0.9, 'protect_boxes': prot,
-        'trace_sigma_light': 1.6, 'trace_min_area_light': 6.0, 'tone_near_hair_px': TONE_NEAR_HAIR_PX,
+        'trace_sigma_light': 1.6, 'trace_min_area_light': 6.0, 'tone_near_hair_px': c.get('tone_near_hair_px', TONE_NEAR_HAIR_PX), 'tone_skin_taper_px': c.get('tone_skin_taper_px', TONE_SKIN_TAPER_PX),
     }
     m = MEASURED.get(c['id'], WIDE); cfg['limits'] = m['limits']; cfg['style_limits'] = m['style_limits']; cfg['iso_limits'] = {'inkFraction': m['ink']}
+    for k_ in ('hair_mask_paper_t', 'tone_prune_far_px', 'trace_hair_only', 'hair_cut_polys', 'soft_dark_t'):   # options d'extraction propres à une cellule
+        if c.get(k_): cfg[k_] = c[k_]
+    if c.get('cut_y'): cfg['cut_y'] = c['cut_y']
+    cfg.update(c.get('cfg_override', {}))   # réglages d'extraction propres à une cellule (dessin au crayon : lissage et niveaux de ton)
     if c.get('solid_excl'): cfg['solid_exclude_boxes'] = [[ex - 9, ey - 4, ex + 11, ey + 8]]
     if c.get('paper'):   # enveloppe du haut des cheveux relevée à la grille : remontée de ENV_UP px (points intérieurs au cadre) pour ne jamais rogner la silhouette
         cfg['paper_polys'] = [[[px, py - ENV_UP if (i == 0 and x0 < px < x1 and py > y0 + 2) else py] for px, py in pl] for i, pl in enumerate(c['paper'])]

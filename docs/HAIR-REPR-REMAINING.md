@@ -1,5 +1,7 @@
 # Moteur capillaire — reste à faire après la passe 14 (représentation commune), par composant
 
+> Mis à jour passe 16 : voir `HAIR-REFS-IMAGES.md` et `HAIR-PASS16-REMAINING.md` (trace de ton ref-03 FAITE, tons de front PARTIELS, h09 ajoutée).
+
 Bilan : `HAIR-REPR.md`, `HAIR-REPR-CELL04.md`. Passe 15 : `HAIR-BOARD-ROWS.md` (cellules 05-12), `HAIR-RENDER-VERIFY.md`, reste à faire de cette passe : `HAIR-BOARD-ROWS-REMAINING.md`. Statuts : FAIT · PARTIEL · NON FAIT (raison). Rien n'est « fait » sans preuve.
 
 ## Représentation / fusion
@@ -14,7 +16,7 @@ Bilan : `HAIR-REPR.md`, `HAIR-REPR-CELL04.md`. Passe 15 : `HAIR-BOARD-ROWS.md` (
 - La restitution est 2D plate : aucune rotation (lacet) des cheveux ; valable seulement dans le lacet mesuré (`contourTolU` 0,05). Hors lacet : repli procédural. Roulis, tangage, vent : NON validés.
 - Ref-02 : lacet de 75° = limite du moteur (écart résiduel ≈ 0,04) ; masse noire lourde et artefact en forme de boucle d'oreille à gauche de la tête. NON corrigé.
 - Bouts de mèches coupés par le bord de la cellule d'extraction (cheveux dépassant la cellule) : NON FAIT (recadrage / extension de cellule).
-- Petite tache de ton près du menton sur le rendu ref-03 (04 et 06) : NON identifiée/corrigée (le masque de visage ne la couvre pas, elle vient d'un ruban ou d'un ton classé cheveux).
+- Tache de ton près du menton sur ref-03 : FAIT (passe 16, composante de bande sans contact avec les cheveux élaguée, `tone_prune_far_px`).
 - Le crâne du moteur principal diffère de celui de la référence : l'ajustement repose sur `fitYaw`, pas sur un recalage du crâne.
 
 ## Extraction

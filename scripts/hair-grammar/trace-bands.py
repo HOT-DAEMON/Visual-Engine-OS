@@ -8,13 +8,31 @@ from skimage import measure
 CFG = json.load(open(sys.argv[1])); PROF = sys.argv[2]
 S = 4
 x0, y0, x1, y1 = CFG['crop']
-img = cv2.imread(CFG['image'], 0)[y0:y1, x0:x1]
+gray0 = cv2.imread(CFG['image'], 0)
+if CFG.get('image_scale'):   # option : l'image source est rééchantillonnée (INTER_AREA) à l'échelle des cellules de la planche (≈ 110 px par hauteur de tête, échelle sur laquelle tous les seuils sont réglés) ; TOUTES les coordonnées de la config sont alors dans l'espace réduit
+    gray0 = cv2.resize(gray0, None, fx=CFG['image_scale'], fy=CFG['image_scale'], interpolation=cv2.INTER_AREA)
+img = gray0[y0:y1, x0:x1]
 for pl in CFG.get('paper_polys', []):   # polygones repeints en papier (intrusions des rangées voisines : col, chemise) ; défaut = liste vide -> sortie des autres cellules inchangée
     cv2.fillPoly(img, [np.array([[px - x0, py - y0] for px, py in pl], np.int32)], 255)
 big = cv2.resize(img, None, fx=S, fy=S, interpolation=cv2.INTER_LANCZOS4).astype(np.float32)
 rx0, ry0, rx1, ry1 = CFG['roi']                      # hors zone d'intérêt = papier (voisine, col du costume)
 m = np.zeros(big.shape, bool); m[(ry0 - y0) * S:(ry1 - y0) * S, (rx0 - x0) * S:(rx1 - x0) * S] = True
 big = np.where(m, big, 255).astype(np.float32)
+if CFG.get('trace_hair_only'):   # option (papier uni) : seuls les CHEVEUX sont contourés — tout ce qui est visage (polygones, boîtes), hors silhouette non-papier ou sous `cut_y` est repeint en papier ; la couche de bandes ne porte alors aucun trait du visage et peut être peinte telle quelle dans le moteur principal
+    fg = (cv2.GaussianBlur(big, (0, 0), 1.2) < CFG.get('hair_mask_paper_t', 238)).astype(np.uint8); fg = cv2.morphologyEx(fg, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (13, 13)))
+    ff_ = fg.copy(); mm_ = np.zeros((ff_.shape[0] + 2, ff_.shape[1] + 2), np.uint8); cv2.floodFill(ff_, mm_, (0, 0), 2); keep = (ff_ != 2).astype(np.uint8)
+    L_ = lambda px_, py_: (int((px_ - x0) * S), int((py_ - y0) * S))
+    fp_ = CFG['face_polys']; soft_i = CFG.get('face_soft_from', len(fp_))   # polygones « mous » (oreille, boucles) à partir de cet indice : on n'y retire que le CLAIR (peau, métal) ; le sombre relié à la chevelure reste → la frontière suit le vrai bord de la masse sombre, pas le côté d'un polygone
+    for pl in fp_[:soft_i]: cv2.fillPoly(keep, [np.array([L_(*q) for q in pl], np.int32)], 0)
+    if soft_i < len(fp_):
+        soft = np.zeros_like(keep)
+        for pl in fp_[soft_i:]: cv2.fillPoly(soft, [np.array([L_(*q) for q in pl], np.int32)], 1)
+        dark = (cv2.GaussianBlur(big, (0, 0), 1.5) < CFG.get('soft_dark_t', 85)).astype(np.uint8); base = keep * (1 - soft); cand = np.maximum(base, soft * dark * (fg > 0))
+        _, cl = cv2.connectedComponents(cand, connectivity=8); ok_ = np.unique(cl[base > 0]); keep = np.maximum(base, (np.isin(cl, ok_[ok_ > 0]) & (soft > 0)).astype(np.uint8))
+    for b_ in CFG['face_boxes']: a_, c_ = L_(b_[0], b_[1]), L_(b_[2], b_[3]); keep[max(0, a_[1]):max(0, c_[1]), max(0, a_[0]):max(0, c_[0])] = 0
+    keep[int((CFG['cut_y'] - y0) * S):, :] = 0
+    for pl in CFG.get('hair_cut_polys', []): cv2.fillPoly(keep, [np.array([L_(*q) for q in pl], np.int32)], 0)   # option : polygones retirés de la silhouette (bout de tresse taillé en pointe plutôt que coupe horizontale au bord du cadre)
+    big = np.where(keep > 0, big, 255).astype(np.float32)
 LEVELS = CFG.get('trace_levels', [236, 210, 184, 156, 126, 94, 60])    # région « plus sombre que le seuil » ; empilées du plus clair au plus sombre
 SIG, EPS, MINA = CFG.get('trace_sigma', 1.0), CFG.get('trace_eps', 0.9), CFG.get('trace_min_area', 0.8)
 sm = cv2.GaussianBlur(big, (0, 0), SIG)

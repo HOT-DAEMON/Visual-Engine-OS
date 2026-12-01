@@ -1,6 +1,6 @@
 # Vérification du rendu restitué — géométrie, anatomie, style (passe 15)
 
-Code : `src/hair-grammar/repr/render-verify.ts` (`verifyRestitution`). Tests : `tests/hair-render-verify.test.ts` (50). Preuves : `artefacts/hair-board-rows/03-verification-rendu-11x4.png` et `.json`, zones en surimpression sur `02-...png`.
+Code : `src/hair-grammar/repr/render-verify.ts` (`verifyRestitution`). Tests : `tests/hair-render-verify.test.ts` (54). Preuves : `artefacts/hair-board-rows/03-verification-rendu-11x4.png` et `.json`, zones en surimpression sur `02-...png`.
 Distincte de `repr/verify.ts` (qui contrôle la référence dans SON repère) : ici on contrôle ce qui est PEINT dans la tête du moteur, au lacet ajusté (`fitYaw`), avec le même chemin que le rendu (`restituteGroup`, `layers: 'ribbons'` = défaut du schéma).
 
 ## Trois couches
@@ -14,8 +14,8 @@ Réutilisé, pas recopié : `verifyRibbonAnatomy`, `ISO_LIMITS.hairInProtect`, `
 Zones de traits : œil proche = boîte `protect` du profil posée telle quelle (l'origine de la similitude EST l'œil du moteur) ; œil lointain / nez / bouche = taille de la zone du profil, centrée sur le trait du MOTEUR. Nez : de mi-chemin yeux → pointe jusqu'à la base (le haut du dos du nez peut passer sous une frange).
 Hors du lacet de la référence : `restituted = false`, repli procédural, rien à contrôler (et `measures.restituted = 0`, pas un vert silencieux).
 
-## Résultats (11 références × 4 graines, aucun seuil assoupli après coup)
-29 des 44 cas verts ; les 15 cas en échec (16 contrôles) sont TOUS stables et listés dans le test (`KNOWN`) : toute apparition ou disparition casse le test.
+## Résultats (12 références × 4 graines, aucun seuil assoupli après coup)
+33 des 48 cas verts (passe 16 : h09, couche `bands`, 4/4 verts) ; les 15 cas en échec (16 contrôles) sont TOUS stables et listés dans le test (`KNOWN`) : toute apparition ou disparition casse le test.
 - Frange sur le nez du moteur : ref-01 (4/4), ref-05 (4/4), ref-10 (graine 321). Cause : proportions de tête (voir `HAIR-BOARD-ROWS.md` §4).
 - Bord rectiligne long : ref-04 (4/4), ref-12 (graines 7 et 42) : bords de coupe de la cellule.
 - Cheveux sur l'œil lointain : ref-04 (graine 321).

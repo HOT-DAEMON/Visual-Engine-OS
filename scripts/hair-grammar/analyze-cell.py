@@ -10,7 +10,10 @@ from skimage.morphology import skeletonize
 CFG = json.load(open(sys.argv[1])); OUT_JSON = sys.argv[2]; CHK = sys.argv[3]
 S = 4
 x0, y0, x1, y1 = CFG['crop']
-img = cv2.imread(CFG['image'], 0)[y0:y1, x0:x1]
+gray0 = cv2.imread(CFG['image'], 0)
+if CFG.get('image_scale'):   # option : l'image source est rééchantillonnée (INTER_AREA) à l'échelle des cellules de la planche (≈ 110 px par hauteur de tête, échelle sur laquelle tous les seuils sont réglés) ; TOUTES les coordonnées de la config sont alors dans l'espace réduit
+    gray0 = cv2.resize(gray0, None, fx=CFG['image_scale'], fy=CFG['image_scale'], interpolation=cv2.INTER_AREA)
+img = gray0[y0:y1, x0:x1]
 for pl in CFG.get('paper_polys', []):   # polygones repeints en papier (intrusions des rangées voisines : col, chemise) ; défaut = liste vide -> sortie des autres cellules inchangée
     cv2.fillPoly(img, [np.array([[px - x0, py - y0] for px, py in pl], np.int32)], 255)
 H0, W0 = img.shape
@@ -134,21 +137,37 @@ g = cv2.GaussianBlur(big.astype(np.float32) * free, (0, 0), SIG) / np.maximum(wg
 valid = (wgt > 0.04).astype(np.uint8)   # gris mesurable seulement là où il reste assez de papier non encré (sinon g -> 0 : artefact)
 ff = cv2.dilate(ink, np.ones((9, 9), np.uint8)).copy(); m_ = np.zeros((ff.shape[0] + 2, ff.shape[1] + 2), np.uint8)
 cv2.floodFill(ff, m_, (0, 0), 2); filled = cv2.erode((ff != 2).astype(np.uint8), np.ones((9, 9), np.uint8)) * roi
-zone = filled.copy(); zone[int((CFG['cut_y'] - y0) * S):, :] = 0; zone[tone_ex > 0] = 0
-if CFG.get('tone_exclude_face_poly', True): zone[face_m > 0] = 0
-if CFG.get('tone_near_hair_px'):   # option : le ton de cheveux n'existe qu'aux abords de la géométrie de RÔLE cheveux (r px de cellule) ; la peau ombrée entre les yeux / sur la tempe, loin de toute mèche, n'est pas du cheveu
-    hg = np.zeros_like(big, np.uint8)
+def hair_raster():   # trame (x4) de la géométrie de RÔLE cheveux : masses pleines remplies, traits fins en polylignes
+    hg_ = np.zeros_like(big, np.uint8)
     for filled_, pts_ in hair_geo:
         q = np.round(pts_).astype(np.int32).reshape(-1, 1, 2)
-        if filled_: cv2.fillPoly(hg, [q], 1)
-        else: cv2.polylines(hg, [q], False, 1, 2)
+        if filled_: cv2.fillPoly(hg_, [q], 1)
+        else: cv2.polylines(hg_, [q], False, 1, 2)
+    return hg_
+hg = hair_raster() if any(CFG.get(k) for k in ('tone_near_hair_px', 'tone_skin_taper_px', 'tone_prune_far_px')) else None
+if CFG.get('hair_mask_paper_t'):   # option (dessin ombré au crayon sur PAPIER UNI : l'encre est trop rare pour fermer la silhouette) : la zone de ton est la silhouette de tout ce qui n'est pas du papier (gris lissé < seuil), refermée puis trous bouchés ; le visage reste exclu plus bas
+    fg = ((sm < CFG['hair_mask_paper_t']) & (roi > 0)).astype(np.uint8); fg = cv2.morphologyEx(fg, cv2.MORPH_CLOSE, disk(int(round(1.5 * S))))
+    ff2 = fg.copy(); m2 = np.zeros((ff2.shape[0] + 2, ff2.shape[1] + 2), np.uint8); cv2.floodFill(ff2, m2, (0, 0), 2); filled = ((ff2 != 2).astype(np.uint8)) * roi
+zone = filled.copy(); zone[int((CFG['cut_y'] - y0) * S):, :] = 0
+if CFG.get('tone_skin_taper_px'):   # option : la peau n'est plus coupée net au bord du polygone (bord rectiligne visible sur le front). Portée du ton autour de la géométrie de cheveux = rampe CONTINUE de la distance signée à la bordure s (> 0 dans la peau) : `tone_near_hair_px` loin à l'extérieur (s ≤ −T), la moitié sur la bordure, 0 loin à l'intérieur (s ≥ T) ; T = `tone_skin_taper_px`. Aucun saut : le ton recule en suivant les mèches
+    T_ = CFG['tone_skin_taper_px'] * S; R_ = CFG.get('tone_near_hair_px', 9) * S
+    zone[mask_of(CFG['tone_exclude_boxes'], []) > 0] = 0
+    skin_m = mask_of([], CFG.get('tone_exclude_polys', []))
+    s_ = cv2.distanceTransform(skin_m, cv2.DIST_L2, 5) - cv2.distanceTransform(1 - skin_m, cv2.DIST_L2, 5); to_hair = cv2.distanceTransform((hg == 0).astype(np.uint8), cv2.DIST_L2, 5)
+    zone[~(to_hair < R_ * np.clip(0.5 - s_ / (2 * T_), 0, 1))] = 0
+else: zone[tone_ex > 0] = 0
+if CFG.get('tone_exclude_face_poly', True): zone[face_m > 0] = 0
+if CFG.get('tone_near_hair_px'):   # option : le ton de cheveux n'existe qu'aux abords de la géométrie de RÔLE cheveux (r px de cellule) ; la peau ombrée entre les yeux / sur la tempe, loin de toute mèche, n'est pas du cheveu
     zone = zone * cv2.dilate(hg, disk(int(round(CFG['tone_near_hair_px'] * S)))).astype(np.uint8)
+near_prune = cv2.dilate(hg, disk(int(round(CFG['tone_prune_far_px'] * S)))) if CFG.get('tone_prune_far_px') else None   # option : une COMPOSANTE de ton qui ne vient à moins de r px d'aucune mèche est retirée ENTIÈRE (ombrage de lèvre, de menton), les gris intérieurs aux mèches restent
 LEVELS = CFG.get('tone_levels', [246, 236, 222, 205, 180])
 tones = []
 for li, lv in enumerate(LEVELS, start=1):
     mk = ((g < lv) & (zone > 0) & (valid > 0)).astype(np.uint8)
     mk = cv2.morphologyEx(mk, cv2.MORPH_OPEN, disk(2)); mk = cv2.morphologyEx(mk, cv2.MORPH_CLOSE, disk(4))
-    band = mk & ((g >= LEVELS[li] if li < len(LEVELS) else g >= 0))
+    if near_prune is not None:
+        _, cl = cv2.connectedComponents(mk); keep = np.unique(cl[(near_prune > 0) & (mk > 0)]); mk = np.isin(cl, keep[keep > 0]).astype(np.uint8)
+    band =mk & ((g >= LEVELS[li] if li < len(LEVELS) else g >= 0))
     gray = int(round(float(g[band > 0].mean()))) if band.sum() else lv - 6   # moyenne mesurée (zones valides seulement)
     rs = rings_of(mk, 1.1, 10 * S * S)
     if rs: tones.append({'level': li, 'gray': gray, 'rings': [[tf(x, y) for x, y in r] for r in rs]})
