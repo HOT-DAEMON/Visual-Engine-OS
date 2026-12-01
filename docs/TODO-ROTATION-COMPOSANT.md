@@ -100,3 +100,12 @@ Il ne faut pas enregistrer seulement « profil ». Il faut un système continu e
 Exemples :
 - tête penchée sur l'épaule ;- personnage qui tombe ;- personnage allongé ;- caméra inclinée ;- vue oblique ;- corps qui tourne sur lui-même.
 Le roulis doit être disponible pour chaque élément, pas uniquement pour la tête entière.
+## 3.5 Rotations combinées
+Le moteur doit accepter toutes les combinaisons :
+X	Y	Z	Résultat
+X	= 0° - Y = 45°- Z	= 0°	: Trois-quarts
+X	= 20° - Y = 45°- Z	= 0°	:Trois-quarts vers le haut
+X	= −20° - Y = 45°- Z	= 0°	:Trois-quarts vers le bas
+X	= 0° - Y = 	45° - Z	= 20° :	Trois-quarts incliné
+X	= 20° - Y = 45° - Z	= 20° :	Trois rotations combinées
+X	= −30° - Y = −60° - Z	= 45° :	Pose oblique complexe
