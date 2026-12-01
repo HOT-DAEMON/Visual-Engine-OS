@@ -57,7 +57,7 @@ describe('règle follow dans la tête (passe 23)', () => {
     expect(by(run(R, 0.2))['head-follow-has-effect']!.ok).toBe(true);
   });
   it('anatomy : anisocorie (follow sur un seul œil) signalée par la règle consensuelle quand les rapports divergent', () => {
-    const objects = FACE.objects.map((o: any, i: number) => (o.kind === 'eye' ? { ...o, archetype: null, pupil: { ...o.pupil, shape: 'round', size: 0.3, response: { model: 'circular', light: 0.5, follow: o.id.endsWith('left') ? 1 : 0 } } } : o));
+    const objects = FACE.objects.map((o: any) => (o.kind === 'eye' ? { ...o, archetype: null, pupil: { ...o.pupil, shape: 'round', size: 0.3, response: { model: 'circular', light: 0.5, follow: o.id.endsWith('left') ? 1 : 0 } } } : o));
     const sc = SceneSpec.parse({ width: 700, height: 460, objects: [...objects, { kind: 'head_3d', id: 't0', host: 'f0', resolution: 1 }] });
     const c = by(checkHeadEyesFollow(sc.objects.find((o) => o.kind === 'host') as HostSpec, placedEyesByHost(sc).get('f0') ?? [], 0.05))['head-follow-consensual']!;
     expect(c.ok).toBe(false); expect(c.severity).toBe('warn'); expect(c.value).toBeGreaterThan(0.1);

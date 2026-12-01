@@ -1,11 +1,11 @@
-import { darken } from '../../core/color';
-import { creaseCurve, cubicTopY, eyeLashSet, upperEdgeShift, type EdgeIrregularity, type FoldGeometry, type Jacobian, type OpeningGeometry, type Vec } from '../../geometry/eye';
+import { darken, lighten } from '../../core/color';
+import { creaseCurve, cubicTopY, edgeFrames, eyeLashSet, isIdentityJac, lowerLidGeometry, lidStrokeRibbon, sampleCubic, strokeWidthFactor, upperEdgeShift, type EdgeIrregularity, type FoldGeometry, type Jacobian, type OpeningGeometry, type Vec } from '../../geometry/eye';
 import { direction2D, type LightVector } from '../../lighting/light';
 import { dominantColor, gradientStop as stop } from '../../materials';
 import { clamp01 } from '../../core/math';
 import type { EyeSpec } from '../../schema';
 import { el, num, urlRef } from '../../core/svg';
-import { P, polygonPath, smoothThrough } from './helpers';
+import { P, polygonPath, smoothClosed, smoothThrough } from './helpers';
 import { renderLashGroup } from './lashes-render';
 import { renderLiner } from './liner';
 import type { EyeLook } from './look';
@@ -77,24 +77,45 @@ export function renderLidsAndFold(
     );
   }
 
+  // EYE-01C / 01F : paupière inférieure (bourrelet + pli inférieur segmenté) sur le bord libre RÉEL ; peinte avant les bords libres (qui la recouvrent).
+  if (eye.lids.lower) {
+    const ll = lowerLidGeometry(g, eye.lids.lower, edges ? edgeFrames(g, edges) : undefined);
+    const ink = flat ? lidColor : look ? look.skin.shadow : darken(skin, 0.5);
+    if (ll.bulge) {
+      const b = eye.lids.lower.bulge; const rim = ll.bulge.slice(ll.bulge.length / 2);   // courbe décalée (bord extérieur du bourrelet)
+      if (!flat) outside.push(el('path', { id: `${id}-lower-bulge`, d: smoothClosed(ll.bulge), fill: lighten(look ? look.skin.light : skin, 0.15), 'fill-opacity': +(0.3 + 0.45 * b).toFixed(3) }));
+      outside.push(el('path', { id: flat ? `${id}-lower-bulge` : `${id}-lower-bulge-edge`, d: `M${P(rim[0]!)}${smoothThrough(rim)}`, fill: 'none', stroke: ink, 'stroke-opacity': flat ? 1 : +(0.2 + 0.45 * b).toFixed(3), 'stroke-width': g.h * (flat ? 0.008 : 0.016), 'stroke-linecap': 'round' }));
+    }
+    const cr = eye.lids.lower.crease;
+    ll.creases.forEach((seg, k) => {
+      const d = `M${P(seg[0]!)}${smoothThrough(seg)}`; const a = cr!.visibility; const sf = cr!.softness; const common = { d, fill: 'none', stroke: ink, 'stroke-linecap': 'round' };
+      outside.push(el('g', { id: `${id}-lower-crease-${k}` }, flat
+        ? [el('path', { ...common, 'stroke-width': g.h * 0.006 * (0.7 + a), 'stroke-opacity': a > 0.02 ? 1 : 0 })]
+        : [
+            el('path', { ...common, 'stroke-width': g.h * 0.05 * (0.4 + sf), 'stroke-opacity': +(0.2 * a * sf).toFixed(3) }),
+            el('path', { ...common, 'stroke-width': g.h * 0.028, 'stroke-opacity': +(0.12 * a * (0.5 + sf / 2)).toFixed(3) }),
+            el('path', { ...common, 'stroke-width': g.h * 0.008 * (0.7 + a), 'stroke-opacity': +(0.55 * a * (1 - 0.7 * sf)).toFixed(3) }),
+          ]));
+    });
+  }
+
   // Bords libres, pointe externe et cils
-  const lids: string[] = [
-    el('path', {
-      d: edges ? `M${P(edges.lower[0]!)}${smoothThrough(edges.lower)}` : `M${P(g.po)}C${P(g.l1)} ${P(g.l2)} ${P(g.pi)}`,
-      fill: 'none',
-      stroke: lidColor,
-      'stroke-width': th * 0.35,
-      'stroke-opacity': flat ? 1 : 0.55,
-      'stroke-linecap': 'round',
-    }),
-    el('path', {
-      d: edges ? `M${P(edges.upper[0]!)}${smoothThrough(edges.upper)}` : `M${P(g.pi)}C${P(g.u1)} ${P(g.u2)} ${P(g.po)}`,
-      fill: 'none',
-      stroke: lidColor,
-      'stroke-width': th,
-      'stroke-linecap': 'round',
-    }),
-  ];
+  // Passe 25 : sous la matrice locale de la rotation (modèle `sphere`) le trait est un ruban à largeur anisotrope, dessiné REMPLI (voir geometry/eye/lid-stroke.ts) ;
+  // de face (`jac` nul ou identité) le trait SVG historique est conservé tel quel.
+  const aniso = jac !== null && !isIdentityJac(jac);
+  const upperPts = edges ? edges.upper : sampleCubic(g.pi, g.u1, g.u2, g.po);
+  const lowerPts = edges ? edges.lower : sampleCubic(g.po, g.l1, g.l2, g.pi);
+  const upperD = edges ? `M${P(edges.upper[0]!)}${smoothThrough(edges.upper)}` : `M${P(g.pi)}C${P(g.u1)} ${P(g.u2)} ${P(g.po)}`;
+  const lowerD = edges ? `M${P(edges.lower[0]!)}${smoothThrough(edges.lower)}` : `M${P(g.po)}C${P(g.l1)} ${P(g.l2)} ${P(g.pi)}`;
+  const lids: string[] = aniso
+    ? [
+        el('path', { id: `${id}-lid-lower`, d: smoothClosed(lidStrokeRibbon(lowerPts, th * 0.35, jac).outline), fill: lidColor, 'fill-opacity': flat ? 1 : 0.55 }),
+        el('path', { id: `${id}-lid-upper`, d: smoothClosed(lidStrokeRibbon(upperPts, th, jac).outline), fill: lidColor }),
+      ]
+    : [
+        el('path', { d: lowerD, fill: 'none', stroke: lidColor, 'stroke-width': th * 0.35, 'stroke-opacity': flat ? 1 : 0.55, 'stroke-linecap': 'round' }),
+        el('path', { d: upperD, fill: 'none', stroke: lidColor, 'stroke-width': th, 'stroke-linecap': 'round' }),
+      ];
 
   // Le liner ailé (s'il est défini) remplace l'ancienne pointe simple.
   const wing = eye.lids.liner ? 0 : eye.lids.wing;
@@ -125,7 +146,7 @@ export function renderLidsAndFold(
           d: `M${P(a)}Q${P(q1)} ${P(z)}`,
           fill: 'none',
           stroke: lidColor,
-          'stroke-width': th * (0.95 - 0.85 * ((i + 0.5) / N)),
+          'stroke-width': th * (0.95 - 0.85 * ((i + 0.5) / N)) * strokeWidthFactor({ x: z.x - a.x, y: z.y - a.y }, jac),   // passe 25 : épaisseur de l'aile suivant sa direction tournée
           'stroke-linecap': 'round',
         }),
       );

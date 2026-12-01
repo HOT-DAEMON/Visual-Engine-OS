@@ -3,16 +3,16 @@
 Légende : ✅ fait et testé · 🟡 partiel (précisé) · ⬜ non fait · ❔ existant avant ce chantier, **non audité** dans cette passe.
 
 ## 01 Enveloppe palpébrale / 02 Canthi
-- ❔ EYE-01A→01K, EYE-02A→02G : géométrie existante (12 styles, pli, caroncule, plica…) non retravaillée ; un audit ligne à ligne contre le TODO reste à faire.
+- 🟡 (passe 25) EYE-01A→01K, EYE-02A→02G : audité contrôle par contrôle contre le TODO (`EYES-PASS-25-AUDIT.md`) : feuille dédiée consommée / approximée / absente. Créés cette passe : plica (02D), paupière inférieure (01C, 01F). ⬜ ~20 contrôles sans feuille (liste dans le bilan de l'audit). La mention « plica » de cette ligne était inexacte : aucune plica dans le code avant la passe 25.
 - ✅ (passe 18) Rotation : l'iris et les reflets sont mesurés tels que dessinés et le centre de l'iris suit la matrice locale (`EYES-PASS-18.md` § 1) ; ✅ (passe 24) le cas résiduel à 60° est résolu (cause réelle : centre de la boîte tournée excentré, pas un cisaillement) : projection exacte + rappel dans le contour dessiné, 0 échec sur 480 poses (`EYES-PASS-24.md` § 1).
 - ✅ Rotation 3D de chaque enveloppe (modèle `sphere`). ✅ (passe 24) l'épaisseur des cils et du liner suit la matrice locale (ruban peint : |adj(J)·t̂|, `EYES-PASS-24.md` § 3).
-  🟡 Le trait de paupière et le sourcil ne sont pas recalculés anisotropiquement ; le sourcil n'est pas reprojeté sur la sphère du front.
+  ✅ (passe 25) Le trait de paupière, l'aile et le sourcil sont anisotropes (ruban rempli, plancher 0,25 ; `EYES-PASS-25.md` § 1). 🟡 Le sourcil réutilise la matrice locale de l'ŒIL : il n'est pas reprojeté sur la sphère du front.
 - ✅ (passe 15 : correction d'un constat périmé) Intégration au visage : `face/pose/eye-pose.ts` passe déjà `headTurn.model = 'sphere'`, l'azimut et `parallax: false` aux yeux des visages en rotation.
 - ✅ (passe 15) Reflets : suivent la matrice locale de la projection sphérique comme l'iris (`EYES-PASS-15.md`). La pupille la suivait déjà (constat antérieur faux). 🟡 Matrice locale au centre seulement, pas de reprojection point par point.
 
 ## 03 Globe / sclère
 - ✅ Humidité naturelle (film lacrymal + ménisque), vaisseaux, chroma, occlusion locale, marques.
-- 🟡 (passe 16, `EYES-PASS-16.md` § 2) Cornée opt-in : réfraction réelle par lancer de rayon (03D, OPT-02) et transition cornéosclérale (03F). ⬜ 03C / 03E / 03H non audités, 03G non fait ;
+- 🟡 (passe 16, `EYES-PASS-16.md` § 2) Cornée opt-in : réfraction réelle par lancer de rayon (03D, OPT-02) et transition cornéosclérale (03F). ✅ (passe 25) 03G : projection du dôme (`cornea.projection`, `EYES-PASS-25.md` § 2). ⬜ 03C / 03E / 03H non audités ;
   `appearance.refraction` reste l'effet du moteur partagé. ⬜ OPT-03 diffusion sous-surface.
 
 ## 04 Iris
@@ -129,3 +129,12 @@ Archive déplacée telle quelle ; ses points ouverts encore valables sont repris
 - ✅ Cils et liner : épaisseur anisotrope (`ribbonWidthFactor`). ✅ `pointInPolygon` et `irisShareInOpening` : une seule définition (trois copies supprimées).
 - 🟡 Bande de lumière : largeur relevée à 1,6 px sur les petits iris (`bandWidth`) ; gain mesuré mais subtil (écart moyen 29 → 72 sur les pixels touchés) : pas d'opacité adaptative.
 - ⬜ **Non traités dans cette passe** : audit ligne à ligne des enveloppes 01 / 02 ; emerald / ice / fire ; cornée ; microrelief (07D) ; règles `verifyEye` dédiées au centre d'iris sous rotation et à l'épaisseur anisotrope (couvertes par `tests/eye-pass24.test.ts` seulement).
+
+## Passe 25 (détail : `EYES-PASS-25.md`, audit : `EYES-PASS-25-AUDIT.md`)
+- ✅ Épaisseur anisotrope du bord libre, de l'aile et du sourcil (`lid-stroke.ts`, plancher 0,25) : effet nul à 30°, net à 70° ; aucune règle `verifyEye` dédiée (un seuil ne distingue pas l'ancien du nouveau à 45° : médiane 0,993), preuve en pixels.
+- ✅ Plica semilunaris (02D), paupière inférieure (01C / 01F), projection cornéenne (03G) : opt-in, rendu par défaut inchangé (`regress` EXIT 0, 26 exacts + 8 « close »), 25 tests dont des preuves en pixels, 14 règles G / A / S dans `verify/eye-periocular.ts`.
+- ✅ Bug corrigé : `NaN` du pli inférieur (arrondi flottant), révélé par l'audit des orphelins (278 feuilles, 0 orphelin pour un corpus ≥ 4).
+- 🟡 La projection cornéenne laisse paraître ~12 % de son effet sous 0,95 du rayon de l'iris (bord translucide, mesuré) ; elle est inerte en fini `flat` (la règle `projection-flat-inert` le signale). À échelle d'une tête entière, bourrelet, pli et plica font moins de 2 px (planche 04 : lisibles à l'œil nu seulement en gros plan).
+- ⬜ NON TRAITÉS : emerald / ice / fire ; cornée 03C / 03E / 03H (fibres réfractées) ; microrelief cutané (07D) ; ~20 contrôles 01 / 02 sans feuille (bombement, tension de la paupière inférieure, netteté et profil des bords, longueur du pli, enveloppe périoculaire, etc.).
+- ⬜ Vérifications NON exécutées : environ 150 fichiers de tests hors yeux (sandbox à 1 CPU) ; `face-engine-verify` a dépassé 90 s sans verdict. Les ~48 fichiers yeux et 13 suites de composition tête + yeux sont verts.
+- ⬜ Préexistant, signalé : `tests/engine.test.ts` (empreinte de `first-eye`) échoue sur `784cd49` non modifié ; erreurs `tsc` d'autres auteurs (`artefacts-figure-perf.ts`, `hand-shot.ts`, `artefacts-pass13.ts`).

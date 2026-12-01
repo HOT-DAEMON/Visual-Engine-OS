@@ -96,12 +96,12 @@ describe('EYE-03 / OPT-02 — cornée et réfraction réelle', () => {
   it('applyCornea : identité EXACTE sans cornée ; reflets non réfractés ; couches et détail remappés', () => {
     const e = EyeSpec.parse({ ...(famEye('emerald-facets') as object), kind: 'eye', id: 'e' });
     expect(applyCornea(e)).toBe(e);
-    const c = applyCornea({ ...e, cornea: { curvature: 0.76, depth: 0.61, index: 1.376, refraction: 1.5, haze: 0.3 } });
+    const c = applyCornea({ ...e, cornea: { curvature: 0.76, depth: 0.61, index: 1.376, refraction: 1.5, haze: 0.3, projection: 0 } });
     expect(c.highlights).toEqual(e.highlights);
     expect(c.pupil.size).toBeGreaterThan(e.pupil.size);
     expect(c.iris.detail?.collarette?.radius).toBeGreaterThan(e.iris.detail?.collarette?.radius ?? 1);
     expect(c.iris.layers[0]!.inner).toBeGreaterThanOrEqual(e.iris.layers[0]!.inner);
-    expect(resolveEye({ ...e, cornea: { curvature: 0.76, depth: 0.61, index: 1.376, refraction: 1.5, haze: 0.3 } }).pupil.size).toBeCloseTo(c.pupil.size, 9);
+    expect(resolveEye({ ...e, cornea: { curvature: 0.76, depth: 0.61, index: 1.376, refraction: 1.5, haze: 0.3, projection: 0 } }).pupil.size).toBeCloseTo(c.pupil.size, 9);
   });
   it('PIXELS : le rayon apparent de la pupille mesuré sur l\'image suit la loi (± 1,5 px) et croît avec la réfraction', () => {
     const shape = { ...(BASE.shape as object), width: 420, height: 240 }; let prev = 0;

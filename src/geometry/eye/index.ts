@@ -10,7 +10,7 @@ export { upperLashes, lowerLashes, eyeLashSet } from './lashes';
 export type { BrowGeometry, Hair } from './eyebrow';
 export { browGeometry, browHairs } from './eyebrow';
 export type { Caruncle, FoldGeometry } from './canthi-fold';
-export { caruncleOf, foldGeometry } from './canthi-fold';
+export { caruncleOf, foldGeometry, plicaOf, type Plica } from './canthi-fold';
 export { linerGeometry, linerTopOffset, type LinerGeometry, type LinerSpec } from './liner';
 export { placeHighlights, hasDetailedHighlights, pupilOccludedByStar, type PlacedHighlight, type PlaceCtx } from './highlights';
 export { clearHighlightOfPupil, pupilKeepOut, pupilContoursAll, CLEARANCE_MAX_SWING_DEG } from './highlight-clearance';
@@ -24,3 +24,5 @@ export { turnOpening, eyeTurn, turnPoint, jacobianAtCenter, facingOf, isIdentity
 export { openingPolygon } from './opening-polygon';
 export { openingProfile, canthusChordAngles, PROFILE_SAMPLES, type OpeningProfile } from './profile';
 export { ALMOND_REF, ALMOND_REF_SOURCES, NEUTRAL_REF, REF_PROFILE, REF_RANGES, type EnvelopeRefFactors } from './opening-ref';
+export { lidStrokeRibbon, sampleCubic, strokeWidthFactor, STROKE_MIN_FACTOR, type LidRibbon } from './lid-stroke';
+export { lowerLidGeometry, type LowerLidGeometry } from './lower-lid';

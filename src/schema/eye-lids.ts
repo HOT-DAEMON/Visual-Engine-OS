@@ -43,6 +43,32 @@ export const Liner = z
   })
   .strict();
 
+/**
+ * EYE-01C / EYE-01F — paupière INFÉRIEURE : gonflement (le bourrelet sous le bord libre) et pli inférieur (sillon sous-orbitaire, segmentable). `null` = absente (rendu historique).
+ * Géométrie : `geometry/eye/lower-lid.ts` ; rendu : `render/eye/lids-fold.ts`.
+ */
+export const LowerLid = z
+  .object({
+    /** Gonflement : hauteur du bourrelet sous le bord libre, en fraction de la hauteur de l'ouverture (0 = plat). */
+    bulge: Unit.default(0.4),
+    /** Pli inférieur ; `null` = aucun pli (le bourrelet seul). */
+    crease: z
+      .object({
+        /** Visibilité du trait (opacité et largeur). */
+        visibility: Unit.default(0.5),
+        /** Courbure : 0 = suit le bord libre, 1 = arc nettement creusé. */
+        curvature: Unit.default(0.5),
+        /** Douceur : 0 = trait net, 1 = trait étalé (trois passes translucides). */
+        softness: Unit.default(0.5),
+        /** Segmentation : nombre de tronçons du pli (1 = continu). */
+        segments: z.number().int().min(1).max(4).default(1),
+      })
+      .strict()
+      .nullable()
+      .default({}),
+  })
+  .strict();
+
 export const Lids = z
   .object({
     /** Couleur du bord libre (paupière). Le trait est plat : pas d'ombrage. */
@@ -62,5 +88,7 @@ export const Lids = z
     waterline: Unit.default(0.4),
     /** Liner ailé — voir `Liner`. null : aucun (comportement historique). */
     liner: Liner.nullable().default(null),
+    /** Paupière inférieure — voir `LowerLid`. null : aucune (comportement historique). */
+    lower: LowerLid.nullable().default(null),
   })
   .strict();

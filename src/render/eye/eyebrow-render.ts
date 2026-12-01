@@ -1,5 +1,5 @@
 import { darken, lighten } from '../../core/color';
-import { browGeometry, browHairs, type OpeningGeometry } from '../../geometry/eye';
+import { browGeometry, browHairs, type Jacobian, type OpeningGeometry } from '../../geometry/eye';
 import { type LightVector } from '../../lighting/light';
 import { compileSurface, dominantColor, type Surface } from '../../materials';
 import type { EyeSpec } from '../../schema';
@@ -13,13 +13,13 @@ export interface EyebrowRender {
 }
 
 /** Sourcil : contour rempli par le système de matériaux partagé + poils individuels seedés. */
-export function renderEyebrow(eye: EyeSpec, g: OpeningGeometry, L: LightVector, rot: number, id: string): EyebrowRender {
+export function renderEyebrow(eye: EyeSpec, g: OpeningGeometry, L: LightVector, rot: number, id: string, jac: Jacobian | null = null): EyebrowRender {
   const defs: string[] = [];
   const outside: string[] = [];
   if (!eye.eyebrow) return { defs, outside };
 
     const brow = eye.eyebrow;
-    const bg = browGeometry(g, brow, eye.lids.crease.height);
+    const bg = browGeometry(g, brow, eye.lids.crease.height, jac);
     const browSurface: Surface = {
       bbox: bg.bbox,
       curvature: 'flat',

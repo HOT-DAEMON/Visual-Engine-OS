@@ -21,6 +21,8 @@ export const Cornea = z
     refraction: z.number().min(0).max(3).default(1),
     /** Transition cornéosclérale (0 = limbe net, 1 = halo marqué). */
     haze: Unit.default(0.3),
+    /** EYE-03G volume apparent : projection du dôme cornéen au limbe (croissant clair côté lumière, croissant d'ombre opposé). 0 = aucun (rendu historique). */
+    projection: Unit.default(0),
   })
   .strict();
 export type Cornea = z.infer<typeof Cornea>;

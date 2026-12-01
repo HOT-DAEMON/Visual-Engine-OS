@@ -19,7 +19,7 @@ export function compileGemEye(g: GemEyeSpec, worldLight: LightVector): CompiledO
   const id = g.id;
   const rot = g.transform.rotationDeg;
   const L = toLocal(worldLight, rot);
-  const geo = openingGeometry(g.shape, { inner: { caruncle: 0, color: '#000000', roundness: 0.4 }, outer: { roundness: 0.2 } });
+  const geo = openingGeometry(g.shape, { inner: { caruncle: 0, color: '#000000', roundness: 0.4, plica: null }, outer: { roundness: 0.2 } });
   const openD = `M${num(geo.pi.x)} ${num(geo.pi.y)}C${num(geo.u1.x)} ${num(geo.u1.y)} ${num(geo.u2.x)} ${num(geo.u2.y)} ${num(geo.po.x)} ${num(geo.po.y)}C${num(geo.l1.x)} ${num(geo.l1.y)} ${num(geo.l2.x)} ${num(geo.l2.y)} ${num(geo.pi.x)} ${num(geo.pi.y)}Z`;
   const defs: string[] = [];
   const body: string[] = [];

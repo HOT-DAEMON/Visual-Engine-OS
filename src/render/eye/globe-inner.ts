@@ -1,5 +1,5 @@
 import { darken, lighten } from '../../core/color';
-import { caruncleOf, edgeFrames, edgePolygon, foldGeometry, type EdgeIrregularity, type OpeningGeometry, type FoldGeometry, type TurnedOpening, type Vec } from '../../geometry/eye';
+import { caruncleOf, edgeFrames, edgePolygon, foldGeometry, plicaOf, type EdgeIrregularity, type OpeningGeometry, type FoldGeometry, type TurnedOpening, type Vec } from '../../geometry/eye';
 import { direction2D, type LightVector } from '../../lighting/light';
 import { foreshortenTransform, gazeOf } from '../../lighting/gaze3d';
 import { compileSurface, gradientStop as stop, type Surface } from '../../materials';
@@ -9,7 +9,7 @@ import { renderHighlights } from './highlights-render';
 import { renderIrisLayers } from './iris-layers-render';
 import { renderMicrodetail } from './micro-render';
 import { flatSurface, hasCastShadow, isFlat } from './flat-finish';
-import { limbalHaze } from './cornea';
+import { corneaProjection, limbalHaze } from './cornea';
 import { softShadow } from './soft-shadow';
 import { openingPolygon, isIdentityJac } from '../../geometry/eye';
 import type { EyeLook } from './look';
@@ -17,7 +17,7 @@ import { compileEffects } from '../../appearance';
 import type { EyeSpec } from '../../schema';
 import { el, num, urlRef } from '../../core/svg';
 import { NEUTRAL_LEVERS, bandWidth, type EyeLevers } from './appearance-levers';
-import { P, highlightOffsets, irisFibers, limbalRing, openingPath, polygonPath, pupilRadii, smoothThrough } from './helpers';
+import { P, highlightOffsets, irisFibers, limbalRing, openingPath, polygonPath, pupilRadii, smoothClosed, smoothThrough } from './helpers';
 
 export interface GlobeInner {
   readonly defs: string[];
@@ -152,9 +152,20 @@ export function renderGlobeInner(
   const haze = limbalHaze(eye, c, irisRx, irisRy, id, defs);
   const withGaze = (n: string): string => (gazeT ? el('g', { transform: gazeT }, [n]) : n);
   if (haze) inner.push(turnT ? el('g', { transform: turnT }, [withGaze(haze)]) : withGaze(haze));
+  // EYE-03G : projection du dôme cornéen (croissants clair / sombre au limbe), même enveloppe que le halo ; dessiné AVANT l'iris, qui en recouvre la partie interne (le bord translucide de l'iris en laisse paraître jusqu'à ~10 % du rayon, mesuré).
+  const projection = corneaProjection(eye, c, irisRx, irisRy, L, id, defs);
+  if (projection) inner.push(turnT ? el('g', { transform: turnT }, [withGaze(projection)]) : withGaze(projection));
   const irisNode = gazeT ? el('g', { transform: gazeT, ...irisAttrs }, irisGroup) : el('g', irisAttrs, irisGroup);
   inner.push(turnT ? el('g', { transform: turnT }, [irisNode]) : irisNode);
   inner.push(...micro.over);
+
+  // EYE-02D : plica semilunaris — croissant latéral à la caroncule, dessiné AVANT elle (la caroncule recouvre son bord concave).
+  const plica = eye.canthi.inner.plica ? plicaOf(g, eye.canthi.inner.plica, eye.canthi.inner.caruncle, edges ? edgeFrames(g, edges) : undefined) : null;
+  if (plica) {
+    const tint = lighten(eye.canthi.inner.color, 0.22); const pa = flat ? 1 : +(0.35 + 0.5 * eye.canthi.inner.plica!.amount).toFixed(3);
+    inner.push(el('path', { id: `${id}-plica`, d: smoothClosed(plica.outline), fill: tint, 'fill-opacity': pa }));
+    if (!flat) inner.push(el('path', { d: `M${P(plica.outline[0]!)}${smoothThrough(plica.outline.slice(0, 11))}`, fill: 'none', stroke: darken(eye.canthi.inner.color, 0.3), 'stroke-opacity': +(0.3 * eye.canthi.inner.plica!.amount).toFixed(3), 'stroke-width': g.h * 0.008, 'stroke-linecap': 'round' }));
+  }
 
   // Caroncule lacrymale (canthus interne)
   const car = caruncleOf(g, eye.canthi.inner.caruncle, edges ? edgeFrames(g, edges) : undefined);

@@ -5,6 +5,8 @@ import type { BBox } from '../../materials';
 import type { OpeningGeometry } from './opening';
 import { norm } from './primitives';
 import type { Vec } from './primitives';
+import { strokeWidthFactor } from './lid-stroke';
+import type { Jacobian } from './turn3d';
 
 // ------------------------------------------------------------------ Sourcil
 
@@ -18,7 +20,7 @@ export interface BrowGeometry {
   readonly bbox: BBox;
 }
 
-export function browGeometry(g: OpeningGeometry, brow: NonNullable<EyeSpec['eyebrow']>, creaseHeight: number): BrowGeometry {
+export function browGeometry(g: OpeningGeometry, brow: NonNullable<EyeSpec['eyebrow']>, creaseHeight: number, jac: Jacobian | null = null): BrowGeometry {
   const s = g.s;
   const creaseTopY = g.bbox.y - Math.max(0, creaseHeight) * g.h;
   const thickness = brow.thickness * g.h;
@@ -51,7 +53,8 @@ export function browGeometry(g: OpeningGeometry, brow: NonNullable<EyeSpec['eyeb
     normals.push({ x: s * T.y, y: -s * T.x });
     // Tête franche mais adoucie, corps épais, queue effilée en pointe.
     const profile = (1 - brow.taper * t ** 1.5) * Math.min(1, 0.55 + 6 * t) * (1 - t ** 14);
-    widths.push(thickness * Math.max(0, profile));
+    // Passe 25 : le sourcil est un ruban peint sur le front ; sous la matrice locale de la rotation sa largeur suit la direction tournée de SA tangente (`jac` nul : 1).
+    widths.push(thickness * Math.max(0, profile) * strokeWidthFactor(T, jac));
   }
   const top: Vec[] = [];
   const bottom: Vec[] = [];

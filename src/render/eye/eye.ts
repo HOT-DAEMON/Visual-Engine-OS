@@ -85,7 +85,7 @@ export function compileEye(rawEye: EyeSpec, worldLight: LightVector, opts: { rea
   const lids = renderLidsAndFold(eye, g, L, skin, lidColor, th, globe.fold, id, look, edges, turned?.jac ?? null);
   defs.push(...lids.defs);
 
-  const brow = renderEyebrow(eye, g, L, rot, id);
+  const brow = renderEyebrow(eye, g, L, rot, id, turned?.jac ?? null);
   defs.push(...brow.defs);
 
   // Raccourcissement + parallaxe de la tête entière (même physique que le regard dans l'orbite,

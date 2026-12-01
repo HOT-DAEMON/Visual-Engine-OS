@@ -11,6 +11,7 @@ import { checkEyeEnvelope } from './eye-envelope';
 import { checkEyeCornea } from './eye-cornea';
 import { checkEyeLashes, type LashMetrics } from './eye-lashes';
 import { checkCanthusLines } from './eye-canthus-lines';
+import { checkCorneaProjection, checkLowerLid, checkPlica } from './eye-periocular';
 import { checkEyeAppearance } from './eye-appearance';
 import { checkEyeClearance, checkSecondaryHighlight } from './eye-clearance';
 import { isFlat } from '../render/eye/flat-finish';
@@ -102,6 +103,10 @@ export function verifyEye(input: unknown, light: LightVector = lightVector(REFER
   const lashCheck = checkEyeLashes(eye, g, lashTh, eyeLashSet(lodEye, g, lashTh, edges, turned?.jac ?? null), fr?.upper ?? ((t) => upperFrame(g, t)), fr?.lower ?? ((t) => lowerFrame(g, t)), poly); // cils : géométrie / anatomie / style (eye-lashes.ts)
   out.push(...lashCheck.checks);
   out.push(...checkCanthusLines(lodEye, g, lashTh, poly, isFlat(lodEye))); // plis des canthi (07G) : géométrie, anatomie, style
+  {   // passe 25 : paupière inférieure (01C / 01F), plica semilunaris (02D), projection cornéenne (03G) — mêmes fonctions que le rendu, sur le bord réellement dessiné
+    const ppu = withAutoLod(eye, 1, apparentWidthRatio(g0, turned)).eyePx / eye.shape.width;
+    out.push(...checkLowerLid(eye, g, poly, fr ?? undefined, ppu, isFlat(lodEye)), ...checkPlica(eye, g, poly, fr ?? undefined, ppu), ...checkCorneaProjection(eye, irisRx, isFlat(lodEye)));
+  }
   out.push(...checkEyeAppearance(raw, irisRx, g.hEff, withAutoLod(eye, 1, apparentWidthRatio(g0, turned)).eyePx / eye.shape.width, light.intensity)); // leviers d'apparence (passe 20) : bande, ombre portée, reflets, opacité
   out.push(...checkEyeClearance(raw, eye, rotateLightForHeadTurn(light, ht.yawDeg, ht.pitchDeg), g.hEff, withAutoLod(eye, 1, apparentWidthRatio(g0, turned)).eyePx / eye.shape.width)); // passe 21 : reflet hors de la pupille non ronde, pli cel lisible
 

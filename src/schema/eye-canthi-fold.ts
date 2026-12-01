@@ -1,6 +1,21 @@
 import { z } from 'zod';
 import { Hex, Unit } from './primitives';
 
+/**
+ * EYE-02D — plica semilunaris : petit repli en croissant, LATÉRAL à la caroncule (convexe vers le globe, concave vers la caroncule). `null` = absent (rendu historique).
+ * Tous les champs sont consommés par `geometry/eye/canthi-fold.ts` (`plicaOf`) et dessinés dans `render/eye/globe-inner.ts`.
+ */
+export const Plica = z
+  .object({
+    /** Présence / visibilité : épaisseur du croissant et opacité de sa teinte. */
+    amount: Unit.default(0.5),
+    /** Courbure du croissant (0 = presque droit, 1 = très arqué). */
+    curvature: Unit.default(0.5),
+    /** Extension : longueur du croissant, en fraction de la hauteur de l'ouverture au canthus (0 = court, 1 = long). */
+    reach: Unit.default(0.5),
+  })
+  .strict();
+
 export const Canthi = z
   .object({
     inner: z
@@ -10,6 +25,8 @@ export const Canthi = z
         color: Hex.default('#e79a96'),
         /** 0 = angle aigu, 1 = angle arrondi. */
         roundness: Unit.default(0.4),
+        /** EYE-02D : plica semilunaris (`null` = absent). */
+        plica: Plica.nullable().default(null),
       })
       .strict()
       .default({}),
