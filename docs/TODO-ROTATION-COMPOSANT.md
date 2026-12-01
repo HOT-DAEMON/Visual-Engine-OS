@@ -96,3 +96,7 @@ Vues à prendre en charge :
 Le moteur doit savoir :
 - quelle partie devient proche ;- quelle partie devient éloignée ;- comment la largeur apparente évolue ;- quand un œil devient masqué ;- comment le nez traverse le contour facial ;- comment l'oreille proche et l'oreille éloignée se comportent ;- comment les cheveux changent de contour.
 Il ne faut pas enregistrer seulement « profil ». Il faut un système continu entre les angles.
+## 3.4 Rotation Z — roulis
+Exemples :
+- tête penchée sur l'épaule ;- personnage qui tombe ;- personnage allongé ;- caméra inclinée ;- vue oblique ;- corps qui tourne sur lui-même.
+Le roulis doit être disponible pour chaque élément, pas uniquement pour la tête entière.
