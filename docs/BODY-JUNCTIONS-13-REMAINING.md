@@ -2,6 +2,14 @@
 
 Part de `BODY-JUNCTIONS-13.md`. Rien ci-dessous n'est présenté comme fait. Planches : `artefacts/body-13/`.
 
+## Mise à jour de l'itération 14 (`BODY-JUNCTIONS-14.md`)
+- **Hôte à cou fin : cause localisée et corrigée** pour adultMale, thin, muscular, veryMuscular, elderMale (`torso.neckFlare`) ; teenMale, obese, baby, child, teenFemale restent en échec (voir `BODY-JUNCTIONS-14-REMAINING.md`). `it.fails` converti en `it`.
+- **Négatif réel** : l'ancienne géométrie sur cou fin est maintenant reproductible par paramètre (`neckFlare = 0`).
+- **`legs3d.sty.no-translucent-hole`** : sa cécité à une fissure est mesurée et un second contrôle (`legs3d.geo.silhouette-continuity`) la couvre ; la portée « sans bras » n'a toujours pas de négatif sur une main.
+- **`figure-golden.json`** : comparé à l'état `3a0bcf4` (écarts forts 0,06–0,09 % des pixels, sur la pente des trapèzes).
+- **Cou d'enfant** : mécanisme posé (`withAgeNeck`), facteurs non mesurés, non appliqué par défaut. **Vues face/profil/3-4 arrière** : constat seulement.
+- Les autres éléments ci-dessous sont inchangés.
+
 ## Col
 - **Hôte à cou fin (graine 7, 0,29–0,31 h) : la marche mesure 10–14 % (seuil 8,5 %)** et l'ancienne géométrie n'est pas meilleure sur cet hôte (baby, child identiques). Cause probable non démontrée : pente des clés `acr`/`yk` de `trunk.ts` à partir de la rangée `base`. Aucune correction tentée : les clés ont été calibrées sur ref-02/ref-04 (itération 05) ; toute modification doit être re-vérifiée contre ces références. Test enregistré : `it.fails` dans `tests/body-13.test.ts` (à convertir en `it` une fois corrigé).
 - **Le critère de marche est mal normalisé et peu lié au visible** : il divise par la largeur du cou ; le cou-crayon × 0,6 et l'hôte 7 se distinguent à peine à l'œil (planche `03`). Une mesure « pic / pente locale » a été essayée et rejetée (bruit de quantification à 1 px). À faire : une référence mesurée de contour cou → épaule (photo de dos) pour fixer ce qu'est une marche visible, puis une mesure sous-pixel (rendu plus fin).
