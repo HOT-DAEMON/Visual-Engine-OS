@@ -57,3 +57,42 @@ Il faut pouvoir agrandir ou réduire un composant atomique:
 - uniformément ;- horizontalement ;- verticalement ;- autour d'un pivot ;- dans un repère local tourné ;- selon la perspective.
 Exemples parmi tant d'autre:
 - un œil proche paraît plus grand ;- un bras qui vient vers la caméra devient visuellement plus large ;- une bouche s'étire pendant une expression ;- un visage devient plus étroit dans une vue de profil.
+## 2.6 Réflexion et symétrie
+Le moteur doit connaître :
+- miroir horizontal ;- miroir vertical ;- symétrie par rapport à une droite quelconque ;- symétrie autour d'un axe anatomique ;- réflexion locale d'un composant ;- symétrie avec asymétrie contrôlée.
+Une réflexion n'est pas une rotation à 180° : elle inverse l'orientation et peut modifier la chiralité.
+Cela compte pour les yeux, les oreilles, les mains, les sourcils, les mèches et les détails asymétriques.
+## 2.7 Déformations 2D non rigides
+Le moteur doit connaître :
+- translation de points de contrôle ;- courbes de Bézier ;- déformation par grille ;- déformation par maillage 2D ;- déformation par cage ;- déformation par squelette 2D ;- déformation par champs de déplacement ;- déformation locale autour d'un point ;- déformation suivant une trajectoire ;- déformation par pression ou étirement.
+Ces mécanismes sont essentiels pour ne pas réduire l'animation à des objets rigides.
+## 2.8 Transformations projectives 2D
+Le moteur doit également maîtriser les transformations de perspective appliquées à une représentation plane :
+- homographie ;- perspective à un point de fuite ;- perspective à deux points ;- perspective à trois points ;- déformation d'un plan ;- convergence des lignes ;
+- projection d'un dessin sur un plan incliné.
+Cela permet notamment de dessiner une feuille, une affiche, une porte, un livre, un panneau ou un objet plat sous différents angles.
+Règle fondamentale : la transformation 2D doit être un outil autonome, même lorsqu'une transformation 3D est disponible.
+# 3. Les rotations spatiales 3D
+C'est le cœur géométrique du système.
+## 3.1 Les trois axes fondamentaux
+Il faut fixer une convention unique dans tout le moteur.
+Je recommande, sous réserve de vérifier la convention existante du projet :
+Axe	Direction  ↔	Rotation usuelle
+Axe	Direction (X	Gauche) ↔ Rotation usuelle (droite	Pitch / tangage)
+Axe	Direction (Y	Bas) ↔  Rotation usuelle (haut	Yaw / lacet)
+Axe	Direction (Z	Avant) ↔ Rotation usuelle (arrière	Roll / roulis)
+
+Il faut toutefois documenter les sens positifs, la direction de profondeur, la main du repère et la convention des angles. Les noms yaw/pitch/roll ne suffisent pas à eux seuls à définir une convention universelle.
+## 3.2 Rotation X — tangage
+Une tête peut :
+- regarder vers le haut ;- regarder vers le bas ;- s'incliner vers l'avant ;- s'incliner vers l'arrière ;- effectuer une rotation partielle ;- combiner cette rotation avec yaw et roll.
+Le moteur doit savoir ce qui se passe à chaque région :
+- front ;- orbites ;- nez ;- pommettes ;- mâchoire ;- menton ;- oreilles ;- nuque ;- cheveux.
+Une rotation de tête n'est pas une rotation de caméra.
+Ceci est valable pour tous les autres composants et composant atomique qui existe deja et qui potentiellement existeront dans le futur..
+## 3.3 Rotation Y — lacet
+Vues à prendre en charge :
+- face ;- trois-quarts léger ;- trois-quarts ;- trois-quarts prononcé ;- profil ;- arrière trois-quarts ;- arrière ;- angles intermédiaires continus.
+Le moteur doit savoir :
+- quelle partie devient proche ;- quelle partie devient éloignée ;- comment la largeur apparente évolue ;- quand un œil devient masqué ;- comment le nez traverse le contour facial ;- comment l'oreille proche et l'oreille éloignée se comportent ;- comment les cheveux changent de contour.
+Il ne faut pas enregistrer seulement « profil ». Il faut un système continu entre les angles.
