@@ -144,7 +144,6 @@ Repère	image:	représente le Repère du dessin final
 Repère	surface:	représente le Repère tangent à une surface
 Repère	joint:	représente le Repère d'une articulation
 Repère	motion:	représente le Repère d'une trajectoire
-
 Exemple :
 Un œil est attaché à une orbite. L'orbite appartient au crâne. Le crâne appartient à la tête. La tête appartient au corps.
 Si le corps tourne, la tête suit. Si la tête tourne, l'orbite suit. Mais l'œil peut également tourner indépendamment dans son orbite.
