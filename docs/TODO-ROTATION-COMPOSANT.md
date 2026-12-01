@@ -36,9 +36,10 @@ Une rotation plane ne doit jamais être limitée au centre de l'objet/composant.
 Pour un point P, un pivot C et un angle θ :
 P'=C+R(θ)(P-C)
 Le moteur doit connaître :
-- le pivot ;
-- la distance au pivot ;
-- l'angle ;
-- la position résultante ;
-- les limites de déplacement ;
+- le pivot ;- la distance au pivot ;- l'angle ;- la position résultante ;- les limites de déplacement ;
 - les relations avec les éléments voisins (inférieur, supérieur, intérieur, supérieur, latéral, médial,antérieur, postérieux).
+Exemples parmi tant d'autres qui doivent être maitriser par le moteur en place:
+- une main qui tourne autour du poignet ;
+- une mâchoire qui pivote autour de l'articulation ;
+- un avant-bras qui tourne autour du coude ;
+- une mèche qui s'enroule autour de son point d'attache.
