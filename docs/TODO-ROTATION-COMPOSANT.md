@@ -22,3 +22,12 @@ La 2D n'est pas simplement une image que l'on fait pivoter. Le moteur doit conna
 ## 2.1 Rotation plane classique (vérifiez que cette fonctionnalité n'est pas deja implementé de facon explicitte)
 Chaque élément ou composant du moteur doit pouvoir tourner autour :
 - de son centre géométrique ;- de son centre anatomique ;- d'un point d'articulation ;- d'un point arbitraire défini par l'artiste ;- d'un pivot hérité de son parent.
+### Voici les Données indispensables :
+Donnée	Fonction
+Donnée pivot.x/y -	Fonction: Centre de rotation
+Donnée angleDeg -	Fonction : Angle de rotation
+Donnée direction- Fonction : Sens horaire ou antihoraire
+Donnée origin -	Fonction: Repère d'origine
+Donnée inheritTransform -	Fonction : Héritage du parent
+Donnée transformOrder -	Fonction: Ordre des transformations
+Il faut notamment distinguer la rotation d'un œil autour de son centre de la rotation de tout l'œil autour de l'orbite.
