@@ -35,6 +35,8 @@ export const Head3dSpec = z
     hair: Hex.optional(),
     /** `host` = lisière réelle de la coiffure de l'hôte ; `short` = calotte courte dérivée du front. Un hôte chauve reste chauve. */
     hairline: z.enum(['host', 'short']).default('host'),
+    /** `false` = la tête est rendue SANS bloc de cou (ni cou ni plan de coupe) : à utiliser quand le cou est porté par un corps (itération 15 : le bloc de cou cel de la tête recouvrait le trapèze ombré du corps de face, de profil et de trois quarts arrière). Défaut `true` : comportement historique. */
+    neck: z.boolean().default(true),
     /** Pixels de l'image par unité du repère natif (1 = 420 px de haut, 2 = 840, 3 = 1260) : le coût de rendu croît comme son carré. */
     resolution: z.number().int().min(1).max(3).default(2),
     /**

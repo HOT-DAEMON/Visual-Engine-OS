@@ -10,12 +10,12 @@ import { BG, bodyHost } from './body-host';
 export const T = { x: 190, y: 62, scale: 0.27 };
 export interface BackFigure { readonly svg: string; readonly clipY: number; readonly placement: ReturnType<typeof head3dPlacement> }
 /** `raise` : de combien (en hauteurs de tête) le haut du cou du corps est remonté vers l'occiput pour la vue de dos (le cou du corps s'arrête à chinY − 0,12 h, sous la nuque). */
-export function backFigure(arch: string, seed = 11, yaw = 180, viewBox = '0 -10 380 760', width = 760, raise = 0.12, neg: { headDx?: number; headScale?: number; neckShorten?: number; baseHalfScale?: number; vol?: Record<string, unknown>; noClip?: boolean; viewClip?: number; ageNeck?: number } = {}): BackFigure {
+export function backFigure(arch: string, seed = 11, yaw = 180, viewBox = '0 -10 380 760', width = 760, raise = 0.12, neg: { headDx?: number; headScale?: number; neckShorten?: number; baseHalfScale?: number; vol?: Record<string, unknown>; noClip?: boolean; viewClip?: number; noHeadNeck?: boolean; ageNeck?: number } = {}): BackFigure {
   const H = bodyHost(seed, neg.ageNeck), f = generateRandomFace(seed, { id: 'f', transform: T }), base = { width: 380, height: 700, background: null as null };
   if (neg.ageNeck !== undefined) { const h0 = f.objects[0] as unknown as { face: Parameters<typeof withAgeNeck>[0] }; h0.face = withAgeNeck(h0.face, neg.ageNeck); }
   const host = SceneSpec.parse({ ...base, objects: f.objects }).objects.find((o) => o.kind === 'host') as never, { lm } = hostFace(host), { spec } = head3dSubject(host, { skull: {}, variation: undefined, hair: undefined, hairline: 'host' } as never);
   const pl0 = head3dPlacement(T, lm.H, lm.eyeY, (spec as unknown as { eye: { y: number } }).eye.y), pl = { x: pl0.x + (neg.headDx ?? 0), y: pl0.y, scale: pl0.scale * (neg.headScale ?? 1) }; // `neg` : défauts volontaires pour les tests négatifs
-  const sc = compileScene({ ...base, objects: [...f.objects, { kind: 'head_3d', id: 't0', host: 'f', yaw, pitch: 0, resolution: 2, transform: pl }] } as never);
+  const sc = compileScene({ ...base, objects: [...f.objects, { kind: 'head_3d', id: 't0', host: 'f', yaw, pitch: 0, resolution: 2, ...(neg.noHeadNeck ? { neck: false } : {}), transform: pl }] } as never);
   if (!sc.ok) throw new Error(sc.issues.join());
   const head = sc.svg.slice(sc.svg.lastIndexOf('<g transform')).replace(/<\/svg>\s*$/, '');
   const aB = { ...H.a, baseHalf: H.a.baseHalf * (neg.baseHalfScale ?? 1), chinY: H.a.chinY - raise * H.a.h, baseY: H.a.baseY - (neg.neckShorten ?? 0) * (H.a.baseY - H.a.chinY) }, set = bodyVolumes((ARCHETYPES as Record<string, unknown>)[arch] as BodyInput, aB, (neg.vol ?? {}) as never), m = renderVolumesPixel(set, { skin: H.skin, heightPx: 1400, camera: { yaw, pitch: 0, pivot: { x: 0, y: 0, z: 0 } }, uid: 'fb' });

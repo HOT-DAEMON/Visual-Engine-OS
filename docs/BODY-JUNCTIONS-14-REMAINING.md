@@ -11,6 +11,7 @@ Part de `BODY-JUNCTIONS-14.md`. Rien ci-dessous n'est présenté comme fait. Pla
 - Rien n'est re-vérifié contre ref-02/ref-04 au-delà des tests existants (`body-back`, `body-legs-ref02`, `body-pixel`, `body-profile`, `body-shoulder` verts) : sur les hôtes de référence la géométrie est identique par construction.
 
 ## Vues de face, profil, trois quarts arrière
+- **Itération 15** : bloc de cou de la tête supprimé par `head_3d.neck: false` (couture de teinte mesurée 22,6–38,8 → 0,4–1,0 sur 2 hôtes) ; restes dans `BODY-JUNCTIONS-15-REMAINING.md`. Les lignes ci-dessous sont l'état de l'itération 14.
 - **Non résolu** : le bloc de cou plat de la tête 3D recouvre le trapèze ; coupé sous le menton, couture de teinte (cou de la tête plus sombre que celui du corps) et décalage tête/corps en profil. Aucune mesure du col dans ces vues, aucun critère. Pistes non essayées : donner à la tête et au corps la même teinte de peau rendue, supprimer le bloc de cou de la tête 3D plutôt que le couper, aligner l'axe du corps sur celui de la tête en profil.
 - `noClip` et `viewClip` de `backFigure` sont des outils d'essai, pas un rendu de production.
 
