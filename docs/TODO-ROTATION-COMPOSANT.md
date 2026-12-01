@@ -31,3 +31,14 @@ Donnée origin -	Fonction: Repère d'origine
 Donnée inheritTransform -	Fonction : Héritage du parent
 Donnée transformOrder -	Fonction: Ordre des transformations
 Il faut notamment distinguer la rotation d'un œil autour de son centre de la rotation de tout l'œil autour de l'orbite.
+## 2.2 Rotation autour d'un point quelconque
+Une rotation plane ne doit jamais être limitée au centre de l'objet/composant.
+Pour un point P, un pivot C et un angle θ :
+P'=C+R(θ)(P-C)
+Le moteur doit connaître :
+- le pivot ;
+- la distance au pivot ;
+- l'angle ;
+- la position résultante ;
+- les limites de déplacement ;
+- les relations avec les éléments voisins (inférieur, supérieur, intérieur, supérieur, latéral, médial,antérieur, postérieux).
