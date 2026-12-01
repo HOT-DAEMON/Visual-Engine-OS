@@ -14,3 +14,10 @@ Position et orientation dans l'espace, rotations XYZ, articulations, profondeur,
 Déformations stylisées, perspectives exagérées, raccourcis anatomiques, smear frames, expressions, poses dynamiques et conventions de l'animation japonaise.
 ## IMPORTANT
 Ces trois mondes doivent communiquer, mais ne doivent pas être confondus.
+Par exemple (ceci est un exemple parmis tant d'autres) , une tête peut avoir :
+- une rotation spatiale de 35° autour de l'axe vertical ;
+- une inclinaison de 12° autour de l'axe horizontal ;
+- un roulis de 8° ;
+- une déformation graphique qui agrandit légèrement l'œil proche ;
+- un ajustement artistique de la mâchoire pour préserver la lisibilité.
+Le moteur doit comprendre chacune de ces opérations comme une information indépendante.
