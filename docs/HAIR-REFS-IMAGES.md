@@ -19,7 +19,7 @@ Passe 15 : `HAIR-BOARD-ROWS.md`. Reste à faire de cette passe : `HAIR-PASS16-RE
 |---|---|
 | `image_scale` | rééchantillonne l'image (INTER_AREA) à ≈ 110 px par unité de tête : tous les seuils de l'extracteur sont réglés pour cette échelle (sinon tout devient « plein ») |
 | `hair_mask_paper_t` | masque cheveux = silhouette de ce qui n'est pas du papier (fermée, trous remplis) : adapté au crayon, où l'encre ne ferme pas les contours |
-| `trace_hair_only` + `hair_cut_polys` + `cut_y` | bandes de ton tracées sur les cheveux seuls (visage, boîtes et polygones de visage retirés ; coupes obliques pour une pointe hors cadre) |
+| `trace_hair_only` + `hair_cut_polys` + `cut_y` | bandes de ton tracées sur les cheveux seuls (visage, boîtes et polygones de visage retirés). `hair_cut_polys` = zones exclues (passe 17 : t-shirt, tresses avant, pendants de h09), appliquées aux bandes ET aux rubans (`analyze-cell.py`) ; une pointe hors cadre n'est plus taillée : le cadre va au bord de l'image |
 | `face_soft_from` + `soft_dark_t` | polygones de visage « mous » : seul le clair est retiré, la masse sombre reliée aux cheveux reste (bord naturel) |
 | `tone_skin_taper_px` | rayon de proximité du ton aux cheveux qui décroît en continu avec la distance signée à la peau (au lieu d'un bord dur) |
 | `tone_prune_far_px` | supprime les composantes de bande qui ne touchent pas les cheveux (dilatés) |

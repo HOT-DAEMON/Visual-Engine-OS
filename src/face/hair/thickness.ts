@@ -72,17 +72,33 @@ export function withinShell(style: Exclude<HairStyle, 'bald'>, S: SkullSurface, 
  */
 export function distanceOutsideSkull(S: SkullSurface, q: Vec, samples = 260): number {
   if (q.y >= S.topY && Math.abs(q.x) <= S.a(q.y)) return 0;
-  // Échantillonnage en u² : dense au sommet, où a(y) croît en racine et où le contour est presque horizontal (un pas uniforme en y le sauterait).
-  const span = S.chinY - S.topY;
-  const px = Math.abs(q.x);
-  let best = Infinity, ax = 0, ay = S.topY;
+  const { xs, ys } = contourOf(S, samples);
+  const px = Math.abs(q.x), qy = q.y;
+  let best = Infinity, ax = xs[0]!, ay = ys[0]!;
   for (let i = 1; i <= samples; i++) {
-    const u = i / samples, bx = S.a(S.topY + span * u * u), by = S.topY + span * u * u;
+    const bx = xs[i]!, by = ys[i]!;
     const vx = bx - ax, vy = by - ay, L2 = vx * vx + vy * vy || 1e-12;
-    const t = Math.max(0, Math.min(1, ((px - ax) * vx + (q.y - ay) * vy) / L2));
-    const d = Math.hypot(px - (ax + t * vx), q.y - (ay + t * vy));
+    const t = Math.max(0, Math.min(1, ((px - ax) * vx + (qy - ay) * vy) / L2));
+    const d = Math.hypot(px - (ax + t * vx), qy - (ay + t * vy));
     if (d < best) best = d;
     ax = bx; ay = by;
   }
   return best;
+}
+
+/**
+ * Contour du crâne ÉCHANTILLONNÉ (demi-largeur `a(y)` de sommet à menton, pas en u² : dense au sommet où a(y) croît en racine et où le contour est presque horizontal — un pas uniforme en y le sauterait).
+ * Il ne dépend que de la surface et du nombre d'échantillons : calculé UNE fois par surface (WeakMap) au lieu de `samples` évaluations de `a(y)` à CHAQUE appel (≈ 11 % du temps du sous-ensemble hair, mesuré au profil CPU).
+ * Mêmes points, même ordre, mêmes opérations : résultat identique au bit près.
+ */
+const CONTOURS = new WeakMap<SkullSurface, Map<number, { xs: Float64Array; ys: Float64Array }>>();
+function contourOf(S: SkullSurface, samples: number): { xs: Float64Array; ys: Float64Array } {
+  let m = CONTOURS.get(S); if (!m) { m = new Map(); CONTOURS.set(S, m); }
+  let c = m.get(samples);
+  if (!c) {
+    const span = S.chinY - S.topY; const xs = new Float64Array(samples + 1), ys = new Float64Array(samples + 1); xs[0] = 0; ys[0] = S.topY;
+    for (let i = 1; i <= samples; i++) { const u = i / samples, y = S.topY + span * u * u; xs[i] = S.a(y); ys[i] = y; }
+    c = { xs, ys }; m.set(samples, c);
+  }
+  return c;
 }

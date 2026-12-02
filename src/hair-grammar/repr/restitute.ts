@@ -1,4 +1,5 @@
 import type { ResolvedAppearance } from '../../appearance';
+import { mix } from '../../core/color';
 import type { FaceLandmarks } from '../../face';
 import { posedFace, type PosedFace } from '../../face/pose';
 import { FACE01 } from '../ribbon-verify';
@@ -17,7 +18,36 @@ const clamp01 = (v: number): number => Math.max(0, Math.min(1, v));
 export const TONE_HI = 0.35; export const TONE_LO = -0.8; export const TONE_INK = -1;
 /** Gris mesuré (0-255) → ton continu des cheveux : 30 = ombre (`TONE_LO`), 240 = reflet doux (`TONE_HI`). L'ordre des niveaux est conservé (monotone) ; l'encre reste dans la famille de la couleur (aucun noir pur sous des cheveux clairs). */
 export function hairPalette(ra: ResolvedAppearance): RibbonPalette {
-  return { ink: ra.tone(TONE_INK), gray: (g) => ra.tone(TONE_LO + (TONE_HI - TONE_LO) * clamp01((g - GRAY_LO) / (GRAY_HI - GRAY_LO))) };
+  const ink = ra.tone(TONE_INK); const raw = (g: number): string => ra.tone(TONE_LO + (TONE_HI - TONE_LO) * clamp01((g - GRAY_LO) / (GRAY_HI - GRAY_LO)));
+  const d = clamp01((DARK_FROM - lumHex(ra.base)) / DARK_RANGE);
+  return d <= 0 ? { ink, gray: raw } : darkLift(ra, ink, raw, d);   // cheveux clairs ou moyens : palette historique, au bit près
+}
+
+/** Obscurité d'une couleur de cheveux : 0 au-dessus de `DARK_FROM` (luminance 0-255 de la base), 1 à `DARK_FROM − DARK_RANGE` et en dessous. */
+export const DARK_FROM = 90; export const DARK_RANGE = 55;
+/** Écart de luminance (0-255) visé entre l'encre et le reflet doux sur cheveux très sombres, et exposant de la courbe qui étire les tons moyens (< 1 = relève les ombres moyennes). */
+export const DARK_MIN_SPREAD = 80; export const DARK_GAMMA = 0.85;
+const lumHex = (hex: string): number => { const n = parseInt(hex.slice(1), 16); return 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255); };
+/**
+ * Cheveux SOMBRES : sur du brun très foncé, le ton historique envoie tous les gris moyens de la référence à une luminance proche de l'encre (21-30 contre 17) : la texture des mèches s'écrase.
+ * Chaque ton vise `inkL + (hiL − inkL) × t^DARK_GAMMA` (t = position du gris dans [GRAY_LO, GRAY_HI], `hiL` ≥ `inkL + DARK_MIN_SPREAD`), mélangé à la palette historique selon l'obscurité `d` ; on ne fait que RELEVER
+ * (cible = brut + d × max(0, droite − brut)) : combinaison convexe de fonctions croissantes, donc l'ordre des niveaux reste monotone, et l'encre n'est pas touchée. Teinte gardée : mélange vers la lumière des cheveux, puis vers le blanc si
+ * elle ne suffit pas. Mémoïsé par niveau de gris (la palette est appelée par chemin).
+ */
+function darkLift(ra: ResolvedAppearance, ink: string, raw: (g: number) => string, d: number): RibbonPalette {
+  const memo = new Map<number, string>(); const inkL = lumHex(ink); const hiL = Math.max(lumHex(raw(GRAY_HI)), inkL + DARK_MIN_SPREAD);
+  const lift = (g: number): string => {
+    const hit = memo.get(g); if (hit) return hit;
+    const c0 = raw(g); const t = clamp01((g - GRAY_LO) / (GRAY_HI - GRAY_LO)); const l0 = lumHex(c0); const target = l0 + d * Math.max(0, inkL + (hiL - inkL) * Math.pow(t, DARK_GAMMA) - l0);
+    let c = c0;
+    if (target - l0 > 0.5) {
+      const toward = lumHex(ra.light) >= target ? ra.light : '#ffffff'; let lo = 0; let hi = 1;
+      for (let i = 0; i < 12; i++) { const m = (lo + hi) / 2; if (lumHex(mix(c0, toward, m)) < target) lo = m; else hi = m; }
+      c = mix(c0, toward, hi);
+    }
+    memo.set(g, c); return c;
+  };
+  return { ink, gray: lift };
 }
 
 /**

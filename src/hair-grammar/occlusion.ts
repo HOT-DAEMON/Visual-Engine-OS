@@ -1,4 +1,3 @@
-import { inPoly } from '../face/poly';
 import { bladeOutline, type Blade } from './blade';
 import type { PaintedLock } from './paint';
 import type { V2 } from './vec';
@@ -15,13 +14,30 @@ import type { V2 } from './vec';
 export interface Interval { readonly a0: number; readonly a1: number; readonly b0: number; readonly b1: number; readonly front: 'a' | 'b'; readonly gap: number }
 export interface Relation { readonly a: number; readonly b: number; readonly kind: 'overlap' | 'cross' | 'emerge'; readonly intervals: Interval[] }
 
-interface Geo { readonly poly: V2[]; readonly x0: number; readonly x1: number; readonly y0: number; readonly y1: number }
+/** Contour d'une lame + boîte + coordonnées en tableaux typés (`px`, `py`) : le test de point lit des nombres, pas des objets. */
+interface Geo { readonly poly: V2[]; readonly x0: number; readonly x1: number; readonly y0: number; readonly y1: number; readonly px: Float64Array; readonly py: Float64Array }
 const geoOf = (b: Blade): Geo => {
   const poly = bladeOutline(b); let x0 = Infinity; let x1 = -Infinity; let y0 = Infinity; let y1 = -Infinity;
-  for (const p of poly) { if (p.x < x0) x0 = p.x; if (p.x > x1) x1 = p.x; if (p.y < y0) y0 = p.y; if (p.y > y1) y1 = p.y; }
-  return { poly, x0, x1, y0, y1 };
+  const px = new Float64Array(poly.length), py = new Float64Array(poly.length);
+  for (let i = 0; i < poly.length; i++) { const p = poly[i] as V2; px[i] = p.x; py[i] = p.y; if (p.x < x0) x0 = p.x; if (p.x > x1) x1 = p.x; if (p.y < y0) y0 = p.y; if (p.y > y1) y1 = p.y; }
+  return { poly, x0, x1, y0, y1, px, py };
 };
-const inside = (g: Geo, p: V2): boolean => p.x >= g.x0 && p.x <= g.x1 && p.y >= g.y0 && p.y <= g.y1 && inPoly(g.poly, p.x, p.y);
+/** Même test que `inPoly` (règle pair/impair, mêmes opérations dans le même ordre : décision identique au bit près), sur tableaux typés. Profil CPU de `repairCycle` : 35 % du temps était ici. */
+function inPolyXY(px: Float64Array, py: Float64Array, x: number, y: number): boolean {
+  let inside = false;
+  for (let i = 0, j = px.length - 1; i < px.length; j = i++) {
+    const ay = py[i] as number, by = py[j] as number;
+    if (ay > y !== by > y && x < (((px[j] as number) - (px[i] as number)) * (y - ay)) / (by - ay) + (px[i] as number)) inside = !inside;
+  }
+  return inside;
+}
+const inside = (g: Geo, p: V2): boolean => p.x >= g.x0 && p.x <= g.x1 && p.y >= g.y0 && p.y <= g.y1 && inPolyXY(g.px, g.py, p.x, p.y);
+/** Axe d'une lame en tableaux typés, mémoïsé par lame (la recherche du point le plus proche le parcourt pour chaque échantillon de chaque autre lame). */
+const SPINES = new WeakMap<Blade, { sx: Float64Array; sy: Float64Array }>();
+const spineXY = (B: Blade): { sx: Float64Array; sy: Float64Array } => {
+  let c = SPINES.get(B); if (!c) { const n = B.spine.length; const sx = new Float64Array(n), sy = new Float64Array(n); for (let m = 0; m < n; m++) { const q = B.spine[m] as V2; sx[m] = q.x; sy[m] = q.y; } c = { sx, sy }; SPINES.set(B, c); }
+  return c;
+};
 /** Zone morte de profondeur (unités H, ≈ 2 px à l'échelle des cellules) : en deçà, on garde le signe précédent (pas d'alternance parasite au cœur d'un X). */
 const EPS = 0.02;
 /** Écart de profondeur minimal (unités H) pour qu'un intervalle de croisement impose un ordre local : en deçà, l'ordre du dessinateur (celui de la coiffure) fait foi. */
@@ -50,7 +66,7 @@ function runs(A: Blade, gB: Geo, B: Blade, paired = false, volume = false): Inte
     // PROFONDEUR DE VOLUME : en mode `all`, chaque mèche est une dalle d'épaisseur `thick` ; deux dalles qui se pénètrent n'ont pas d'ordre de profondeur fiable (l'ordre
     // de la coiffure fait foi). `slab` = demi-somme des épaisseurs au couple d'échantillons (nulle hors mode volume et pour deux brins d'un même entrelacs).
     const slab = (ia: number, ib: number): number => (volume && !paired ? (((A.thick?.[ia] ?? 0) + (B.thick?.[ib] ?? 0)) / 2) : 0);
-    const near = (kk: number): number => { if (paired) return Math.min(kk, B.spine.length - 1); const c = nr.get(kk); if (c !== undefined) return c; let bi = 0; let bd = Infinity; const p = A.spine[kk] as V2; for (let m = 0; m < B.spine.length; m++) { const q = B.spine[m] as V2; const d = (p.x - q.x) ** 2 + (p.y - q.y) ** 2; if (d < bd) { bd = d; bi = m; } } nr.set(kk, bi); return bi; };
+    const near = (kk: number): number => { if (paired) return Math.min(kk, B.spine.length - 1); const c = nr.get(kk); if (c !== undefined) return c; let bi = 0; let bd = Infinity; const p = A.spine[kk] as V2; const { sx, sy } = spineXY(B); for (let m = 0; m < sx.length; m++) { const d = (p.x - (sx[m] as number)) ** 2 + (p.y - (sy[m] as number)) ** 2; if (d < bd) { bd = d; bi = m; } } nr.set(kk, bi); return bi; };
     const flush = (from: number, to: number, sign: number): void => {
       if (to < from || sign === 0) return;
       let lo = Infinity; let hi = -Infinity; for (let j = from; j <= to; j++) { const m = near(j); if (m < lo) lo = m; if (m > hi) hi = m; }
@@ -69,15 +85,31 @@ function runs(A: Blade, gB: Geo, B: Blade, paired = false, volume = false): Inte
 }
 
 /** Toutes les relations de recouvrement d'un ensemble de mèches peintes. */
+/** Contour + boîte d'une lame, mémoïsé par lame (la même lame est lue à chaque vérification). */
+const GEOS = new WeakMap<Blade, Geo>();
+const geoCached = (b: Blade): Geo => { let g = GEOS.get(b); if (!g) { g = geoOf(b); GEOS.set(b, g); } return g; };
+/**
+ * Intervalles de recouvrement d'un COUPLE ordonné de lames (A puis B), mémoïsés par identité : seuls `A.blade`, `B.blade`, `paired` et `volume` les déterminent. Combiné au mémo de `paintLock`, une vérification de composition
+ * après l'édition d'UNE mèche ne recalcule que les couples qui la touchent (le cycle de réparation re-vérifiait tout : ≈ 70 % du temps de `repairCycle`).
+ */
+const PAIRS = new WeakMap<Blade, WeakMap<Blade, Map<number, Interval[]>>>();
+function pairIntervals(A: PaintedLock, a: Geo, B: PaintedLock, b: Geo, paired: boolean, volume: boolean): Interval[] {
+  let byB = PAIRS.get(A.blade); if (!byB) { byB = new WeakMap(); PAIRS.set(A.blade, byB); }
+  let byFlags = byB.get(B.blade); if (!byFlags) { byFlags = new Map(); byB.set(B.blade, byFlags); }
+  const key = (paired ? 1 : 0) | (volume ? 2 : 0); const hit = byFlags.get(key); if (hit) return hit;
+  const swap = (r: Interval): Interval => ({ a0: r.b0, a1: r.b1, b0: r.a0, b1: r.a1, front: r.front === 'a' ? 'b' : 'a', gap: r.gap });
+  const iv = [...runs(A.blade, b, B.blade, paired, volume), ...runs(B.blade, a, A.blade, paired, volume).map(swap)];
+  byFlags.set(key, iv); return iv;
+}
+
 export function relationsOf(locks: readonly PaintedLock[], volume = false): Relation[] {
-  const G = locks.map((l) => geoOf(l.blade)); const out: Relation[] = [];
+  const G = locks.map((l) => geoCached(l.blade)); const out: Relation[] = [];
   for (let i = 0; i < locks.length; i++) for (let j = i + 1; j < locks.length; j++) {
     const a = G[i] as Geo; const b = G[j] as Geo;
     if (a.x1 < b.x0 || b.x1 < a.x0 || a.y1 < b.y0 || b.y1 < a.y0) continue;
     const A = locks[i] as PaintedLock; const B = locks[j] as PaintedLock;
-    const swap = (r: Interval): Interval => ({ a0: r.b0, a1: r.b1, b0: r.a0, b1: r.a1, front: r.front === 'a' ? 'b' : 'a', gap: r.gap });
     const paired = A.spec.weave !== undefined && A.spec.weave === B.spec.weave;
-    const iv = [...runs(A.blade, b, B.blade, paired, volume), ...runs(B.blade, a, A.blade, paired, volume).map(swap)];
+    const iv = pairIntervals(A, a, B, b, paired, volume);
     if (!iv.length) continue;
     const strong = iv.filter((r) => r.gap >= GAP_MIN && Math.min(r.a1 - r.a0, r.b1 - r.b0) >= SPAN_MIN);
     const fronts = new Set(strong.map((r) => r.front));

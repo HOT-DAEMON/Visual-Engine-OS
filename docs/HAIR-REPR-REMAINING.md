@@ -34,3 +34,5 @@ Bilan : `HAIR-REPR.md`, `HAIR-REPR-CELL04.md`. Passe 15 : `HAIR-BOARD-ROWS.md` (
 
 ## Sécurité
 Le jeton GitHub collé en clair dans la conversation doit être RÉVOQUÉ. Utilisé seulement comme en-tête temporaire pour pousser ; écrit dans aucun fichier, config git ni mémoire.
+
+Passe 17 : voir `HAIR-PASS17-REMAINING.md` (palette sombre, tresse prolongée, cadre de vérification adaptatif) et `HAIR-PERF-PASS17.md` (vitesse des tests).

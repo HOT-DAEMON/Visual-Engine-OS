@@ -90,15 +90,19 @@ export function verifyRestitution(rep0: HairRepresentation, lm: FaceLandmarks, o
   if (!restituted) { const na = (layer: 'geometry' | 'anatomy' | 'style'): Report => rep(layer, [chk('restitué (sinon repli procédural, rien à contrôler ici)', 0, 0, 0)]); return { restituted, yawDeg, geometry: na('geometry'), anatomy: na('anatomy'), style: na('style'), measures, ok: true }; }
   const map = refMapFromFace(P, rep0.anchor, lm, posed); const U = map.k * P.frame.unit; const pal = o.pal ?? GRAY_PALETTE(RIBBON_STYLE.ink); const s = o.scale ?? 1.5;
   // — trame : seuls les cheveux, fond transparent, cadre large (volume, mèches basses) —
-  const x0 = -1.25 * lm.W; const y0 = -1.6 * lm.H; const vw = 2.5 * lm.W; const vh = 3.2 * lm.H;
+  // Cadre ADAPTATIF : l'ancien cadre (±1,25 W × −1,6…+1,6 H) tant que tous les cheveux y tiennent (rendu de contrôle identique au bit près pour les références existantes) ; élargi aux seuls points qui le dépassent
+  // (tresse longue de h09 : 1,4 H sous l'œil), dans la limite de la BORNE DE SANITÉ (±4 W × ±4 H) : au-delà, le point reste « hors du cadre » et le contrôle échoue (coordonnées aberrantes).
+  const hp = hairOf(P).flatMap((q) => q.p); const mx = hp.map((q) => map.tx + map.k * (P.frame.ox + q[0] * P.frame.unit)); const my = hp.map((q) => map.ty + map.k * (P.frame.oy + q[1] * P.frame.unit));
+  const SANE_X = 4 * lm.W, SANE_Y = 4 * lm.H; const sx = mx.filter((x) => Math.abs(x) <= SANE_X), sy = my.filter((y) => Math.abs(y) <= SANE_Y); const MARGIN = 0.05;
+  const x0 = Math.min(-1.25 * lm.W, ...sx.map((x) => x - MARGIN * lm.W)); const xe = Math.max(1.25 * lm.W, ...sx.map((x) => x + MARGIN * lm.W));
+  const y0 = Math.min(-1.6 * lm.H, ...sy.map((y) => y - MARGIN * lm.H)); const ye = Math.max(1.6 * lm.H, ...sy.map((y) => y + MARGIN * lm.H)); const vw = xe - x0; const vh = ye - y0;
   const grp = restituteGroup(rep0, map, pal, 'rv', { scope: 'hair', layers: o.layers ?? 'ribbons' });
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x0} ${y0} ${vw} ${vh}" width="${vw * s}" height="${vh * s}"><defs>${grp.defs.join('')}</defs>${grp.markup}</svg>`;
   const r = rasterize(svg, Math.round(vw * s)); const g: Grid = { w: r.width, h: r.height, s: r.width / vw, x0, y0, a: new Uint8Array(r.width * r.height), lum: new Float32Array(r.width * r.height) };
   for (let i = 0; i < g.a.length; i++) { g.a[i] = r.rgba[i * 4 + 3] as number; g.lum[i] = 0.299 * (r.rgba[i * 4] as number) + 0.587 * (r.rgba[i * 4 + 1] as number) + 0.114 * (r.rgba[i * 4 + 2] as number); }
   // — géométrie —
-  const hp = hairOf(P).flatMap((q) => q.p); const mx = hp.map((q) => map.tx + map.k * (P.frame.ox + q[0] * P.frame.unit)); const my = hp.map((q) => map.ty + map.k * (P.frame.oy + q[1] * P.frame.unit));
   const finite = [map.k, map.tx, map.ty, ...mx, ...my].filter((v) => !Number.isFinite(v)).length;
-  const outside = mx.filter((x) => x < x0 || x > x0 + vw).length + my.filter((y) => y < y0 || y > y0 + vh).length;
+  const outside = mx.filter((x) => !(Math.abs(x) <= SANE_X)).length + my.filter((y) => !(Math.abs(y) <= SANE_Y)).length;   // hors borne de sanité (NaN compris)
   const geo: Check[] = [chk('coordonnées posées non finies', finite, 0, 0), chk('points de ruban hors du cadre de vérification', outside, 0, 0), chk('unité de référence posée / hauteur de tête du moteur', U / lm.H, 0.6, 1.4)];
   for (const z of featureBoxes(P, U, lm, posed, rep0.anchor.eye)) { const v = inkShare(g, z.box); measures[`encre_${z.name}`] = v; geo.push(chk(`cheveux sur ${z.name} (part)`, v, 0, ISO_LIMITS.hairInProtect)); }
   const tiny = Math.max(4, Math.round(0.0004 * lm.W * lm.H * g.s * g.s)); const sp = specks(g, tiny); measures['miettes'] = sp; geo.push(chk('part d\'encre en miettes flottantes', sp, 0, RENDER_LIMITS.specks));

@@ -65,12 +65,14 @@ export function checkHairShape(face: RandomFace, override?: HairGeometry): Check
   // --- anatomie ---
   // Seules les formes dessinées APRÈS la tête (`front`) peuvent la recouvrir : la masse arrière, la queue et les tresses sont derrière elle.
   const under = geo.front, gridN = 24;
+  // Boîtes englobantes : `inPoly` n'est appelé que pour les formes dont la boîte contient le point (même résultat, 576 points × N formes → quelques tests).
+  const boxes = under.map((q) => { let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity; for (const v of q) { if (v.x < x0) x0 = v.x; if (v.x > x1) x1 = v.x; if (v.y < y0) y0 = v.y; if (v.y > y1) y1 = v.y; } return { x0, x1, y0, y1 }; });
   let skin = 0, hit = 0;
   for (let i = 0; i < gridN; i++) for (let j = 0; j < gridN; j++) {
     const x = (-0.4 + (0.8 * (i + 0.5)) / gridN) * W, y = lm.eyeY - 0.05 * H + (((lm.mouthY - lm.eyeY) + 0.1 * H) * (j + 0.5)) / gridN;
     if (!b.isFace(x, y) || Math.abs(x) > S.a(y) * 0.92) continue;
     skin++;
-    if (under.some((q) => inPoly(q, x, y))) hit++;
+    if (under.some((q, k) => { const bb = boxes[k]!; return x >= bb.x0 && x <= bb.x1 && y >= bb.y0 && y <= bb.y1 && inPoly(q, x, y); })) hit++;
   }
   out.push(check('anatomy', 'hair-covers-face-skin', '<=', skin ? hit / skin : 0, 0.02, 'des mèches de dessous recouvrent la peau entre yeux et bouche'));
   const fh = (lm.eyeY - lm.hair.centerY) / H;

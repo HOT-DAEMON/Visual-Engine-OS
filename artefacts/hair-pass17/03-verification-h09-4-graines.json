@@ -1,0 +1,38 @@
+[
+ {
+  "seed": 321,
+  "yawDeg": -38.5,
+  "checks": 19,
+  "failed": [],
+  "geometry": 8,
+  "anatomy": 6,
+  "style": 5
+ },
+ {
+  "seed": 7,
+  "yawDeg": -36,
+  "checks": 19,
+  "failed": [],
+  "geometry": 8,
+  "anatomy": 6,
+  "style": 5
+ },
+ {
+  "seed": 42,
+  "yawDeg": -27,
+  "checks": 19,
+  "failed": [],
+  "geometry": 8,
+  "anatomy": 6,
+  "style": 5
+ },
+ {
+  "seed": 1000,
+  "yawDeg": -32,
+  "checks": 19,
+  "failed": [],
+  "geometry": 8,
+  "anatomy": 6,
+  "style": 5
+ }
+]

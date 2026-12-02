@@ -23,6 +23,7 @@ loc = lambda x, y: ((x - x0) * S, (y - y0) * S)   # image -> sur-échantillonné
 rx0, ry0, rx1, ry1 = CFG['roi']
 roi = np.zeros_like(big, np.uint8); roi[max(0, (ry0 - y0) * S):(ry1 - y0) * S, max(0, (rx0 - x0) * S):(rx1 - x0) * S] = 1
 disk = lambda r: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1))
+for pl_ in CFG.get('hair_cut_polys', []): cv2.fillPoly(roi, [np.array([loc(*q) for q in pl_], np.int32)], 0)   # option : zones hors cheveux (t-shirt, pendants, tresses avant) retirées de la zone d'intérêt ; mêmes polygones que `trace-bands.py` (rubans et bandes restent cohérents)
 
 def mask_of(boxes, polys):
     m = np.zeros_like(big, np.uint8)

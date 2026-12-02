@@ -24,10 +24,25 @@ export const SEEN = 0.2;
 
 export const segHit = (a: V2, b: V2, c: V2, d: V2): boolean => { const o = (p: V2, q: V2, r: V2): number => (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x); return o(a, b, c) * o(a, b, d) < 0 && o(c, d, a) * o(c, d, b) < 0; };
 
-/** Nombre de croisements de l'axe avec lui-même (segments non adjacents). */
+/**
+ * Nombre de croisements de l'axe avec lui-même (segments non adjacents). Même définition que `segHit` (croisement STRICT : produits d'orientation < 0 des deux côtés), évaluée sans allocation et avec un rejet par BOÎTES ENGLOBANTES :
+ * deux segments dont les boîtes sont disjointes ne peuvent pas se croiser strictement, le compte est donc identique (≈ 25 % du temps de `generateIntended`, mesuré au profil CPU).
+ */
 export function spineCrossings(sp: readonly V2[]): number {
+  const n = sp.length - 1; if (n < 3) return 0;
+  const x0 = new Float64Array(n), x1 = new Float64Array(n), y0 = new Float64Array(n), y1 = new Float64Array(n);
+  for (let i = 0; i < n; i++) { const a = sp[i] as V2, b = sp[i + 1] as V2; x0[i] = Math.min(a.x, b.x); x1[i] = Math.max(a.x, b.x); y0[i] = Math.min(a.y, b.y); y1[i] = Math.max(a.y, b.y); }
   let x = 0;
-  for (let i = 0; i < sp.length - 1; i++) for (let j = i + 2; j < sp.length - 1; j++) if (segHit(sp[i] as V2, sp[i + 1] as V2, sp[j] as V2, sp[j + 1] as V2)) x++;
+  for (let i = 0; i < n; i++) {
+    const a = sp[i] as V2, b = sp[i + 1] as V2; const abx = b.x - a.x, aby = b.y - a.y;
+    for (let j = i + 2; j < n; j++) {
+      if (x1[i]! < x0[j]! || x1[j]! < x0[i]! || y1[i]! < y0[j]! || y1[j]! < y0[i]!) continue;
+      const c = sp[j] as V2, d = sp[j + 1] as V2;
+      if (((abx * (c.y - a.y) - aby * (c.x - a.x)) * (abx * (d.y - a.y) - aby * (d.x - a.x))) >= 0) continue;
+      const cdx = d.x - c.x, cdy = d.y - c.y;
+      if (((cdx * (a.y - c.y) - cdy * (a.x - c.x)) * (cdx * (b.y - c.y) - cdy * (b.x - c.x))) < 0) x++;
+    }
+  }
   return x;
 }
 

@@ -33,9 +33,10 @@ function shellSection(h: HeadSpec, y: number): { a: number; zc: number; b: numbe
 
 /** Point de la coque (ordonnée y, azimut radian : 0 = face, +π/2 = côté +x). */
 export function shellPoint(h: HeadSpec, y: number, az: number): V3 {
-  const s = shellSection(h, y);
-  return v3(s.a * Math.sin(az), y, s.zc + s.b * Math.cos(az));
+  return onSection(shellSection(h, y), y, az);
 }
+/** Point de la coque pour une section DÉJÀ calculée (même arithmétique que `shellPoint`) : les normales et tangentes évaluent 3 ordonnées distinctes, pas 6. */
+const onSection = (s: { a: number; zc: number; b: number }, y: number, az: number): V3 => v3(s.a * Math.sin(az), y, s.zc + s.b * Math.cos(az));
 
 /** Coordonnées (y, azimut) d'un point 3D quelconque, par projection sur la coque. */
 export function toShell(h: HeadSpec, p: V3): { y: number; az: number } {
@@ -47,11 +48,11 @@ export function toShell(h: HeadSpec, p: V3): { y: number; az: number } {
 /** Normale sortante de la coque en (y, az) : produit vectoriel des tangentes, orientée vers l'extérieur. */
 export function shellNormal(h: HeadSpec, y: number, az: number): V3 {
   const e = 1e-3;
-  const dAz = sub(shellPoint(h, y, az + e), shellPoint(h, y, az - e));
-  const dY = sub(shellPoint(h, y + e, az), shellPoint(h, y - e, az));
+  const s = shellSection(h, y); const sUp = shellSection(h, y + e); const sDn = shellSection(h, y - e);
+  const dAz = sub(onSection(s, y, az + e), onSection(s, y, az - e));
+  const dY = sub(onSection(sUp, y + e, az), onSection(sDn, y - e, az));
   let n = norm(cross(dAz, dY));
-  const p = shellPoint(h, y, az);
-  const s = shellSection(h, y);
+  const p = onSection(s, y, az);
   const out = v3(p.x, y < -h.ry * 0.9 ? -1 : 0, p.z - s.zc);
   if (dot(n, out) < 0) n = mul(n, -1);
   return n;
@@ -59,10 +60,10 @@ export function shellNormal(h: HeadSpec, y: number, az: number): V3 {
 
 /** Tangente « vers le bas » et « vers +azimut » en (y, az), normalisées. */
 export function shellTangents(h: HeadSpec, y: number, az: number): { down: V3; around: V3 } {
-  const e = 1e-3;
+  const e = 1e-3; const s = shellSection(h, y);
   return {
     down: norm(sub(shellPoint(h, y + e, az), shellPoint(h, y - e, az))),
-    around: norm(sub(shellPoint(h, y, az + e), shellPoint(h, y, az - e))),
+    around: norm(sub(onSection(s, y, az + e), onSection(s, y, az - e))),
   };
 }
 

@@ -62,21 +62,41 @@ export function layerOfLock(L: LockSpec, blade: Blade): 'back' | 'front' | 'over
 
 export interface PaintedLock { readonly spec: LockSpec; readonly blade: Blade; readonly layer: 'back' | 'front' | 'over'; readonly svg: string }
 
+/**
+ * Peint une mèche. `svg` est PARESSEUX (getter énumérable, mémoïsé) : contour lissé, croissant d'ombre et brins ne sont construits qu'à la première lecture. Les recherches (`closeFlanks`, `clearCorridor` : des milliers de candidates
+ * dont seules la lame et la couche servent) ne les paient plus (≈ 35 % du coût de `paintLock`, mesuré au profil CPU) ; tout consommateur du SVG (copie par spread comprise) lit la même valeur qu'avant, au caractère près.
+ */
 export function paintLock(h: HeadSpec, L: LockSpec, view: View, st: PaintStyle = INK): PaintedLock {
+  let memo = PAINT_MEMO.get(L); if (!memo) { memo = []; PAINT_MEMO.set(L, memo); }
+  for (const m of memo) if (m.h === h && m.view === view && m.st === st) return m.out;
+  const out = paintLockRaw(h, L, view, st); if (memo.length >= 4) memo.shift(); memo.push({ h, view, st, out }); return out;
+}
+/**
+ * Mémo par IDENTITÉ de (mèche, tête, vue, style) : une mèche non modifiée garde le même `PaintedLock` — donc la même lame — d'un tour de réparation / de vérification à l'autre, ce qui rend possible le cache des relations de
+ * recouvrement par couple de lames (`occlusion.ts`). Valide parce que `LockSpec`, `HeadSpec`, `View` sont traités en lecture seule et que lames et mèches peintes ne sont jamais modifiées en place (vérifié par recherche dans le code).
+ * Une mèche éditée est un NOUVEL objet (spread) : aucune entrée périmée possible. Au plus 4 variantes (tête, vue, style) par mèche.
+ */
+const PAINT_MEMO = new WeakMap<LockSpec, { h: HeadSpec; view: View; st: PaintStyle; out: PaintedLock }[]>();
+
+function paintLockRaw(h: HeadSpec, L: LockSpec, view: View, st: PaintStyle): PaintedLock {
   const ray = viewRayInHead(view);
   const samples = walk(h, L);
   const blade = makeBlade(L, samples, view, ray);
   const layer = layerOfLock(L, blade);
-  const outline = bladeOutline(blade);
-  const path = smoothPath(outline, true);
-  const parts: string[] = [];
-  parts.push(`<path d="${path}" fill="${fillOf(L.tone, st)}" stroke="${st.ink}" stroke-width="${st.lineW}" stroke-linejoin="round"/>`);
-  // Bord d'ombre : croissant côté droit de la lame (sens racine → pointe), plus épais au milieu.
-  parts.push(`<path d="${smoothPath(crescentPolygon(blade, L.tone), true)}" fill="#111"/>`);
-  // Brins fins parallèles à l'axe (texture).
-  for (const line of strandLines(blade, L.strands)) parts.push(`<path d="${smoothPath(line)}" fill="none" stroke="#111" stroke-width="0.4" opacity="0.6"/>`);
+  let svg: string | undefined;
+  const build = (): string => {
+    const parts: string[] = [];
+    parts.push(`<path d="${smoothPath(bladeOutline(blade), true)}" fill="${fillOf(L.tone, st)}" stroke="${st.ink}" stroke-width="${st.lineW}" stroke-linejoin="round"/>`);
+    // Bord d'ombre : croissant côté droit de la lame (sens racine → pointe), plus épais au milieu.
+    parts.push(`<path d="${smoothPath(crescentPolygon(blade, L.tone), true)}" fill="#111"/>`);
+    // Brins fins parallèles à l'axe (texture).
+    for (const line of strandLines(blade, L.strands)) parts.push(`<path d="${smoothPath(line)}" fill="none" stroke="#111" stroke-width="0.4" opacity="0.6"/>`);
+    return parts.join('');
+  };
   void pt;
-  return { spec: L, blade, layer, svg: parts.join('') };
+  const out = { spec: L, blade, layer } as { spec: LockSpec; blade: Blade; layer: 'back' | 'front' | 'over'; svg: string };
+  Object.defineProperty(out, 'svg', { enumerable: true, configurable: true, get: () => (svg ??= build()) });
+  return out;
 }
 
 export interface HairPainting { readonly back: string; readonly front: string; readonly over: string; readonly locks: PaintedLock[] }
