@@ -144,3 +144,7 @@ Archive déplacée telle quelle ; ses points ouverts encore valables sont repris
 - ⬜ **ice non amélioré** (écart 69 : halo des six étoiles calibrées à 0,39 R ; séparer taille et halo) · ⬜ emerald : part sombre 0,049 / 0,101, rebord 72–86 / 101–106, facettes trop grandes, bulles trop nettes · ⬜ fentes radiales (04), cellules de fire/ice
 - ⬜ NON TRAITÉS : cornée 03C / 03E / 03H (fibres réfractées) ; microrelief cutané (07D) ; ~20 contrôles 01 / 02 sans feuille ; suite complète (~150 fichiers hors yeux) et `face-engine-verify` non relancés (1 CPU) ; `tests/engine.test.ts` (empreinte de `first-eye`) à vérifier sur base non modifiée.
 
+## Passe 27 (détail : `EYES-PASS-27.md`)
+- 🟡 ice : diagnostic mesuré, **recette inchangée**. La « taille » des étoiles est celle de leur corps blanc (les lames ne comptent pas) ; le flou `softness` du helper `flare` rogne ce corps et étale un voile, ce n'est pas un halo. Un corps net donne 69 → 51,8 mais casse luminance (83,9 pour 103 ± 10) et cellules (79 pour ≤ 62).
+- ⬜ ice : il manque l'atome des **six pétales sombres** (vides angulaires) ; piste en § 4 de `EYES-PASS-27.md`. Rebord lumineux (réf. 101–117, moteur 30–49) et étincelles colorées non faits.
+- ⬜ NON TRAITÉS dans cette passe : emerald, cornée 03C / 03E / 03H, microrelief 07D, ~20 contrôles 01 / 02 sans feuille, règles de vérification dédiées ; suite complète et `face-engine-verify` non relancés (1 CPU) ; `tests/engine.test.ts` (`first-eye`) déjà en échec sur la base.
