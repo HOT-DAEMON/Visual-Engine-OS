@@ -28,3 +28,12 @@ export function neckRaiseFor(yawDeg: number): number {
   const sm = (a: number, b: number, x: number): number => { const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
   return 0.12 + 0.08 * sm(20, 40, ang) * (1 - sm(150, 165, ang));
 }
+
+/**
+ * Itération 17 : alignement oreille / épaule de profil. `acromionZ` : z (px d'hôte) de l'acromion du corps (`landmarks.get('acromion.R').z`, z < 0 = vers le visage à lacet 90°) ; `porionU` : z du conduit auditif de la tête 3D en unités de tête
+ * (`ENGINE_FIT.zPorion`, + = avant) ; `h` : hauteur de tête en px d'hôte (1 U = h). Retourne de combien (en h, ≥ 0, borné à `max`) la tête doit avancer pour que le porion soit à l'aplomb de l'acromion (ligne de plomb
+ * oreille – acromion de la posture neutre). Mesuré sur 13 archétypes : 0,007 (baby) à 0,134 (elderMale). Un acromion déjà derrière le porion ne reculerait pas la tête : 0.
+ */
+export function earShoulderForward(acromionZ: number, porionU: number, h: number, max = 0.2): number { return Math.min(max, Math.max(0, -(acromionZ + porionU * h) / h)); }
+/** Décalage horizontal de scène (unités de scène, + = droite de l'image) de la tête 3D pour avancer de `forward` h vers son visage au lacet `yawDeg` : l'avant est à gauche à 90°, nul de face et de dos. */
+export function headForwardShiftX(yawDeg: number, forward: number, h: number, scale: number): number { return -forward * h * scale * Math.sin((yawDeg * Math.PI) / 180); }

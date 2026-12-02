@@ -1,6 +1,6 @@
 # Itération 16 — ce qui reste
 
-Part de `BODY-JUNCTIONS-16.md`. Rien ci-dessous n'est présenté comme fait. Planches : `artefacts/body-16/`.
+Part de `BODY-JUNCTIONS-16.md`. Suite : `BODY-JUNCTIONS-17-REMAINING.md` (alignement oreille / épaule, axe du cou et haut du cou sur 13 archétypes traités ou précisés ; teinte hors face, `baby`/`child` non traités). Rien ci-dessous n'est présenté comme fait. Planches : `artefacts/body-16/`.
 
 ## Rien n'est actif par défaut
 - `skinAnchor`, `torso.neckLean` et `neckRaiseFor` sont des options : aucun chemin de `src` ne les choisit (seul `scripts/lib/figure-back.ts` les utilise). Les activer par défaut changerait les empreintes et rendus existants ; non fait, non testé.
