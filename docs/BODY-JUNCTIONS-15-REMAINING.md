@@ -3,9 +3,9 @@
 Part de `BODY-JUNCTIONS-15.md`. Rien ci-dessous n'est présenté comme fait. Planches : `artefacts/body-15/`.
 
 ## Cou en vues non dorsales (traité en partie)
-- **Haut plat du cou du corps visible de profil** : après correction (planche `01`, profil, rangée du bas) un bord supérieur droit dépasse derrière l'angle de la mâchoire. Non mesuré, non corrigé ; `raise = 0,12 h` est le réglage de la vue de dos, non ajusté pour le profil.
-- **Décalage tête / corps de profil** : le corps n'est toujours pas aligné sur l'axe de la tête (planche 05 de l'itération 14 non refaite). Aucune mesure.
-- **Teinte visage / corps** : ΔE76 ≈ 10 (hôte 11) et ≈ 18 (hôte 3), non corrigé (voir `BODY-JUNCTIONS-15.md` §5). Pistes non essayées : donner à la tête 3D la peau rendue du corps, ou relier l'éclairage de la tête à `src/relief`.
+- **Haut plat du cou du corps visible de profil** : mesuré et corrigé à l'itération 16 (`BODY-JUNCTIONS-16.md` §3 et §4). Reste : voir `BODY-JUNCTIONS-16-REMAINING.md`.
+- **Décalage tête / corps de profil** : axe du cou mesuré, correction optionnelle `torso.neckLean` (itération 16 §4) ; alignement oreille / épaule non traité (`BODY-JUNCTIONS-16-REMAINING.md`).
+- **Teinte visage / corps** : corrigée à l'itération 16 par `skinAnchor` (ΔE76 ≤ 1,14 sur 13 archétypes et 6 hôtes ; `BODY-JUNCTIONS-16.md` §2). Option, non activée par défaut.
 - **Seul `adultMale`** et **deux hôtes (11, 3)** testés ; les 12 autres archétypes, les enfants et les hôtes féminins ou âgés ne sont pas balayés dans ces vues. Hôte 3 de face, ancien rendu : non mesuré.
 - **Aucun critère géométrique de l'abat-jour** (`widthGrowth` rejeté) ni critère anatomique (largeur du cou vs mâchoire).
 - **`neck: false` n'est pas le défaut** : aucun chemin du pipeline ne le choisit, `figure-layers` et les empreintes ne sont pas touchés.

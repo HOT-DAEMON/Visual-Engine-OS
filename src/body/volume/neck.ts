@@ -6,11 +6,14 @@ import { add3, cross3, dot3, mul3, norm3, p3, sub3, type P3 } from './vec3';
 
 /** COU 3D : ellipse par hauteur, portée par la colonne cervicale (lordose). Le cou s'évase vers le tronc ; les muscles du cou lisent `point` comme ceux du tronc lisent `trunk.point`. */
 export interface Neck { readonly point: (y: number, psi: number, lift?: number) => { p: P3; n: P3 }; readonly envelope: Volume; readonly top: number }
-export function makeNeck(tr: Trunk, a: NeckAnchor, male: number): Neck {
+export function makeNeck(tr: Trunk, a: NeckAnchor, male: number, lean = 0): Neck {
   const bh = a.baseHalf, top = a.chinY - 0.12 * a.h, span = a.baseY - top;
   const sm = (u: number): number => { const x = Math.min(1, Math.max(0, u)); return x * x * (3 - 2 * x); };
   const X = (y: number): number => bh * (0.8 + 0.2 * sm((y - top) / span));
-  const zc = (y: number): number => tr.spine.z(y) + 0.28 * bh;
+  const zc0 = (y: number): number => tr.spine.z(y) + 0.28 * bh;
+  // Itération 16, `torso.neckLean` (0 = inchangé) : l'axe du cou, au plus haut, est ramené sous le pivot de la tête 3D (z = 0 : le bloc de cou de la tête est centré sur son pivot). Le décalage est nul à la base (raccord au tronc
+  // inchangé) et plein au sommet ; `lean` = 1 amène l'axe du haut du cou exactement à z = 0. Mesuré sur adultMale : le haut du cou était à z ≈ +52 (≈ 0,13 h derrière le pivot, penché vers l'arrière en montant).
+  const zTop = zc0(top), zc = (y: number): number => zc0(y) - lean * zTop * (1 - sm((y - top) / span));
   const raw = (y: number, psi: number): P3 => p3(X(y) * Math.sin(psi), y, zc(y) + 0.9 * X(y) * Math.cos(psi));
   const point = (y: number, psi: number, lift = 0): { p: P3; n: P3 } => {
     const e = 0.004 * a.h, P = raw(y, psi);

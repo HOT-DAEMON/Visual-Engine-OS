@@ -2,15 +2,15 @@
 import { Resvg } from '@resvg/resvg-js';
 import { compileScene, generateRandomFace, SceneSpec } from '../../src';
 import { ARCHETYPES, withAgeNeck, type BodyInput } from '../../src/body';
-import { head3dPlacement, nuchalClipY } from '../../src/body/head-back';
+import { head3dPlacement, neckRaiseFor, nuchalClipY } from '../../src/body/head-back';
 import { bodyVolumes, renderVolumesPixel } from '../../src/body/volume';
 import { hostFace } from '../../src/render/face';
 import { head3dSubject } from '../../src/render/head-3d';
 import { BG, bodyHost } from './body-host';
 export const T = { x: 190, y: 62, scale: 0.27 };
-export interface BackFigure { readonly svg: string; readonly clipY: number; readonly placement: ReturnType<typeof head3dPlacement> }
+export interface BackFigure { readonly svg: string; readonly clipY: number; readonly placement: ReturnType<typeof head3dPlacement>; /** Itération 16 : les deux couches séparées (corps, tête) pour mesurer ce que chacune couvre ; `compose(true, false)` = corps seul. */ readonly compose: (withBody: boolean, withHead: boolean) => string }
 /** `raise` : de combien (en hauteurs de tête) le haut du cou du corps est remonté vers l'occiput pour la vue de dos (le cou du corps s'arrête à chinY − 0,12 h, sous la nuque). */
-export function backFigure(arch: string, seed = 11, yaw = 180, viewBox = '0 -10 380 760', width = 760, raise = 0.12, neg: { headDx?: number; headScale?: number; neckShorten?: number; baseHalfScale?: number; vol?: Record<string, unknown>; noClip?: boolean; viewClip?: number; noHeadNeck?: boolean; ageNeck?: number } = {}): BackFigure {
+export function backFigure(arch: string, seed = 11, yaw = 180, viewBox = '0 -10 380 760', width = 760, raise: number | 'auto' = 0.12, neg: { headDx?: number; headScale?: number; neckShorten?: number; baseHalfScale?: number; vol?: Record<string, unknown>; noClip?: boolean; viewClip?: number; noHeadNeck?: boolean; ageNeck?: number; skinAnchor?: boolean } = {}): BackFigure {
   const H = bodyHost(seed, neg.ageNeck), f = generateRandomFace(seed, { id: 'f', transform: T }), base = { width: 380, height: 700, background: null as null };
   if (neg.ageNeck !== undefined) { const h0 = f.objects[0] as unknown as { face: Parameters<typeof withAgeNeck>[0] }; h0.face = withAgeNeck(h0.face, neg.ageNeck); }
   const host = SceneSpec.parse({ ...base, objects: f.objects }).objects.find((o) => o.kind === 'host') as never, { lm } = hostFace(host), { spec } = head3dSubject(host, { skull: {}, variation: undefined, hair: undefined, hairline: 'host' } as never);
@@ -18,9 +18,9 @@ export function backFigure(arch: string, seed = 11, yaw = 180, viewBox = '0 -10 
   const sc = compileScene({ ...base, objects: [...f.objects, { kind: 'head_3d', id: 't0', host: 'f', yaw, pitch: 0, resolution: 2, ...(neg.noHeadNeck ? { neck: false } : {}), transform: pl }] } as never);
   if (!sc.ok) throw new Error(sc.issues.join());
   const head = sc.svg.slice(sc.svg.lastIndexOf('<g transform')).replace(/<\/svg>\s*$/, '');
-  const aB = { ...H.a, baseHalf: H.a.baseHalf * (neg.baseHalfScale ?? 1), chinY: H.a.chinY - raise * H.a.h, baseY: H.a.baseY - (neg.neckShorten ?? 0) * (H.a.baseY - H.a.chinY) }, set = bodyVolumes((ARCHETYPES as Record<string, unknown>)[arch] as BodyInput, aB, (neg.vol ?? {}) as never), m = renderVolumesPixel(set, { skin: H.skin, heightPx: 1400, camera: { yaw, pitch: 0, pivot: { x: 0, y: 0, z: 0 } }, uid: 'fb' });
+  const aB = { ...H.a, baseHalf: H.a.baseHalf * (neg.baseHalfScale ?? 1), chinY: H.a.chinY - (raise === 'auto' ? neckRaiseFor(yaw) : raise) * H.a.h, baseY: H.a.baseY - (neg.neckShorten ?? 0) * (H.a.baseY - H.a.chinY) }, set = bodyVolumes((ARCHETYPES as Record<string, unknown>)[arch] as BodyInput, aB, (neg.vol ?? {}) as never), m = renderVolumesPixel(set, { skin: H.skin, heightPx: 1400, camera: { yaw, pitch: 0, pivot: { x: 0, y: 0, z: 0 } }, uid: 'fb', ...(neg.skinAnchor ? { skinAnchor: true } : {}) });
   const clipY = neg.noClip ? 1e5 : neg.viewClip !== undefined ? T.y + T.scale * (aB.chinY + neg.viewClip * aB.h) : nuchalClipY(T, aB.chinY, aB.h), [, , vw, vh] = viewBox.split(' ').map(Number) as [number, number, number, number];
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="${viewBox}" width="${width}" height="${Math.round((width * vh) / vw)}"><rect x="-500" y="-500" width="1400" height="2400" fill="${BG}"/><g transform="translate(${T.x} ${T.y}) scale(${T.scale})">${m.svg}</g><clipPath id="hc"><rect x="-500" y="-500" width="1400" height="${clipY + 500}"/></clipPath><g clip-path="url(#hc)">${head}</g></svg>`;
-  return { svg, clipY, placement: pl };
+  const compose = (withBody: boolean, withHead: boolean): string => `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="${viewBox}" width="${width}" height="${Math.round((width * vh) / vw)}"><rect x="-500" y="-500" width="1400" height="2400" fill="${BG}"/>${withBody ? `<g transform="translate(${T.x} ${T.y}) scale(${T.scale})">${m.svg}</g>` : ''}${withHead ? `<clipPath id="hc"><rect x="-500" y="-500" width="1400" height="${clipY + 500}"/></clipPath><g clip-path="url(#hc)">${head}</g>` : ''}</svg>`;
+  return { svg: compose(true, true), clipY, placement: pl, compose };
 }
 export const backPng = (f: BackFigure): Buffer => new Resvg(f.svg).render().asPng();

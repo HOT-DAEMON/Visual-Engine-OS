@@ -32,6 +32,8 @@ export interface PixelOpts extends VRenderOpts {
   readonly backRelief?: boolean;
   /** Gain de la pente du champ (défaut 1 = pente physique) ; sert aux diagnostics. */
   readonly reliefGain?: number;
+  /** Itération 16 (défaut : inactif) : la peau de face rend la couleur de base de l'hôte (même teinte que le visage). Voir `skin-anchor.ts`. */
+  readonly skinAnchor?: boolean;
 }
 export type { SeamStats };
 export interface VPixelMarkup extends VMarkup { readonly pixels: { readonly w: number; readonly h: number; readonly rgba: Uint8ClampedArray }; readonly seam: SeamStats }

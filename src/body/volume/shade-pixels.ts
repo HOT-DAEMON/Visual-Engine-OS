@@ -6,6 +6,7 @@ import { hexOf } from '../../relief/oklab';
 import type { GBuffer } from './gbuffer';
 import type { Occlusion } from './occlusion';
 import { DEFAULT_LIGHT, paletteOf, tone, type LightRig } from './shade';
+import { anchoredAlbedo } from './skin-anchor';
 import { p3 } from './vec3';
 
 /**
@@ -16,6 +17,8 @@ import { p3 } from './vec3';
 export interface ShadeOpts {
   readonly skin: string; readonly light?: LightRig; readonly ao?: number; readonly groove?: number; readonly shadowReach?: number;
   readonly proxy?: (x: number, y: number) => number;
+  /** Itération 16 (défaut : inactif, rendu inchangé) : recale l'albédo pour qu'une surface de face rende la couleur de base `skin` (celle du visage de la tête 3D). Voir `skin-anchor.ts`. Sans effet avec `lightModel: null`. */
+  readonly skinAnchor?: boolean;
 }
 const hex = (c: string): [number, number, number] => { const m = /^#?([0-9a-f]{6})$/i.exec(c); const v = m ? parseInt(m[1] as string, 16) : 0xc99a76; return [(v >> 16) & 255, (v >> 8) & 255, v & 255]; };
 const mixc = (a: number[], b: number[], t: number): number[] => [a[0]! + (b[0]! - a[0]!) * t, a[1]! + (b[1]! - a[1]!) * t, a[2]! + (b[2]! - a[2]!) * t];
@@ -33,7 +36,7 @@ export function shadePixels(g: GBuffer, oc: Occlusion, castArr: Float32Array | n
   const { W, Hh, vis, id, nx, ny, nz, th, tn, op, skn, skinCover, meta } = g, N = W * Hh, L = o.light ?? DEFAULT_LIGHT, pal = paletteOf(o.skin);
   const out = new Uint8ClampedArray(N * 4), aoK = o.ao ?? 0.55, grK = o.groove ?? 0.5;
   const sh = hex(pal.shadow), sk = hex(pal.skin), li = hex(pal.light);
-  const alb = M ? mixc(sk, li, 0.38) : sk, T = M ? tonesOf(hexOf(alb), M) : null, rc = M ? parseHex(M.rimColor) : [0, 0, 0], lc = M ? parseHex(M.color) : [0, 0, 0];
+  const alb0 = M ? mixc(sk, li, 0.38) : sk, alb = M && o.skinAnchor ? anchoredAlbedo(M, alb0, sk) : alb0, T = M ? tonesOf(hexOf(alb), M) : null, rc = M ? parseHex(M.rimColor) : [0, 0, 0], lc = M ? parseHex(M.color) : [0, 0, 0];
   // Éclairage sans allocation par pixel : `shader` (invariants du modèle hoistés) écrit dans `so` ; `paintInto` écrit les trois canaux dans `rgb` (double précision, comme l'ancien tableau).
   const shader = M ? shaderOf(M) : null, so: ShadeOut = { lit: 0, core: 0, rim: 0, spec: 0 }, rgb = new Float64Array(3), rcN = [rc[0]! / 255, rc[1]! / 255, rc[2]! / 255], lcN = [lc[0]! / 255, lc[1]! / 255, lc[2]! / 255];
   const paintInto = (nxx: number, nyy: number, nzz: number, cs: number, occ1: number, add: number, gk: number): void => {
