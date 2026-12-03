@@ -1,0 +1,90 @@
+name: Hair grammar artefact lab
+
+on:
+  push:
+    branches:
+      - automation/hair-artefact-runner
+    paths:
+      - ".github/workflows/hair-artefacts.yml"
+      - "src/**"
+      - "scripts/hair-grammar/**"
+      - "references/hair/**"
+      - "artefacts/visual-inspiration-01.jpg"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hair-artefacts-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    name: Generate hair reference artefacts
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout isolated branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Python image dependencies
+        run: python -m pip install --upgrade pip numpy opencv-python-headless
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      - name: Unit tests
+        id: tests
+        continue-on-error: true
+        run: npm test
+
+      - name: TypeScript check
+        id: typecheck
+        continue-on-error: true
+        run: npm run typecheck
+
+      - name: Generate pass 15 comparison board and measurements
+        id: pass15
+        run: npx tsx scripts/hair-grammar/artefacts-pass15.ts
+
+      - name: Generate pass 18 complete-head hair reference boards
+        id: pass18
+        run: bash scripts/hair-grammar/artefacts-pass18.sh
+
+      - name: Write execution summary
+        if: always()
+        run: |
+          {
+            echo "## Hair grammar remote generation"
+            echo "- Branch: \`${GITHUB_REF_NAME}\`"
+            echo "- Commit: \`${GITHUB_SHA}\`"
+            echo "- Unit tests: \`${{ steps.tests.outcome }}\`"
+            echo "- Typecheck: \`${{ steps.typecheck.outcome }}\`"
+            echo "- Pass 15: \`${{ steps.pass15.outcome }}\`"
+            echo "- Pass 18: \`${{ steps.pass18.outcome }}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload generated artefacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hair-grammar-artefacts-${{ github.run_number }}
+          path: |
+            artefacts/hair-board-rows/
+            artefacts/hair-pass18/
+          if-no-files-found: warn
+          retention-days: 14
