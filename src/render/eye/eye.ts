@@ -11,6 +11,8 @@ import { objectTransform, type CompiledObject } from '../object';
 import { irisCenter, irisRadii, openingPath, P, smoothThrough } from './helpers';
 import { renderGlobeInner } from './globe-inner';
 import { renderLidsAndFold } from './lids-fold';
+import { renderLidSurface } from './lid-surface-render';
+import { renderSkinRelief } from './skin-relief-render';
 import { renderEyebrow } from './eyebrow-render';
 import { DEFAULT_SKIN } from './default-skin';
 import { gradeEye, resolveEyeLook } from './look';
@@ -85,6 +87,10 @@ export function compileEye(rawEye: EyeSpec, worldLight: LightVector, opts: { rea
   const lids = renderLidsAndFold(eye, g, L, skin, lidColor, th, globe.fold, id, look, edges, turned?.jac ?? null);
   defs.push(...lids.defs);
 
+  const lidSurf = renderLidSurface(eye, g, L, skin, id);   // EYE-01B (passe 28) : bombement / visibilité de la paupière supérieure (peau, SOUS le pli et les cils)
+  defs.push(...lidSurf.defs);
+  const relief = renderSkinRelief(eye, g, L, skin);   // EYE-07D (passe 28) : microrelief de la peau périoculaire (hors ouverture)
+
   const brow = renderEyebrow(eye, g, L, rot, id, turned?.jac ?? null);
   defs.push(...brow.defs);
 
@@ -97,7 +103,9 @@ export function compileEye(rawEye: EyeSpec, worldLight: LightVector, opts: { rea
   const content = [
     sclera.markup,
     el('g', { 'clip-path': urlRef(`${id}-opening`) }, globe.inner),
+    ...lidSurf.outside,
     ...lids.outside,
+    ...relief.outside,
     ...brow.outside,
   ];
 

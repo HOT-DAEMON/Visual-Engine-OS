@@ -59,11 +59,16 @@ export function facets(f: IrisFrame, pal: IrisPalette, rnd: Rnd, o: Facets, rhoF
  */
 export function bubbles(f: IrisFrame, pal: IrisPalette, rnd: Rnd, o: Bubbles, rhoPupil: number): string {
   const out: string[] = []; const placed: { x: number; y: number; r: number }[] = [];
+  const cl = o.cluster ?? 0; const rho0 = Math.max(rhoPupil + 0.14, 0.3);
+  // Foyers des grappes (passe 28) : tirés APRÈS tout le reste du détail par un PRNG dérivé, jamais par `rnd` (cluster = 0 : aucun tirage de plus).
+  const foci = cl > 0 ? Array.from({ length: 2 + Math.floor(2.99 * cl) }, (_, k) => ({ a: Math.PI * (0.15 + 0.7 * ((k + 0.5 + 0.35 * Math.sin(k * 7.3)) / (2 + Math.floor(2.99 * cl)))), rho: rho0 + (0.78 - rho0) * (0.25 + 0.5 * ((k * 0.618) % 1)) })) : [];
+  const tol = 1.05 - 0.35 * cl;
   for (let n = 0; n < o.count * 12 && placed.length < o.count; n++) {
-    const a = o.zone === 'lower' ? Math.PI * (0.1 + 0.8 * rnd()) : TAU * rnd();
-    const rho = Math.max(rhoPupil + 0.14, 0.3) + (0.8 - Math.max(rhoPupil + 0.14, 0.3)) * rnd();
+    let a = o.zone === 'lower' ? Math.PI * (0.1 + 0.8 * rnd()) : TAU * rnd();
+    let rho = rho0 + (0.8 - rho0) * rnd();
+    if (cl > 0) { const fo = foci[n % foci.length]!; if (rnd() < cl) { a = fo.a + (rnd() - 0.5) * 0.5 * (1 - 0.4 * cl); rho = Math.min(0.85, Math.max(rho0, fo.rho + (rnd() - 0.5) * 0.22)); } }
     const u = rnd(); const r = f.rx * o.size * (o.sizeSpread > 0 ? 0.25 + 1.45 * u ** (1 + 2 * o.sizeSpread) : 0.55 + 0.7 * u); const c = f.at(rho, a);
-    if (placed.some((p) => Math.hypot(p.x - c.x, p.y - c.y) < (p.r + r) * 1.05)) continue;
+    if (placed.some((p) => Math.hypot(p.x - c.x, p.y - c.y) < (p.r + r) * tol)) continue;
     placed.push({ x: c.x, y: c.y, r });
     const g = o.opacity;
     if (o.crisp > 0) { out.push(crispBubble(c, r, pal, g, o.crisp, o.rim)); continue; }

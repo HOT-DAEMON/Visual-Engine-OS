@@ -27,6 +27,8 @@ export const Canthi = z
         roundness: Unit.default(0.4),
         /** EYE-02D : plica semilunaris (`null` = absent). */
         plica: Plica.nullable().default(null),
+        /** EYE-02C (passe 28, opt-in, 0 = dégradé radial historique : octet pour octet) : relief de la caroncule — reflet humide côté lumière, ombre de modelé côté opposé, liseré sombre à sa base. Sans effet si `caruncle` = 0. */
+        relief: Unit.default(0),
       })
       .strict()
       .default({}),

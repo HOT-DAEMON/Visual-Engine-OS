@@ -1,5 +1,6 @@
-import { lighten } from '../../core/color';
-import { microLod, scleraMarks, scleraVessels, type OpeningGeometry, type Vec } from '../../geometry/eye';
+import { darken, lighten } from '../../core/color';
+import { mulberry32 } from '../../core/prng';
+import { effectiveGloss, glossArc, glossArcPoint, lidContactBands, microLod, scleraMarks, scleraVessels, tearRidgeCurve, type OpeningGeometry, type Vec } from '../../geometry/eye';
 import { halfVectorXY, type LightVector } from '../../lighting/light';
 import { gradientStop as stop } from '../../materials';
 import type { EyeSpec } from '../../schema';
@@ -67,6 +68,34 @@ export function renderMicrodetail(eye: EyeSpec, g: OpeningGeometry, c: Vec, loca
     } else over.push(...softLine(upperD(g, h * 0.02), h * 0.04, h * 0.03, '#000000', alpha));
   }
 
+  // EYE-03H (passe 28) — contact des paupières sur le globe : l'ombre de la paupière HAUTE pénètre plus ou moins profondément (`depth`), la paupière BASSE projette
+  // la sienne (`lower`, absente avant), et `softness` règle le flou du raccord. L'intersection avec l'iris reste le clip d'ouverture (aucune géométrie ajoutée).
+  const lc = m.lidContact;
+  if (lc) {
+    const bands = lidContactBands(h, lc, lod.fine);
+    if (bands.upper) over.push(...softLine(upperD(g, bands.upper.dy), bands.upper.width, bands.upper.spread, '#000000', bands.upper.alpha));
+    if (bands.lower) over.push(...softLine(lowerD(g, bands.lower.dy), bands.lower.width, bands.lower.spread, '#000000', bands.lower.alpha));
+  }
+
+  // EYE-03E (passe 28) — surface antérieure : `gloss` = fenêtre spéculaire (arc clair du limbe côté lumière) + reflet du film ; `wear` = état de surface (voile diffus
+  // et micro-éclats déterministes) qui ÉTEINT la brillance : une cornée sèche ne reflète pas net. L'arc vient de geometry/eye/cornea-surface.ts (partagé avec la vérification).
+  const sf = m.surface;
+  if (sf && lod.fine > 0) {
+    const gl = effectiveGloss(sf.gloss, sf.wear);
+    if (gl > 0) {
+      const arc = glossArc(irisRx, irisRy, halfVectorXY(localLight)); const pt = (a: number): string => P(glossArcPoint(arc, c, a));
+      over.push(el('path', { d: `M${pt(arc.a0)}A${arc.rx.toFixed(2)} ${arc.ry.toFixed(2)} 0 0 1 ${pt(arc.a1)}`, fill: 'none', stroke: '#ffffff', 'stroke-width': irisRy * 0.07, 'stroke-opacity': +(gl * 0.55 * lod.fine).toFixed(3), 'stroke-linecap': 'round' }));
+    }
+    if (sf.wear > 0) {
+      defs.push(el('radialGradient', { id: `${id}-veil`, cx: 0.5, cy: 0.5, r: 0.5 }, [stop(0, '#f4f1ea', sf.wear * 0.2), stop(1, '#f4f1ea', sf.wear * 0.06)]));
+      over.push(el('ellipse', { cx: c.x, cy: c.y, rx: irisRx, ry: irisRy, fill: urlRef(`${id}-veil`) }));
+      const rs = mulberry32((eye.seed ^ 0x165667b1) >>> 0); const specks: string[] = [];
+      const n = Math.round(6 + 22 * sf.wear);
+      for (let i = 0; i < n; i++) { const a = 6.2832 * rs(); const rr = Math.sqrt(rs()) * 0.92; const k = rs(); const rad = irisRy * (0.012 + 0.02 * rs()); if (k > lod.fine) continue; specks.push(el('circle', { cx: c.x + irisRx * rr * Math.cos(a), cy: c.y + irisRy * rr * Math.sin(a), r: rad })); }
+      if (specks.length) over.push(el('g', { fill: '#ffffff', 'fill-opacity': +(sf.wear * 0.38).toFixed(3) }, specks));
+    }
+  }
+
   // EYE-07C / EYE-01 — film lacrymal : reflet diffus sur le globe (côté de la lumière) + ménisque brillant le long du bord inférieur.
   const tf = m.tearFilm;
   if (tf && tf.wetness > 0) {
@@ -83,6 +112,13 @@ export function renderMicrodetail(eye: EyeSpec, g: OpeningGeometry, c: Vec, loca
       over.push(el('path', { d: lowerD(g, dy), fill: 'none', stroke: col, 'stroke-width': w0, 'stroke-opacity': tf.wetness * 0.38, 'stroke-linecap': 'round', filter: urlRef(`${id}-wet`) }));
     } else over.push(...softLine(lowerD(g, dy), w0 * 0.7, h * 0.006, col, tf.wetness * 0.38));
     over.push(el('path', { d: lowerD(g, dy - w0 * 0.15), fill: 'none', stroke: '#ffffff', 'stroke-width': w0 * 0.28, 'stroke-opacity': tf.wetness * 0.62, 'stroke-linecap': 'round' }));
+  }
+  // EYE-02G (passe 28) — relief du bord lacrymal : liseré humide surélevé le long du bord inférieur, tiers INTERNE (côté canthus interne), doublé de son ombre fine.
+  if (tf && tf.ridge > 0 && lod.fine > 0) {
+    const ridge = (dy: number): string => { const pts = tearRidgeCurve(g, dy); return `M${P(pts[0]!)}${smoothThrough(pts)}`; };
+    const w = h * (0.014 + 0.012 * tf.ridge);
+    over.push(el('path', { d: ridge(-h * 0.01), fill: 'none', stroke: darken(eye.canthi.inner.color, 0.4), 'stroke-width': w * 0.6, 'stroke-opacity': +(0.34 * tf.ridge * lod.fine).toFixed(3), 'stroke-linecap': 'round' }));
+    over.push(el('path', { d: ridge(-h * 0.03), fill: 'none', stroke: lighten(eye.canthi.inner.color, 0.65), 'stroke-width': w, 'stroke-opacity': +(0.55 * tf.ridge * lod.fine).toFixed(3), 'stroke-linecap': 'round' }));
   }
   return { defs, under, over };
 }

@@ -69,6 +69,8 @@ export const LowerLid = z
   })
   .strict();
 
+export const UpperLid = z.object({ bulge: Unit.default(0.5), visibility: Unit.default(0.5) }).strict();
+
 export const Lids = z
   .object({
     /** Couleur du bord libre (paupière). Le trait est plat : pas d'ombrage. */
@@ -90,5 +92,7 @@ export const Lids = z
     liner: Liner.nullable().default(null),
     /** Paupière inférieure — voir `LowerLid`. null : aucune (comportement historique). */
     lower: LowerLid.nullable().default(null),
+    /** EYE-01B (passe 28) : surface de la paupière SUPÉRIEURE — `bulge` = bombement (dôme éclairé entre le bord libre et le pli, plus sombre vers le pli et vers le bord), `visibility` = présence de la peau de la paupière (ton un peu plus foncé que l'os sourcilier : peau fine, plus pigmentée). Dessinée sur la peau, hors de l'ouverture, entre le bord libre et la hauteur du pli (`crease.height`). `null` = comportement historique. Voir geometry/eye/lid-surface.ts. */
+    upper: UpperLid.nullable().default(null),
   })
   .strict();

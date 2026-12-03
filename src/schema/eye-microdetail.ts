@@ -24,6 +24,8 @@ export const TearFilm = z
     wetness: Unit.default(0.5),
     /** Largeur du ménisque le long du bord inférieur. */
     meniscus: Unit.default(0.5),
+    /** EYE-02G (passe 28, opt-in, 0 = aucun) : relief du bord lacrymal — liseré humide surélevé le long du bord inférieur, côté canthus interne (tiers interne), avec son ombre fine. Indépendant de `wetness`. */
+    ridge: Unit.default(0),
   })
   .strict();
 
@@ -54,6 +56,12 @@ export const Microdetail = z
       .strict()
       .nullable()
       .default(null),
+    /** EYE-03H (passe 28) : contact des paupières sur le globe. `depth` = profondeur de pénétration de l'ombre de la paupière haute sur le globe (0 = trait d'occlusion historique seul), `lower` = ombre de contact de la paupière BASSE (absente avant), `softness` = flou de la transition (0 = bord net). L'intersection paupière / iris reste portée par le clip d'ouverture (règle `iris-meets-opening`). `null` = occlusion historique seule. */
+    lidContact: z.object({ depth: Unit.default(0.5), lower: Unit.default(0.3), softness: Unit.default(0.5) }).strict().nullable().default(null),
+    /** EYE-03E (passe 28) : surface antérieure de la cornée. `gloss` = brillance (fenêtre spéculaire + reflet du film, côté de la lumière), `wear` = état de surface (0 = lisse et humide, 1 = sèche : voile diffus + micro-éclats qui ÉTEIGNENT la brillance). `null` = film lacrymal historique seul. */
+    surface: z.object({ gloss: Unit.default(0.6), wear: Unit.default(0) }).strict().nullable().default(null),
+    /** EYE-07D (passe 28) : microrelief cutané périoculaire — `pores` (points d'ombre + liseré de lumière du côté de la source = variation de normale), `lines` (ridules fines le long de la paupière haute et sous la basse), `bump` (force du liseré lumineux / de l'ombre portée du relief). Dessiné sur la PEAU hors de l'ouverture, avec le LOD `fine`. `null` = peau lisse. Voir geometry/eye/skin-relief.ts. */
+    skinRelief: z.object({ pores: Unit.default(0.5), lines: Unit.default(0.4), bump: Unit.default(0.5) }).strict().nullable().default(null),
     /** EYE-07 LOD : largeur approximative de l'œil en pixels dans l'image finale ; null = détail complet. */
     lod: z.object({ eyePixels: z.number().min(8).max(8000).nullable().default(null) }).strict().default({}),
   })

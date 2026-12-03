@@ -1,0 +1,177 @@
+{
+ "emerald": {
+  "avant": {
+   "lum": 135.1,
+   "sombre": 0.049,
+   "sat": 0.733,
+   "rms": 35.1
+  },
+  "apres": {
+   "lum": 133,
+   "sombre": 0.101,
+   "sat": 0.757,
+   "rms": 33.6
+  },
+  "reference": {
+   "lum": 128.8,
+   "sombre": 0.101,
+   "sat": 0.738
+  }
+ },
+ "verification": [
+  {
+   "id": "skin-relief-finite",
+   "couche": "geometry",
+   "ok": true,
+   "valeur": 1,
+   "seuil": 1
+  },
+  {
+   "id": "skin-relief-outside-opening",
+   "couche": "geometry",
+   "ok": true,
+   "valeur": 0,
+   "seuil": 0
+  },
+  {
+   "id": "skin-relief-upper-reach",
+   "couche": "anatomy",
+   "ok": true,
+   "valeur": 0.454,
+   "seuil": 0.6
+  },
+  {
+   "id": "skin-relief-lower-reach",
+   "couche": "anatomy",
+   "ok": true,
+   "valeur": 0.251,
+   "seuil": 0.3
+  },
+  {
+   "id": "skin-relief-between-canthi",
+   "couche": "anatomy",
+   "ok": true,
+   "valeur": 1,
+   "seuil": 1
+  },
+  {
+   "id": "skin-line-parallel-to-lid",
+   "couche": "anatomy",
+   "ok": true,
+   "valeur": 38.872,
+   "seuil": 40
+  },
+  {
+   "id": "skin-pore-visible",
+   "couche": "style",
+   "ok": true,
+   "valeur": 2.508,
+   "seuil": 0.35
+  },
+  {
+   "id": "lid-contact-below-midline",
+   "couche": "geometry",
+   "ok": true,
+   "valeur": 0.225,
+   "seuil": 0.5
+  },
+  {
+   "id": "lid-contact-upper-visible",
+   "couche": "style",
+   "ok": true,
+   "valeur": 0.204,
+   "seuil": 0.02
+  },
+  {
+   "id": "lid-contact-lower-visible",
+   "couche": "style",
+   "ok": true,
+   "valeur": 0.12,
+   "seuil": 0.02
+  },
+  {
+   "id": "gloss-arc-finite",
+   "couche": "geometry",
+   "ok": true,
+   "valeur": 1,
+   "seuil": 1
+  },
+  {
+   "id": "gloss-arc-visible",
+   "couche": "geometry",
+   "ok": true,
+   "valeur": 1,
+   "seuil": 0.5
+  },
+  {
+   "id": "gloss-arc-on-light-side",
+   "couche": "anatomy",
+   "ok": true,
+   "valeur": 0,
+   "seuil": 0
+  },
+  {
+   "id": "gloss-arc-visible-px",
+   "couche": "style",
+   "ok": true,
+   "valeur": 5.873,
+   "seuil": 0.5
+  },
+  {
+   "id": "dry-cornea-no-sharp-gloss",
+   "couche": "anatomy",
+   "ok": true,
+   "valeur": 0,
+   "seuil": 0.2
+  },
+  {
+   "id": "wear-veil-bounded",
+   "couche": "style",
+   "ok": true,
+   "valeur": 0.02,
+   "seuil": 0.3
+  },
+  {
+   "id": "lid-surface-above-edge",
+   "couche": "geometry",
+   "ok": true,
+   "valeur": 0,
+   "seuil": 0
+  },
+  {
+   "id": "lid-surface-reach",
+   "couche": "anatomy",
+   "ok": true,
+   "valeur": 0.348,
+   "seuil": 0.65
+  },
+  {
+   "id": "lid-surface-visible",
+   "couche": "style",
+   "ok": true,
+   "valeur": 0.6,
+   "seuil": 0.05
+  },
+  {
+   "id": "caruncle-relief-needs-caruncle",
+   "couche": "anatomy",
+   "ok": true,
+   "valeur": 0.9,
+   "seuil": 0.05
+  },
+  {
+   "id": "tear-ridge-inside-opening",
+   "couche": "geometry",
+   "ok": true,
+   "valeur": 0.091,
+   "seuil": 0.2
+  },
+  {
+   "id": "tear-ridge-inner-third",
+   "couche": "anatomy",
+   "ok": true,
+   "valeur": 0,
+   "seuil": 0.5
+  }
+ ]
+}

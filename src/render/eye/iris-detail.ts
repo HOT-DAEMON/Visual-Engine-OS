@@ -92,7 +92,11 @@ export function renderIrisDetail(eye: EyeSpec, c: Vec, rx: number, ry: number, i
     const w = d.limbal.width;
     const s = d.limbal.strength;
     const dark = darken(pal.edge, 0.55);
-    defs.push(radial(`${id}-lm`, [stop(rhoOf(1 - w), dark, 0), stop(rhoOf(1 - w * 0.4), dark, 0.5 * s), stop(1, dark, 0.95 * s)]));
+    const k = d.limbal.sharpness ?? 0;
+    // Passe 28 (03C) : `sharpness` rapproche le point de bascule du bord et en baisse l'opacité (clair jusqu'au liseré) ; à 0, les trois arrêts historiques.
+    defs.push(radial(`${id}-lm`, k > 0
+      ? [stop(rhoOf(1 - w), dark, 0), stop(rhoOf(1 - w * 0.4 * (1 - 0.75 * k)), dark, 0.5 * s * (1 - 0.6 * k)), stop(1, dark, 0.95 * s)]
+      : [stop(rhoOf(1 - w), dark, 0), stop(rhoOf(1 - w * 0.4), dark, 0.5 * s), stop(1, dark, 0.95 * s)]));
     layers.push(el('ellipse', { ...whole, fill: urlRef(`${id}-lm`) }));
   }
   // 9. Ombre de la paupière haute (le haut de l'iris est plus sombre).

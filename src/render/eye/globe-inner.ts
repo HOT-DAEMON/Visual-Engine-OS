@@ -1,6 +1,6 @@
 import { darken, lighten } from '../../core/color';
 import { caruncleOf, edgeFrames, edgePolygon, foldGeometry, plicaOf, type EdgeIrregularity, type OpeningGeometry, type FoldGeometry, type TurnedOpening, type Vec } from '../../geometry/eye';
-import { direction2D, type LightVector } from '../../lighting/light';
+import { direction2D, halfVectorXY, type LightVector } from '../../lighting/light';
 import { foreshortenTransform, gazeOf } from '../../lighting/gaze3d';
 import { compileSurface, gradientStop as stop, type Surface } from '../../materials';
 import { renderPupil } from './pupil';
@@ -179,6 +179,16 @@ export function renderGlobeInner(
       ]),
     );
     inner.push(el('ellipse', { cx: car.cx, cy: car.cy, rx: car.rx, ry: car.ry, fill: urlRef(`${id}-caruncle`) }));
+    // EYE-02C (passe 28) : relief de la caroncule (0 = aucun octet de plus) — liseré sombre à la base, ombre de modelé côté opposé à la source, reflet humide côté source.
+    const rl = eye.canthi.inner.relief;
+    if (rl > 0 && !flat) {
+      const half = halfVectorXY(L);
+      inner.push(
+        el('ellipse', { cx: car.cx, cy: car.cy, rx: car.rx, ry: car.ry, fill: 'none', stroke: darken(col, 0.45), 'stroke-width': car.ry * 0.14, 'stroke-opacity': +(0.45 * rl).toFixed(3) }),
+        el('ellipse', { cx: car.cx - half.x * car.rx * 0.38, cy: car.cy - half.y * car.ry * 0.38, rx: car.rx * 0.62, ry: car.ry * 0.62, fill: darken(col, 0.4), 'fill-opacity': +(0.3 * rl).toFixed(3) }),
+        el('ellipse', { cx: car.cx + half.x * car.rx * 0.32, cy: car.cy + half.y * car.ry * 0.32 - car.ry * 0.05, rx: car.rx * 0.3, ry: car.ry * 0.22, fill: '#ffffff', 'fill-opacity': +(0.7 * rl).toFixed(3) }),
+      );
+    }
   }
 
   // Ligne humide du bord inférieur (remontée de 1,2 % de h, comme sur l'enveloppe ; sur le tracé perturbé si le bord est irrégulier)

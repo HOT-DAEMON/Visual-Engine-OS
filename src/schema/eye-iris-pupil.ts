@@ -58,6 +58,8 @@ export const IrisDetail = z
         /** Largeur de la zone assombrie, en fraction du rayon. */
         width: z.number().min(0.05).max(0.5).default(0.24),
         strength: Unit.default(0.7),
+        /** EYE-03C (passe 28, opt-in, 0 = dégradé progressif historique : octet pour octet). Netteté / transition du limbe : 0 = l'assombrissement monte en douceur sur toute la largeur, 1 = il reste clair jusqu'au bord puis tombe en un liseré net (contour d'iris franc des références cel). Contraste = `strength`, largeur = `width`. */
+        sharpness: Unit.default(0),
       })
       .strict()
       .default({}),
@@ -99,6 +101,8 @@ export const IrisDetail = z
         depth: Unit.default(0),
         /** Teinte des facettes éclairées de `depth` (passe 26 ; réf. 07 : #d6ee8f, jaune-vert clair des facettes plein jour). Absent : clair de la palette de l'iris. Sans effet si `depth` = 0. */
         lit: Hex.optional(),
+        /** Côté d'ombre des facettes sombres (passe 28, opt-in, 0 = hachage uniforme de la passe 26 : octet pour octet). Réf. 07 : 100 % des pixels sombres sont dans la moitié HAUTE (20 % de cette moitié, 0 % en bas), concentrés à 0,7–0,9 R : c'est l'ombre de la paupière sur le dôme. À 1, les facettes sombres de `depth` se concentrent en croissant sur le haut de l'iris (opaques) et les facettes éclairées sur le bas. Sans effet si `depth` = 0. */
+        shadeSide: Unit.default(0),
       })
       .strict()
       .optional(),
@@ -119,6 +123,8 @@ export const IrisDetail = z
         sizeSpread: Unit.default(0),
         /** Force du contour sombre d'une bulle `crisp` (1 = historique ; 0,3 = parois discrètes de la réf. 07). */
         rim: Unit.default(1),
+        /** Grappes (passe 28, opt-in, 0 = bulles dispersées de la passe 16 : octet pour octet). Réf. 07 : les bulles forment des grappes de tailles variées qui se touchent. À 1, les bulles se regroupent autour de 2 à 4 foyers et peuvent se frôler (le rejet de recouvrement baisse de 5 % à −30 %). */
+        cluster: Unit.default(0),
       })
       .strict()
       .optional(),

@@ -3,7 +3,7 @@
 Légende : ✅ fait et testé · 🟡 partiel (précisé) · ⬜ non fait · ❔ existant avant ce chantier, **non audité** dans cette passe.
 
 ## 01 Enveloppe palpébrale / 02 Canthi
-- 🟡 (passe 25) EYE-01A→01K, EYE-02A→02G : audité contrôle par contrôle contre le TODO (`EYES-PASS-25-AUDIT.md`) : feuille dédiée consommée / approximée / absente. Créés cette passe : plica (02D), paupière inférieure (01C, 01F). ⬜ ~20 contrôles sans feuille (liste dans le bilan de l'audit). La mention « plica » de cette ligne était inexacte : aucune plica dans le code avant la passe 25.
+- 🟡 (passe 25) EYE-01A→01K, EYE-02A→02G : audité contrôle par contrôle contre le TODO (`EYES-PASS-25-AUDIT.md`) : feuille dédiée consommée / approximée / absente. Créés cette passe : plica (02D), paupière inférieure (01C, 01F). ✅ (passe 28) créés : 01B surface de la paupière supérieure (`lids.upper`), 02C relief de la caroncule (`canthi.inner.relief`), 02G relief du bord lacrymal (`tearFilm.ridge`). ⬜ ~17 contrôles encore sans feuille : tension de la paupière inférieure, netteté du bord supérieur, profil / contraste du bord inférieur, longueur / continuité du pli supérieur, peau périoculaire (volume, transitions, raccords), courbure de l'épicanthus, tension globale des paupières, position / profondeur du canthus interne, visibilité / tension du canthus externe, raccord paupière-joue (02E). La mention « plica » de cette ligne était inexacte : aucune plica dans le code avant la passe 25.
 - ✅ (passe 18) Rotation : l'iris et les reflets sont mesurés tels que dessinés et le centre de l'iris suit la matrice locale (`EYES-PASS-18.md` § 1) ; ✅ (passe 24) le cas résiduel à 60° est résolu (cause réelle : centre de la boîte tournée excentré, pas un cisaillement) : projection exacte + rappel dans le contour dessiné, 0 échec sur 480 poses (`EYES-PASS-24.md` § 1).
 - ✅ Rotation 3D de chaque enveloppe (modèle `sphere`). ✅ (passe 24) l'épaisseur des cils et du liner suit la matrice locale (ruban peint : |adj(J)·t̂|, `EYES-PASS-24.md` § 3).
   ✅ (passe 25) Le trait de paupière, l'aile et le sourcil sont anisotropes (ruban rempli, plancher 0,25 ; `EYES-PASS-25.md` § 1). 🟡 Le sourcil réutilise la matrice locale de l'ŒIL : il n'est pas reprojeté sur la sphère du front.
@@ -12,7 +12,7 @@ Légende : ✅ fait et testé · 🟡 partiel (précisé) · ⬜ non fait · ❔
 
 ## 03 Globe / sclère
 - ✅ Humidité naturelle (film lacrymal + ménisque), vaisseaux, chroma, occlusion locale, marques.
-- 🟡 (passe 16, `EYES-PASS-16.md` § 2) Cornée opt-in : réfraction réelle par lancer de rayon (03D, OPT-02) et transition cornéosclérale (03F). ✅ (passe 25) 03G : projection du dôme (`cornea.projection`, `EYES-PASS-25.md` § 2). ⬜ 03C / 03E / 03H non audités ;
+- 🟡 (passe 16, `EYES-PASS-16.md` § 2) Cornée opt-in : réfraction réelle par lancer de rayon (03D, OPT-02) et transition cornéosclérale (03F). ✅ (passe 25) 03G : projection du dôme (`cornea.projection`, `EYES-PASS-25.md` § 2). ✅ (passe 28) 03C limbe net (`iris.detail.limbal.sharpness`), 03E surface antérieure (`microdetail.surface`), 03H contact des paupières (`microdetail.lidContact`) : feuilles créées, prouvées en pixels (`EYES-PASS-28.md`) ;
   `appearance.refraction` reste l'effet du moteur partagé. ⬜ OPT-03 diffusion sous-surface.
 
 ## 04 Iris
@@ -30,7 +30,7 @@ Légende : ✅ fait et testé · 🟡 partiel (précisé) · ⬜ non fait · ❔
 ## 06 Cils — ✅ (2026-11-15) 10 familles tirées des réfs 12–16, 3 paramètres ajoutés (`bendDeg`, `rootFuse`, `span`), vérification dédiée : voir `EYES-LASHES.md` et `EYES-LASHES-VERIFY.md`. Reste à faire : fin de `EYES-LASHES.md` (écart visuel aplats/dégradés, mèches sur l'iris, cils non adaptés aux yeux très inclinés).
 
 ## 07 Microanatomie
-- ✅ A, B, C, F, H + LOD + (passe 16) E irrégularité des bords palpébraux. ⬜ D microrelief cutané (pores, normales), G petits plis des canthi.
+- ✅ A, B, C, F, H + LOD + (passe 16) E irrégularité des bords palpébraux. ✅ (passe 28) D microrelief cutané (`microdetail.skinRelief` : pores, ridules, variation de normale ; LOD `fine`). 🟡 il n'est pas visible sur tête entière (œil < 70 px : retiré par le LOD, voulu). ⬜ pas de microrelief sur le front, la joue ni le nez (c'est la peau du visage, pas l'œil). ✅ G petits plis des canthi (passe 20).
 - ✅ (passe 16) LOD automatique : `lod.eyePixels: null` est dérivé de la largeur × échelle monde × `pixelRatio`. 🟡 Ni les cils ni le raccourcissement par `headTurn` n'y participent.
 
 ## 08 Expression / 09 Extensions non humaines
@@ -41,6 +41,7 @@ Légende : ✅ fait et testé · 🟡 partiel (précisé) · ⬜ non fait · ❔
 ## Vérification (`verifyEye`)
 - ✅ (2026-11-14) Paire d'yeux rattachée à `checkFaceEngine` : `src/verify/eye-pair.ts` (6 contrôles : coins externes opposés, roulis commun, asymétrie d'échelle, hauteur, identité commune). 🟡 (passe 19) Le FINI des yeux est accordé au style de la tête (`eyeFinish`, règle `eyes-finish-matches-head`, 10 contrôles) ; ⬜ pas de cohérence de
   TEINTE avec la palette cel de la tête ; `style` mesure le poids/filtres/contraste, pas une adéquation à un style cible nommé.
+- ✅ (passe 28) Couche « surface & peau » `src/verify/eye-skin.ts` (22 contrôles G/A/S : limbe 03C, cornée 03E, contact 03H, microrelief 07D, paupière 01B, caroncule 02C, bord lacrymal 02G), qui lit les mêmes fonctions que le rendu. ⬜ aucune règle dédiée pour les ~17 contrôles 01 / 02 restants.
 - 🟡 Contrôles anatomiques paramétrés pour des yeux humains : les styles stylisés produisent des avertissements, jamais des erreurs (choix volontaire).
 
 ## Performance
@@ -147,4 +148,12 @@ Archive déplacée telle quelle ; ses points ouverts encore valables sont repris
 ## Passe 27 (détail : `EYES-PASS-27.md`)
 - 🟡 ice : diagnostic mesuré, **recette inchangée**. La « taille » des étoiles est celle de leur corps blanc (les lames ne comptent pas) ; le flou `softness` du helper `flare` rogne ce corps et étale un voile, ce n'est pas un halo. Un corps net donne 69 → 51,8 mais casse luminance (83,9 pour 103 ± 10) et cellules (79 pour ≤ 62).
 - ⬜ ice : il manque l'atome des **six pétales sombres** (vides angulaires) ; piste en § 4 de `EYES-PASS-27.md`. Rebord lumineux (réf. 101–117, moteur 30–49) et étincelles colorées non faits.
-- ⬜ NON TRAITÉS dans cette passe : emerald, cornée 03C / 03E / 03H, microrelief 07D, ~20 contrôles 01 / 02 sans feuille, règles de vérification dédiées ; suite complète et `face-engine-verify` non relancés (1 CPU) ; `tests/engine.test.ts` (`first-eye`) déjà en échec sur la base.
+- ⬜ (non traités en passe 27, repris en passe 28) : emerald, cornée, microrelief, contrôles 01 / 02, règles dédiées.
+
+## Passe 28 (détail : `EYES-PASS-28.md`)
+- ✅ emerald (réf. 07) : part sombre 0,049 → **0,101** (réf. 0,101), écart radial 35,1 → 33,6. Cause : tout le noir de la réf. est en moitié HAUTE (ombre de paupière), le moteur le répartissait au hasard. `facets.shadeSide` (croissant d'ombre) + `bubbles.cluster` (grappes) ; recette : `rim` 0,55, anneau externe 0,35, `lift` 0,1.
+- ✅ nouvelles feuilles, toutes opt-in (éteintes : SVG identique octet pour octet) : 03C `limbal.sharpness`, 03E `surface {gloss, wear}`, 03H `lidContact {depth, lower, softness}`, 07D `skinRelief {pores, lines, bump}`, 01B `lids.upper {bulge, visibility}`, 02C `canthi.inner.relief`, 02G `tearFilm.ridge`.
+- ✅ audit des paramètres : 0 orphelin ; `eye-params-consumed` 68/68 ; `eye-pass28` 35 tests, `eye-pass28-verify` 10 tests ; `verifyEye` gagne 22 contrôles.
+- ⬜ ice (écart 69) non touché ; emerald : luminance 133 pour 128,8 (toujours au-dessus), bulles encore plus nettes que la réf., pas d'étoiles de 10b.
+- ⬜ le microrelief, le contact et l'arc spéculaire ne se voient pas sur tête entière (œil < 70 px, LOD) ; seuls 01B, 02C et 02G (hors LOD fine) y apparaissent. Valeurs des feuilles : réglées à l'œil sur planche, **pas mesurées** sur les références.
+- 🟡 suite complète : **124 fichiers sur 287** rejoués (yeux, visage, vérification, galeries, schéma, pose, expressions, gem), 0 régression ; **163 non rejoués** (corps, figures, cheveux, etc.). `engine.test.ts` (`first-eye`) échoue déjà sur la base.
