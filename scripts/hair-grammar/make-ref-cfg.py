@@ -23,6 +23,9 @@ REFS = [
 ]
 
 
+_t = importlib.util.spec_from_file_location('rtf', os.path.join(HERE, 'ref-table-frontal.py')); _m = importlib.util.module_from_spec(_t); _t.loader.exec_module(_m); REFS += _m.REFS_FRONTAL   # références de face (08, 14, 03, 12)
+
+
 def scaled(c):
     s = c['scale']; k = lambda p: [round(p[0] * s, 1), round(p[1] * s, 1)]
     d = dict(c); d['crop'] = [int(c['crop'][0] * s), int(c['crop'][1] * s), int(c['crop'][2] * s), int(c['crop'][3] * s)]
@@ -42,13 +45,16 @@ def scaled(c):
 if __name__ == '__main__':
     ov = sys.argv[sys.argv.index('--overlay') + 1] if '--overlay' in sys.argv else None
     if ov: os.makedirs(ov, exist_ok=True)
+    only = sys.argv[sys.argv.index('--only') + 1] if '--only' in sys.argv else None   # n'écrit que cette cellule (les autres configs ne sont pas régénérées)
     for c in REFS:
+        if only and c['id'] != only: continue
         d = scaled(c); cfg = mcc.build(d); cfg['image_scale'] = c['scale']; cfg['source'] = c['image']
         if d.get('neck') is None: cfg['face_polys'] = [cfg['face_polys'][0]]
         EAR = [round(d['eye'][0] + 32, 1), round(d['eye'][1] - 12, 1), round(d['eye'][0] + 54, 1), round(d['eye'][1] + 16, 1)]
         cfg['face_boxes'] = [b for b in cfg['face_boxes'] if b != EAR]; cfg['tone_exclude_boxes'] = cfg['face_boxes']   # boîte d'oreille par défaut : remplacée ici par le polygone d'oreille (la boîte laissait un cran rectangulaire dans la masse sombre)
         cfg['face_soft_from'] = len(cfg['face_polys']); cfg['face_polys'] += d['face_extra_polys']   # polygones « visage » supplémentaires (oreille, boucles), MOUS dans trace-bands (seul le clair y est retiré)
         m = mcc.MEASURED.get(c['id'], mcc.WIDE); cfg['limits'] = m['limits']; cfg['style_limits'] = m['style_limits']; cfg['iso_limits'] = {'inkFraction': m['ink']}
+        if c.get('count_limits'): cfg['count_limits'] = c['count_limits']
         json.dump(cfg, open(os.path.join(HERE, 'cells', c['id'] + '.json'), 'w'), separators=(',', ':'))
         print(c['id'], 'unité (px réduits)', cfg['unit'], 'crop', cfg['crop'])
         if ov:

@@ -23,7 +23,8 @@ const KNOWN: Record<string, Record<number, string[]>> = {
   'ref-10-layered_dark_fringe': { 321: [NOSE] },
   'ref-12-cornrow_long_side': { 7: [EDGE], 42: [EDGE] },
 };
-const FAITHFUL = ALL_BUILTIN.filter((r) => r.faithful);
+/** Les références de FACE (pose `frontal`, lacet 0° imposé) ont leur propre test : tests/hair-refs-front.test.ts. */
+const FAITHFUL = ALL_BUILTIN.filter((r) => r.faithful && r.anchor.pose !== 'frontal');
 /** Couche de rendu vérifiée : la référence au crayon (h09) est restituée par ses BANDES de ton (`layers: 'bands'`), pas par les rubans. */
 const OPTS = (id: string): { layers?: 'bands' } => (id === 'ref-h09-braided_updo' ? { layers: 'bands' } : {});
 

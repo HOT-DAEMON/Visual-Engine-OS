@@ -24,3 +24,5 @@ Bilan chiffré de la vitesse : `HAIR-PERF-PASS17.md`. Complète `HAIR-PASS16-REM
 
 ## Sécurité
 Le jeton GitHub collé dans la conversation est exposé : à RÉVOQUER. Utilisé seulement comme identifiant temporaire ; écrit dans aucun fichier, remote ou mémoire.
+
+> Mise à jour passe 18 : 08 et 14 sont extraites ; 12 essayée puis retirée ; 03, 33, 55, h09 et le moteur principal restent : voir `HAIR-PASS18-REMAINING.md`.

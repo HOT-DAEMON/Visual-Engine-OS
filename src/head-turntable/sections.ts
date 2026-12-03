@@ -13,12 +13,7 @@ function tangents(ys: readonly number[], v: readonly number[]): number[] {
   return v.map((_, k) => { const k0 = Math.max(0, k - 1), k1 = Math.min(n - 1, k + 1); return (v[k1]! - v[k0]!) / (ys[k1]! - ys[k0]! || 1); });
 }
 
-/** Hermite cubique C¹ à pas NON uniforme (tangentes `tn` par différences centrées en y) : identique à Catmull-Rom quand le pas est régulier, sans le défaut de tangente aux changements de pas. */
-function hermite(ys: readonly number[], v: readonly number[], tn: readonly number[], i: number, yy: number): number {
-  const d = ys[i + 1]! - ys[i]!, t = (yy - ys[i]!) / (d || 1), t2 = t * t, t3 = t2 * t;
-  return (2 * t3 - 3 * t2 + 1) * v[i]! + (t3 - 2 * t2 + t) * d * tn[i]! + (-2 * t3 + 3 * t2) * v[i + 1]! + (t3 - t2) * d * tn[i + 1]!;
-}
-
+/* Hermite cubique C¹ à pas NON uniforme (tangentes par différences centrées en y) : identique à Catmull-Rom quand le pas est régulier, sans le défaut de tangente aux changements de pas — évalué en ligne dans `sectionAt` (poids partagés par les 9 colonnes). */
 type Col = { readonly v: number[]; readonly t: number[] };
 interface Table { readonly ys: number[]; readonly a: Col; readonly zf: Col; readonly zb: Col; readonly zw: Col; readonly pf: Col; readonly qf: Col; readonly pb: Col; readonly qb: Col }
 const CACHE = new WeakMap<readonly Row[], Table>();
@@ -36,7 +31,8 @@ export function sectionAt(spec: HeadTurnSpec, y: number): Section {
   const yy = clamp(y, r[0]!.y, r[n - 1]!.y);
   let i = 0;
   while (i < n - 2 && yy > r[i + 1]!.y) i++;
-  const h = (c: Col): number => hermite(T.ys, c.v, c.t, i, yy);
+  const ys = T.ys, i1 = i + 1, d = ys[i1]! - ys[i]!, t = (yy - ys[i]!) / (d || 1), t2 = t * t, t3 = t2 * t, w0 = 2 * t3 - 3 * t2 + 1, w1 = (t3 - 2 * t2 + t) * d, w2 = -2 * t3 + 3 * t2, w3 = (t3 - t2) * d;   // poids de Hermite communs aux 9 colonnes : calculés UNE fois (identiques à `hermite`, sans fermeture par appel)
+  const h = (c: Col): number => w0 * c.v[i]! + w1 * c.t[i]! + w2 * c.v[i1]! + w3 * c.t[i1]!;
   const a = Math.max(0, h(T.a));
   const zf = h(T.zf), zb = Math.min(h(T.zb), zf - 2e-4);
   const zw = clamp(h(T.zw), zb + 1e-4, zf - 1e-4);

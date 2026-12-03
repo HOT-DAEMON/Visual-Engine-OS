@@ -1,6 +1,7 @@
 import type { ResolvedAppearance } from '../../appearance';
 import type { FaceLandmarks } from '../../face';
-import type { PosedFace } from '../../face/pose';
+import { outlinePath } from '../../face/outline';
+import { posedFace, type PosedFace } from '../../face/pose';
 import { contourGap, hairPalette, refMapFromFace, restituteGroup } from '../../hair-grammar/repr/restitute';
 import { getRepresentation } from '../../hair-grammar/repr/registry';
 import type { FaceParams } from '../../schema';
@@ -15,7 +16,9 @@ export interface ReferenceHair { readonly defs: string[]; readonly front: string
 export function referenceHair(id: string, p: FaceParams, lm: FaceLandmarks, ra: ResolvedAppearance, posed: PosedFace | null): ReferenceHair | null {
   const ref = p.hair.reference; if (!ref) return null;
   const rep = getRepresentation(ref.id); if (!rep?.faithful) return null;
-  if (!posed || !(Math.abs(contourGap(rep.faithful, rep.anchor, lm, posed)) <= rep.anchor.contourTolU)) return null;
-  const g = restituteGroup(rep, refMapFromFace(rep.faithful, rep.anchor, lm, posed), hairPalette(ra), `${id}-ref`, { layers: ref.layers, scope: 'hair' });
+  // Référence de FACE (`anchor.pose === 'frontal'`) : restituée seulement à lacet nul (`posed` nul, ou lacet < 1°), sur la tête posée à 0° ; une référence 3/4 garde la règle historique (tête posée requise).
+  const frontal = rep.anchor.pose === 'frontal'; const pz = frontal ? (!posed || Math.abs(posed.yaw) < 1 ? posedFace(lm, 0) : null) : posed;
+  if (!pz || !(Math.abs(contourGap(rep.faithful, rep.anchor, lm, pz)) <= rep.anchor.contourTolU)) return null;
+  const g = restituteGroup(rep, refMapFromFace(rep.faithful, rep.anchor, lm, pz), hairPalette(ra), `${id}-ref`, { layers: ref.layers, scope: 'hair', faceOutline: outlinePath(lm.outline) });
   return { defs: g.defs, front: [g.markup] };
 }

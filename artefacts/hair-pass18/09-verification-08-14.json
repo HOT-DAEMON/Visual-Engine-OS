@@ -1,0 +1,811 @@
+[
+ {
+  "ref": "ref-h08-curly_high_puff",
+  "seed": 321,
+  "restituted": true,
+  "yawDeg": 0,
+  "contourGap": -0.00960585456851093,
+  "ms": 192,
+  "checks": {
+   "geometry": [
+    {
+     "name": "coordonnées posées non finies",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "name": "points de ruban hors du cadre de vérification",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "name": "unité de référence posée / hauteur de tête du moteur",
+     "ok": true,
+     "value": 0.9767394758590529
+    },
+    {
+     "name": "cheveux sur oeil_proche (part)",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "name": "cheveux sur oeil_loin (part)",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "name": "cheveux sur nez (part)",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "name": "cheveux sur bouche (part)",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "name": "part d'encre en miettes flottantes",
+     "ok": true,
+     "value": 0
+    }
+   ],
+   "anatomy": [
+    {
+     "name": "tête du moteur : volume au-dessus du crâne / H",
+     "ok": true,
+     "value": 0.3374393985463108
+    },
+    {
+     "name": "tête du moteur : débord avant (au-delà du contour du visage) / H",
+     "ok": true,
+     "value": 0.1853058545685109
+    },
+    {
+     "name": "tête du moteur : largeur totale des cheveux / H",
+     "ok": true,
+     "value": 0.9544
+    },
+    {
+     "name": "tête du moteur : frange : au plus 0,1 H sous la pointe du nez",
+     "ok": true,
+     "value": -0.5239510540922485
+    },
+    {
+     "name": "tête du moteur : mèches latérales : ne descendent pas sous le menton (/H)",
+     "ok": true,
+     "value": -0.3034329141960138
+    },
+    {
+     "name": "part du bas du visage (yeux → menton) couverte",
+     "ok": true,
+     "value": 0.03982694484877891
+    }
+   ],
+   "style": [
+    {
+     "name": "plus long bord rectiligne / H (taches rectangulaires)",
+     "ok": true,
+     "value": 0.08465930829108916
+    },
+    {
+     "name": "trait médian / H",
+     "ok": true,
+     "value": 0.019437115569595157
+    },
+    {
+     "name": "niveaux de ton lisibles dans le rendu (pas de 12)",
+     "ok": true,
+     "value": 21
+    },
+    {
+     "name": "palette : encre ≤ ombre ≤ reflet (luminance)",
+     "ok": true,
+     "value": 1
+    },
+    {
+     "name": "rubans plus courts que 0,4 % de H (invisibles)",
+     "ok": true,
+     "value": 0
+    }
+   ]
+  }
+ },
+ {
+  "ref": "ref-h08-curly_high_puff",
+  "seed": 7,
+  "restituted": true,
+  "yawDeg": 0,
+  "contourGap": 0.04284932089371929,
+  "ms": 148,
+  "checks": {
+   "geometry": [
+    {
+     "name": "coordonnées posées non finies",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "name": "points de ruban hors du cadre de vérification",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "name": "unité de référence posée / hauteur de tête du moteur",
+     "ok": true,
+     "value": 1.092182370016273
+    },
+    {
+     "name": "cheveux sur oeil_proche (part)",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "name": "cheveux sur oeil_loin (part)",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "name": "cheveux sur nez (part)",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "name": "cheveux sur bouche (part)",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "name": "part d'encre en miettes flottantes",
+     "ok": true,
+     "value": 0
+    }
+   ],
+   "anatomy": [
+    {
+     "name": "tête du moteur : volume au-dessus du crâne / H",
+     "ok": true,
+     "value": 0.40239165839167074
+    },
+    {
+     "name": "tête du moteur : débord avant (au-delà du contour du visage) / H",
+     "ok": true,
+     "value": 0.13285067910628068
+    },
+    {
+     "name": "tête du moteur : largeur totale des cheveux / H",
+     "ok": true,
+     "value": 0.9544
+    },
+    {
+     "name": "tête du moteur : frange : au plus 0,1 H sous la pointe du nez",
+     "ok": true,
+     "value": -0.5197649944184604
+    },
+    {
+     "name": "tête du moteur : mèches latérales : ne descendent pas sous le menton (/H)",
+     "ok": true,
+     "value": -0.25868966423120876
+    },
+    {
+     "name": "part du bas du visage (yeux → menton) couverte",
+     "ok": true,
+     "value": 0.028786126062390654
+    }
+   ],
+   "style": [
+    {
+     "name": "plus long bord rectiligne / H (taches rectangulaires)",
+     "ok": true,
+     "value": 0.10293888441657767
+    },
+    {
+     "name": "trait médian / H",
+     "ok": true,
+     "value": 0.021734429163323833
+    },
+    {
+     "name": "niveaux de ton lisibles dans le rendu (pas de 12)",
+     "ok": true,
+     "value": 21
+    },
+    {
+     "name": "palette : encre ≤ ombre ≤ reflet (luminance)",
+     "ok": true,
+     "value": 1
+    },
+    {
+     "name": "rubans plus courts que 0,4 % de H (invisibles)",
+     "ok": true,
+     "value": 0
+    }
+   ]
+  }
+ },
+ {
+  "ref": "ref-h08-curly_high_puff",
+  "seed": 42,
+  "restituted": true,
+  "yawDeg": 0,
+  "contourGap": 0.0048533258733555185,
+  "ms": 171,
+  "checks": {
+   "geometry": [
+    {
+     "name": "coordonnées posées non finies",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "name": "points de ruban hors du cadre de vérification",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "name": "unité de référence posée / hauteur de tête du moteur",
+     "ok": true,
+     "value": 1.0877549367739472
+    },
+    {
+     "name": "cheveux sur oeil_proche (part)",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "name": "cheveux sur oeil_loin (part)",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "name": "cheveux sur nez (part)",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "name": "cheveux sur bouche (part)",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "name": "part d'encre en miettes flottantes",
+     "ok": true,
+     "value": 0
+    }
+   ],
+   "anatomy": [
+    {
+     "name": "tête du moteur : volume au-dessus du crâne / H",
+     "ok": true,
+     "value": 0.42778679579302537
+    },
+    {
+     "name": "tête du moteur : débord avant (au-delà du contour du visage) / H",
+     "ok": true,
+     "value": 0.17084667412664445
+    },
+    {
+     "name": "tête du moteur : largeur totale des cheveux / H",
+     "ok": true,
+     "value": 0.9544
+    },
+    {
+     "name": "tête du moteur : frange : au plus 0,1 H sous la pointe du nez",
+     "ok": true,
+     "value": -0.5524614025081561
+    },
+    {
+     "name": "tête du moteur : mèches latérales : ne descendent pas sous le menton (/H)",
+     "ok": true,
+     "value": -0.289837276514065
+    },
+    {
+     "name": "part du bas du visage (yeux → menton) couverte",
+     "ok": true,
+     "value": 0.01858359567562291
+    }
+   ],
+   "style": [
+    {
+     "name": "plus long bord rectiligne / H (taches rectangulaires)",
+     "ok": true,
+     "value": 0.09931683956924098
+    },
+    {
+     "name": "trait médian / H",
+     "ok": true,
+     "value": 0.02164632324180155
+    },
+    {
+     "name": "niveaux de ton lisibles dans le rendu (pas de 12)",
+     "ok": true,
+     "value": 21
+    },
+    {
+     "name": "palette : encre ≤ ombre ≤ reflet (luminance)",
+     "ok": true,
+     "value": 1
+    },
+    {
+     "name": "rubans plus courts que 0,4 % de H (invisibles)",
+     "ok": true,
+     "value": 0
+    }
+   ]
+  }
+ },
+ {
+  "ref": "ref-h08-curly_high_puff",
+  "seed": 1000,
+  "restituted": true,
+  "yawDeg": 0,
+  "contourGap": -0.006274863963728339,
+  "ms": 238,
+  "checks": {
+   "geometry": [
+    {
+     "name": "coordonnées posées non finies",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "name": "points de ruban hors du cadre de vérification",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "name": "unité de référence posée / hauteur de tête du moteur",
+     "ok": true,
+     "value": 1.0084669437159595
+    },
+    {
+     "name": "cheveux sur oeil_proche (part)",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "name": "cheveux sur oeil_loin (part)",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "name": "cheveux sur nez (part)",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "name": "cheveux sur bouche (part)",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "name": "part d'encre en miettes flottantes",
+     "ok": true,
+     "value": 0
+    }
+   ],
+   "anatomy": [
+    {
+     "name": "tête du moteur : volume au-dessus du crâne / H",
+     "ok": true,
+     "value": 0.3678880895146981
+    },
+    {
+     "name": "tête du moteur : débord avant (au-delà du contour du visage) / H",
+     "ok": true,
+     "value": 0.18197486396372842
+    },
+    {
+     "name": "tête du moteur : largeur totale des cheveux / H",
+     "ok": true,
+     "value": 0.9544
+    },
+    {
+     "name": "tête du moteur : frange : au plus 0,1 H sous la pointe du nez",
+     "ok": true,
+     "value": -0.5360790718240163
+    },
+    {
+     "name": "tête du moteur : mèches latérales : ne descendent pas sous le menton (/H)",
+     "ok": true,
+     "value": -0.3001922330429324
+    },
+    {
+     "name": "part du bas du visage (yeux → menton) couverte",
+     "ok": true,
+     "value": 0.01857377616329355
+    }
+   ],
+   "style": [
+    {
+     "name": "plus long bord rectiligne / H (taches rectangulaires)",
+     "ok": true,
+     "value": 0.07748397750835087
+    },
+    {
+     "name": "trait médian / H",
+     "ok": true,
+     "value": 0.020068492179947595
+    },
+    {
+     "name": "niveaux de ton lisibles dans le rendu (pas de 12)",
+     "ok": true,
+     "value": 21
+    },
+    {
+     "name": "palette : encre ≤ ombre ≤ reflet (luminance)",
+     "ok": true,
+     "value": 1
+    },
+    {
+     "name": "rubans plus courts que 0,4 % de H (invisibles)",
+     "ok": true,
+     "value": 0
+    }
+   ]
+  }
+ },
+ {
+  "ref": "ref-h14-curly_afro_crown",
+  "seed": 321,
+  "restituted": true,
+  "yawDeg": 0,
+  "contourGap": 0.03162950528277231,
+  "ms": 178,
+  "checks": {
+   "geometry": [
+    {
+     "name": "coordonnées posées non finies",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "name": "points de ruban hors du cadre de vérification",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "name": "unité de référence posée / hauteur de tête du moteur",
+     "ok": true,
+     "value": 1.0594836693893266
+    },
+    {
+     "name": "cheveux sur oeil_proche (part)",
+     "ok": true,
+     "value": 0.000970873786407767
+    },
+    {
+     "name": "cheveux sur oeil_loin (part)",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "name": "cheveux sur nez (part)",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "name": "cheveux sur bouche (part)",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "name": "part d'encre en miettes flottantes",
+     "ok": true,
+     "value": 0
+    }
+   ],
+   "anatomy": [
+    {
+     "name": "tête du moteur : volume au-dessus du crâne / H",
+     "ok": true,
+     "value": 0.3192056579485055
+    },
+    {
+     "name": "tête du moteur : débord avant (au-delà du contour du visage) / H",
+     "ok": true,
+     "value": 0.5766704947172278
+    },
+    {
+     "name": "tête du moteur : largeur totale des cheveux / H",
+     "ok": true,
+     "value": 1.7988
+    },
+    {
+     "name": "tête du moteur : frange : au plus 0,1 H sous la pointe du nez",
+     "ok": true,
+     "value": 0.6700863918984602
+    },
+    {
+     "name": "tête du moteur : mèches latérales : ne descendent pas sous le menton (/H)",
+     "ok": true,
+     "value": 0.2916748167193137
+    },
+    {
+     "name": "part du bas du visage (yeux → menton) couverte",
+     "ok": true,
+     "value": 0.2256994986252628
+    }
+   ],
+   "style": [
+    {
+     "name": "plus long bord rectiligne / H (taches rectangulaires)",
+     "ok": true,
+     "value": 0.1462214087003645
+    },
+    {
+     "name": "trait médian / H",
+     "ok": true,
+     "value": 0.03983658596903868
+    },
+    {
+     "name": "niveaux de ton lisibles dans le rendu (pas de 12)",
+     "ok": true,
+     "value": 20
+    },
+    {
+     "name": "palette : encre ≤ ombre ≤ reflet (luminance)",
+     "ok": true,
+     "value": 1
+    },
+    {
+     "name": "rubans plus courts que 0,4 % de H (invisibles)",
+     "ok": true,
+     "value": 0
+    }
+   ]
+  }
+ },
+ {
+  "ref": "ref-h14-curly_afro_crown",
+  "seed": 7,
+  "restituted": false,
+  "yawDeg": 0,
+  "contourGap": 0.10358564025642403,
+  "ms": 0,
+  "checks": {
+   "geometry": [
+    {
+     "name": "restitué (sinon repli procédural, rien à contrôler ici)",
+     "ok": true,
+     "value": 0
+    }
+   ],
+   "anatomy": [
+    {
+     "name": "restitué (sinon repli procédural, rien à contrôler ici)",
+     "ok": true,
+     "value": 0
+    }
+   ],
+   "style": [
+    {
+     "name": "restitué (sinon repli procédural, rien à contrôler ici)",
+     "ok": true,
+     "value": 0
+    }
+   ]
+  },
+  "note": "repli procédural : écart de contour > tolérance (visage trop large pour la référence), rien n'est déformé"
+ },
+ {
+  "ref": "ref-h14-curly_afro_crown",
+  "seed": 42,
+  "restituted": true,
+  "yawDeg": 0,
+  "contourGap": 0.04495944394457352,
+  "ms": 253,
+  "checks": {
+   "geometry": [
+    {
+     "name": "coordonnées posées non finies",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "name": "points de ruban hors du cadre de vérification",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "name": "unité de référence posée / hauteur de tête du moteur",
+     "ok": true,
+     "value": 1.1799037719817942
+    },
+    {
+     "name": "cheveux sur oeil_proche (part)",
+     "ok": true,
+     "value": 0.0007872244714349977
+    },
+    {
+     "name": "cheveux sur oeil_loin (part)",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "name": "cheveux sur nez (part)",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "name": "cheveux sur bouche (part)",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "name": "part d'encre en miettes flottantes",
+     "ok": true,
+     "value": 0
+    }
+   ],
+   "anatomy": [
+    {
+     "name": "tête du moteur : volume au-dessus du crâne / H",
+     "ok": true,
+     "value": 0.4024970497666065
+    },
+    {
+     "name": "tête du moteur : débord avant (au-delà du contour du visage) / H",
+     "ok": true,
+     "value": 0.5633405560554265
+    },
+    {
+     "name": "tête du moteur : largeur totale des cheveux / H",
+     "ok": true,
+     "value": 1.7988
+    },
+    {
+     "name": "tête du moteur : frange : au plus 0,1 H sous la pointe du nez",
+     "ok": true,
+     "value": 0.6438026618393049
+    },
+    {
+     "name": "tête du moteur : mèches latérales : ne descendent pas sous le menton (/H)",
+     "ok": true,
+     "value": 0.30420865410360337
+    },
+    {
+     "name": "part du bas du visage (yeux → menton) couverte",
+     "ok": true,
+     "value": 0.15766161505234644
+    }
+   ],
+   "style": [
+    {
+     "name": "plus long bord rectiligne / H (taches rectangulaires)",
+     "ok": true,
+     "value": 0.16448036439812563
+    },
+    {
+     "name": "trait médian / H",
+     "ok": true,
+     "value": 0.044364381826515455
+    },
+    {
+     "name": "niveaux de ton lisibles dans le rendu (pas de 12)",
+     "ok": true,
+     "value": 20
+    },
+    {
+     "name": "palette : encre ≤ ombre ≤ reflet (luminance)",
+     "ok": true,
+     "value": 1
+    },
+    {
+     "name": "rubans plus courts que 0,4 % de H (invisibles)",
+     "ok": true,
+     "value": 0
+    }
+   ]
+  }
+ },
+ {
+  "ref": "ref-h14-curly_afro_crown",
+  "seed": 1000,
+  "restituted": true,
+  "yawDeg": 0,
+  "contourGap": 0.03470035017770312,
+  "ms": 217,
+  "checks": {
+   "geometry": [
+    {
+     "name": "coordonnées posées non finies",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "name": "points de ruban hors du cadre de vérification",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "name": "unité de référence posée / hauteur de tête du moteur",
+     "ok": true,
+     "value": 1.0938989202277376
+    },
+    {
+     "name": "cheveux sur oeil_proche (part)",
+     "ok": true,
+     "value": 0.0009036144578313253
+    },
+    {
+     "name": "cheveux sur oeil_loin (part)",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "name": "cheveux sur nez (part)",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "name": "cheveux sur bouche (part)",
+     "ok": true,
+     "value": 0
+    },
+    {
+     "name": "part d'encre en miettes flottantes",
+     "ok": true,
+     "value": 0
+    }
+   ],
+   "anatomy": [
+    {
+     "name": "tête du moteur : volume au-dessus du crâne / H",
+     "ok": true,
+     "value": 0.3472763487163952
+    },
+    {
+     "name": "tête du moteur : débord avant (au-delà du contour du visage) / H",
+     "ok": true,
+     "value": 0.5735996498222968
+    },
+    {
+     "name": "tête du moteur : largeur totale des cheveux / H",
+     "ok": true,
+     "value": 1.7988
+    },
+    {
+     "name": "tête du moteur : frange : au plus 0,1 H sous la pointe du nez",
+     "ok": true,
+     "value": 0.6589055553978242
+    },
+    {
+     "name": "tête du moteur : mèches latérales : ne descendent pas sous le menton (/H)",
+     "ok": true,
+     "value": 0.29466240520447784
+    },
+    {
+     "name": "part du bas du visage (yeux → menton) couverte",
+     "ok": true,
+     "value": 0.15432018681888945
+    }
+   ],
+   "style": [
+    {
+     "name": "plus long bord rectiligne / H (taches rectangulaires)",
+     "ok": true,
+     "value": 0.1481784968029352
+    },
+    {
+     "name": "trait médian / H",
+     "ok": true,
+     "value": 0.041130599400562934
+    },
+    {
+     "name": "niveaux de ton lisibles dans le rendu (pas de 12)",
+     "ok": true,
+     "value": 20
+    },
+    {
+     "name": "palette : encre ≤ ombre ≤ reflet (luminance)",
+     "ok": true,
+     "value": 1
+    },
+    {
+     "name": "rubans plus courts que 0,4 % de H (invisibles)",
+     "ok": true,
+     "value": 0
+    }
+   ]
+  }
+ }
+]

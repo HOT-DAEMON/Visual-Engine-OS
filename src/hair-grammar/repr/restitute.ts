@@ -50,13 +50,27 @@ function darkLift(ra: ResolvedAppearance, ink: string, raw: (g: number) => strin
   return { ink, gray: lift };
 }
 
+/** Plage de l'ajustement de largeur des références de FACE : ±12 % autour de l'échelle verticale (au-delà, la tête du moteur n'a plus les proportions de la référence : repli procédural). */
+export const FRONTAL_WIDTH_FIT = 0.12;
+/**
+ * Échelle référence → moteur (px moteur par unité de profil). 3/4 et profil : verticale seule (œil → menton), le LACET absorbe l'écart de largeur (`fitYaw`). De FACE (lacet figé à 0°, rien d'autre ne l'absorbe) :
+ * moyenne géométrique de l'échelle verticale et de l'échelle horizontale (œil proche → bord lointain du crâne), bornée à ±`FRONTAL_WIDTH_FIT` : l'écart de largeur est partagé entre largeur et hauteur au lieu d'être subi tout entier.
+ */
+export function refScale(P: RibbonProfile, anchor: ReprAnchor, lm: FaceLandmarks, posed: PosedFace | null): number {
+  const kv = (2 * (lm.chinY - lm.eyeY)) / P.frame.unit;
+  if (anchor.pose !== 'frontal' || !posed) return kv;
+  const eyeX = anchor.eye === 'imageRight' ? lm.orbit.right.cx : lm.orbit.left.cx; const far = anchor.eye === 'imageRight' ? -posed.skullHalf(lm.eyeY) : posed.skullHalf(lm.eyeY);
+  const kw = Math.abs(eyeX - far) / (refContourU(P) * P.frame.unit); const r = Math.sqrt(kw / kv);
+  return kv * Math.min(1 + FRONTAL_WIDTH_FIT, Math.max(1 - FRONTAL_WIDTH_FIT, Number.isFinite(r) ? r : 1));
+}
+
 /**
  * Repère de la référence → repère du moteur principal : unité = 2 × (menton − yeux) (même convention que `measure-cuts.py`), origine = centre de l'œil PROCHE.
  * Tête de face : `lm.orbit` ; tête POSÉE : le nœud posé de l'œil proche (`posed.nodes`) — l'œil se déplace à l'écran avec le lacet, la référence doit le suivre (sinon décalage ≈ la course de l'œil).
  */
 export function refMapFromFace(P: RibbonProfile, anchor: ReprAnchor, lm: FaceLandmarks, posed: PosedFace | null = null): RefMap {
-  const k = (2 * (lm.chinY - lm.eyeY)) / P.frame.unit; const o = anchor.eye === 'imageRight' ? lm.orbit.right : lm.orbit.left;
-  const n = posed?.nodes.get(anchor.eye === 'imageRight' ? 'eyeR' : 'eyeL'); const cx = n ? n.x : o.cx; const cy = n ? n.y : o.cy;
+  const k = refScale(P, anchor, lm, posed ?? (anchor.pose === 'frontal' ? posedFace(lm, 0) : null)); const o = anchor.eye === 'imageRight' ? lm.orbit.right : lm.orbit.left;
+  const n = anchor.pose === 'frontal' ? undefined : posed?.nodes.get(anchor.eye === 'imageRight' ? 'eyeR' : 'eyeL'); const cx = n ? n.x : o.cx; const cy = n ? n.y : o.cy;   // de face : l'œil DESSINÉ (orbite), pas le nœud posé (écart jusqu'à 0,08 H à lacet nul)
   return { k, tx: cx - k * P.frame.ox, ty: cy - k * P.frame.oy };
 }
 
@@ -65,7 +79,7 @@ export const refContourU = (P: RibbonProfile): number => Math.abs((P.landmarks ?
 
 /** Même distance sur la tête POSÉE du moteur principal : œil proche (nœud posé) → contour lointain du crâne à la ligne des yeux, divisée par l'unité de la référence mise à l'échelle. */
 export function posedContourU(P: RibbonProfile, anchor: ReprAnchor, lm: FaceLandmarks, posed: PosedFace): number {
-  const k = (2 * (lm.chinY - lm.eyeY)) / P.frame.unit; const n = posed.nodes.get(anchor.eye === 'imageRight' ? 'eyeR' : 'eyeL'); if (!n) return NaN;
+  const k = refScale(P, anchor, lm, posed); const n = anchor.pose === 'frontal' ? (anchor.eye === 'imageRight' ? { x: lm.orbit.right.cx } : { x: lm.orbit.left.cx }) : posed.nodes.get(anchor.eye === 'imageRight' ? 'eyeR' : 'eyeL'); if (!n) return NaN;
   const far = anchor.eye === 'imageRight' ? -posed.skullHalf(lm.eyeY) : posed.skullHalf(lm.eyeY);
   return Math.abs(n.x - far) / (k * P.frame.unit);
 }
@@ -77,6 +91,7 @@ export const contourGap = (P: RibbonProfile, anchor: ReprAnchor, lm: FaceLandmar
  * vers la gauche ⇒ lacet négatif). Rend aussi l'écart résiduel : un écart > `contourTolU` veut dire qu'AUCUN lacet ne convient à cette tête (proportions trop différentes de la référence).
  */
 export function fitYaw(P: RibbonProfile, anchor: ReprAnchor, lm: FaceLandmarks): { yawDeg: number; gap: number } {
+  if (anchor.pose === 'frontal') return { yawDeg: 0, gap: contourGap(P, anchor, lm, posedFace(lm, 0)) };   // référence de FACE : le lacet n'est pas ajusté (0°), seul l'écart de largeur de visage est mesuré
   const sign = anchor.eye === 'imageRight' ? -1 : 1; let best = { yawDeg: 0, gap: Infinity };
   for (let a = 0; a <= 75; a += 0.5) { const y = sign * a; const g = contourGap(P, anchor, lm, posedFace(lm, y)); if (Math.abs(g) < Math.abs(best.gap)) best = { yawDeg: y, gap: g }; }
   return best;
@@ -89,6 +104,8 @@ export interface RestituteOpts {
   readonly scope?: 'hair' | 'all';
   /** Masque des bandes de ton sur le visage (`toneExclusion`), actif par défaut en portée `hair` ; `false` seulement pour les artefacts « avant ». */
   readonly maskTones?: boolean;
+  /** Silhouette de la tête du moteur (chemin SVG, repère du parent du groupe) : requise pour `jawBacking`, qu'elle exclut (le fond ne montre que l'écart entre le menton du moteur et la masse extraite). */
+  readonly faceOutline?: string;
 }
 
 /** Vue de rendu d'un profil : en portée `hair`, ni rubans/masses de visage ou d'œil, ni œil de référence (objet dérivé, le profil n'est pas modifié). */
@@ -113,10 +130,22 @@ export function restituteInner(rep: HairRepresentation, pal: RibbonPalette, o: R
 }
 
 const f = (v: number): string => (Math.round(v * 1000) / 1000).toString();
+/** Fond sombre : l'anneau du visage de la référence (repère du profil → repère du groupe), peint avant les bandes ; le visage du moteur, dessiné par-dessus, ne laisse voir que l'écart. */
+function jawBackingPath(P: RibbonProfile, ring: readonly (readonly [number, number])[], ink: string): string {
+  const d = ring.map(([u, v], i) => { const q = toCell(P.frame, u, v); return `${i ? 'L' : 'M'}${f(q.x)} ${f(q.y)}`; }).join('') + 'Z';
+  return `<path data-role="jaw-backing" d="${d}" fill="${ink}"/>`;
+}
+/** Teinte du fond sous le visage : le ton le plus SOMBRE des bandes de la référence (il se fond dans la masse de cheveux : l'encre pure faisait deux ailes noires à bord dur), à défaut l'encre. */
+function jawBackingFill(P: RibbonProfile, pal: RibbonPalette): string {
+  const g = (P.bands ?? []).map((b) => b.gray); return g.length ? pal.gray(Math.min(...g)) : pal.ink;
+}
 /** Groupe SVG posé dans le repère du moteur principal ; identifiants de dégradé préfixés (plusieurs visages dans une scène). */
 export function restituteGroup(rep: HairRepresentation, map: RefMap, pal: RibbonPalette, prefix: string, o: RestituteOpts = {}): { defs: string[]; markup: string } {
   const i = restituteInner(rep, pal, o, `${prefix}-tm`); const pre = (s: string): string => s.replace(/id="rg/g, `id="${prefix}-rg`).replace(/url\(#rg/g, `url(#${prefix}-rg`);
-  return { defs: i.defs ? [pre(i.defs)] : [], markup: `<g data-repr="${rep.id}" transform="matrix(${f(map.k)} 0 0 ${f(map.k)} ${f(map.tx)} ${f(map.ty)})">${pre(i.body)}</g>` };
+  const mid = `${prefix}-jb`; const jb = rep.jawBacking && rep.faithful && o.faceOutline && (o.scope ?? 'hair') === 'hair';   // fond sombre sous le visage (cf. `HairRepresentation.jawBacking`)
+  const back = jb ? `<g mask="url(#${mid})"><g transform="matrix(${f(map.k)} 0 0 ${f(map.k)} ${f(map.tx)} ${f(map.ty)})">${jawBackingPath(rep.faithful!, rep.jawBacking!, jawBackingFill(rep.faithful!, pal))}</g></g>` : '';
+  const bdefs = jb ? [`<mask id="${mid}" maskUnits="userSpaceOnUse" x="-4000" y="-4000" width="8000" height="8000"><rect x="-4000" y="-4000" width="8000" height="8000" fill="#fff"/><path d="${o.faceOutline}" fill="#000"/></mask>`] : [];
+  return { defs: [...bdefs, ...(i.defs ? [pre(i.defs)] : [])], markup: `${back}<g data-repr="${rep.id}" transform="matrix(${f(map.k)} 0 0 ${f(map.k)} ${f(map.tx)} ${f(map.ty)})">${pre(i.body)}</g>` };
 }
 
 /** Scène autonome (planche de référence, tests) : papier + couche fidèle à l'échelle `px`. Palette grise par défaut = même rendu que `ribbonScene`. */

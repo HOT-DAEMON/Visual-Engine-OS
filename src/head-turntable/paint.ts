@@ -61,6 +61,8 @@ function rimScreen(c: RGB, s: Shade, model: LightModel): RGB {
 /** Peint le tampon géométrique : ombrage à deux tons (cel), lisière des cheveux, texture du visage, oreilles, ombre sous le menton, puis contours. */
 export function paint(spec: HeadTurnSpec, g: GBuf, view: View, o: PaintOpts): Painted {
   const { w, h } = g, n = w * h, pal: Pal = paletteOf(spec);
+  const R = spec.hairline.region, RF = R ? regionField(R) : null;   // champ de distance de la lisière : résolu UNE fois (et non par pixel)
+  const lumA = (c: RGB): number => 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2];
   const rgba = new Float32Array(n * 4), region = new Uint8Array(n), hairShade = hex(spec.palette.hairShade), L = o.light, rl = L ? reliefLight(spec, g, o, L, view) : null, wing = L ? wingLighter(spec, view, L) : null;
   for (let k = 0; k < n; k++) {
     const id = g.id[k]!;
@@ -70,8 +72,7 @@ export function paint(spec: HeadTurnSpec, g: GBuf, view: View, o: PaintOpts): Pa
     const kw = Math.min(1.4, 1 / Math.max(0.7, nc.z));                         // compensation du raccourcissement des traits sur les faces obliques
     const ncL = wing && id === PART.bump ? wing(p, nh) : nc;   // ailes du nez : normale ramenée vers la face (pas de disque clair) puis continuité du terminateur (pas d'ovale clair à 60°), éclairage seul
     const sh = L && rl ? shadeAt(L, ncL, rl.cast[k]!, rl.ao[k]!) : null, litB = sh && L && rl ? sh.lit + (1 - sh.lit) * bounceAt(L, ncL, rl.aoBounce[k]!) : 0;   // litB : part éclairée AVEC la lumière de rebond (seconde lumière, par en dessous)
-    const lightOf = (c: RGB, legacyShade: RGB): RGB => (sh && rl ? lightMul(c, rl.tones, sh, litB) : mix(legacyShade, c, t));
-    let ink = false, col = lightOf(pal.skin, pal.shade), reg: number = REGION.skin;
+    let ink = false, col = lightOf(sh, rl, litB, t, pal.skin, pal.shade), reg: number = REGION.skin;
     if (id === PART.neckCut) { const sd = rl ? hex(rl.tones.shadow) : pal.shade; col = [sd[0] * NECK_CUT_K[0], sd[1] * NECK_CUT_K[1], sd[2] * NECK_CUT_K[2]]; reg = REGION.neck; ink = true; }
     else if (id === PART.neck) {
       const fade = smooth((p.y - 0.98) / 0.2); col = sh && rl ? lightMul(pal.skin, rl.tones, sh, Math.min(litB, fade)) : mix(pal.shade, pal.skin, Math.min(t, fade)); reg = REGION.neck; ink = true;
@@ -80,27 +81,27 @@ export function paint(spec: HeadTurnSpec, g: GBuf, view: View, o: PaintOpts): Pa
     else if (id === PART.ear) {
       const rig = earRig(spec, p.x >= 0 ? 1 : -1), front = nh.x * (p.x >= 0 ? 1 : -1) * Math.cos(rad(rig.pl.openingDeg)) + nh.z * Math.sin(rad(rig.pl.openingDeg)) > -0.05;
       const tx = earColor(rig.field, g.uv[2 * k]!, g.uv[2 * k + 1]!, front, kw, pal, 0.0055 * 2, rig.pl.hPx);
-      col = tx.ink ? tx.c : lightOf(tx.c, mix(pal.shade, tx.c, 0.55)); ink = tx.ink; reg = tx.region;
+      col = tx.ink ? tx.c : lightOf(sh, rl, litB, t, tx.c, mix(pal.shade, tx.c, 0.55)); ink = tx.ink; reg = tx.region;
     }
     else if ((id === PART.hair || id === PART.hairPart || id === PART.hairBun || id === PART.hairSpike) && spec.hairVolume) {
       // VOLUME DE CHEVEUX 3D : teinte des mèches par pixel (`hair-strands.ts`), éclairée avec les tons PROPRES des cheveux et la bande de brillance (mêmes que la calotte).
       const st = strandColor(spec, spec.hairVolume, id, p, [g.uv[2 * k]!, g.uv[2 * k + 1]!], pal.hair, hairShade);
-      col = sh && rl && L ? sheenScreen(lightMul(st.c, rl.hair, sh, litB), L, hairSheen(L, nh, p.y, view, sh)) : lightOf(st.c, mix(st.c, hairShade, 0.5));
+      col = sh && rl && L ? sheenScreen(lightMul(st.c, rl.hair, sh, litB), L, hairSheen(L, nh, p.y, view, sh)) : lightOf(sh, rl, litB, t, st.c, mix(st.c, hairShade, 0.5));
       // Creux entre mèches : plus SOMBRES que les cheveux (l'encre du contour est plus claire qu'une chevelure noire : elle ferait des points clairs) : l'encre si elle est plus sombre que l'ombre des cheveux, sinon l'ombre assombrie.
-      const lumA = (c: RGB): number => 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2], dark: RGB = lumA(pal.ink) < lumA(hairShade) ? pal.ink : [hairShade[0] * 0.5, hairShade[1] * 0.5, hairShade[2] * 0.5];
+      const dark: RGB = lumA(pal.ink) < lumA(hairShade) ? pal.ink : [hairShade[0] * 0.5, hairShade[1] * 0.5, hairShade[2] * 0.5];
       col = mix(col, dark, 0.6 * st.ink); reg = REGION.hair;
     }
     else {
       const s = sectionAt(spec, p.y), az = (Math.atan2(p.x, p.z - s.zc) * 180) / Math.PI;
-      const R = spec.hairline.region, hl = hairlineY(spec, az), sd = R ? signedDistance(regionField(R), az, p.y) : 0, half = 0.0055 * kw * 0.5;
+      const hl = hairlineY(spec, az), sd = RF ? signedDistance(RF, az, p.y) : 0, half = 0.0055 * kw * 0.5;
       if (id === PART.head && (R ? sd > 0 : p.y < hl)) {
-        col = sh && rl && L ? sheenScreen(lightMul(pal.hair, rl.hair, sh, litB), L, hairSheen(L, nh, p.y, view, sh)) : lightOf(pal.hair, hairShade); reg = REGION.hair;   // lit : tons des cheveux + bande de brillance (hair-light.ts)
+        col = sh && rl && L ? sheenScreen(lightMul(pal.hair, rl.hair, sh, litB), L, hairSheen(L, nh, p.y, view, sh)) : lightOf(sh, rl, litB, t, pal.hair, hairShade); reg = REGION.hair;   // lit : tons des cheveux + bande de brillance (hair-light.ts)
         if (R ? sd < half : Math.abs(p.y - hl) < 0.03 && Math.abs(p.y - hl) < hairTol(spec, view, az, hl, kw)) { col = pal.ink; ink = true; }
       } else if (id === PART.head && R && -sd < half && p.y < 0.98) {
         col = pal.ink; ink = true;
       } else if (p.z > 0.2 && nh.z > 0.05) {   // le visage ne se peint que sur une surface tournée vers l'avant : sans cette condition la bouche et la rougeur débordaient sur le DESSOUS du menton (rectangle rose à 90° – 135°)
         const tx = eyeTex(spec, p, kw, pal) ?? browTex(spec, p, kw, pal) ?? mouthTex(spec, p, kw, pal) ?? nostrilTex(spec, p, pal);
-        if (tx) { col = tx.ink ? tx.c : lightOf(tx.c, mix(tx.c, pal.shade, 0.35)); ink = tx.ink === true; reg = tx.region; }
+        if (tx) { col = tx.ink ? tx.c : lightOf(sh, rl, litB, t, tx.c, mix(tx.c, pal.shade, 0.35)); ink = tx.ink === true; reg = tx.region; }
         else { const a = blushAlpha(p, spec); if (a > 0) col = mix(col, pal.blush, a); }
       }
     }
@@ -111,13 +112,18 @@ export function paint(spec: HeadTurnSpec, g: GBuf, view: View, o: PaintOpts): Pa
   return { rgba, region };
 }
 
+const NB4 = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;   // voisinage 4 : hissé hors de la boucle par pixel (aucune allocation)
+
+/** Éclairage d'une couleur : modèle de lumière si présent, sinon ombrage hérité de la planche. Fonction de module (une closure par pixel coûtait ≈ 5 % du rendu). */
+const lightOf = (sh: ReturnType<typeof shadeAt> | null, rl: { readonly tones: Parameters<typeof lightMul>[1] } | null, litB: number, t: number, c: RGB, legacyShade: RGB): RGB => (sh && rl ? lightMul(c, rl.tones, sh, litB) : mix(legacyShade, c, t));
+
 /** Contours : discontinuités de silhouette (fond), de groupe (côté proche) ou de profondeur (oreilles, > 0,045 U), élargies d'un disque. */
 function outline(g: GBuf, rgba: Float32Array, ink: RGB, o: PaintOpts): void {
   const { w, h } = g, sil = new Uint8Array(w * h), earSil = new Uint8Array(w * h), inner = new Uint8Array(w * h), thin = new Uint8Array(w * h), r = Math.max(1, Math.round((o.lineU * o.ppuHi) / 2)), ri = Math.max(1, Math.round(r / 2));
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const k = y * w + x, gi = group(g.id[k]!);
     if (!gi) continue;
-    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+    for (const [dx, dy] of NB4) {
       const xx = x + dx, yy = y + dy;
       if (xx < 0 || yy < 0 || xx >= w || yy >= h) { sil[k] = 1; break; }
       const j = yy * w + xx, gj = group(g.id[j]!);

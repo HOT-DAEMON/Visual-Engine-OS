@@ -41,7 +41,19 @@ def build(c):
     poly = [[fc, ny - 8], [ex - 12, ey + 15], [ex + 18, ey + 16], [ex + 34, ey + 24], [ex + 44, cy - 10], [x1, cy - 10], [x1, y1], [fc, y1], [fc, cy + 2], [fc + 1, my + 2]]
     prot = [['oeil_proche', ex - 7, ey - 4, ex + 9, ey + 7], ['nez', nx - c.get('nose_dx', 7), ny - 11, nx + c.get('nose_dx', 7) + 1, ny + 6], ['bouche', mx0 - 2, my - 5, mx1 + 2, my + 6]]
     if c['far_visible']: prot.insert(0, ['oeil_loin', fx - 6, fy - 4, fx + 6, fy + 6])
-    fb = ([far_box, near_box, ear_box] if c['far_visible'] else [near_box, ear_box]) + extra_boxes
+    eb = [] if c.get('no_ear_box') else [ear_box]   # option : oreille cachée par les cheveux (de face, afro) → pas de boîte « visage » à côté du visage, elle effacerait des tons de cheveux
+    fb = ([far_box, near_box] + eb if c['far_visible'] else [near_box] + eb) + extra_boxes
+    if c.get('clip_boxes_to_face') and c.get('poly'):   # option : boîtes œil bornées à l'emprise du polygone du visage (de face, yeux près du bord) : une boîte qui déborde efface des tons de cheveux à côté du visage
+        def _span(y):   # étendue horizontale du polygone du visage à la hauteur y (None si hors polygone)
+            P = c['poly']; xs = []
+            for i in range(len(P)):
+                (x1, y1), (x2, y2) = P[i], P[(i + 1) % len(P)]
+                if (y1 <= y < y2) or (y2 <= y < y1): xs.append(x1 + (x2 - x1) * (y - y1) / (y2 - y1))
+            return (min(xs), max(xs)) if xs else None
+        def _clip(b):   # la boîte est bornée à la partie du polygone commune à TOUTE sa hauteur : aucun côté de boîte ne dépasse le bord (festonné) du visage
+            sp = [_span(b[1] + (b[3] - b[1]) * k / 8) for k in range(9)]; sp = [q for q in sp if q]
+            return [max([b[0]] + [q[0] for q in sp]), b[1], min([b[2]] + [q[1] for q in sp]), b[3]] if sp else b
+        fb = [_clip(b) for b in fb]
     # Nuque : derrière l'oreille et sous son bas, le trait est le dos du COU (ou l'ombre de nuque), pas une mèche : rôle visage (le rendu moteur ne peint que les cheveux). Coupes à nuque couverte (05, 08) : inchangé.
     neck = [[ex + 30, ey + 14], [x1, ey + 14], [x1, y1], [ex + 30, y1]] if c.get('bare_nape') else None
     poly = c.get('poly', poly); neck = c.get('neck', neck)   # surcharges : visage à front dégagé (la formule par défaut suppose un front couvert)

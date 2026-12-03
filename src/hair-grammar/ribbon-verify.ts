@@ -23,7 +23,7 @@ export function verifyRibbonGeometry(P: RibbonProfile): Report {
     if (r.p.length < 2 || ribbonLength(r) < 0.03) tiny++;
     if (r.p.some((q) => q[2] <= 0)) thin++;
   }
-  return rep('geometry', [chk('rubans non finis', bad, 0, 0), chk('rubans dégénérés (< 0,03 H)', tiny, 0, 0), chk('largeurs ≤ 0', thin, 0, 0), chk('masses/tons dégénérés ou non finis', badSolids, 0, 0), chk('nombre de rubans de cheveux', hair(P).length, 40, 400)]);
+  return rep('geometry', [chk('rubans non finis', bad, 0, 0), chk('rubans dégénérés (< 0,03 H)', tiny, 0, 0), chk('largeurs ≤ 0', thin, 0, 0), chk('masses/tons dégénérés ou non finis', badSolids, 0, 0), chk('nombre de rubans de cheveux', hair(P).length, P.countLimits?.[0] ?? 40, P.countLimits?.[1] ?? 400)]);
 }
 
 export const STYLE01: StyleLimits = { median: [0.8, 2.2], maxThin: [2, 5.1], ratio: [6, 60] };

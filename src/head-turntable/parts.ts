@@ -75,7 +75,19 @@ export function alaEmbed(spec: HeadTurnSpec): number { return alaSeat(spec).embe
 export function alaOf(spec: HeadTurnSpec, sg: 1 | -1): AlaEllipsoid { const { pull, embed } = alaSeat(spec); return alaSeated(spec, sg, pull, embed); }
 
 /** Toutes les pièces du modèle, dans le repère de la tête. Les oreilles viennent du moteur d'oreille (`src/face/ear`) : modèle, relief, placement. */
+/**
+ * Maillages d'une tête, mémoïsés par spécification : ils ne dépendent d'AUCUNE vue (principe 1 de tests/nose-principles.test.ts) mais étaient reconstruits (crâne avec relief, cou, nez, oreilles, coque de cheveux) à CHAQUE rendu —
+ * ≈ 15 rendus par vérification de tête. Clé : identité de l'objet `spec` + signature JSON de son contenu (une spec modifiée EN PLACE invalide l'entrée : jamais de maillage périmé). Le tableau rendu est partagé : les appelants ne le modifient pas
+ * (`rasterize` et `cullFarEar` ne le font pas : test « le maillage n'est pas modifié »).
+ */
+const PARTS_MEMO = new WeakMap<object, { sig: string; parts: Mesh[] }>();
 export function buildParts(spec: HeadTurnSpec): Mesh[] {
+  const sig = JSON.stringify(spec), hit = PARTS_MEMO.get(spec);
+  if (hit && hit.sig === sig) return hit.parts;
+  const parts = buildPartsRaw(spec); PARTS_MEMO.set(spec, { sig, parts });
+  return parts;
+}
+function buildPartsRaw(spec: HeadTurnSpec): Mesh[] {
   const meshes: Mesh[] = [headMesh(spec), ...neckMeshes(spec), bumpOf(spec, spec.nose.knots), bumpOf(spec, spec.mouth.knots)];
   const ax = v3(1, 0, 0), ay = v3(0, 1, 0), az = v3(0, 0, 1);
   for (const sg of [1, -1] as const) {

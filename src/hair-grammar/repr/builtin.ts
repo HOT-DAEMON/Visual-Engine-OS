@@ -6,6 +6,7 @@ import type { RibbonProfile } from '../ribbon';
 import { DEFAULT_ANCHOR, faithfulRepresentation } from './build';
 import { BOARD } from './builtin-board';
 import { HAIR_REFS } from './builtin-refs';
+import { HAIR_REFS_FRONT } from './builtin-refs-front';
 import { registerRepresentation } from './registry';
 import type { HairRepresentation } from './types';
 
@@ -19,4 +20,4 @@ export const BUILTIN: readonly HairRepresentation[] = [
 ];
 for (const r of BUILTIN) registerRepresentation(r);
 /** Cellules 05-12 (rangées 2 et 3) : `builtin-board.ts` ; images de `references/hair/` : `builtin-refs.ts`. Importer ce module enregistre aussi celles-là. */
-export const ALL_BUILTIN: readonly HairRepresentation[] = [...BUILTIN, ...BOARD, ...HAIR_REFS];
+export const ALL_BUILTIN: readonly HairRepresentation[] = [...BUILTIN, ...BOARD, ...HAIR_REFS, ...HAIR_REFS_FRONT];

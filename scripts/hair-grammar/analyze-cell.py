@@ -183,6 +183,7 @@ if 'protect_boxes' in CFG:   # zones que les cheveux ne doivent pas recouvrir (y
 if 'limits' in CFG: out['limits'] = CFG['limits']
 if 'style_limits' in CFG: out['styleLimits'] = CFG['style_limits']
 if 'eye_slot' in CFG: out['eyeSlot'] = CFG['eye_slot']
+if 'count_limits' in CFG: out['countLimits'] = CFG['count_limits']   # plage du nombre de rubans de cheveux, propre au profil
 if 'iso_limits' in CFG: out['isoLimits'] = CFG['iso_limits']   # bornes propres au profil (part d'encre) : portées DANS le profil, plus dans chaque test
 json.dump(out, open(OUT_JSON, 'w'), separators=(',', ':'))
 cv2.imwrite(CHK + '/extraction-masks.png', np.hstack([ink * 255, solid * 255, thin * 255, zone * 255, face_m * 255]))

@@ -72,18 +72,20 @@ export function withinShell(style: Exclude<HairStyle, 'bald'>, S: SkullSurface, 
  */
 export function distanceOutsideSkull(S: SkullSurface, q: Vec, samples = 260): number {
   if (q.y >= S.topY && Math.abs(q.x) <= S.a(q.y)) return 0;
-  const { xs, ys } = contourOf(S, samples);
+  const { xs, ys, vx, vy, L2 } = contourOf(S, samples);
   const px = Math.abs(q.x), qy = q.y;
-  let best = Infinity, ax = xs[0]!, ay = ys[0]!;
-  for (let i = 1; i <= samples; i++) {
-    const bx = xs[i]!, by = ys[i]!;
-    const vx = bx - ax, vy = by - ay, L2 = vx * vx + vy * vy || 1e-12;
-    const t = Math.max(0, Math.min(1, ((px - ax) * vx + (qy - ay) * vy) / L2));
-    const d = Math.hypot(px - (ax + t * vx), qy - (ay + t * vy));
-    if (d < best) best = d;
-    ax = bx; ay = by;
-  }
-  return best;
+  // Les `ys` croissent avec l'indice : on part du segment le plus proche en hauteur (dichotomie) et on s'écarte des deux côtés ; un côté s'arrête dès que l'écart en y seul dépasse la meilleure distance (borne basse exacte).
+  let lo = 1, hi = samples; while (lo < hi) { const mid = (lo + hi) >> 1; if (ys[mid]! < qy) lo = mid + 1; else hi = mid; }
+  let best2 = Infinity, bi = 1;
+  const seg = (i: number): void => {
+    const ax = xs[i - 1]!, ay = ys[i - 1]!, t = Math.max(0, Math.min(1, ((px - ax) * vx[i]! + (qy - ay) * vy[i]!) / L2[i]!));
+    const ex = px - (ax + t * vx[i]!), ey = qy - (ay + t * vy[i]!), d2 = ex * ex + ey * ey;
+    if (d2 < best2) { best2 = d2; bi = i; }
+  };
+  for (let i = lo; i <= samples; i++) { const g = ys[i - 1]! - qy; if (g > 0 && g * g >= best2) break; seg(i); }
+  for (let i = lo - 1; i >= 1; i--) { const g = qy - ys[i]!; if (g > 0 && g * g >= best2) break; seg(i); }
+  const ax = xs[bi - 1]!, ay = ys[bi - 1]!, t = Math.max(0, Math.min(1, ((px - ax) * vx[bi]! + (qy - ay) * vy[bi]!) / L2[bi]!));
+  return Math.hypot(px - (ax + t * vx[bi]!), qy - (ay + t * vy[bi]!));
 }
 
 /**
@@ -91,14 +93,17 @@ export function distanceOutsideSkull(S: SkullSurface, q: Vec, samples = 260): nu
  * Il ne dépend que de la surface et du nombre d'échantillons : calculé UNE fois par surface (WeakMap) au lieu de `samples` évaluations de `a(y)` à CHAQUE appel (≈ 11 % du temps du sous-ensemble hair, mesuré au profil CPU).
  * Mêmes points, même ordre, mêmes opérations : résultat identique au bit près.
  */
-const CONTOURS = new WeakMap<SkullSurface, Map<number, { xs: Float64Array; ys: Float64Array }>>();
-function contourOf(S: SkullSurface, samples: number): { xs: Float64Array; ys: Float64Array } {
+type Contour = { xs: Float64Array; ys: Float64Array; vx: Float64Array; vy: Float64Array; L2: Float64Array };
+const CONTOURS = new WeakMap<SkullSurface, Map<number, Contour>>();
+function contourOf(S: SkullSurface, samples: number): Contour {
   let m = CONTOURS.get(S); if (!m) { m = new Map(); CONTOURS.set(S, m); }
   let c = m.get(samples);
   if (!c) {
     const span = S.chinY - S.topY; const xs = new Float64Array(samples + 1), ys = new Float64Array(samples + 1); xs[0] = 0; ys[0] = S.topY;
     for (let i = 1; i <= samples; i++) { const u = i / samples, y = S.topY + span * u * u; xs[i] = S.a(y); ys[i] = y; }
-    c = { xs, ys }; m.set(samples, c);
+    const vx = new Float64Array(samples + 1), vy = new Float64Array(samples + 1), L2 = new Float64Array(samples + 1);
+    for (let i = 1; i <= samples; i++) { vx[i] = xs[i]! - xs[i - 1]!; vy[i] = ys[i]! - ys[i - 1]!; L2[i] = vx[i]! * vx[i]! + vy[i]! * vy[i]! || 1e-12; }
+    c = { xs, ys, vx, vy, L2 }; m.set(samples, c);
   }
   return c;
 }

@@ -31,7 +31,7 @@ export interface IsoBand { readonly level: number; readonly gray: number; readon
 export interface ProfileIsoLimits { readonly inkFraction: readonly [number, number] }
 /** Zone du visage que les cheveux ne doivent pas recouvrir : boîte [u0, v0, u1, v1] dans le repère de tête. */
 export interface ProtectBox { readonly name: string; readonly box: readonly [number, number, number, number] }
-export interface RibbonProfile { readonly frame: HeadFrame & { readonly cell: number }; readonly bands?: readonly IsoBand[]; readonly protect?: readonly ProtectBox[]; readonly ribbons: readonly Ribbon[]; readonly solids: readonly SolidMass[]; readonly tones: readonly ToneMass[]; readonly landmarks?: FaceLandmarks; readonly limits?: AnatomyLimits; readonly styleLimits?: StyleLimits; readonly isoLimits?: ProfileIsoLimits; readonly eyeSlot?: EyeSlot }
+export interface RibbonProfile { readonly frame: HeadFrame & { readonly cell: number }; readonly bands?: readonly IsoBand[]; readonly protect?: readonly ProtectBox[]; readonly ribbons: readonly Ribbon[]; readonly solids: readonly SolidMass[]; readonly tones: readonly ToneMass[]; readonly landmarks?: FaceLandmarks; readonly limits?: AnatomyLimits; readonly styleLimits?: StyleLimits; readonly isoLimits?: ProfileIsoLimits; /** plage admise du NOMBRE de rubans de cheveux (défaut 40–400) : un dessin au crayon clair en compte peu, un afro bouclé beaucoup */ readonly countLimits?: readonly [number, number]; readonly eyeSlot?: EyeSlot }
 
 /** Repère → pixels de cellule. */
 export const toCell = (f: HeadFrame, u: number, v: number): V2 => ({ x: f.ox + u * f.unit, y: f.oy + v * f.unit });

@@ -19,18 +19,35 @@ export function inRegion(poly: HairRegion, az: number, y: number): boolean {
 /** U de surface par degré d'azimut (≈ π/180 × rayon moyen du crâne) : passe l'azimut en longueur pour mesurer des distances. */
 export const U_PER_DEG = 0.006;
 
-/** Distance (U, sur la surface déroulée) de (az, y) aux arêtes RÉELLES de la lisière : les arêtes artificielles (sur le sommet, y = 0, et sur le raccord ±180°) sont ignorées. */
-export function edgeDistance(poly: HairRegion, az: number, y: number): number {
-  let best = Infinity;
+/** Arêtes RÉELLES de la lisière, pré-calculées UNE fois par région (WeakMap) : [ax, ay, dx, dy, l², xmin, xmax, ymin, ymax] par arête, azimut déjà passé en U. Les arêtes artificielles (sommet, raccord ±180°) en sont retirées. */
+const SEGS = new WeakMap<object, Float64Array>();
+function edgeSegs(poly: HairRegion): Float64Array {
+  let s = SEGS.get(poly);
+  if (s) return s;
+  const out: number[] = [];
   for (let i = 0; i < poly.length; i++) {
     const a = poly[i]!, b = poly[(i + 1) % poly.length]!;
     if ((a[1] <= 0 && b[1] <= 0) || (Math.abs(a[0]) >= 180 && Math.abs(b[0]) >= 180 && Math.sign(a[0]) === Math.sign(b[0]))) continue;
-    const ax = a[0] * U_PER_DEG, bx = b[0] * U_PER_DEG, px = az * U_PER_DEG;
-    const dx = bx - ax, dy = b[1] - a[1], l2 = dx * dx + dy * dy || 1e-12;
-    const t = Math.max(0, Math.min(1, ((px - ax) * dx + (y - a[1]) * dy) / l2));
-    best = Math.min(best, Math.hypot(px - (ax + t * dx), y - (a[1] + t * dy)));
+    const ax = a[0] * U_PER_DEG, bx = b[0] * U_PER_DEG, dx = bx - ax, dy = b[1] - a[1], l2 = dx * dx + dy * dy || 1e-12;
+    out.push(ax, a[1], dx, dy, l2, Math.min(ax, bx), Math.max(ax, bx), Math.min(a[1], b[1]), Math.max(a[1], b[1]));
   }
-  return best;
+  s = Float64Array.from(out); SEGS.set(poly, s);
+  return s;
+}
+
+/** Distance (U, sur la surface déroulée) de (az, y) aux arêtes RÉELLES de la lisière : les arêtes artificielles (sur le sommet, y = 0, et sur le raccord ±180°) sont ignorées. Arêtes pré-calculées + élagage par boîte englobante (borne basse de la distance) : même résultat que le parcours exhaustif. */
+export function edgeDistance(poly: HairRegion, az: number, y: number): number {
+  const S = edgeSegs(poly), px = az * U_PER_DEG; let best2 = Infinity, bi = -1;
+  for (let o = 0; o < S.length; o += 9) {
+    const gx = px < S[o + 5]! ? S[o + 5]! - px : px > S[o + 6]! ? px - S[o + 6]! : 0, gy = y < S[o + 7]! ? S[o + 7]! - y : y > S[o + 8]! ? y - S[o + 8]! : 0;
+    if (gx * gx + gy * gy >= best2) continue;
+    const dx = S[o + 2]!, dy = S[o + 3]!, t = Math.max(0, Math.min(1, ((px - S[o]!) * dx + (y - S[o + 1]!) * dy) / S[o + 4]!));
+    const ex = px - (S[o]! + t * dx), ey = y - (S[o + 1]! + t * dy), d2 = ex * ex + ey * ey;
+    if (d2 < best2) { best2 = d2; bi = o; }
+  }
+  if (bi < 0) return Infinity;
+  const dx = S[bi + 2]!, dy = S[bi + 3]!, t = Math.max(0, Math.min(1, ((px - S[bi]!) * dx + (y - S[bi + 1]!) * dy) / S[bi + 4]!));
+  return Math.hypot(px - (S[bi]! + t * dx), y - (S[bi + 1]! + t * dy));
 }
 
 /** Lisière à une valeur y(azimut) tirée de la région : première sortie de la région en descendant depuis le sommet (azimuts 0°, 10°… 180°). */

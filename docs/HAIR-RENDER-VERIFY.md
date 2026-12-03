@@ -26,3 +26,6 @@ Masse rectangulaire injectée → bord rectiligne vu ; ruban épais sur l'œil p
 
 ## Ce que ça ne prouve pas
 Des garde-fous mesurés, pas un jugement de beauté : la revue visuelle humaine des `artefacts/` reste nécessaire. Seuils de style (0,22 H, [0,002 ; 0,06]) posés sur les 44 mesures, pas sur un corpus indépendant.
+
+## Passe 18 : références de face
+`verifyRestitution` sait vérifier une référence `anchor.pose === 'frontal'` (`featureBoxes(..., frontal)`) ; `tests/hair-refs-front.test.ts` fixe 4 graines × 2 réfs (08, 14) sans échec, et le repli procédural nommé de 14 (graine 7). Plage de rubans par profil : `RibbonProfile.countLimits` (défaut 40–400). Détail : `HAIR-PASS18.md`.

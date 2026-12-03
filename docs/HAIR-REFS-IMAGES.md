@@ -47,3 +47,6 @@ Passe 15 : `HAIR-BOARD-ROWS.md`. Reste à faire de cette passe : `HAIR-PASS16-RE
 
 ## Tests
 `tests/hair-refs-h09.test.ts` (4) ; `tests/hair-render-verify.test.ts` passe à 12 références (h09 vérifiée en `layers: 'bands'`).
+
+## Passe 18
+Références de face 08 et 14 extraites (`ref-table-frontal.py`, `builtin-refs-front.ts`) : `HAIR-PASS18.md` ; restes : `HAIR-PASS18-REMAINING.md`.

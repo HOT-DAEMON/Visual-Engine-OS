@@ -19,7 +19,7 @@ const para = (s: number, r: number): number => { const t = clamp(s / r, 0, 1); r
 /** Min polynomial lisse (rayon de congé k, px). */
 export const smin = (a: number, b: number, k: number): number => { const h = clamp(0.5 + (0.5 * (b - a)) / k, 0, 1); return b + (a - b) * h - k * h * (1 - h); };
 /** Distance signée approchée à une ellipse (négative dedans) : (|p/ab| − 1) × min(a, b). */
-const sdEllipse = (x: number, w: number, cx: number, cw: number, a: number, b: number): number => (Math.hypot((x - cx) / a, (w - cw) / b) - 1) * Math.min(a, b);
+const sdEllipse = (x: number, w: number, cx: number, cw: number, a: number, b: number): number => { const u = (x - cx) / a, v = (w - cw) / b; return (Math.sqrt(u * u + v * v) - 1) * Math.min(a, b); };   // sqrt(u²+v²) et non `Math.hypot` (≈ 8× plus lent, appelé des millions de fois par visage ; écart ≤ 1 ulp)
 
 /**
  * OUVERTURE DE NARINE vue de dessous : une FENTE allongée, pas un creux rond (docs/NOSE-NOSTRIL-SLIT.md). Valeurs MESURÉES sur les références, pas choisies à l'œil :
@@ -41,7 +41,7 @@ export function sdSlit(x: number, w: number, cx: number, cw: number, side: -1 | 
   const s = mx * Math.cos(r) + dw * Math.sin(r);           // le long de l'axe (interne → externe), l'extrémité externe est à w plus grand
   const v = -mx * Math.sin(r) + dw * Math.cos(r);          // perpendiculaire à l'axe, vers w croissant
   const mid = -bend * B * (1 - Math.min(1, (s / A) ** 2)); // flèche : le milieu est à w plus petit que les bouts (sourire)
-  return (Math.hypot(s / A, (v - mid) / B) - 1) * Math.min(A, B);
+  const q = s / A, e = (v - mid) / B; return (Math.sqrt(q * q + e * e) - 1) * Math.min(A, B);
 }
 
 export function baseMass(nose: NoseGeometry, m: UnderviewModel): BaseMass {

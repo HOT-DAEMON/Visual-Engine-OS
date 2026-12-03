@@ -35,6 +35,8 @@ export interface SolidLink { readonly solid: number; readonly lock: number; read
 
 export interface HairRepresentation {
   readonly id: string;
+  /** Coiffure qui retombe DERRIÈRE la mâchoire (afro, longs) : anneau (u,v ; repère du profil fidèle) du visage de la référence, rempli de la couleur d'encre SOUS le visage du moteur pour combler l'écart entre un menton du moteur plus pointu et la masse extraite. Jamais pour un chignon ou une queue (la nuque doit rester visible). */
+  readonly jawBacking?: readonly (readonly [number, number])[];
   readonly tiers: readonly ReprTier[];
   readonly provenance: Provenance;
   readonly anchor: ReprAnchor;
