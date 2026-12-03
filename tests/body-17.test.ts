@@ -45,7 +45,7 @@ describe('itération 17 — alignement oreille / épaule (neckForward)', () => {
     for (const seed of [3, 11]) {
       const a = bodyHost(seed).a, chinRow = Math.round((T.y + T.scale * a.chinY + 10) * 3), rowMax = chinRow + Math.round(0.05 * a.h * T.scale * 3);
       const f = backFigure('adultMale', seed, 90, '40 -10 300 330', 900, 'auto', { noHeadNeck: true, noClip: true, skinAnchor: true, vol: { torso: { neckLean: 1 } }, neckForward: 'auto' });
-      expect(f.neckForward).toBeGreaterThan(0.08);
+      expect(f.neckForward).toBeGreaterThan(0.03); // itération 18 : « auto » ramène l'écart à la bande normale (0,039 h pour adultMale), et non plus à l'aplomb (0,086 h, signe faux)
       expect(neckTopExposure({ both: px(f.compose(true, true)), head: px(f.compose(false, true)), bg, rowMin: 0, rowMax }).maxRun).toBeLessThanOrEqual(NECK_TOP_RUN_MAX);
     }
   }, 240000);

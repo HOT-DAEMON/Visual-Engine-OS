@@ -1,5 +1,6 @@
 # Itération 17 — ce qui reste
 
+> **Correction (itération 18)** : cette itération a mesuré sur une figure dont la tête regardait vers le DOS du corps à 45°, 90°, 135°, et son écart oreille – épaule a le mauvais signe (porion placé à −0,0335 U). Voir `BODY-JUNCTIONS-18.md` §2–§3 ; les valeurs ci-dessous ne sont plus la référence.
 Part de `BODY-JUNCTIONS-17.md`. Rien ci-dessous n'est présenté comme fait. Planches : `artefacts/body-17/`.
 
 ## Rien n'est actif par défaut

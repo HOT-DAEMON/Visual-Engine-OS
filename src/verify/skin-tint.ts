@@ -28,3 +28,13 @@ export function frontWindows(cx: number, chinRow: number, hPx: number): { face: 
   const r = Math.round;
   return { face: { x0: r(cx - 0.12 * hPx), x1: r(cx + 0.12 * hPx), y0: r(chinRow - 0.64 * hPx), y1: r(chinRow - 0.46 * hPx) }, body: { x0: r(cx - 0.09 * hPx), x1: r(cx + 0.09 * hPx), y0: r(chinRow + 0.29 * hPx), y1: r(chinRow + 0.44 * hPx) } };
 }
+
+/**
+ * Itération 18 : fenêtres hors vue de face (profil 90°, trois quarts 45°). De face la colonne centrale est entre les sourcils et le nez ; de profil elle tombe sur l'oreille, donc la fenêtre de visage est déplacée vers la JOUE, du côté du visage
+ * (`frontSign` = +1 si l'avant de la tête est à droite de l'image, −1 à gauche ; décalage 0,12 à 0,24 h × sin(lacet), rangées 0,22 à 0,40 h au-dessus du menton : sous les yeux, au-dessus de la bouche). Fenêtre du corps : ADJACENTE à la jonction, sur l'axe du cou,
+ * 0,02 à 0,12 h sous le menton, ±0,04 h (et non 0,29 à 0,44 h comme de face : de profil l'ombrage du cou se dégrade vers le bas et vers l'avant, ΔE 0,9 → 4,7 sur l'hôte 11, voir docs/BODY-JUNCTIONS-18.md §5, donc cette fenêtre-là ne mesurerait pas la couture). Limite : fenêtres FIXES, non vérifiées sur chaque hôte (un hôte à joue très creuse ou à barbe peut les fausser) ; aucune mesure à 135° (le visage n'y est plus vu).
+ */
+export function profileWindows(cx: number, chinRow: number, hPx: number, yawDeg: number, frontSign: 1 | -1): { face: Box; body: Box } {
+  const r = Math.round, s = Math.abs(Math.sin((yawDeg * Math.PI) / 180)), a = cx + frontSign * 0.12 * hPx * s, b = cx + frontSign * 0.24 * hPx * s;
+  return { face: { x0: r(Math.min(a, b)), x1: r(Math.max(a, b)) + 1, y0: r(chinRow - 0.40 * hPx), y1: r(chinRow - 0.22 * hPx) }, body: { x0: r(cx - 0.04 * hPx), x1: r(cx + 0.04 * hPx), y0: r(chinRow + 0.02 * hPx), y1: r(chinRow + 0.12 * hPx) } };
+}

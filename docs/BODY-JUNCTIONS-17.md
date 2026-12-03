@@ -1,5 +1,6 @@
 # Itération 17 — alignement oreille / épaule, axe du cou vérifié, haut du cou sur 13 archétypes
 
+> **Correction (itération 18)** : cette itération a mesuré sur une figure dont la tête regardait vers le DOS du corps à 45°, 90°, 135°, et son écart oreille – épaule a le mauvais signe (porion placé à −0,0335 U). Voir `BODY-JUNCTIONS-18.md` §2–§3 ; les valeurs ci-dessous ne sont plus la référence.
 Part de `BODY-JUNCTIONS-16-REMAINING.md`. Planches et données : `artefacts/body-17/` (README). Reste à faire : `BODY-JUNCTIONS-17-REMAINING.md`. Reproduction : `scripts/artefacts-body-17.sh`.
 Rien n'est actif par défaut : `torso.neckForward` (nouvelle option, défaut 0) et `neckForward` de `backFigure` (scripts) sont absents du rendu par défaut ; test d'égalité des volumes.
 

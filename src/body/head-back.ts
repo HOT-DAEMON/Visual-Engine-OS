@@ -30,10 +30,35 @@ export function neckRaiseFor(yawDeg: number): number {
 }
 
 /**
- * Itération 17 : alignement oreille / épaule de profil. `acromionZ` : z (px d'hôte) de l'acromion du corps (`landmarks.get('acromion.R').z`, z < 0 = vers le visage à lacet 90°) ; `porionU` : z du conduit auditif de la tête 3D en unités de tête
+ * @deprecated Itération 18 : SIGNE FAUX. Cette formule place le porion à −porionU·h (derrière le pivot) alors que le porion est à +porionU·h, du côté du visage, et le visage est du côté z > 0 du corps
+ * (repère du corps : z > 0 = avant, `build.ts` : creux sternal z = +82, sacrum z = −154). Conservée pour que `tests/body-17.test.ts` reste le témoin de l'ancienne valeur ; utiliser `earShoulderShift`.
+ * Texte d'origine : alignement oreille / épaule de profil. `acromionZ` : z (px d'hôte) de l'acromion du corps (`landmarks.get('acromion.R').z`) ; `porionU` : z du conduit auditif de la tête 3D en unités de tête
  * (`ENGINE_FIT.zPorion`, + = avant) ; `h` : hauteur de tête en px d'hôte (1 U = h). Retourne de combien (en h, ≥ 0, borné à `max`) la tête doit avancer pour que le porion soit à l'aplomb de l'acromion (ligne de plomb
  * oreille – acromion de la posture neutre). Mesuré sur 13 archétypes : 0,007 (baby) à 0,134 (elderMale). Un acromion déjà derrière le porion ne reculerait pas la tête : 0.
  */
 export function earShoulderForward(acromionZ: number, porionU: number, h: number, max = 0.2): number { return Math.min(max, Math.max(0, -(acromionZ + porionU * h) / h)); }
-/** Décalage horizontal de scène (unités de scène, + = droite de l'image) de la tête 3D pour avancer de `forward` h vers son visage au lacet `yawDeg` : l'avant est à gauche à 90°, nul de face et de dos. */
+/** Décalage horizontal de scène (unités de scène, + = droite de l'image) de la tête 3D pour la DÉPLACER de `forward` h vers l'ARRIÈRE du corps (z décroissant) au lacet `yawDeg` du corps (l'avant du corps est à droite à +90°, donc l'arrière est à gauche) ; nul de face et de dos. Itération 18 : ancien libellé « vers son visage » faux, la formule était déjà la bonne pour le corps. */
 export function headForwardShiftX(yawDeg: number, forward: number, h: number, scale: number): number { return -forward * h * scale * Math.sin((yawDeg * Math.PI) / 180); }
+
+/**
+ * Itération 18 : la tête 3D (`head_3d`) et la caméra du corps (`camera.ts`) tournent en SENS OPPOSÉS pour un même `yaw` : à +90° le visage de la tête 3D est à GAUCHE de l'image, l'avant du corps à DROITE (mesuré,
+ * `docs/BODY-JUNCTIONS-18.md` §2). Pour que la tête regarde du même côté que le corps, la tête reçoit l'opposé du lacet du corps, ramené dans ]−180, 180] (0 et 180 inchangés).
+ */
+export function headYawFor(bodyYawDeg: number): number {
+  const w = (((-bodyYawDeg % 360) + 540) % 360) - 180; // [−180, 180[
+  const y = w === -180 ? 180 : w;
+  return y === 0 ? 0 : y;
+}
+/** Direction de l'avant du corps dans l'image (x image, + = droite) à `bodyYawDeg` : sin(lacet), d'après `toView` (`camera.ts`). */
+export const bodyFrontImageX = (bodyYawDeg: number): number => Math.sin((bodyYawDeg * Math.PI) / 180);
+
+/**
+ * Itération 18 : écart horizontal oreille – acromion de profil, en h, avec le BON signe (repère du corps, z > 0 = avant). > 0 = l'oreille (porion de la tête 3D, à +porionU·h devant le pivot) est DEVANT l'acromion ;
+ * c'est le sens de l'avance de tête. `shift` : recul de la tête déjà appliqué (h, `neckForward`), qui déplace le porion vers z décroissant.
+ */
+export function earAcromionGapH(acromionZ: number, porionU: number, h: number, shift = 0): number { return (porionU * h - shift * h - acromionZ) / h; }
+/**
+ * Itération 18 : recul de la tête (h, ≥ 0, borné à `max`) qui ramène l'écart oreille – acromion à `targetH` (0 = à l'aplomb ; `EAR_SHOULDER_NORMAL_MAX_H` = bord de la bande normale). Ne fait jamais avancer la tête
+ * (un écart déjà ≤ cible donne 0). Remplace `earShoulderForward` (signe faux).
+ */
+export function earShoulderShift(acromionZ: number, porionU: number, h: number, targetH = 0, max = 0.2): number { return Math.min(max, Math.max(0, earAcromionGapH(acromionZ, porionU, h) - targetH)); }
