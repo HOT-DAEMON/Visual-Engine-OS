@@ -1,5 +1,5 @@
 import { darken, lighten } from '../../core/color';
-import { creaseCurve, cubicTopY, edgeFrames, eyeLashSet, isIdentityJac, lowerLidGeometry, lidStrokeRibbon, sampleCubic, strokeWidthFactor, upperEdgeShift, type EdgeIrregularity, type FoldGeometry, type Jacobian, type OpeningGeometry, type Vec } from '../../geometry/eye';
+import { creaseCrispness, creaseCurve, creaseIsWhole, cubicTopY, bulgeScale, edgeFrames, eyeLashSet, isIdentityJac, lidTension, lowerLidGeometry, lidStrokeRibbon, sampleCubic, strokeWidthFactor, upperEdgeShift, type EdgeIrregularity, type FoldGeometry, type Jacobian, type OpeningGeometry, type Vec } from '../../geometry/eye';
 import { direction2D, type LightVector } from '../../lighting/light';
 import { dominantColor, gradientStop as stop } from '../../materials';
 import { clamp01 } from '../../core/math';
@@ -8,6 +8,8 @@ import { el, num, urlRef } from '../../core/svg';
 import { P, polygonPath, smoothClosed, smoothThrough } from './helpers';
 import { renderLashGroup } from './lashes-render';
 import { renderLiner } from './liner';
+import { renderCreaseSpan } from './crease-span-render';
+import { edgeSpecOf, lowerProfileRibbon, upperCoreOpacity, upperEdgeHalo } from './lid-edge-render';
 import type { EyeLook } from './look';
 import { renderCanthusLines } from './canthus-lines';
 import { hasCastShadow, isFlat } from './flat-finish';
@@ -52,9 +54,11 @@ export function renderLidsAndFold(
 
   // Pli palpébral : ombre sous le pli (selon la lumière) + trait du pli
   const crease = creaseCurve(g, eye.lids.crease.height, edges ? (t) => upperEdgeShift(g, edges, t) : undefined);
+  const tension = lidTension(eye);   // passe 29 : `lids.tension` (0 = neutre exact)
   if (crease) {
     const depth = eye.lids.crease.depth;
     const topY = cubicTopY(crease);
+    const crisp = creaseCrispness(tension.upper);
     const shadowA = flat ? 0 : depth * 0.45 * clamp01(0.4 - L.y);
     if (!flat) defs.push(
       el('linearGradient', { id: `${id}-crease-shadow`, gradientUnits: 'userSpaceOnUse', x1: 0, y1: topY, x2: 0, y2: g.bbox.y }, [
@@ -62,27 +66,32 @@ export function renderLidsAndFold(
         stop(1, look ? look.skin.shadow : '#000000', 0),
       ]),
     );
-    const region = `${edges ? `M${P(edges.upper[0]!)}${smoothThrough(edges.upper)}` : `M${P(g.pi)}C${P(g.u1)} ${P(g.u2)} ${P(g.po)}`}L${P(crease.p3)}C${P(crease.p2)} ${P(crease.p1)} ${P(crease.p0)}Z`;
+    // Passe 29 : pli PARTIEL (`span` < 1 : ancré au canthus externe, jamais sous le pli épicanthique) et/ou interrompu (`continuity` < 1). Entier : tracé historique, aucun octet de plus.
+    const whole = creaseIsWhole(eye.lids.crease);
+    const strokeAttrs = { color: flat ? lidColor : look ? look.skin.shadow : darken(skin, 0.5), opacity: flat ? 1 : (0.15 + 0.55 * depth) * crisp.opacity, width: g.h * 0.008 * (0.7 + depth) * crisp.width };
+    const partial = whole ? null : renderCreaseSpan(eye, g, crease, fold, edges, strokeAttrs, flat, id);
+    if (partial) defs.push(...partial.defs);
+    const region = partial?.region ?? `${edges ? `M${P(edges.upper[0]!)}${smoothThrough(edges.upper)}` : `M${P(g.pi)}C${P(g.u1)} ${P(g.u2)} ${P(g.po)}`}L${P(crease.p3)}C${P(crease.p2)} ${P(crease.p1)} ${P(crease.p0)}Z`;
     outside.push(
       ...(flat ? (hasCastShadow(eye) ? [celCreaseFill(id, region, depth, look ? look.skin.shadow : darken(skin, 0.5))] : []) : [el('path', { id: `${id}-crease-fill`, d: region, fill: urlRef(`${id}-crease-shadow`) })]),
-      el('path', {
+      ...(partial ? partial.strokes : [el('path', {
         id: `${id}-crease`,
         d: `M${P(crease.p0)}C${P(crease.p1)} ${P(crease.p2)} ${P(crease.p3)}`,
         fill: 'none',
-        stroke: flat ? lidColor : look ? look.skin.shadow : darken(skin, 0.5),
-        'stroke-opacity': flat ? 1 : 0.15 + 0.55 * depth,
-        'stroke-width': g.h * 0.008 * (0.7 + depth),
+        stroke: strokeAttrs.color,
+        'stroke-opacity': strokeAttrs.opacity,
+        'stroke-width': strokeAttrs.width,
         'stroke-linecap': 'round',
-      }),
+      })]),
     );
   }
 
   // EYE-01C / 01F : paupière inférieure (bourrelet + pli inférieur segmenté) sur le bord libre RÉEL ; peinte avant les bords libres (qui la recouvrent).
   if (eye.lids.lower) {
-    const ll = lowerLidGeometry(g, eye.lids.lower, edges ? edgeFrames(g, edges) : undefined);
+    const ll = lowerLidGeometry(g, eye.lids.lower, edges ? edgeFrames(g, edges) : undefined, tension.lower);
     const ink = flat ? lidColor : look ? look.skin.shadow : darken(skin, 0.5);
     if (ll.bulge) {
-      const b = eye.lids.lower.bulge; const rim = ll.bulge.slice(ll.bulge.length / 2);   // courbe décalée (bord extérieur du bourrelet)
+      const b = Math.min(1, eye.lids.lower.bulge * bulgeScale(tension.lower)); const rim = ll.bulge.slice(ll.bulge.length / 2);   // courbe décalée (bord extérieur du bourrelet)
       if (!flat) outside.push(el('path', { id: `${id}-lower-bulge`, d: smoothClosed(ll.bulge), fill: lighten(look ? look.skin.light : skin, 0.15), 'fill-opacity': +(0.3 + 0.45 * b).toFixed(3) }));
       outside.push(el('path', { id: flat ? `${id}-lower-bulge` : `${id}-lower-bulge-edge`, d: `M${P(rim[0]!)}${smoothThrough(rim)}`, fill: 'none', stroke: ink, 'stroke-opacity': flat ? 1 : +(0.2 + 0.45 * b).toFixed(3), 'stroke-width': g.h * (flat ? 0.008 : 0.016), 'stroke-linecap': 'round' }));
     }
@@ -107,14 +116,22 @@ export function renderLidsAndFold(
   const lowerPts = edges ? edges.lower : sampleCubic(g.po, g.l1, g.l2, g.pi);
   const upperD = edges ? `M${P(edges.upper[0]!)}${smoothThrough(edges.upper)}` : `M${P(g.pi)}C${P(g.u1)} ${P(g.u2)} ${P(g.po)}`;
   const lowerD = edges ? `M${P(edges.lower[0]!)}${smoothThrough(edges.lower)}` : `M${P(g.po)}C${P(g.l1)} ${P(g.l2)} ${P(g.pi)}`;
+  // Passe 29 : netteté du bord supérieur, profil et contraste du bord inférieur (`lids.edge`, render/eye/lid-edge-render.ts) ; valeurs par défaut = tracé historique.
+  const edge = edgeSpecOf(eye); const soft = !flat && edge.upperSharpness < 0.999; const loA = flat ? 1 : edge.lowerContrast;
+  const halo = flat ? [] : upperEdgeHalo(upperD, upperPts, th, edge.upperSharpness, lidColor, aniso ? jac : null);
+  const loProfile = lowerProfileRibbon(lowerPts, th, edge.lowerProfile, lidColor, loA, aniso ? jac : null);
   const lids: string[] = aniso
     ? [
-        el('path', { id: `${id}-lid-lower`, d: smoothClosed(lidStrokeRibbon(lowerPts, th * 0.35, jac).outline), fill: lidColor, 'fill-opacity': flat ? 1 : 0.55 }),
-        el('path', { id: `${id}-lid-upper`, d: smoothClosed(lidStrokeRibbon(upperPts, th, jac).outline), fill: lidColor }),
+        el('path', { id: `${id}-lid-lower`, d: smoothClosed(lidStrokeRibbon(lowerPts, th * 0.35, jac).outline), fill: lidColor, 'fill-opacity': loA }),
+        ...(loProfile ? [loProfile] : []),
+        ...halo,
+        el('path', { id: `${id}-lid-upper`, d: smoothClosed(lidStrokeRibbon(upperPts, th, jac).outline), fill: lidColor, ...(soft ? { 'fill-opacity': +upperCoreOpacity(edge.upperSharpness).toFixed(3) } : {}) }),
       ]
     : [
-        el('path', { d: lowerD, fill: 'none', stroke: lidColor, 'stroke-width': th * 0.35, 'stroke-opacity': flat ? 1 : 0.55, 'stroke-linecap': 'round' }),
-        el('path', { d: upperD, fill: 'none', stroke: lidColor, 'stroke-width': th, 'stroke-linecap': 'round' }),
+        el('path', { d: lowerD, fill: 'none', stroke: lidColor, 'stroke-width': th * 0.35, 'stroke-opacity': loA, 'stroke-linecap': 'round' }),
+        ...(loProfile ? [loProfile] : []),
+        ...halo,
+        el('path', { d: upperD, fill: 'none', stroke: lidColor, 'stroke-width': th, ...(soft ? { 'stroke-opacity': +upperCoreOpacity(edge.upperSharpness).toFixed(3) } : {}), 'stroke-linecap': 'round' }),
       ];
 
   // Le liner ailé (s'il est défini) remplace l'ancienne pointe simple.

@@ -1,5 +1,5 @@
 import { darken, lighten } from '../../core/color';
-import { caruncleOf, edgeFrames, edgePolygon, foldGeometry, plicaOf, type EdgeIrregularity, type OpeningGeometry, type FoldGeometry, type TurnedOpening, type Vec } from '../../geometry/eye';
+import { caruncleOf, edgeFrames, edgePolygon, foldGeometry, innerLakeOf, outerCornerOf, plicaOf, type EdgeIrregularity, type OpeningGeometry, type FoldGeometry, type TurnedOpening, type Vec } from '../../geometry/eye';
 import { direction2D, halfVectorXY, type LightVector } from '../../lighting/light';
 import { foreshortenTransform, gazeOf } from '../../lighting/gaze3d';
 import { compileSurface, gradientStop as stop, type Surface } from '../../materials';
@@ -159,8 +159,15 @@ export function renderGlobeInner(
   inner.push(turnT ? el('g', { transform: turnT }, [irisNode]) : irisNode);
   inner.push(...micro.over);
 
+  // EYE-02A (passe 29) : profondeur du canthus interne — ombre du lac lacrymal, sous la plica et la caroncule (0 = aucun octet de plus ; fini plat : aucun dégradé).
+  const anchorPos = eye.canthi.inner.position;
+  const lake = flat ? null : innerLakeOf(g, eye.canthi.inner.depth, edges ? edgeFrames(g, edges) : undefined, anchorPos);
+  if (lake) {
+    defs.push(el('radialGradient', { id: `${id}-lake` }, [stop(0, darken(skin, 0.8), 0.7 * eye.canthi.inner.depth), stop(1, darken(skin, 0.8), 0)]));
+    inner.push(el('ellipse', { id: `${id}-lake-el`, cx: lake.cx, cy: lake.cy, rx: lake.rx, ry: lake.ry, fill: urlRef(`${id}-lake`) }));
+  }
   // EYE-02D : plica semilunaris — croissant latéral à la caroncule, dessiné AVANT elle (la caroncule recouvre son bord concave).
-  const plica = eye.canthi.inner.plica ? plicaOf(g, eye.canthi.inner.plica, eye.canthi.inner.caruncle, edges ? edgeFrames(g, edges) : undefined) : null;
+  const plica = eye.canthi.inner.plica ? plicaOf(g, eye.canthi.inner.plica, eye.canthi.inner.caruncle, edges ? edgeFrames(g, edges) : undefined, anchorPos) : null;
   if (plica) {
     const tint = lighten(eye.canthi.inner.color, 0.22); const pa = flat ? 1 : +(0.35 + 0.5 * eye.canthi.inner.plica!.amount).toFixed(3);
     inner.push(el('path', { id: `${id}-plica`, d: smoothClosed(plica.outline), fill: tint, 'fill-opacity': pa }));
@@ -168,7 +175,7 @@ export function renderGlobeInner(
   }
 
   // Caroncule lacrymale (canthus interne)
-  const car = caruncleOf(g, eye.canthi.inner.caruncle, edges ? edgeFrames(g, edges) : undefined);
+  const car = caruncleOf(g, eye.canthi.inner.caruncle, edges ? edgeFrames(g, edges) : undefined, anchorPos);
   if (car) {
     const col = eye.canthi.inner.color;
     defs.push(
@@ -189,6 +196,13 @@ export function renderGlobeInner(
         el('ellipse', { cx: car.cx + half.x * car.rx * 0.32, cy: car.cy + half.y * car.ry * 0.32 - car.ry * 0.05, rx: car.rx * 0.3, ry: car.ry * 0.22, fill: '#ffffff', 'fill-opacity': +(0.7 * rl).toFixed(3) }),
       );
     }
+  }
+
+  // EYE-02B (passe 29) : visibilité du canthus externe — ombre de la commissure latérale (0 = aucun octet de plus ; fini plat : aucun dégradé).
+  const corner = flat ? null : outerCornerOf(g, eye.canthi.outer.visibility, edges ? edgeFrames(g, edges) : undefined);
+  if (corner) {
+    defs.push(el('radialGradient', { id: `${id}-outer-corner` }, [stop(0, darken(skin, 0.8), 0.6 * eye.canthi.outer.visibility), stop(1, darken(skin, 0.8), 0)]));
+    inner.push(el('ellipse', { id: `${id}-outer-corner-el`, cx: corner.cx, cy: corner.cy, rx: corner.rx, ry: corner.ry, fill: urlRef(`${id}-outer-corner`) }));
   }
 
   // Ligne humide du bord inférieur (remontée de 1,2 % de h, comme sur l'enveloppe ; sur le tracé perturbé si le bord est irrégulier)

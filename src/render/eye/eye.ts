@@ -1,6 +1,6 @@
 import { applyArchetype } from '../../archetypes';
 import { applyExpression } from '../../expressions';
-import { apparentWidthRatio, effectivePupilSize, eyeEdges, eyeTurn, resolveEyePixels } from '../../geometry/eye';
+import { apparentWidthRatio, edgeFrames, effectivePupilSize, eyeEdges, eyeTurn, resolveEyePixels } from '../../geometry/eye';
 import { toLocal, type LightVector } from '../../lighting/light';
 import { headTurnOf, rotateLightForHeadTurn } from '../../lighting/head-turn';
 import { foreshortenTransform } from '../../lighting/gaze3d';
@@ -13,6 +13,7 @@ import { renderGlobeInner } from './globe-inner';
 import { renderLidsAndFold } from './lids-fold';
 import { renderLidSurface } from './lid-surface-render';
 import { renderSkinRelief } from './skin-relief-render';
+import { renderPeriocular } from './periocular-render';
 import { renderEyebrow } from './eyebrow-render';
 import { DEFAULT_SKIN } from './default-skin';
 import { gradeEye, resolveEyeLook } from './look';
@@ -89,6 +90,8 @@ export function compileEye(rawEye: EyeSpec, worldLight: LightVector, opts: { rea
 
   const lidSurf = renderLidSurface(eye, g, L, skin, id);   // EYE-01B (passe 28) : bombement / visibilité de la paupière supérieure (peau, SOUS le pli et les cils)
   defs.push(...lidSurf.defs);
+  const peri = renderPeriocular(eye, g, L, skin, id, edges ? edgeFrames(g, edges) : undefined);   // EYE-02E (passe 29) : enveloppe périoculaire et raccord paupière-joue (SOUS l'œil)
+  defs.push(...peri.defs);
   const relief = renderSkinRelief(eye, g, L, skin);   // EYE-07D (passe 28) : microrelief de la peau périoculaire (hors ouverture)
 
   const brow = renderEyebrow(eye, g, L, rot, id, turned?.jac ?? null);
@@ -101,6 +104,7 @@ export function compileEye(rawEye: EyeSpec, worldLight: LightVector, opts: { rea
   const headProj = headTurnOf(eye.headTurn.yawDeg, eye.headTurn.pitchDeg, headRadius);
   const headWrap = turned ? '' : `translate(${num(headProj.dx)} ${num(headProj.dy)}) ${foreshortenTransform(0, 0, headProj)}`;
   const content = [
+    ...peri.under,
     sclera.markup,
     el('g', { 'clip-path': urlRef(`${id}-opening`) }, globe.inner),
     ...lidSurf.outside,

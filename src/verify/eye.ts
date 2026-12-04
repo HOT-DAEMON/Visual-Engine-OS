@@ -13,6 +13,7 @@ import { checkEyeLashes, type LashMetrics } from './eye-lashes';
 import { checkCanthusLines } from './eye-canthus-lines';
 import { checkCorneaProjection, checkLowerLid, checkPlica } from './eye-periocular';
 import { checkEyeSkinSurface } from './eye-skin';
+import { checkCanthiAndFold, checkCreaseAndEdges, checkLidTension, checkPeriocular } from './eye-lids-canthi';
 import { checkEyeAppearance } from './eye-appearance';
 import { checkEyeClearance, checkSecondaryHighlight } from './eye-clearance';
 import { isFlat } from '../render/eye/flat-finish';
@@ -108,6 +109,7 @@ export function verifyEye(input: unknown, light: LightVector = lightVector(REFER
     const ppu = withAutoLod(eye, 1, apparentWidthRatio(g0, turned)).eyePx / eye.shape.width;
     out.push(...checkLowerLid(eye, g, poly, fr ?? undefined, ppu, isFlat(lodEye)), ...checkPlica(eye, g, poly, fr ?? undefined, ppu), ...checkCorneaProjection(eye, irisRx, isFlat(lodEye)));
     out.push(...checkEyeSkinSurface(eye, g, poly, c, irisRx, irisRy, halfVectorXY(toLocal(rotateLightForHeadTurn(light, ht.yawDeg, ht.pitchDeg), eye.transform.rotationDeg)), ppu));   // passe 28 : limbe 03C, surface cornéenne 03E, contact des paupières 03H, microrelief 07D
+    out.push(...checkLidTension(eye, g, poly, fr ?? undefined, ppu), ...checkCreaseAndEdges(eye, g, edges, ppu, isFlat(lodEye)), ...checkPeriocular(eye, g, poly, fr ?? undefined, ppu, isFlat(lodEye)), ...checkCanthiAndFold(eye, g, poly, fr ?? undefined, ppu, isFlat(lodEye)));   // passe 29 : tension, bords, pli partiel, périoculaire, canthi, épicanthus
   }
   out.push(...checkEyeAppearance(raw, irisRx, g.hEff, withAutoLod(eye, 1, apparentWidthRatio(g0, turned)).eyePx / eye.shape.width, light.intensity)); // leviers d'apparence (passe 20) : bande, ombre portée, reflets, opacité
   out.push(...checkEyeClearance(raw, eye, rotateLightForHeadTurn(light, ht.yawDeg, ht.pitchDeg), g.hEff, withAutoLod(eye, 1, apparentWidthRatio(g0, turned)).eyePx / eye.shape.width)); // passe 21 : reflet hors de la pupille non ronde, pli cel lisible

@@ -58,7 +58,7 @@ export function openingGeometry(shape: EyeSpec['shape'], canthi: EyeSpec['canthi
   const k = 4 / 3; // contrôle à 4/3 de la hauteur => l'apex de la cubique atteint exactement la hauteur visée
   // Plus un canthus est arrondi, plus la courbe le quitte à la verticale.
   const rIn = canthi.inner.roundness;
-  const rOut = canthi.outer.roundness;
+  const rOut = canthi.outer.roundness * (1 - 0.6 * (canthi.outer.tension ?? 0));   // EYE-02B tension (passe 29) : le tendon canthal latéral tend le coin (0 = historique exact)
   // Canthus interne (côté nez) : IDENTIQUE quel que soit le style — seul le canthus externe varie
   // d'une silhouette anime à l'autre (voir schema.ts, champ `shape.style`) — SAUF 'round', qui
   // arrondit aussi l'intérieur (un œil kawaii n'a pas de coin interne pointu).

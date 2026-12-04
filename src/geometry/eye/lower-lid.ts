@@ -1,6 +1,7 @@
 import type { EyeSpec } from '../../schema';
 import type { Frame, OpeningGeometry } from './opening';
 import { lowerFrame } from './opening';
+import { bulgeScale, sagScale } from './lid-tension';
 import type { Vec } from './primitives';
 
 /**
@@ -26,10 +27,11 @@ export interface LowerLidGeometry {
   readonly creases: Vec[][];
 }
 
-export function lowerLidGeometry(g: OpeningGeometry, p: LowerLidSpec, frames?: { readonly lower: (t: number) => Frame }): LowerLidGeometry {
+/** `tension` (passe 29, `lids.tension.lower`) : contraction = bourrelet aplati et pli moins creusé ; relâchement = poche et pli plus creusé (`bulgeScale`, `sagScale`) ; 0 = neutre exact. */
+export function lowerLidGeometry(g: OpeningGeometry, p: LowerLidSpec, frames?: { readonly lower: (t: number) => Frame }, tension = 0): LowerLidGeometry {
   const at = (t: number): Frame => (frames ? frames.lower(t) : lowerFrame(g, t));
   const N = 24;
-  const bulgeHeight = p.bulge * LOWER_BULGE_MAX * g.h;
+  const bulgeHeight = p.bulge * LOWER_BULGE_MAX * g.h * bulgeScale(tension);
   // `t` est borné à [0, 1] : à u = 1 + ε l'arrondi flottant rendait sin(π·u) négatif, donc (négatif) ** 0,8 = NaN (bug trouvé par l'audit des paramètres, passe 25).
   const sine = (t: number): number => Math.max(0, Math.sin(Math.PI * Math.min(1, Math.max(0, t)))) ** 0.8;
   let bulge: Vec[] | null = null;
@@ -41,7 +43,7 @@ export function lowerLidGeometry(g: OpeningGeometry, p: LowerLidSpec, frames?: {
   const creases: Vec[][] = [];
   if (p.crease) {
     const c = p.crease; const n = c.segments; const span = CREASE_T1 - CREASE_T0; const gap = n > 1 ? CREASE_GAP * span : 0; const seg = (span - gap * (n - 1)) / n;
-    const dist = (t: number): number => bulgeHeight * sine(t) + g.h * CREASE_BASE + g.h * CREASE_SAG * c.curvature * sine((t - CREASE_T0) / span);
+    const dist = (t: number): number => bulgeHeight * sine(t) + g.h * CREASE_BASE + g.h * CREASE_SAG * c.curvature * sagScale(tension) * sine((t - CREASE_T0) / span);
     for (let k = 0; k < n; k++) {
       const t0 = CREASE_T0 + k * (seg + gap); const line: Vec[] = [];
       for (let i = 0; i <= 12; i++) { const t = t0 + (seg * i) / 12; const f = at(t); const d = dist(t); line.push({ x: f.pos.x + f.N.x * d, y: f.pos.y + f.N.y * d }); }

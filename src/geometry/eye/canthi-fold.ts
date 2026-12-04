@@ -15,18 +15,24 @@ export interface Caruncle {
 
 type EdgeFrames = { readonly upper: (t: number) => Frame; readonly lower: (t: number) => Frame };
 
-/** Centre de la fente au niveau du canthus interne (t = 0,07) : point d'ancrage COMMUN de la caroncule et de la plica (une seule définition). */
-const innerAnchor = (g: OpeningGeometry, frames?: EdgeFrames): Vec => {
-  const a = (frames ? frames.upper(0.07) : upperFrame(g, 0.07)).pos;
-  const b = (frames ? frames.lower(0.07) : lowerFrame(g, 0.07)).pos;
+/** Courbure de l'arête côté nez (passe 29) : facteur appliqué aux déports des contrôles de l'arc. 0 = droite (×0), 0,5 = historique EXACT (×1), 1 = arquée (×1,5, au-delà l'arête déborderait de la zone du pli). */
+export const epicanthusBow = (curvature: number): number => (curvature <= 0.5 ? 2 * curvature : 1 + (curvature - 0.5));
+
+/** Position de l'ancrage le long des bords : t = 0,07 (historique) + 0,04 × `canthi.inner.position` (EYE-02A, passe 29) ; position 0 = exactement 0,07. */
+export const innerAnchorT = (position = 0): number => 0.07 + 0.04 * position;
+/** Centre de la fente au niveau du canthus interne (t = 0,07 + position) : point d'ancrage COMMUN de la caroncule, de la plica et du lac lacrymal (une seule définition). */
+const innerAnchor = (g: OpeningGeometry, frames?: EdgeFrames, position = 0): Vec => {
+  const t = innerAnchorT(position);
+  const a = (frames ? frames.upper(t) : upperFrame(g, t)).pos;
+  const b = (frames ? frames.lower(t) : lowerFrame(g, t)).pos;
   return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
 };
 const caruncleRx = (g: OpeningGeometry, size: number): number => g.w * 0.04 * (0.35 + 0.65 * size);
 
 /** `frames` (EYE-07E) : repères des bords perturbés ; la caroncule se loge entre les bords RÉELLEMENT dessinés (défaut : enveloppe). */
-export function caruncleOf(g: OpeningGeometry, size: number, frames?: EdgeFrames): Caruncle | null {
+export function caruncleOf(g: OpeningGeometry, size: number, frames?: EdgeFrames, position = 0): Caruncle | null {
   if (size <= 0.005) return null;
-  const m = innerAnchor(g, frames);
+  const m = innerAnchor(g, frames, position);
   const rx = caruncleRx(g, size);
   return { cx: m.x, cy: m.y, rx, ry: rx * 1.2 };
 }
@@ -47,11 +53,12 @@ export interface Plica {
  * concave épouse la caroncule. `presence` (amount) règle l'épaisseur, `curvature` l'arc, `reach` la hauteur (fraction de l'ouverture locale). `caruncleSize` fixe seulement la place prise
  * par la caroncule (sans caroncule, la plica se loge contre le canthus avec la taille de référence 0,35).
  */
-export function plicaOf(g: OpeningGeometry, p: NonNullable<NonNullable<EyeSpec['canthi']['inner']['plica']>>, caruncleSize: number, frames?: EdgeFrames): Plica | null {
+export function plicaOf(g: OpeningGeometry, p: NonNullable<NonNullable<EyeSpec['canthi']['inner']['plica']>>, caruncleSize: number, frames?: EdgeFrames, position = 0): Plica | null {
   if (p.amount <= 0.005) return null;
-  const m = innerAnchor(g, frames);
+  const m = innerAnchor(g, frames, position);
   const rxC = caruncleRx(g, Math.max(caruncleSize, 0.35));
-  const open = (frames ? frames.lower(0.07) : lowerFrame(g, 0.07)).pos.y - (frames ? frames.upper(0.07) : upperFrame(g, 0.07)).pos.y;   // ouverture locale au canthus
+  const ta = innerAnchorT(position);
+  const open = (frames ? frames.lower(ta) : lowerFrame(g, ta)).pos.y - (frames ? frames.upper(ta) : upperFrame(g, ta)).pos.y;   // ouverture locale au canthus
   const half = Math.max(0.5 * open * (0.35 + 0.55 * p.reach), g.h * 0.02);
   const cx = m.x + g.s * rxC * 0.95;   // contre la caroncule, côté globe
   const thick = half * (0.18 + 0.42 * p.amount) * (0.6 + 0.8 * p.curvature);
@@ -114,12 +121,34 @@ export function foldGeometry(g: OpeningGeometry, fold: EyeSpec['epicanthicFold']
 
   const S: Vec = { x: g.pi.x + g.s * g.w * 0.02, y: g.pi.y - g.h * 0.12 };
   const E: Vec = { x: g.pi.x + g.s * g.w * 0.005, y: g.pi.y + g.h * 0.16 };
+  const kb = epicanthusBow(fold.curvature ?? 0.5);
   const arc: Cubic = {
     p0: S,
-    p1: { x: S.x - g.s * cover * 1.4, y: S.y + g.h * 0.04 },
-    p2: { x: E.x - g.s * cover * 1.6, y: E.y - g.h * 0.05 },
+    p1: { x: S.x - g.s * cover * 1.4 * kb, y: S.y + g.h * 0.04 },
+    p2: { x: E.x - g.s * cover * 1.6 * kb, y: E.y - g.h * 0.05 },
     p3: E,
   };
   return { pu, pl, c1, c2, cover, region, arc };
 }
 
+
+/** Ellipse d'ombre (repère local) : lac lacrymal du canthus interne et commissure du canthus externe. */
+export interface CornerShade { readonly cx: number; readonly cy: number; readonly rx: number; readonly ry: number }
+export const OUTER_ANCHOR_T = 0.93;
+
+/** EYE-02A profondeur (passe 29) : ombre du lac lacrymal, un peu côté nez de l'ancrage de la caroncule ; `null` si `depth` ≈ 0. Dessinée DANS l'ouverture. */
+export function innerLakeOf(g: OpeningGeometry, depth: number, frames?: EdgeFrames, position = 0): CornerShade | null {
+  if (depth <= 0.005) return null;
+  const m = innerAnchor(g, frames, position); const ta = innerAnchorT(position);
+  const open = (frames ? frames.lower(ta) : lowerFrame(g, ta)).pos.y - (frames ? frames.upper(ta) : upperFrame(g, ta)).pos.y;
+  return { cx: m.x - g.s * g.w * 0.012, cy: m.y, rx: g.w * (0.05 + 0.05 * depth), ry: Math.max(open * 0.75, g.h * 0.1) };
+}
+
+/** EYE-02B visibilité (passe 29) : commissure latérale, ombre dans l'ouverture au canthus externe ; `null` si `visibility` ≈ 0. */
+export function outerCornerOf(g: OpeningGeometry, visibility: number, frames?: EdgeFrames): CornerShade | null {
+  if (visibility <= 0.005) return null;
+  const t = OUTER_ANCHOR_T;
+  const a = (frames ? frames.upper(t) : upperFrame(g, t)).pos; const b = (frames ? frames.lower(t) : lowerFrame(g, t)).pos;
+  const open = b.y - a.y;
+  return { cx: (a.x + b.x) / 2 + g.s * g.w * 0.01, cy: (a.y + b.y) / 2, rx: g.w * (0.07 + 0.06 * visibility), ry: Math.max(open * 0.9, g.h * 0.12) };
+}

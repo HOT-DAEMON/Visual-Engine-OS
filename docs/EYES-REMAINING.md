@@ -157,3 +157,10 @@ Archive déplacée telle quelle ; ses points ouverts encore valables sont repris
 - ⬜ ice (écart 69) non touché ; emerald : luminance 133 pour 128,8 (toujours au-dessus), bulles encore plus nettes que la réf., pas d'étoiles de 10b.
 - ⬜ le microrelief, le contact et l'arc spéculaire ne se voient pas sur tête entière (œil < 70 px, LOD) ; seuls 01B, 02C et 02G (hors LOD fine) y apparaissent. Valeurs des feuilles : réglées à l'œil sur planche, **pas mesurées** sur les références.
 - 🟡 suite complète : **124 fichiers sur 287** rejoués (yeux, visage, vérification, galeries, schéma, pose, expressions, gem), 0 régression ; **163 non rejoués** (corps, figures, cheveux, etc.). `engine.test.ts` (`first-eye`) échoue déjà sur la base.
+
+## Passe 29 (détail : `EYES-PASS-29.md`)
+- ✅ 16 feuilles opt-in créées pour les contrôles 01 / 02 sans feuille : `lids.tension.{upper, lower}`, `lids.edge.{upperSharpness, lowerProfile, lowerContrast}`, `lids.crease.{span, continuity}`, `periocular.{visibility, volume, transition, cheekJoin.{shadow, lift}}`, `canthi.inner.{position, depth}`, `canthi.outer.{visibility, tension}`, `epicanthicFold.curvature`. Éteintes : SVG identique octet pour octet (24 yeux + 3 visages) ; `regress` 26 exacts + 8 close.
+- ✅ 21 tests en pixels, 13 tests de vérification (34 contrôles géométrie / anatomie / style), `eye-params-consumed` 86/86, 0 orphelin ; `EYES-PASS-25-AUDIT.md` mis à jour ; artefacts dans `artefacts/eyes-pass29/` (tête entière incluse).
+- ⬜ valeurs réglées à l'œil, **non mesurées** sur les références (aucune ne montre ces détails) ; sur tête entière seuls le volume périoculaire et le raccord à la joue se lisent (LOD < 70 px) ; l'anneau orbitaire est une ellipse douce, pas un modelé anatomique.
+- ⬜ non branchées à `generateRandomFace` ; compression des paupières, plis du raccord paupière-joue et visibilité propre du canthus interne restent 🟡 (feuilles voisines) ; emerald / ice non touchés ; suite complète non rejouée (corps, figures, cheveux, galerie 4 : ~160 fichiers).
+

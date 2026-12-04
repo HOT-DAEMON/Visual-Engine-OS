@@ -71,6 +71,19 @@ export const LowerLid = z
 
 export const UpperLid = z.object({ bulge: Unit.default(0.5), visibility: Unit.default(0.5) }).strict();
 
+/**
+ * EYE-01B / 01C / « tension des paupières » (passe 29, opt-in, `null` = historique). Contraction (> 0 : peau tendue, bombement aplati, pli net, bande de peau réduite) et relâchement (< 0 : peau molle,
+ * bombement gonflé, pli estompé, bande de peau plus haute), de −1 à +1 ; 0 = neutre. `upper` agit sur la paupière supérieure (bande `lids.upper`, netteté du pli), `lower` sur la paupière inférieure
+ * (gonflement et courbure du pli de `lids.lower`). Fonctions : geometry/eye/lid-tension.ts.
+ */
+export const LidTension = z.object({ upper: z.number().min(-1).max(1).default(0), lower: z.number().min(-1).max(1).default(0) }).strict();
+
+/**
+ * EYE-01D / 01E (passe 29) — BORDS libres : `upperSharpness` (1 = trait net historique ; < 1 = bord estompé, halo translucide plus large, jamais de filtre), `lowerProfile` (0 = trait fin historique ;
+ * 1 = bord arrondi, plus épais vers le tiers externe : profil du tarse), `lowerContrast` (opacité de l'encre du bord inférieur, 0,55 = historique). Rendu : render/eye/lid-edge-render.ts.
+ */
+export const LidEdge = z.object({ upperSharpness: Unit.default(1), lowerProfile: Unit.default(0), lowerContrast: Unit.default(0.55) }).strict();
+
 export const Lids = z
   .object({
     /** Couleur du bord libre (paupière). Le trait est plat : pas d'ombrage. */
@@ -83,6 +96,10 @@ export const Lids = z
       .object({
         height: z.number().min(0).max(0.6).default(0.2),
         depth: Unit.default(0.5),
+        /** EYE-01F (passe 29) : LONGUEUR du pli, en fraction de la largeur de l'œil, ancrée au canthus EXTERNE (1 = tout le bord, historique). Le pli ne démarre jamais sous le pli épicanthique (recouvrement). */
+        span: z.number().min(0.2).max(1).default(1),
+        /** EYE-01F (passe 29) : CONTINUITÉ du trait (1 = continu, historique ; vers 0 = jusqu'à 4 tronçons séparés par de petits vides). L'ombre d'insertion reste continue. */
+        continuity: Unit.default(1),
       })
       .strict()
       .default({}),
@@ -94,5 +111,9 @@ export const Lids = z
     lower: LowerLid.nullable().default(null),
     /** EYE-01B (passe 28) : surface de la paupière SUPÉRIEURE — `bulge` = bombement (dôme éclairé entre le bord libre et le pli, plus sombre vers le pli et vers le bord), `visibility` = présence de la peau de la paupière (ton un peu plus foncé que l'os sourcilier : peau fine, plus pigmentée). Dessinée sur la peau, hors de l'ouverture, entre le bord libre et la hauteur du pli (`crease.height`). `null` = comportement historique. Voir geometry/eye/lid-surface.ts. */
     upper: UpperLid.nullable().default(null),
+    /** Tension des paupières (passe 29) — voir `LidTension`. null = neutre (historique). */
+    tension: LidTension.nullable().default(null),
+    /** Bords libres (passe 29) — voir `LidEdge`. null = historique. */
+    edge: LidEdge.nullable().default(null),
   })
   .strict();

@@ -7,7 +7,11 @@ import { compileScene } from '../../src';
  * mais sans effet visible aurait un compte nul : tests/eye-params-consumed.test.ts échoue alors. `region` documente OÙ l'effet doit apparaître.
  */
 export type Spec = Record<string, unknown>;
-export interface Sweep { readonly path: string; readonly lo: unknown; readonly hi: unknown; readonly region: string; readonly minPixels?: number }
+export interface Sweep {
+  readonly path: string; readonly lo: unknown; readonly hi: unknown; readonly region: string; readonly minPixels?: number;
+  /** Pré-requis posés sur BASE avant le balayage (passe 29) : un paramètre qui n'agit que sur une brique allumée (tension inférieure → `lids.lower`, courbure d'épicanthus → pli présent). */
+  readonly needs?: readonly (readonly [path: string, value: unknown])[];
+}
 
 export const BASE: Spec = {
   seed: 7,
@@ -85,6 +89,26 @@ export const SWEEPS: readonly Sweep[] = [
   { path: 'lids.upper.visibility', lo: 0, hi: 1, region: 'ton de la peau de la paupière', minPixels: 300 },
   { path: 'canthi.inner.relief', lo: 0, hi: 1, region: 'caroncule (liseré, modelé, reflet humide)', minPixels: 30 },
   { path: 'microdetail.tearFilm.ridge', lo: 0, hi: 1, region: 'liseré du bord lacrymal (tiers interne)', minPixels: 40 },
+  // Passe 29 — tension des paupières, bords libres, pli partiel, périoculaire / raccord paupière-joue, canthi, épicanthus.
+  { path: 'lids.tension.upper', lo: -0.9, hi: 0.9, needs: [['lids.upper', { bulge: 1, visibility: 1 }]], region: 'bande de peau de la paupière haute et netteté du pli', minPixels: 200 },
+  { path: 'lids.tension.lower', lo: -0.9, hi: 0.9, needs: [['lids.lower', { bulge: 0.8, crease: {} }]], region: 'bourrelet et pli de la paupière basse', minPixels: 100 },
+  { path: 'lids.edge.upperSharpness', lo: 1, hi: 0.1, region: 'bord libre supérieur (halo, trait)', minPixels: 60 },
+  { path: 'lids.edge.lowerProfile', lo: 0, hi: 1, region: 'bord libre inférieur (tiers externe plus épais)', minPixels: 40 },
+  { path: 'lids.edge.lowerContrast', lo: 0.1, hi: 1, region: 'bord libre inférieur (encre)', minPixels: 20 },
+  { path: 'lids.crease.span', lo: 1, hi: 0.4, region: 'pli et ombre côté interne', minPixels: 60 },
+  { path: 'lids.crease.continuity', lo: 1, hi: 0, region: 'vides du trait du pli', minPixels: 8 },
+  { path: 'periocular.visibility', lo: 0, hi: 1, needs: [['periocular.cheekJoin', { shadow: 0.6, lift: 0.4 }]], region: 'anneau orbitaire et raccord à la joue (gain)', minPixels: 300 },
+  { path: 'periocular.volume', lo: 0, hi: 1, region: 'creux orbitaire et rebord clair', minPixels: 300 },
+  { path: 'periocular.transition', lo: 0, hi: 1, needs: [['periocular.cheekJoin', { shadow: 0.6, lift: 0.4 }]], region: 'étalement de l’anneau et du raccord', minPixels: 300 },
+  { path: 'periocular.cheekJoin', lo: undefined, hi: { shadow: 0.8, lift: 0.6 }, needs: [['periocular.volume', 0]], region: 'raccord paupière-joue (présence)', minPixels: 200 },
+  { path: 'periocular.cheekJoin.shadow', lo: 0, hi: 1, needs: [['periocular.volume', 0]], region: 'ombre du sillon sous-orbitaire', minPixels: 150 },
+  { path: 'periocular.cheekJoin.lift', lo: 0, hi: 1, needs: [['periocular.volume', 0], ['shape.height', 70]],   // œil bas : le bombement de joue (0,6 h sous le bord) tient dans le cadre du balayage
+    region: 'bombement de la joue', minPixels: 60 },
+  { path: 'canthi.inner.position', lo: -1, hi: 1, region: 'ancrage de la caroncule', minPixels: 20 },
+  { path: 'canthi.inner.depth', lo: 0, hi: 1, region: 'lac lacrymal (ombre)', minPixels: 30 },
+  { path: 'canthi.outer.visibility', lo: 0, hi: 1, region: 'commissure du canthus externe (ombre)', minPixels: 30 },
+  { path: 'canthi.outer.tension', lo: 0, hi: 1, needs: [['canthi.outer.roundness', 0.6]], region: 'coin externe (angle)', minPixels: 60 },
+  { path: 'epicanthicFold.curvature', lo: 0, hi: 1, needs: [['epicanthicFold.amount', 0.8]], region: 'arête du pli épicanthique', minPixels: 20 },
   { path: 'iris.detail.limbal.sharpness', lo: 0, hi: 1, region: 'liseré du limbe (iris)', minPixels: 30 },
   { path: 'lashes.upper.count', lo: 8, hi: 30, region: 'cils hauts' },
   { path: 'lashes.upper.length', lo: 0.12, hi: 0.34, region: 'cils hauts' },
@@ -125,7 +149,8 @@ export function changedPixels(a: Uint8Array, b: Uint8Array, thr = 24): number {
 }
 
 export function sweepResult(s: Sweep, base: Spec = BASE): { changed: number; lo: Uint8Array; hi: Uint8Array } {
-  const lo = renderEyeRgba(withPath(base, s.path, s.lo));
-  const hi = renderEyeRgba(withPath(base, s.path, s.hi));
+  const ready = (s.needs ?? []).reduce((b, [p, v]) => withPath(b, p, v), base);
+  const lo = renderEyeRgba(withPath(ready, s.path, s.lo));
+  const hi = renderEyeRgba(withPath(ready, s.path, s.hi));
   return { changed: changedPixels(lo, hi), lo, hi };
 }
