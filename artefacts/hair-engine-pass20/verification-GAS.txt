@@ -1,0 +1,11 @@
+Couche de vérification du rendu restitué — passe 20 (géométrie / anatomie / style), 2 références x 4 graines, couches 'bands'.
+Généré par verify-pass20.ts (npx tsx scripts/hair-grammar/verify-pass20.ts). 'ok' = zéro échec sur les trois couches ; 'écart' = écart de contour posé (tolérance 0,08).
+
+ref-h43-curly_twin_puffs 321 restituée true écart -0.0404 ok true 
+ref-h43-curly_twin_puffs 7 restituée true écart 0.0147 ok true 
+ref-h43-curly_twin_puffs 42 restituée true écart -0.0252 ok true 
+ref-h43-curly_twin_puffs 1000 restituée true écart -0.0369 ok true 
+ref-h06-voluminous_flip_bob 321 restituée true écart -0.0275 ok true 
+ref-h06-voluminous_flip_bob 7 restituée true écart 0.0266 ok true 
+ref-h06-voluminous_flip_bob 42 restituée true écart -0.0126 ok true 
+ref-h06-voluminous_flip_bob 1000 restituée true écart -0.0240 ok true 

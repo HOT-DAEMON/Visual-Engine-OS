@@ -35,7 +35,9 @@ pose et profondeur déduites, régions/groupes, graphe typé, vérificateur, mé
 | Mesures artistiques non universelles | le vérificateur réutilise les bornes G/A/S existantes ; la couche **style** échoue pour `ref-h14` (rapport longueur/largeur 2,12 < 3, profil sans `styleLimits`) — non corrigé, exception nommée dans le test |
 
 ## Nouvelles familles de coiffures (demande initiale)
-**Non faites.** Cette passe a construit la méthode et la compréhension structurelle (le protocole devient la méthode permanente), pas de nouvelle coiffure. Candidates, à extraire avec la méthode,
+> **Mise à jour passe 20** : deux familles faites (43 touffes jumelles, 06 carré retroussé), voir `HAIR-PASS20.md` ; refus et restes : `HAIR-PASS20-REMAINING.md`. Le paragraphe ci-dessous décrit l'état de la passe 19.
+
+**Non faites (en passe 19).** Cette passe a construit la méthode et la compréhension structurelle (le protocole devient la méthode permanente), pas de nouvelle coiffure. Candidates, à extraire avec la méthode,
 après vérification de ce que `references/hair` contient déjà de non exploité : (1) lister les images non couvertes par `ALL_BUILTIN` ; (2) extraire les rubans pixel par pixel ; (3) `structureOf` + `verifyStructure` ;
 (4) restitution et artefacts « tête entière ». Les 14 profils existants couvrent : swept, undercut, pompadour, boucles, chignons, tresses, afro, frange.
 

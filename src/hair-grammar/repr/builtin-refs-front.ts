@@ -1,18 +1,22 @@
 import curlyAfroCrown from '../profiles/curly_afro_crown.ribbons.json';
 import curlyHighPuff from '../profiles/curly_high_puff.ribbons.json';
+import curlyTwinPuffs from '../profiles/curly_twin_puffs.ribbons.json';
+import flipBob from '../profiles/flip_bob.ribbons.json';
 import type { RibbonProfile } from '../ribbon';
 import { faithfulRepresentation } from './build';
 import { registerRepresentation } from './registry';
 import type { HairRepresentation, ReprAnchor } from './types';
 
 /**
- * Coiffures extraites d'IMAGES de FACE de `references/hair/` (passe 18, docs/HAIR-PASS18.md) : même chaîne que `builtin-refs.ts` (`make-ref-cfg.py` + `ref-table-frontal.py` → `analyze-cell.py` → `trace-bands.py`),
+ * Coiffures extraites d'IMAGES de FACE de `references/hair/` (passe 18, docs/HAIR-PASS18.md ; passe 20 : 43 et 06, docs/HAIR-PASS20.md) : même chaîne que `builtin-refs.ts` (`make-ref-cfg.py` + `ref-table-frontal.py` → `analyze-cell.py` → `trace-bands.py`),
  * mais l'ancre est `pose: 'frontal'` : pas de lacet à ajuster (0°, `fitYaw`), l'œil proche est l'œil à DROITE de l'image, le contour « lointain » est le bord gauche du visage ; elles ne sont restituées que tête de face
  * (lacet nul), sur l'œil DESSINÉ du moteur (orbite), et seulement si la largeur du visage reste à `contourTolU` de celle de la référence. Rendues par la couche `bands` (crayon).
  */
 export const FRONTAL: ReprAnchor = { eye: 'imageRight', pose: 'frontal', contourTolU: 0.08 };
 /** Contour du visage de la référence 14 (`ref-table-frontal.py`, `poly`), gonflé de 4 %, en (u, v) du profil : fond sombre sous le visage du moteur (cf. `jawBacking`). */
 const JAW_RING_14: readonly (readonly [number, number])[] = [[-0.445,-0.17],[-0.332,-0.215],[-0.185,-0.226],[-0.038,-0.215],[0.075,-0.17],[0.109,-0.057],[0.115,0.079],[0.109,0.22],[0.086,0.344],[0.03,0.446],[-0.06,0.508],[-0.185,0.531],[-0.309,0.508],[-0.399,0.446],[-0.462,0.344],[-0.49,0.22],[-0.495,0.079],[-0.484,-0.057]];
+/** Contour du visage de 06 (`jaw-ring.py`, même formule que `JAW_RING_14`), en (u, v) du profil : fond sous le visage du moteur (cf. `jawBacking`). */
+const JAW_RING_06: readonly (readonly [number, number])[] = [[0.013,-0.399],[0.052,-0.36],[0.097,-0.26],[0.123,-0.179],[0.188,-0.153],[0.21,-0.108],[0.207,0.015],[0.194,0.144],[0.175,0.273],[0.123,0.402],[0.042,0.483],[-0.071,0.525],[-0.2,0.535],[-0.329,0.525],[-0.426,0.483],[-0.517,0.402],[-0.578,0.289],[-0.607,0.176],[-0.61,0.047],[-0.601,-0.05],[-0.555,-0.108],[-0.458,-0.147],[-0.362,-0.153],[-0.265,-0.16],[-0.213,-0.186],[-0.168,-0.26],[-0.087,-0.341],[-0.032,-0.386]];
 const EXTRACTOR = 'scripts/hair-grammar/analyze-cell.py + trace-bands.py (trace_hair_only, hair_mask_paper_t, image_scale)';
 export const HAIR_REFS_FRONT: readonly HairRepresentation[] = [
   faithfulRepresentation('ref-h08-curly_high_puff', curlyHighPuff as unknown as RibbonProfile, {
@@ -23,5 +27,13 @@ export const HAIR_REFS_FRONT: readonly HairRepresentation[] = [
     kind: 'reference-extraction', source: 'references/hair/14.jpg', extractor: EXTRACTOR,
     note: 'afro de boucles serrées noires, de face ; fleurs, perles pendantes, collier et épaules hors périmètre (les fleurs claires restent des lacunes dans la masse, documentées) ; haut de la masse coupé par le haut de l\'image',
   }, FRONTAL), jawBacking: JAW_RING_14 },
+  faithfulRepresentation('ref-h43-curly_twin_puffs', curlyTwinPuffs as unknown as RibbonProfile, {
+    kind: 'reference-extraction', source: 'references/hair/43.jpg', extractor: EXTRACTOR,
+    note: 'deux touffes de boucles serrées noires (afro puffs jumelles) + raie centrale tressée ; de face, fond blanc uni, peau brun moyen ; pinces, anneaux d\'oreilles et capuche exclus (hors périmètre) ; sommet des touffes coupé par le bord haut de l\'image (y = 1) ; pas de `jawBacking` : la référence montre du papier blanc à côté des joues, un fond sombre y serait faux',
+  }, FRONTAL),
+  { ...faithfulRepresentation('ref-h06-voluminous_flip_bob', flipBob as unknown as RibbonProfile, {
+    kind: 'reference-extraction', source: 'references/hair/06.jpg', extractor: EXTRACTOR,
+    note: 'carré bouclé dégradé, raie latérale, frange balayée, bouts retroussés vers l\'extérieur ; rendu 3D de face, fond gris clair uni ; pull et collier exclus (hors périmètre) ; les anneaux d\'oreilles restent en fins cercles dans la masse (non séparables par la luminance)',
+  }, FRONTAL), jawBacking: JAW_RING_06 },
 ];
 for (const r of HAIR_REFS_FRONT) registerRepresentation(r);

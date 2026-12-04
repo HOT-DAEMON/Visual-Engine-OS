@@ -1,4 +1,4 @@
-"""Table de repères des références de FACE de `references/hair/` (08, 14, 03, 12) : mêmes conventions que `REFS` de `make-ref-cfg.py` (px de l'IMAGE d'origine, mesurés à la grille ; unité = 2 × (menton − œil proche)).
+"""Table de repères des références de FACE de `references/hair/` (08, 14, 43, 06 ; 03 et 12 non extraites, voir docs/HAIR-PASS18-REMAINING.md) : mêmes conventions que `REFS` de `make-ref-cfg.py` (px de l'IMAGE d'origine, mesurés à la grille ; unité = 2 × (menton − œil proche)).
 Particularité : tête de FACE (`pose='frontal'`) → œil proche = œil à DROITE de l'image, œil lointain = œil à gauche (visible), `contour` = bord du visage du côté lointain (à hauteur du nez) ; les deux oreilles sont des polygones « mous ».
 Chargée par `make-ref-cfg.py` ; docs/HAIR-PASS18.md."""
 import math
@@ -48,4 +48,22 @@ REFS_FRONTAL = [
          hair_mask_paper_t=243, tone_near_hair_px=0, tone_skin_taper_px=0, cut_y=294, trace_hair_only=True,
          hair_cut_polys=[neck_cut(178, 244, 294, 28, 40), dome_cut(176, 138, 168, 134)],
          cfg_override=dict(ink_t=100, tone_sigma=1.2, tone_levels=[240, 205, 170, 135, 100, 72, 48, 24], trace_levels=[246, 215, 180, 145, 110, 80, 52, 28], trace_light_from=160)),
+    # 43 : deux touffes de boucles serrées noires (afro puffs jumelles) + raie centrale tressée, fond blanc uni, visage de face, peau brun moyen. Repères (563 x 748, px d'origine, grille 10 px) : iris droit (313,237), iris gauche (250,238), nez (282,266), bouche y 285 (268-298), menton 307, bord gauche du visage 226. Hors périmètre : pinces orange, anneaux d'oreilles, capuche (coupe sous le menton).
+    dict(id='h43-curly_twin_puffs', count_limits=[40, 700], image='references/hair/43.jpg', scale=0.77, crop=[50, 0, 510, 330], eye=(313, 237), far=(250, 238), far_visible=True, nose=(282, 266), mouth=(285, 268, 298), chin=307, contour=226, crown=None, roi=[52, 2, 508, 328], pose='frontal',
+         poly=[[243, 210], [255, 190], [272, 178], [295, 176], [315, 186], [330, 205], [340, 228], [346, 248], [342, 270], [334, 288], [318, 302], [296, 309], [276, 307], [256, 298], [238, 285], [227, 266], [222, 246], [228, 226]],
+         skin=[[245, 211], [256, 192], [272, 180], [295, 178], [314, 188], [329, 206], [339, 229], [344, 248], [340, 270], [332, 287], [317, 300], [296, 307], [277, 305], [258, 296], [240, 284], [229, 266], [224, 247], [230, 227]],
+         face_extra_boxes=[], ink_t_face=108, no_ear_box=True, clip_boxes_to_face=True, soft_dark_t=95,
+         face_extra_polys=[[[207, 250], [220, 246], [231, 256], [233, 276], [229, 294], [218, 300], [209, 291], [206, 272]], [[337, 255], [350, 253], [359, 266], [359, 289], [353, 301], [343, 299], [338, 282]]],
+         hair_mask_paper_t=243, tone_near_hair_px=0, tone_skin_taper_px=0, cut_y=289, trace_hair_only=True,
+         hair_cut_polys=[[[150, 286], [198, 283], [222, 290], [238, 303], [240, 335], [150, 335]], [[336, 300], [352, 296], [372, 293], [420, 296], [420, 335], [336, 335]]],
+         cfg_override=dict(ink_t=70, tone_sigma=1.2, tone_levels=[240, 150, 120, 96, 76, 58, 42, 26], trace_levels=[246, 160, 128, 104, 82, 62, 44, 28], trace_light_from=150)),
+    # 06 : carré bouclé et dégradé, raie latérale, bouts retroussés vers l'extérieur, rendu 3D, fond gris clair uni, visage de face, peau claire. Repères (626 x 626) : iris droit (384,295), iris gauche (251,295), nez (320,363), bouche y 400 (282-357), menton 456, bord gauche du visage 192. Hors périmètre : pull, collier, anneaux d'oreilles.
+    dict(id='h06-voluminous_flip_bob', count_limits=[20, 500], image='references/hair/06.jpg', scale=0.34, crop=[10, 0, 616, 505], eye=(384, 295), far=(251, 295), far_visible=True, nose=(320, 363), mouth=(400, 282, 357), chin=456, contour=192, crown=None, roi=[12, 2, 614, 503], pose='frontal',
+         poly=[[386, 172], [398, 184], [412, 215], [420, 240], [440, 248], [447, 262], [446, 300], [442, 340], [436, 380], [420, 420], [395, 445], [360, 458], [320, 461], [280, 458], [250, 445], [222, 420], [203, 385], [194, 350], [193, 310], [196, 280], [210, 262], [240, 250], [270, 248], [300, 246], [316, 238], [330, 215], [355, 190], [372, 176]],
+         skin=[[387, 175], [397, 186], [410, 216], [418, 241], [438, 250], [445, 264], [444, 300], [440, 340], [434, 378], [418, 418], [394, 443], [360, 456], [320, 459], [280, 456], [251, 443], [224, 418], [205, 384], [196, 350], [195, 311], [198, 282], [212, 264], [241, 252], [270, 250], [300, 248], [317, 240], [331, 217], [356, 192], [373, 178]],
+         face_extra_boxes=[], ink_t_face=150, no_ear_box=True, clip_boxes_to_face=True, soft_dark_t=150,
+         face_extra_polys=[[[168, 288], [186, 284], [196, 300], [197, 328], [190, 345], [176, 342], [166, 318]], [[444, 290], [462, 288], [472, 304], [470, 332], [458, 346], [446, 338]]],
+         hair_mask_paper_t=228, tone_near_hair_px=0, tone_skin_taper_px=0, cut_y=480, trace_hair_only=True,
+         hair_cut_polys=[neck_cut(320, 458, 505, 66, 84)],
+         cfg_override=dict(ink_t=60, tone_sigma=1.3, tone_levels=[228, 170, 140, 115, 90, 68, 46, 26], trace_levels=[228, 172, 142, 116, 92, 70, 48, 28], trace_light_from=150)),
 ]

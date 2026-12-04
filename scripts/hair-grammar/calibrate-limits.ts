@@ -12,6 +12,8 @@ const CELLS: Record<string, { id: string; cell: [number, number] }> = {
   messy_fringe: { id: '05-messy_fringe', cell: [152, 195] }, wavy_swept: { id: '06-wavy_swept', cell: [142, 195] }, undercut_pompadour: { id: '07-undercut_pompadour', cell: [144, 195] },
   curled_updo: { id: '08-curled_updo', cell: [150, 195] }, tousled_top_knot: { id: '09-tousled_top_knot', cell: [152, 179] }, layered_dark_fringe: { id: '10-layered_dark_fringe', cell: [142, 179] },
   cornrow_long_side: { id: '12-cornrow_long_side', cell: [150, 179] },
+  // passe 20 : images de face 43 et 06 (taille de cellule = recadrage de `cells/h43-*.json` / `cells/h06-*.json`, px réduits)
+  curly_twin_puffs: { id: 'h43-curly_twin_puffs', cell: [354, 254] }, flip_bob: { id: 'h06-voluminous_flip_bob', cell: [206, 171] },
 };
 const r2 = (v: number, up: boolean): number => (up ? Math.ceil(v * 100) / 100 : Math.floor(v * 100) / 100);
 const out: Record<string, unknown> = {};

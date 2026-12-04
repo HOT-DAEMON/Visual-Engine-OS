@@ -13,7 +13,7 @@ import { referenceHair } from '../src/render/face/hair-reference';
 import { Appearance } from '../src/schema/appearance';
 import { FaceParams } from '../src/schema';
 
-/** Références de FACE de `references/hair/` (08 puff bouclé haut, 14 couronne afro bouclée ; docs/HAIR-PASS18.md) : pose `frontal`, lacet 0° imposé, 4 graines × 3 axes de vérification. */
+/** Références de FACE de `references/hair/` (08 puff bouclé haut, 14 couronne afro bouclée ; docs/HAIR-PASS18.md ; 43 touffes jumelles bouclées, 06 carré bouclé retroussé ; docs/HAIR-PASS20.md) : pose `frontal`, lacet 0° imposé, 4 graines × 3 axes de vérification. */
 const SEEDS = [321, 7, 42, 1000];
 const lmOf = (seed: number): { lm: FaceLandmarks; p: ReturnType<typeof FaceParams.parse> } => {
   const f = generateRandomFace(seed, { id: 'h', hair: { style: 'bald' as never, color: '#2b1d14', seed: 4 } }); const h = f.objects[0] as unknown as { face: Record<string, unknown>; width: number; height: number };
@@ -21,11 +21,11 @@ const lmOf = (seed: number): { lm: FaceLandmarks; p: ReturnType<typeof FaceParam
 };
 const failing = (rep: (typeof HAIR_REFS_FRONT)[number], lm: FaceLandmarks): string[] => { const v = verifyRestitution(rep, lm, { layers: 'bands' }); return [...v.geometry.checks, ...v.anatomy.checks, ...v.style.checks].filter((c) => !c.ok).map((c) => c.name); };
 /** Graines où le visage s'écarte trop de la référence (écart de contour > tolérance) : repli procédural, JAMAIS de restitution déformée. */
-const FALLBACK: Record<string, number[]> = { 'ref-h08-curly_high_puff': [], 'ref-h14-curly_afro_crown': [7] };
+const FALLBACK: Record<string, number[]> = { 'ref-h08-curly_high_puff': [], 'ref-h14-curly_afro_crown': [7], 'ref-h43-curly_twin_puffs': [], 'ref-h06-voluminous_flip_bob': [] };
 
-describe('références de face (08, 14)', () => {
+describe('références de face (08, 14, 43, 06)', () => {
   it('enregistrées dans ALL_BUILTIN, fidèles, pose frontale, avec provenance', () => {
-    expect(HAIR_REFS_FRONT.map((r) => r.id)).toEqual(['ref-h08-curly_high_puff', 'ref-h14-curly_afro_crown']);
+    expect(HAIR_REFS_FRONT.map((r) => r.id)).toEqual(['ref-h08-curly_high_puff', 'ref-h14-curly_afro_crown', 'ref-h43-curly_twin_puffs', 'ref-h06-voluminous_flip_bob']);
     for (const r of HAIR_REFS_FRONT) { expect(ALL_BUILTIN).toContain(r); expect(getRepresentation(r.id)).toBe(r); expect(r.anchor.pose).toBe('frontal'); expect(r.provenance).toMatchObject({ kind: 'reference-extraction' }); }
   });
   it('inventaire mesuré : tons, bandes de gris décroissants, mèches et pleins de cheveux', () => {
