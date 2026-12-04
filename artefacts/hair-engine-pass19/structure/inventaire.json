@@ -1,0 +1,386 @@
+{
+ "ref-05-messy_fringe": {
+  "strands": 132,
+  "dropped": 38,
+  "regions": 13,
+  "groups": 46,
+  "edges": {
+   "neighbor": 310,
+   "overlap": 8,
+   "occlusion-order": 8,
+   "continuity": 55,
+   "sequence": 86,
+   "superior-inferior": 230,
+   "medial-lateral": 229,
+   "bilateral": 4
+  },
+  "states": {
+   "observed": 1572,
+   "deduced": 1096,
+   "unknown": 1464
+  },
+  "issues": 0,
+  "layers": [
+   "geometry:true",
+   "anatomy:true",
+   "style:true"
+  ],
+  "yawDeg": -51.5
+ },
+ "ref-06-wavy_swept": {
+  "strands": 127,
+  "dropped": 33,
+  "regions": 9,
+  "groups": 34,
+  "edges": {
+   "neighbor": 252,
+   "continuity": 59,
+   "sequence": 93,
+   "medial-lateral": 178,
+   "superior-inferior": 167,
+   "bilateral": 2
+  },
+  "states": {
+   "observed": 1485,
+   "deduced": 1043,
+   "unknown": 1410
+  },
+  "issues": 0,
+  "layers": [
+   "geometry:true",
+   "anatomy:true",
+   "style:true"
+  ],
+  "yawDeg": -38.5
+ },
+ "ref-07-undercut_pompadour": {
+  "strands": 88,
+  "dropped": 37,
+  "regions": 8,
+  "groups": 28,
+  "edges": {
+   "neighbor": 222,
+   "continuity": 48,
+   "sequence": 60,
+   "medial-lateral": 159,
+   "superior-inferior": 151,
+   "bilateral": 2
+  },
+  "states": {
+   "observed": 1042,
+   "deduced": 722,
+   "unknown": 984
+  },
+  "issues": 0,
+  "layers": [
+   "geometry:true",
+   "anatomy:true",
+   "style:true"
+  ],
+  "yawDeg": -38
+ },
+ "ref-08-curled_updo": {
+  "strands": 189,
+  "dropped": 31,
+  "regions": 12,
+  "groups": 44,
+  "edges": {
+   "neighbor": 393,
+   "continuity": 66,
+   "overlap": 1,
+   "occlusion-order": 1,
+   "sequence": 145,
+   "superior-inferior": 241,
+   "medial-lateral": 250,
+   "bilateral": 4
+  },
+  "states": {
+   "observed": 2193,
+   "deduced": 1517,
+   "unknown": 2124
+  },
+  "issues": 0,
+  "layers": [
+   "geometry:true",
+   "anatomy:true",
+   "style:true"
+  ],
+  "yawDeg": -45.5
+ },
+ "ref-09-tousled_top_knot": {
+  "strands": 125,
+  "dropped": 50,
+  "regions": 10,
+  "groups": 36,
+  "edges": {
+   "neighbor": 220,
+   "continuity": 57,
+   "sequence": 89,
+   "medial-lateral": 150,
+   "superior-inferior": 167,
+   "bilateral": 3
+  },
+  "states": {
+   "observed": 1469,
+   "deduced": 1044,
+   "unknown": 1373
+  },
+  "issues": 0,
+  "layers": [
+   "geometry:true",
+   "anatomy:true",
+   "style:true"
+  ],
+  "yawDeg": -47
+ },
+ "ref-10-layered_dark_fringe": {
+  "strands": 140,
+  "dropped": 36,
+  "regions": 13,
+  "groups": 48,
+  "edges": {
+   "neighbor": 381,
+   "continuity": 62,
+   "overlap": 2,
+   "occlusion-order": 2,
+   "parent-direct": 1,
+   "sequence": 92,
+   "medial-lateral": 272,
+   "superior-inferior": 277,
+   "bilateral": 4
+  },
+  "states": {
+   "observed": 1664,
+   "deduced": 1167,
+   "unknown": 1547
+  },
+  "issues": 0,
+  "layers": [
+   "geometry:true",
+   "anatomy:true",
+   "style:true"
+  ],
+  "yawDeg": -30.5
+ },
+ "ref-12-cornrow_long_side": {
+  "strands": 119,
+  "dropped": 42,
+  "regions": 9,
+  "groups": 33,
+  "edges": {
+   "neighbor": 250,
+   "continuity": 50,
+   "overlap": 2,
+   "occlusion-order": 2,
+   "parent-direct": 2,
+   "sequence": 86,
+   "medial-lateral": 147,
+   "superior-inferior": 153,
+   "bilateral": 2
+  },
+  "states": {
+   "observed": 1395,
+   "deduced": 958,
+   "unknown": 1342
+  },
+  "issues": 0,
+  "layers": [
+   "geometry:true",
+   "anatomy:true",
+   "style:true"
+  ],
+  "yawDeg": -52.5
+ },
+ "ref-h09-braided_updo": {
+  "strands": 160,
+  "dropped": 25,
+  "regions": 7,
+  "groups": 39,
+  "edges": {
+   "neighbor": 271,
+   "continuity": 42,
+   "overlap": 2,
+   "occlusion-order": 2,
+   "sequence": 121,
+   "medial-lateral": 180,
+   "superior-inferior": 176,
+   "bilateral": 1
+  },
+  "states": {
+   "observed": 1854,
+   "deduced": 1156,
+   "unknown": 1929
+  },
+  "issues": 0,
+  "layers": [
+   "geometry:true",
+   "anatomy:true",
+   "style:true"
+  ],
+  "yawDeg": -45
+ },
+ "ref-h08-curly_high_puff": {
+  "strands": 20,
+  "dropped": 41,
+  "regions": 7,
+  "groups": 15,
+  "edges": {
+   "neighbor": 8,
+   "overlap": 1,
+   "occlusion-order": 1,
+   "continuity": 1,
+   "sequence": 5,
+   "medial-lateral": 5,
+   "superior-inferior": 5,
+   "bilateral": 2
+  },
+  "states": {
+   "observed": 266,
+   "deduced": 173,
+   "unknown": 228
+  },
+  "issues": 0,
+  "layers": [
+   "geometry:true",
+   "anatomy:true",
+   "style:true"
+  ],
+  "yawDeg": 0
+ },
+ "ref-h14-curly_afro_crown": {
+  "strands": 462,
+  "dropped": 23,
+  "regions": 15,
+  "groups": 71,
+  "edges": {
+   "neighbor": 1406,
+   "continuity": 152,
+   "overlap": 11,
+   "occlusion-order": 11,
+   "parent-direct": 4,
+   "sequence": 391,
+   "medial-lateral": 889,
+   "superior-inferior": 918,
+   "bilateral": 6
+  },
+  "states": {
+   "observed": 5256,
+   "deduced": 3391,
+   "unknown": 5464
+  },
+  "issues": 0,
+  "layers": [
+   "geometry:true",
+   "anatomy:true",
+   "style:false"
+  ],
+  "yawDeg": 0
+ },
+ "ref-01-tousled": {
+  "strands": 165,
+  "dropped": 22,
+  "regions": 14,
+  "groups": 45,
+  "edges": {
+   "neighbor": 328,
+   "continuity": 96,
+   "sequence": 120,
+   "superior-inferior": 241,
+   "medial-lateral": 224,
+   "bilateral": 5
+  },
+  "states": {
+   "observed": 1770,
+   "deduced": 985,
+   "unknown": 2366
+  },
+  "issues": 0,
+  "layers": [
+   "geometry:true",
+   "anatomy:true",
+   "style:true"
+  ],
+  "yawDeg": -43.5
+ },
+ "ref-02-side_sweep": {
+  "strands": 104,
+  "dropped": 19,
+  "regions": 7,
+  "groups": 25,
+  "edges": {
+   "neighbor": 254,
+   "continuity": 56,
+   "overlap": 2,
+   "occlusion-order": 2,
+   "sequence": 79,
+   "medial-lateral": 170,
+   "superior-inferior": 194
+  },
+  "states": {
+   "observed": 1210,
+   "deduced": 894,
+   "unknown": 1113
+  },
+  "issues": 0,
+  "layers": [
+   "geometry:true",
+   "anatomy:true",
+   "style:true"
+  ],
+  "yawDeg": -75
+ },
+ "ref-03-swept_back": {
+  "strands": 76,
+  "dropped": 33,
+  "regions": 9,
+  "groups": 28,
+  "edges": {
+   "neighbor": 126,
+   "continuity": 30,
+   "sequence": 48,
+   "superior-inferior": 93,
+   "medial-lateral": 80,
+   "bilateral": 3
+  },
+  "states": {
+   "observed": 912,
+   "deduced": 650,
+   "unknown": 828
+  },
+  "issues": 0,
+  "layers": [
+   "geometry:true",
+   "anatomy:true",
+   "style:true"
+  ],
+  "yawDeg": -34.5
+ },
+ "ref-04-undercut_bun": {
+  "strands": 103,
+  "dropped": 30,
+  "regions": 8,
+  "groups": 28,
+  "edges": {
+   "neighbor": 272,
+   "continuity": 45,
+   "overlap": 1,
+   "occlusion-order": 1,
+   "sequence": 75,
+   "medial-lateral": 200,
+   "superior-inferior": 181,
+   "bilateral": 1
+  },
+  "states": {
+   "observed": 1207,
+   "deduced": 845,
+   "unknown": 1146
+  },
+  "issues": 0,
+  "layers": [
+   "geometry:true",
+   "anatomy:true",
+   "style:true"
+  ],
+  "yawDeg": -38.5
+ }
+}

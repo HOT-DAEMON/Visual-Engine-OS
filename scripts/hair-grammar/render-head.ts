@@ -4,8 +4,12 @@ import { compileScene, generateRandomFace, type SceneInput } from '../../src';
 import { faceLandmarks } from '../../src/face';
 import { ALL_BUILTIN } from '../../src/hair-grammar/repr/builtin';
 import { fitYaw } from '../../src/hair-grammar/repr';
+import { ensureBuiltinRepresentations } from '../../src/hair-grammar/repr/init';
 import type { RibbonProfile } from '../../src/hair-grammar/ribbon';
 import { FaceParams } from '../../src/schema';
+
+// Chargement EXPLICITE du registre (docs/HAIR-REPR-INIT.md) : le rendu principal ignore en silence une référence non enregistrée.
+if (!ensureBuiltinRepresentations().complete) throw new Error('registre des représentations incomplet');
 
 /**
  * Rend UNE représentation restituée sur la tête COMPLÈTE du moteur principal, en grand (outil de diagnostic et d'artefacts).
