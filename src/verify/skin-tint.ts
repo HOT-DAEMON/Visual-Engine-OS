@@ -38,3 +38,23 @@ export function profileWindows(cx: number, chinRow: number, hPx: number, yawDeg:
   const r = Math.round, s = Math.abs(Math.sin((yawDeg * Math.PI) / 180)), a = cx + frontSign * 0.12 * hPx * s, b = cx + frontSign * 0.24 * hPx * s;
   return { face: { x0: r(Math.min(a, b)), x1: r(Math.max(a, b)) + 1, y0: r(chinRow - 0.40 * hPx), y1: r(chinRow - 0.22 * hPx) }, body: { x0: r(cx - 0.04 * hPx), x1: r(cx + 0.04 * hPx), y0: r(chinRow + 0.02 * hPx), y1: r(chinRow + 0.12 * hPx) } };
 }
+
+/**
+ * Itération 19 : mesure de teinte sur la PEAU SEULE. Cause trouvée de l'« échec à 45° » de l'itération 18 : la fenêtre fixe du corps ne voit pas la même chose selon le lacet. Lue dans le G-buffer (scripts/body-19/window-gbuffer.ts, hôte 3) :
+ * de face 92 % de cou + 8 % de cartilage thyroïde ; à 45° 64 % de cou et 36 % du muscle sterno-cléido-mastoïdien (volume à ton propre, plus rouge) ; à 90° 82 % de TRONC et 18 % de cou. La médiane mélangeait donc la peau et un muscle à 45°,
+ * et mesurait le tronc à 90°. `bodyPick(x, y)` désigne les pixels de peau (enveloppes du cou et du tronc) ; la médiane ne porte que sur eux. `n` = pixels retenus ; sous `minPixels` la mesure n'est pas faite (`dE` = NaN).
+ */
+export type PixelPick = (x: number, y: number) => boolean;
+export interface MaskedTintInput extends TintInput { readonly bodyPick: PixelPick; readonly minPixels?: number }
+export interface MaskedTintMeasure extends TintMeasure { readonly n: number; readonly dL: number; readonly dAB: number }
+export function medianRgbPicked(img: TintInput['img'], b: Box, pick: PixelPick): { rgb: [number, number, number]; n: number } {
+  const ch: number[][] = [[], [], []];
+  for (let y = b.y0; y < b.y1; y++) for (let x = b.x0; x < b.x1; x++) { if (!pick(x, y)) continue; const i = (y * img.w + x) * 4; for (let c = 0; c < 3; c++) ch[c]!.push(img.rgba[i + c]!); }
+  const med = (v: number[]): number => { v.sort((p, q) => p - q); return v.length ? v[v.length >> 1]! : NaN; };
+  return { rgb: [med(ch[0]!), med(ch[1]!), med(ch[2]!)], n: ch[0]!.length };
+}
+/** `dL` = L* corps − L* visage (ombrage : légitime en partie) ; `dAB` = distance dans le plan a*b* (teinte et saturation, hors luminosité). */
+export function skinTintMeasureMasked(a: MaskedTintInput): MaskedTintMeasure {
+  const face = medianRgb(a.img, a.face), { rgb: body, n } = medianRgbPicked(a.img, a.body, a.bodyPick), p = labOf(face), q = labOf(body), ok = n >= (a.minPixels ?? 200);
+  return { face, body, n, dE: ok ? Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) : NaN, dL: ok ? q[0] - p[0] : NaN, dAB: ok ? Math.hypot(p[1] - q[1], p[2] - q[2]) : NaN };
+}

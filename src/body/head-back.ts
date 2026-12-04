@@ -62,3 +62,15 @@ export function earAcromionGapH(acromionZ: number, porionU: number, h: number, s
  * (un écart déjà ≤ cible donne 0). Remplace `earShoulderForward` (signe faux).
  */
 export function earShoulderShift(acromionZ: number, porionU: number, h: number, targetH = 0, max = 0.2): number { return Math.min(max, Math.max(0, earAcromionGapH(acromionZ, porionU, h) - targetH)); }
+
+/**
+ * Itération 19 : de quel côté est l'épaule proche de la caméra ? Repère de `camera.ts` : à +90° on voit le côté DROIT du corps (x du corps négatif vers la caméra), à −90° le gauche ; l'acromion qui borde le profil est donc `R` pour un lacet dans ]0°, 180°[ (et à 180°, par convention, `R`), `L` sinon.
+ * Les deux acromions ne sont pas symétriques : la gauche est 0,005 à 0,014 h plus en arrière que la droite pour les 13 archétypes (itération 18, cause trouvée à l'itération 19 : la TORSION du contrapposto de `makeTrunk` — thorax tourné de `amount × twist × 9` degrés —
+ * déplace les deux épaules en sens opposés ; avec `contrapposto.amount = 0` ou `twist = 0` l'écart est 0,0000 pour les 13, `scripts/body-19/acromion-cause.ts`). C'est une torsion de pose voulue, pas un défaut de construction : on mesure l'écart oreille – acromion sur l'épaule PROCHE.
+ */
+export const nearAcromionSide = (yawDeg: number): 'R' | 'L' => (Math.sin((yawDeg * Math.PI) / 180) >= -1e-9 ? 'R' : 'L');
+/**
+ * Itération 19 : recul SIGNÉ de la tête (h) qui amène l'écart oreille – acromion à `targetH`. Positif = reculer (écart trop grand), négatif = AVANCER (écart cible plus grand que l'actuel : avance de tête, cyphose, posture avancée de l'âgé).
+ * Bornes `min` −0,3 et `max` 0,2. Contrairement à `earShoulderShift`, peut faire avancer la tête (`torso.neckAdvance`).
+ */
+export function earShoulderShiftTo(acromionZ: number, porionU: number, h: number, targetH: number, min = -0.3, max = 0.2): number { return Math.min(max, Math.max(min, earAcromionGapH(acromionZ, porionU, h) - targetH)); }

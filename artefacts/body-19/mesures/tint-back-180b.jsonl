@@ -1,0 +1,12 @@
+{"arch":"baby","seed":3,"yaw":180,"anchor":"seam","headSkinPx":672,"headSkin":[153,84,70],"bodySkinPx":4565,"bodySkin":[152,84,70],"dE76":0.49,"dL":-0.14,"heldOutDE76":0.4}
+{"arch":"child","seed":3,"yaw":180,"anchor":"seam","headSkinPx":672,"headSkin":[153,84,70],"bodySkinPx":2921,"bodySkin":[151,82,68],"dE76":0.8,"dL":-0.78,"heldOutDE76":1.24}
+{"arch":"teenFemale","seed":3,"yaw":180,"anchor":"seam","headSkinPx":672,"headSkin":[153,84,70],"bodySkinPx":2483,"bodySkin":[151,82,69],"dE76":0.91,"dL":-0.76,"heldOutDE76":0.79}
+{"arch":"adultMale","seed":3,"yaw":180,"anchor":"seam","headSkinPx":672,"headSkin":[153,84,70],"bodySkinPx":2463,"bodySkin":[152,84,70],"dE76":0.49,"dL":-0.14,"heldOutDE76":0.97}
+{"arch":"obese","seed":3,"yaw":180,"anchor":"seam","headSkinPx":672,"headSkin":[153,84,70],"bodySkinPx":2930,"bodySkin":[151,82,69],"dE76":0.91,"dL":-0.76,"heldOutDE76":0.9}
+{"arch":"elderMale","seed":3,"yaw":180,"anchor":"seam","headSkinPx":672,"headSkin":[153,84,70],"bodySkinPx":2918,"bodySkin":[152,83,69],"dE76":0.4,"dL":-0.39,"heldOutDE76":0.9}
+{"arch":"baby","seed":11,"yaw":180,"anchor":"seam","headSkinPx":3410,"headSkin":[160,129,102],"bodySkinPx":4864,"bodySkin":[160,129,102],"dE76":0,"dL":0,"heldOutDE76":0.72}
+{"arch":"child","seed":11,"yaw":180,"anchor":"seam","headSkinPx":3410,"headSkin":[160,129,102],"bodySkinPx":2998,"bodySkin":[159,128,102],"dE76":0.65,"dL":-0.37,"heldOutDE76":1.92}
+{"arch":"teenFemale","seed":11,"yaw":180,"anchor":"seam","headSkinPx":3410,"headSkin":[160,129,102],"bodySkinPx":2509,"bodySkin":[160,128,102],"dE76":0.72,"dL":-0.26,"heldOutDE76":1.93}
+{"arch":"adultMale","seed":11,"yaw":180,"anchor":"seam","headSkinPx":3410,"headSkin":[160,129,102],"bodySkinPx":2485,"bodySkin":[160,128,102],"dE76":0.72,"dL":-0.26,"heldOutDE76":1.16}
+{"arch":"obese","seed":11,"yaw":180,"anchor":"seam","headSkinPx":3410,"headSkin":[160,129,102],"bodySkinPx":3013,"bodySkin":[160,128,102],"dE76":0.72,"dL":-0.26,"heldOutDE76":1.54}
+{"arch":"elderMale","seed":11,"yaw":180,"anchor":"seam","headSkinPx":3410,"headSkin":[160,129,102],"bodySkinPx":3000,"bodySkin":[159,128,101],"dE76":0.39,"dL":-0.39,"heldOutDE76":1.57}

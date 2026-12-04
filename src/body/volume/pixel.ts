@@ -34,6 +34,8 @@ export interface PixelOpts extends VRenderOpts {
   readonly reliefGain?: number;
   /** Itération 16 (défaut : inactif) : la peau de face rend la couleur de base de l'hôte (même teinte que le visage). Voir `skin-anchor.ts`. */
   readonly skinAnchor?: boolean;
+  /** Itération 19 (défaut : absent = 1) : gain par canal de l'albédo après l'ancrage, calculé par `seamGain` (`seam.ts`) pour que la peau de la couture rende la couleur du visage. */
+  readonly skinAlbedoGain?: readonly [number, number, number];
 }
 export type { SeamStats };
 export interface VPixelMarkup extends VMarkup { readonly pixels: { readonly w: number; readonly h: number; readonly rgba: Uint8ClampedArray }; readonly seam: SeamStats }
