@@ -10,7 +10,7 @@ export { upperLashes, lowerLashes, eyeLashSet } from './lashes';
 export type { BrowGeometry, Hair } from './eyebrow';
 export { browGeometry, browHairs } from './eyebrow';
 export type { Caruncle, FoldGeometry } from './canthi-fold';
-export { caruncleOf, foldGeometry, plicaOf, innerLakeOf, outerCornerOf, innerAnchorT, OUTER_ANCHOR_T, type Plica, type CornerShade } from './canthi-fold';
+export { caruncleOf, foldGeometry, plicaOf, innerLakeOf, outerCornerOf, innerAnchorT, innerVisibility, FOLD_COVER, OUTER_ANCHOR_T, type Plica, type CornerShade } from './canthi-fold';
 export { linerGeometry, linerTopOffset, type LinerGeometry, type LinerSpec } from './liner';
 export { placeHighlights, hasDetailedHighlights, pupilOccludedByStar, type PlacedHighlight, type PlaceCtx } from './highlights';
 export { clearHighlightOfPupil, pupilKeepOut, pupilContoursAll, CLEARANCE_MAX_SWING_DEG } from './highlight-clearance';
@@ -30,6 +30,8 @@ export { openingProfile, canthusChordAngles, PROFILE_SAMPLES, type OpeningProfil
 export { ALMOND_REF, ALMOND_REF_SOURCES, NEUTRAL_REF, REF_PROFILE, REF_RANGES, type EnvelopeRefFactors } from './opening-ref';
 export { lidStrokeRibbon, sampleCubic, strokeWidthFactor, STROKE_MIN_FACTOR, type LidRibbon } from './lid-stroke';
 export { lowerLidGeometry, type LowerLidGeometry } from './lower-lid';
-export { lidTension, bulgeScale, reachScale, sagScale, creaseCrispness, NO_TENSION, type LidTensionFactors } from './lid-tension';
+export { lidTension, bulgeScale, reachScale, sagScale, creaseCrispness, NO_TENSION, COMPRESSION_BULGE, compressionBulgeScale, type LidTensionFactors } from './lid-tension';
+export { lidCompression, compressionFolds, effectiveLowerLid, squeezeOf, lowerFoldCount, upperFoldCount, upperFoldSpan, NO_COMPRESSION, SQUEEZE_SPAN, COMPRESSION_MIN, LOWER_FOLDS_MAX, UPPER_FOLDS_MAX, type LidCompressionFactors, type CompressionGeometry, type CompressionCtx } from './lid-compression';
 export { creaseSpanGeometry, creaseIsWhole, creaseClearOfFold, subCubic, CREASE_MAX_PIECES, type CreasePiece, type CreaseSpanGeometry } from './crease-span';
 export { ringOf, cheekJoinOf, RING_LAYERS, type RingGeometry, type CheekGeometry } from './periocular';
+export { orbitOf, TROUGH_SLOPE_DEG, type OrbitGeometry, type OrbitZone, type OrbitSpec } from './orbit';

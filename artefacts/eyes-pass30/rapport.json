@@ -1,0 +1,298 @@
+{
+ "balayages": [
+  {
+   "param": "lids.compression.upper",
+   "lo": 0,
+   "hi": 1,
+   "pixels": 1902,
+   "seuil": 60,
+   "zone": "pli de peau repoussée au-dessus du pli palpébral et cale d’ombre"
+  },
+  {
+   "param": "lids.compression.lower",
+   "lo": 0,
+   "hi": 1,
+   "pixels": 1899,
+   "seuil": 120,
+   "zone": "bourrelet gonflé et plis du raccord paupière-joue"
+  },
+  {
+   "param": "lids.compression.follow",
+   "lo": 0,
+   "hi": 1,
+   "pixels": 3541,
+   "seuil": 100,
+   "zone": "plis déclenchés par la fermeture de l’œil (`shape.openness`)"
+  },
+  {
+   "param": "canthi.inner.visibility",
+   "lo": 1,
+   "hi": 0,
+   "pixels": 249,
+   "seuil": 20,
+   "zone": "caroncule et plica (opacité)"
+  },
+  {
+   "param": "periocular.orbit",
+   "lo": "absent",
+   "hi": {
+    "brow": 0.8,
+    "malar": 0.8
+   },
+   "pixels": 8800,
+   "seuil": 400,
+   "zone": "orbite anatomique (présence)"
+  },
+  {
+   "param": "periocular.orbit.brow",
+   "lo": 0,
+   "hi": 1,
+   "pixels": 8022,
+   "seuil": 300,
+   "zone": "ombre de l’arcade, paroi médiale, rebord clair"
+  },
+  {
+   "param": "periocular.orbit.malar",
+   "lo": 0,
+   "hi": 1,
+   "pixels": 2978,
+   "seuil": 200,
+   "zone": "gouttière lacrymale et reflet de la pommette"
+  }
+ ],
+ "verification": [
+  {
+   "id": "compression-finite",
+   "couche": "geometry",
+   "severite": "error",
+   "ok": true,
+   "valeur": 1
+  },
+  {
+   "id": "compression-lower-outside-opening",
+   "couche": "geometry",
+   "severite": "error",
+   "ok": true,
+   "valeur": -0.027
+  },
+  {
+   "id": "compression-lower-folds-ordered",
+   "couche": "geometry",
+   "severite": "error",
+   "ok": true,
+   "valeur": 1
+  },
+  {
+   "id": "compression-folds-in-cheek-band",
+   "couche": "anatomy",
+   "severite": "warn",
+   "ok": true,
+   "valeur": 0.491
+  },
+  {
+   "id": "compression-upper-above-crease",
+   "couche": "geometry",
+   "severite": "error",
+   "ok": true,
+   "valeur": 1
+  },
+  {
+   "id": "compression-human-range",
+   "couche": "anatomy",
+   "severite": "warn",
+   "ok": true,
+   "valeur": 0.5
+  },
+  {
+   "id": "compression-fold-counts",
+   "couche": "anatomy",
+   "severite": "error",
+   "ok": true,
+   "valeur": 0.667
+  },
+  {
+   "id": "compression-lower-has-lid",
+   "couche": "style",
+   "severite": "warn",
+   "ok": true,
+   "valeur": 1
+  },
+  {
+   "id": "compression-upper-has-crease",
+   "couche": "style",
+   "severite": "warn",
+   "ok": true,
+   "valeur": 1
+  },
+  {
+   "id": "compression-visible",
+   "couche": "style",
+   "severite": "warn",
+   "ok": true,
+   "valeur": 1.802
+  },
+  {
+   "id": "orbit-finite",
+   "couche": "geometry",
+   "severite": "error",
+   "ok": true,
+   "valeur": 1
+  },
+  {
+   "id": "orbit-centers-outside-opening",
+   "couche": "geometry",
+   "severite": "error",
+   "ok": true,
+   "valeur": -0.12
+  },
+  {
+   "id": "orbit-brow-above",
+   "couche": "anatomy",
+   "severite": "error",
+   "ok": true,
+   "valeur": -0.535
+  },
+  {
+   "id": "orbit-rim-above-brow-shade",
+   "couche": "anatomy",
+   "severite": "error",
+   "ok": true,
+   "valeur": -0.226
+  },
+  {
+   "id": "orbit-trough-below",
+   "couche": "anatomy",
+   "severite": "error",
+   "ok": true,
+   "valeur": 0.358
+  },
+  {
+   "id": "orbit-trough-inner-side",
+   "couche": "anatomy",
+   "severite": "error",
+   "ok": true,
+   "valeur": -0.3
+  },
+  {
+   "id": "orbit-medial-inner-side",
+   "couche": "anatomy",
+   "severite": "error",
+   "ok": true,
+   "valeur": -0.6
+  },
+  {
+   "id": "orbit-malar-outer-side",
+   "couche": "anatomy",
+   "severite": "error",
+   "ok": true,
+   "valeur": 0.31
+  },
+  {
+   "id": "orbit-human-range",
+   "couche": "anatomy",
+   "severite": "warn",
+   "ok": true,
+   "valeur": 0.6
+  },
+  {
+   "id": "orbit-has-volume",
+   "couche": "style",
+   "severite": "warn",
+   "ok": true,
+   "valeur": 0.6
+  },
+  {
+   "id": "orbit-flat-inert",
+   "couche": "style",
+   "severite": "warn",
+   "ok": true,
+   "valeur": 1
+  },
+  {
+   "id": "orbit-brow-visible",
+   "couche": "style",
+   "severite": "warn",
+   "ok": true,
+   "valeur": 0.324
+  },
+  {
+   "id": "orbit-malar-visible",
+   "couche": "style",
+   "severite": "warn",
+   "ok": true,
+   "valeur": 0.245
+  },
+  {
+   "id": "inner-visibility-in-unit",
+   "couche": "geometry",
+   "severite": "error",
+   "ok": true,
+   "valeur": 1
+  },
+  {
+   "id": "inner-visibility-covered-by-fold",
+   "couche": "anatomy",
+   "severite": "error",
+   "ok": true,
+   "valeur": 0.72
+  },
+  {
+   "id": "inner-visibility-has-target",
+   "couche": "style",
+   "severite": "warn",
+   "ok": true,
+   "valeur": 1
+  },
+  {
+   "id": "inner-visibility-visible",
+   "couche": "style",
+   "severite": "warn",
+   "ok": true,
+   "valeur": 0.72
+  }
+ ],
+ "branchement": [
+  {
+   "config": "échelle 1",
+   "yeux": 30,
+   "erreurs": 0,
+   "orphelins_famille_feuilles": 0
+  },
+  {
+   "config": "cel",
+   "yeux": 30,
+   "erreurs": 0,
+   "orphelins_famille_feuilles": 0
+  },
+  {
+   "config": "flat",
+   "yeux": 30,
+   "erreurs": 0,
+   "orphelins_famille_feuilles": 0
+  },
+  {
+   "config": "×3",
+   "yeux": 30,
+   "erreurs": 0,
+   "orphelins_famille_feuilles": 0
+  },
+  {
+   "config": "×3 ext4",
+   "yeux": 30,
+   "erreurs": 0,
+   "orphelins_famille_feuilles": 0
+  },
+  {
+   "config": "×3 cel",
+   "yeux": 30,
+   "erreurs": 0,
+   "orphelins_famille_feuilles": 0
+  },
+  {
+   "config": "×3 flat",
+   "yeux": 30,
+   "erreurs": 0,
+   "orphelins_famille_feuilles": 0
+  }
+ ]
+}

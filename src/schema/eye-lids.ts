@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { Hex, Unit } from './primitives';
 import { MaterialRef } from './color-material';
+import { LidCompression } from './eye-compression';
 
 /**
  * Liner ailé (opt-in, `null` par défaut = rendu historique inchangé). Un trait de liner posé sur la
@@ -115,5 +116,7 @@ export const Lids = z
     tension: LidTension.nullable().default(null),
     /** Bords libres (passe 29) — voir `LidEdge`. null = historique. */
     edge: LidEdge.nullable().default(null),
+    /** Compression des paupières (passe 30) — voir `LidCompression`. null = historique. */
+    compression: LidCompression.nullable().default(null),
   })
   .strict();

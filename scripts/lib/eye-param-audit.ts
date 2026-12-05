@@ -59,6 +59,8 @@ const CONTEXTS: Obj[] = [
   merge(BASE, { epicanthicFold: { amount: 0.7 } }) as Obj, merge(BASE, { lashes: { upper: { clump: 0.8, count: 24 }, lower: { clump: 0.8, count: 10 } } }) as Obj,
   merge(BASE, { expression: { kind: 'angry', intensity: 0.6 } }) as Obj,
   merge(BASE, { canthi: { inner: { caruncle: 0.6, plica: {} } }, lids: { lower: {}, upper: {}, tension: {}, edge: {} }, periocular: { cheekJoin: {} } }) as Obj,   // passe 29 : tension, bords libres, périoculaire / joue ; passe 25 (+ passe 28 : surface de la paupière supérieure 01B) : plica semilunaris (02D) et paupière inférieure (01C / 01F)
+  merge(BASE, { lids: { lower: {}, compression: {} }, periocular: { cheekJoin: {}, orbit: {} }, canthi: { inner: { caruncle: 0.6, visibility: 0.8 } } }) as Obj,   // passe 30 : compression, orbite anatomique, visibilité du canthus interne
+  merge(BASE, { shape: { openness: 0.5 }, lids: { lower: {}, compression: {} } }) as Obj,   // passe 30 : œil mi-fermé (`compression.follow` lit `shape.openness`)
   merge(BASE, { microdetail: { vessels: {}, chroma: {}, tearFilm: {}, edge: {}, canthusLines: { outer: 0.5, count: 3, spread: 0.5, inner: 0.4 }, imperfections: 3, occlusion: 0.5, lidContact: {}, surface: {}, skinRelief: {} }, cornea: {} }) as Obj,   // passe 28 : contact des paupières (03H), surface cornéenne (03E), microrelief cutané (07D)
 ];
 

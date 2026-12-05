@@ -1,5 +1,5 @@
 import { darken, lighten } from '../../core/color';
-import { creaseCrispness, creaseCurve, creaseIsWhole, cubicTopY, bulgeScale, edgeFrames, eyeLashSet, isIdentityJac, lidTension, lowerLidGeometry, lidStrokeRibbon, sampleCubic, strokeWidthFactor, upperEdgeShift, type EdgeIrregularity, type FoldGeometry, type Jacobian, type OpeningGeometry, type Vec } from '../../geometry/eye';
+import { compressionBulgeScale, effectiveLowerLid, lidCompression, creaseCrispness, creaseCurve, creaseIsWhole, cubicTopY, bulgeScale, edgeFrames, eyeLashSet, isIdentityJac, lidTension, lidStrokeRibbon, sampleCubic, strokeWidthFactor, upperEdgeShift, type EdgeIrregularity, type FoldGeometry, type Jacobian, type OpeningGeometry, type Vec } from '../../geometry/eye';
 import { direction2D, type LightVector } from '../../lighting/light';
 import { dominantColor, gradientStop as stop } from '../../materials';
 import { clamp01 } from '../../core/math';
@@ -88,10 +88,10 @@ export function renderLidsAndFold(
 
   // EYE-01C / 01F : paupière inférieure (bourrelet + pli inférieur segmenté) sur le bord libre RÉEL ; peinte avant les bords libres (qui la recouvrent).
   if (eye.lids.lower) {
-    const ll = lowerLidGeometry(g, eye.lids.lower, edges ? edgeFrames(g, edges) : undefined, tension.lower);
+    const ll = effectiveLowerLid(eye, g, edges ? edgeFrames(g, edges) : undefined)!;
     const ink = flat ? lidColor : look ? look.skin.shadow : darken(skin, 0.5);
     if (ll.bulge) {
-      const b = Math.min(1, eye.lids.lower.bulge * bulgeScale(tension.lower)); const rim = ll.bulge.slice(ll.bulge.length / 2);   // courbe décalée (bord extérieur du bourrelet)
+      const b = Math.min(1, eye.lids.lower.bulge * bulgeScale(tension.lower) * compressionBulgeScale(lidCompression(eye).lower)); const rim = ll.bulge.slice(ll.bulge.length / 2);   // courbe décalée (bord extérieur du bourrelet)
       if (!flat) outside.push(el('path', { id: `${id}-lower-bulge`, d: smoothClosed(ll.bulge), fill: lighten(look ? look.skin.light : skin, 0.15), 'fill-opacity': +(0.3 + 0.45 * b).toFixed(3) }));
       outside.push(el('path', { id: flat ? `${id}-lower-bulge` : `${id}-lower-bulge-edge`, d: `M${P(rim[0]!)}${smoothThrough(rim)}`, fill: 'none', stroke: ink, 'stroke-opacity': flat ? 1 : +(0.2 + 0.45 * b).toFixed(3), 'stroke-width': g.h * (flat ? 0.008 : 0.016), 'stroke-linecap': 'round' }));
     }

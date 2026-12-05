@@ -1,5 +1,5 @@
 import { darken, lighten } from '../../core/color';
-import { caruncleOf, edgeFrames, edgePolygon, foldGeometry, innerLakeOf, outerCornerOf, plicaOf, type EdgeIrregularity, type OpeningGeometry, type FoldGeometry, type TurnedOpening, type Vec } from '../../geometry/eye';
+import { caruncleOf, edgeFrames, edgePolygon, foldGeometry, innerLakeOf, outerCornerOf, innerVisibility, plicaOf, type EdgeIrregularity, type OpeningGeometry, type FoldGeometry, type TurnedOpening, type Vec } from '../../geometry/eye';
 import { direction2D, halfVectorXY, type LightVector } from '../../lighting/light';
 import { foreshortenTransform, gazeOf } from '../../lighting/gaze3d';
 import { compileSurface, gradientStop as stop, type Surface } from '../../materials';
@@ -166,6 +166,7 @@ export function renderGlobeInner(
     defs.push(el('radialGradient', { id: `${id}-lake` }, [stop(0, darken(skin, 0.8), 0.7 * eye.canthi.inner.depth), stop(1, darken(skin, 0.8), 0)]));
     inner.push(el('ellipse', { id: `${id}-lake-el`, cx: lake.cx, cy: lake.cy, rx: lake.rx, ry: lake.ry, fill: urlRef(`${id}-lake`) }));
   }
+  const innerStart = inner.length;   // passe 30 : tout ce qui suit (plica, caroncule, relief) forme le canthus interne visible
   // EYE-02D : plica semilunaris — croissant latéral à la caroncule, dessiné AVANT elle (la caroncule recouvre son bord concave).
   const plica = eye.canthi.inner.plica ? plicaOf(g, eye.canthi.inner.plica, eye.canthi.inner.caruncle, edges ? edgeFrames(g, edges) : undefined, anchorPos) : null;
   if (plica) {
@@ -197,6 +198,9 @@ export function renderGlobeInner(
       );
     }
   }
+  // EYE-02A (passe 30) : visibilité propre du canthus interne (caroncule + plica), couplée au pli épicanthique ; `null` = aucun octet de plus.
+  const innerVis = innerVisibility(eye);
+  if (innerVis !== null && inner.length > innerStart) inner.push(el('g', { id: `${id}-inner-canthus`, opacity: +innerVis.toFixed(3) }, inner.splice(innerStart)));
 
   // EYE-02B (passe 29) : visibilité du canthus externe — ombre de la commissure latérale (0 = aucun octet de plus ; fini plat : aucun dégradé).
   const corner = flat ? null : outerCornerOf(g, eye.canthi.outer.visibility, edges ? edgeFrames(g, edges) : undefined);

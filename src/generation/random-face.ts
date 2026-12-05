@@ -1,7 +1,12 @@
 import { mulberry32 } from '../core/prng';
 import { faceLandmarks, fitEyeToFace, PAIR_SCALE_MAX, type EyeFit, type EyeSide } from '../face';
-import { FaceParams, type SceneInput } from '../schema';
+import { applyArchetype } from '../archetypes';
+import { applyExpression } from '../expressions';
+import { squeezeOf } from '../geometry/eye';
+import { EyeSpec, FaceParams, type SceneInput } from '../schema';
 import { applyEyeAxes, type BrowLash, type EyelidFold } from './random-axes';
+import { lidDetailPatch, type LidDetailMode } from './eye-lid-detail';
+import { pruneLidDetail } from './eye-lid-prune';
 import { LashFamilyId, applyLashFamily, lashFamilyForSeed } from './eye-lash-families';
 import { LOWER_PEAK_RANGE } from './eye-gallery-ext4';
 import { EXTENDED_IDENTITIES, EXTENDED2_IDENTITIES, EXTENDED3_IDENTITIES, EXTENDED4_IDENTITIES, extended2Pair, extended3Pair, extended4Pair, extendedPair, galleryPair, GALLERY_IDENTITIES } from './eye-pool';
@@ -48,6 +53,11 @@ export interface RandomFaceOptions extends ExtrasOverride {
    * d'encre (aplats) sur une tête dont `anatomy.style` n'est pas imposé → tête cel ; sinon rien ne change. Absent : visages d'avant identiques. Ce que `checkEyePair` signale (`eyes-finish-matches-head`).
    */
   readonly eyeFinish?: 'auto' | 'shaded' | 'flat' | 'cel';
+  /**
+   * Détail palpébral et périoculaire (passe 30) : `'auto'` allume sur les DEUX yeux les feuilles 01 / 02 (tension, bords libres, pli partiel, paupières, compression, périoculaire + orbite anatomique, canthi, épicanthus),
+   * tirées dans un flux DÉRIVÉ et adaptées au fini des yeux (aplats : pas de dégradés inertes). Absent ou `null` : visages identiques, octet pour octet. Voir `eye-lid-detail.ts`.
+   */
+  readonly eyeLidDetail?: LidDetailMode;
   /** Identité de galerie imposée (0–47, 0–147 si eyeSource = 'extended', 0–247 si 'extended2', 0–347 si 'extended3', 0–447 si 'extended4') ; sinon tirée. Ignoré si eyeSource = 'random'. */
   readonly identity?: number;
   /** Expression imposée (yeux ET bouche) ; sinon tirée. */
@@ -152,6 +162,13 @@ export function generateRandomFace(seed: number, options: RandomFaceOptions = {}
   // Appariement : si l'écart d'échelle dépasse la borne anatomique (yeux bridés par le sourcil + asymétrie d'ouverture), l'œil le plus grand est ramené sous `plus petit × PAIR_SCALE_MAX`.
   const [big, small] = fits.left.scale >= fits.right.scale ? (['left', 'right'] as const) : (['right', 'left'] as const);
   if (fits[big].scale > fits[small].scale * PAIR_SCALE_MAX) fits[big] = fitEyeToFace(withAxes(pair[big]), big, lm, { ...fitOpts, maxScale: fits[small].scale * PAIR_SCALE_MAX });
+  // Détail palpébral / périoculaire (passe 30) : APRÈS l'ajustement (la taille réelle de l'œil en pixels décide des détails fins), même tirage pour les deux yeux, adapté au FINI effectif.
+  if (options.eyeLidDetail === 'auto') for (const side of sides) {
+    const e = fits[side].eye; if (e.kind !== 'eye') continue;
+    const fin = (e as { finish?: 'shaded' | 'flat' | 'cel' }).finish ?? 'shaded'; const px = (e as { shape: { width: number } }).shape.width * fits[side].scale * Math.abs(t.scale ?? 1);
+    const sq = squeezeOf(applyExpression(applyArchetype(EyeSpec.parse({ ...e, id: 'probe' }))).shape);   // fermeture de l'œil par l'expression (comme `resolveEye`)
+    fits[side] = { ...fits[side], eye: pruneLidDetail({ ...e, ...lidDetailPatch(seed, fin, e as never, px, sq) } as EyeInput, { transform: fits[side].transform }).eye };
+  }
   const eyes = sides.map((side): SceneInput['objects'][number] => {
     const fit = fits[side];
     return { ...fit.eye, id: `${id}-eye-${side}`, place: { host: id, anchors: [`canthus-${side}`] }, transform: fit.transform };

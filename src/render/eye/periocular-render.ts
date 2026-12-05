@@ -1,11 +1,12 @@
 import { darken, lighten } from '../../core/color';
 import { el, urlRef } from '../../core/svg';
-import { cheekJoinOf, lidTension, lowerLidGeometry, ringOf, type Frame, type OpeningGeometry } from '../../geometry/eye';
+import { cheekJoinOf, effectiveLowerLid, ringOf, type Frame, type OpeningGeometry } from '../../geometry/eye';
 import { halfVectorXY, type LightVector } from '../../lighting/light';
 import { gradientStop as stop } from '../../materials';
 import type { EyeSpec } from '../../schema';
 import { hasCastShadow, isFlat } from './flat-finish';
 import { smoothClosed } from './helpers';
+import { renderOrbit } from './orbit-render';
 
 /**
  * EYE-02E / enveloppe cutanée périoculaire (passe 29). Géométrie : geometry/eye/periocular.ts. Dessinée SOUS l'œil (la sclère et l'iris la recouvrent) : c'est de la peau autour de l'ouverture.
@@ -21,7 +22,8 @@ export function renderPeriocular(eye: EyeSpec, g: OpeningGeometry, L: LightVecto
   const defs: string[] = []; const under: string[] = []; const p = eye.periocular;
   if (!p || p.visibility <= 0.005) return { defs, under };
   const flat = isFlat(eye); const vis = p.visibility; const shade = darken(skin, 0.45); const tone = lighten(skin, 0.6); const glow = lighten(skin, 0.85);
-  if (!flat && p.volume > 0.005) {
+  if (!flat && p.volume > 0.005 && p.orbit) { const ob = renderOrbit(eye, g, L, skin, id); defs.push(...ob.defs); under.push(...ob.under); }   // passe 30 : orbite anatomique, REMPLACE l'ellipse douce
+  else if (!flat && p.volume > 0.005) {
     const r = ringOf(g, p); const half = halfVectorXY(L); const t = p.transition;
     defs.push(
       el('radialGradient', { id: `${id}-orbit-hollow` }, [stop(0.46, shade, 0), stop(0.6, shade, 0.3 * p.volume * vis), stop(0.8 + 0.14 * t, shade, 0)]),
@@ -33,7 +35,7 @@ export function renderPeriocular(eye: EyeSpec, g: OpeningGeometry, L: LightVecto
     );
   }
   if (p.cheekJoin) {
-    const bulge = eye.lids.lower ? lowerLidGeometry(g, eye.lids.lower, frames, lidTension(eye).lower).bulgeHeight : 0;
+    const bulge = effectiveLowerLid(eye, g, frames)?.bulgeHeight ?? 0;
     const cj = cheekJoinOf(g, p, bulge, frames);
     if (cj) {
       const back = (line: readonly { x: number; y: number }[]): string => smoothClosed([...cj.inner, ...[...line].reverse()]);

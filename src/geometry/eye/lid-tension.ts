@@ -19,3 +19,6 @@ export const reachScale = (t: number): number => (t >= 0 ? 1 - 0.35 * t : 1 - 0.
 export const sagScale = (t: number): number => (t >= 0 ? 1 - 0.5 * t : 1 - 0.4 * t);
 /** Netteté du pli supérieur : opacité × (1 + 0,35 t), largeur × (1 − 0,3 t) ; au relâchement, le trait s'estompe et s'élargit. */
 export const creaseCrispness = (t: number): { readonly opacity: number; readonly width: number } => ({ opacity: 1 + 0.35 * t, width: 1 - 0.3 * t });
+/** Gonflement du bourrelet inférieur sous COMPRESSION (passe 30, `lids.compression.lower`) : la peau repoussée vers le haut gonfle le bourrelet, jusqu'à × 1,5 à compression 1. Source unique : lower-lid.ts et lid-compression.ts. */
+export const COMPRESSION_BULGE = 0.5;
+export const compressionBulgeScale = (c: number): number => 1 + COMPRESSION_BULGE * c;

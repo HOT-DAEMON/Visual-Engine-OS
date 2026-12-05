@@ -29,11 +29,11 @@ Limite de la méthode. Le relevé est fait par lecture du schéma et de l'audit 
 | | Visibilité | 🟡 | profondeur / hauteur à 0 |
 | | Longueur · Continuité | ✅ (p29) | `lids.crease.span` (part externe, jamais sous l’épicanthus), `continuity` (jusqu’à 4 tronçons) |
 | Pli inf. | Visibilité · Courbure · Douceur · Segmentation | ✅ p25 | `lids.lower.crease.{visibility, curvature, softness, segments}` |
-| Peau périoculaire | Visibilité · Volume · Transitions · Plis · Raccords | ✅ (p29) / 🟡 | `periocular.{visibility, volume, transition}` ; plis et raccords : `canthusLines`, `lids.lower.crease` (🟡) |
+| Peau périoculaire | Visibilité · Volume · Transitions · Plis · Raccords | ✅ (p29, p30) | `periocular.{visibility, volume, transition}` ; orbite anatomique `periocular.orbit.{brow, malar}` (p30) ; plis du raccord : `lids.compression.lower` (p30) |
 | Épicanthus | Présence · Extension | ✅ | `epicanthicFold.amount` · `reach` |
 | | Recouvrement | 🟡 | porté par `amount` | 
 | | Courbure | ✅ (p29) | `epicanthicFold.curvature` (0 = droite, 0,5 = historique, 1 = ×1,5) |
-| Tension des paupières | Contraction · Relâchement · Compression | ✅ (p29) / 🟡 | contraction et relâchement : `lids.tension.{upper, lower}` ; compression : 🟡 `shape.openness`, `expression` |
+| Tension des paupières | Contraction · Relâchement · Compression | ✅ (p29, p30) | contraction et relâchement : `lids.tension.{upper, lower}` ; compression : `lids.compression.{upper, lower, follow}` (p30, `follow` lit `shape.openness`) |
 | Sillons secondaires | Densité · Irrégularité | ✅ / 🟡 | `canthusLines.count` ; `spread` (étalement, pas irrégularité stricte) |
 | | Profondeur · Longueur | 🟡 | `canthusLines.inner/outer` (force : longueur et opacité liées) |
 
@@ -42,7 +42,7 @@ Limite de la méthode. Le relevé est fait par lecture du schéma et de l'audit 
 | Sous-composant | Contrôle | État | Feuille(s) / remarque |
 |---|---|---|---|
 | 02A Canthus interne | Forme | ✅ | `canthi.inner.roundness` |
-| | Angle · Visibilité | 🟡 | `shape.tiltDeg` ; `canthi.inner.caruncle` |
+| | Angle · Visibilité | ✅ (p30) | `shape.tiltDeg` ; `canthi.inner.caruncle` ; visibilité propre : `canthi.inner.visibility` (couplée à l'épicanthus) |
 | | Position · Profondeur | ✅ (p29) | position de l’ancrage caroncule / plica : `canthi.inner.position` ; profondeur : `canthi.inner.depth` (lac lacrymal) |
 | 02B Canthus externe | Forme | ✅ | `canthi.outer.roundness` |
 | | Position · Orientation | 🟡 | `shape.outerSide` ; `shape.tiltDeg`, `lids.wing` |
@@ -50,7 +50,7 @@ Limite de la méthode. Le relevé est fait par lecture du schéma et de l'audit 
 | 02C Caroncule | Volume · Coloration | ✅ | `canthi.inner.caruncle` · `canthi.inner.color` |
 | | Relief | ⬜ | |
 | 02D Plica semilunaris | Présence · Courbure · Extension | ✅ p25 | `canthi.inner.plica.{amount, curvature, reach}` ; absente du code avant (la mention « plica » de `EYES-REMAINING.md` était inexacte) |
-| 02E Raccord paupière-joue | Transition · Volume · Pli · Ombre · Visibilité | ✅ (p29) / 🟡 | `periocular.cheekJoin.{shadow, lift}` + `transition`, `visibility` ; pli : `canthusLines.inner` (🟡) |
+| 02E Raccord paupière-joue | Transition · Volume · Pli · Ombre · Visibilité | ✅ (p29, p30) | `periocular.cheekJoin.{shadow, lift}` + `transition`, `visibility` ; plis : `lids.compression.lower` (p30) |
 | 02F Raccord paupière-sourcil | Distance · Volume | ✅ | `eyebrow.gap` · `eyebrow.thickness` |
 | | Séparation · Visibilité | 🟡 | `eyebrow.gap`, `pinch` ; `eyebrow: null` |
 | 02G Bord lacrymal | Humidité apparente | ✅ | `microdetail.tearFilm.wetness`, `meniscus` |
@@ -63,3 +63,5 @@ Limite de la méthode. Le relevé est fait par lecture du schéma et de l'audit 
 - ✅ Créés en passes 28 et 29 (chacun branché au rendu ET prouvé en pixels) : tout ce qui était listé ici comme ⬜. Voir `EYES-PASS-28.md` (01B, 02C, 02G) et `EYES-PASS-29.md` (tension, bords, pli partiel, périoculaire, canthi, épicanthus, raccord à la joue). Reste en 🟡 : compression des paupières, plis du raccord paupière-joue, visibilité propre du canthus interne.
 - Les contrôles « tension / contraction / relâchement / compression » ne se règlent aujourd'hui que par l'expression : si la spec veut des feuilles directes pour le volet émotions, c'est un chantier d'enveloppe (touche la géométrie partagée par tous les yeux), à traiter avec `regress` sous la main.
 - Constat à vérifier : ce relevé ne refute ni n'applique ligne à ligne chaque phrase de la spec ; il dit pour chaque contrôle s'il existe une feuille et si elle agit.
+
+- ✅ (passe 30) Compression des paupières, plis du raccord paupière-joue, orbite anatomique et visibilité propre du canthus interne : feuilles `lids.compression`, `periocular.orbit`, `canthi.inner.visibility` (`EYES-PASS-30.md`). Restent 🟡 : 01B bombement de la paupière supérieure en dehors de `lids.upper` ; 02F séparation sourcil-paupière ; 02G relief du bord lacrymal.

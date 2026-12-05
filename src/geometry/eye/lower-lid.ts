@@ -1,7 +1,7 @@
 import type { EyeSpec } from '../../schema';
 import type { Frame, OpeningGeometry } from './opening';
 import { lowerFrame } from './opening';
-import { bulgeScale, sagScale } from './lid-tension';
+import { bulgeScale, compressionBulgeScale, sagScale } from './lid-tension';
 import type { Vec } from './primitives';
 
 /**
@@ -28,10 +28,10 @@ export interface LowerLidGeometry {
 }
 
 /** `tension` (passe 29, `lids.tension.lower`) : contraction = bourrelet aplati et pli moins creusé ; relâchement = poche et pli plus creusé (`bulgeScale`, `sagScale`) ; 0 = neutre exact. */
-export function lowerLidGeometry(g: OpeningGeometry, p: LowerLidSpec, frames?: { readonly lower: (t: number) => Frame }, tension = 0): LowerLidGeometry {
+export function lowerLidGeometry(g: OpeningGeometry, p: LowerLidSpec, frames?: { readonly lower: (t: number) => Frame }, tension = 0, compression = 0): LowerLidGeometry {
   const at = (t: number): Frame => (frames ? frames.lower(t) : lowerFrame(g, t));
   const N = 24;
-  const bulgeHeight = p.bulge * LOWER_BULGE_MAX * g.h * bulgeScale(tension);
+  const bulgeHeight = p.bulge * LOWER_BULGE_MAX * g.h * bulgeScale(tension) * compressionBulgeScale(compression);
   // `t` est borné à [0, 1] : à u = 1 + ε l'arrondi flottant rendait sin(π·u) négatif, donc (négatif) ** 0,8 = NaN (bug trouvé par l'audit des paramètres, passe 25).
   const sine = (t: number): number => Math.max(0, Math.sin(Math.PI * Math.min(1, Math.max(0, t)))) ** 0.8;
   let bulge: Vec[] | null = null;

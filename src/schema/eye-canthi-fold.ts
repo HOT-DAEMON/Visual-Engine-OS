@@ -33,6 +33,8 @@ export const Canthi = z
         position: z.number().min(-1).max(1).default(0),
         /** EYE-02A (passe 29) : PROFONDEUR du canthus interne — ombre du lac lacrymal sous la caroncule, dans l'ouverture (0 = aucune, historique). */
         depth: Unit.default(0),
+        /** EYE-02A (passe 30) : VISIBILITÉ propre du canthus interne (caroncule + plica), de 0 (enfouis) à 1 ; `null` = historique. Couplée au pli épicanthique : l'effective vaut `visibility × (1 − 0,5 × epicanthicFold.amount)` (le pli recouvre le canthus). */
+        visibility: Unit.nullable().default(null),
       })
       .strict()
       .default({}),

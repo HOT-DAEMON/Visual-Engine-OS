@@ -1,4 +1,4 @@
-import { bulgeScale, cheekJoinOf, creaseCurve, creaseIsWhole, creaseSpanGeometry, foldGeometry, innerLakeOf, lidSurface, lidTension, lowerLidGeometry, outerCornerOf, reachScale, ringOf, upperEdgeShift, upperFrame, type EdgeIrregularity, type Frame, type OpeningGeometry, type Vec } from '../geometry/eye';
+import { bulgeScale, cheekJoinOf, creaseCurve, creaseIsWhole, creaseSpanGeometry, foldGeometry, innerLakeOf, lidSurface, lidTension, effectiveLowerLid, outerCornerOf, reachScale, ringOf, upperEdgeShift, upperFrame, type EdgeIrregularity, type Frame, type OpeningGeometry, type Vec } from '../geometry/eye';
 import { epicanthusBow, innerAnchorT } from '../geometry/eye/canthi-fold';
 import { signedDepth } from '../geometry/eye/lash-clearance';
 import { LOWER_BULGE_MAX } from '../geometry/eye/lower-lid';
@@ -28,7 +28,7 @@ export function checkLidTension(eye: EyeSpec, g: OpeningGeometry, contour: reado
   if (!eye.lids.tension) return [];
   const t = lidTension(eye); const out: Check[] = [];
   const surf = eye.lids.upper ? lidSurface(g, eye.lids.crease.height, 28, t.upper) : null;
-  const ll = eye.lids.lower ? lowerLidGeometry(g, eye.lids.lower, frames, t.lower) : null;
+  const ll = effectiveLowerLid(eye, g, frames);
   const pts = [...(surf ? [...surf.edge, ...surf.top] : []), ...(ll?.bulge ?? []), ...(ll?.creases.flat() ?? [])];
   out.push(check('geometry', 'tension-finite', '==', Number(finite(pts) && Number.isFinite(t.upper) && Number.isFinite(t.lower)), 1, 'une coordonnée de la peau tendue ou relâchée n’est pas finie'));
   const worstIn = [...(surf?.top ?? []), ...(ll?.bulge ?? []), ...(ll?.creases.flat() ?? [])].reduce((m, p) => Math.max(m, signedDepth(p, contour)), -Infinity);
@@ -83,7 +83,7 @@ export function checkPeriocular(eye: EyeSpec, g: OpeningGeometry, contour: reado
     out.push(check('style', 'periocular-flat-inert', '==', Number(!flat), 1, 'fini plat : l’anneau orbitaire est un dégradé, il n’agit pas (aucun dégradé ajouté en aplats : paramètre orphelin dans ce fini)', 'warn'));
     out.push(check('style', 'periocular-volume-visible', '>=', 0.3 * p.volume * p.visibility, 0.03, 'le creux orbitaire est trop transparent pour se lire (volume × visibilité trop bas : paramètre orphelin)', 'warn'));
   } else if (!p.cheekJoin) out.push(check('style', 'periocular-transition-has-target', '==', 0, 1, 'ni volume ni raccord à la joue : la transition et la visibilité n’ont rien à étaler (paramètres orphelins)', 'warn'));
-  const bulge = eye.lids.lower ? lowerLidGeometry(g, eye.lids.lower, frames, lidTension(eye).lower).bulgeHeight : 0;
+  const bulge = effectiveLowerLid(eye, g, frames)?.bulgeHeight ?? 0;
   const cj = cheekJoinOf(g, p, bulge, frames);
   if (cj) {
     const all = [...cj.inner, ...cj.layers.flat()];

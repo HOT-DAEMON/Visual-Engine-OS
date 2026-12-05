@@ -20,6 +20,10 @@ export const epicanthusBow = (curvature: number): number => (curvature <= 0.5 ? 
 
 /** Position de l'ancrage le long des bords : t = 0,07 (historique) + 0,04 × `canthi.inner.position` (EYE-02A, passe 29) ; position 0 = exactement 0,07. */
 export const innerAnchorT = (position = 0): number => 0.07 + 0.04 * position;
+/** Part du canthus interne cachée par le pli épicanthique : à `amount` 1 la visibilité est divisée par 2 (le pli recouvre la caroncule). */
+export const FOLD_COVER = 0.5;
+/** Visibilité EFFECTIVE de la caroncule et de la plica (passe 30, `canthi.inner.visibility`) : `null` (historique) → `null` ; sinon `visibility × (1 − FOLD_COVER × epicanthicFold.amount)`. Source unique rendu / vérification. */
+export const innerVisibility = (eye: Pick<EyeSpec, 'canthi' | 'epicanthicFold'>): number | null => { const v = eye.canthi.inner.visibility; return v === null ? null : v * (1 - FOLD_COVER * eye.epicanthicFold.amount); };
 /** Centre de la fente au niveau du canthus interne (t = 0,07 + position) : point d'ancrage COMMUN de la caroncule, de la plica et du lac lacrymal (une seule définition). */
 const innerAnchor = (g: OpeningGeometry, frames?: EdgeFrames, position = 0): Vec => {
   const t = innerAnchorT(position);
@@ -144,11 +148,13 @@ export function innerLakeOf(g: OpeningGeometry, depth: number, frames?: EdgeFram
   return { cx: m.x - g.s * g.w * 0.012, cy: m.y, rx: g.w * (0.05 + 0.05 * depth), ry: Math.max(open * 0.75, g.h * 0.1) };
 }
 
+/** Décalage externe du centre de la commissure (fraction de w). Passe 30 : 0,01 → 0,005 — à 0,01 le centre sortait de l'ouverture sur le style `triangle` (trouvé en branchant les feuilles à `generateRandomFace`). */
+export const OUTER_CORNER_SHIFT = 0.005;
 /** EYE-02B visibilité (passe 29) : commissure latérale, ombre dans l'ouverture au canthus externe ; `null` si `visibility` ≈ 0. */
 export function outerCornerOf(g: OpeningGeometry, visibility: number, frames?: EdgeFrames): CornerShade | null {
   if (visibility <= 0.005) return null;
   const t = OUTER_ANCHOR_T;
   const a = (frames ? frames.upper(t) : upperFrame(g, t)).pos; const b = (frames ? frames.lower(t) : lowerFrame(g, t)).pos;
   const open = b.y - a.y;
-  return { cx: (a.x + b.x) / 2 + g.s * g.w * 0.01, cy: (a.y + b.y) / 2, rx: g.w * (0.07 + 0.06 * visibility), ry: Math.max(open * 0.9, g.h * 0.12) };
+  return { cx: (a.x + b.x) / 2 + g.s * g.w * OUTER_CORNER_SHIFT, cy: (a.y + b.y) / 2, rx: g.w * (0.07 + 0.06 * visibility), ry: Math.max(open * 0.9, g.h * 0.12) };
 }

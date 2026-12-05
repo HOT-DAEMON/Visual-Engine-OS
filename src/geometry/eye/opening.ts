@@ -11,7 +11,7 @@ import { placeLowerPeak } from './lower-peak';
 // ------------------------------------------------------------------ Fente palpébrale
 
 /** Facteur de hauteur du style 'compressed' (paupières mi-closes) — la largeur n'est pas touchée. */
-const COMPRESSED_CLOSURE = 0.55;
+export const COMPRESSED_CLOSURE = 0.55;
 /** Rapport hauteur/largeur minimal du style 'circle'. */
 const CIRCLE_MIN_ASPECT = 0.92;
 
