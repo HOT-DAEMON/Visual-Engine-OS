@@ -1,0 +1,154 @@
+{
+ "bands": [
+  {
+   "level": 1,
+   "oklabL": [
+    0.13,
+    0.387
+   ],
+   "rgb": [
+    73,
+    51,
+    32
+   ],
+   "state": "observed"
+  },
+  {
+   "level": 2,
+   "oklabL": [
+    0.387,
+    0.474
+   ],
+   "rgb": [
+    104,
+    79,
+    56
+   ],
+   "state": "observed"
+  },
+  {
+   "level": 3,
+   "oklabL": [
+    0.474,
+    0.491
+   ],
+   "rgb": [
+    114,
+    89,
+    66
+   ],
+   "state": "observed"
+  },
+  {
+   "level": 4,
+   "oklabL": [
+    0.491,
+    0.597
+   ],
+   "rgb": [
+    121,
+    94,
+    68
+   ],
+   "state": "observed"
+  },
+  {
+   "level": 5,
+   "oklabL": [
+    0.597,
+    0.987
+   ],
+   "rgb": [
+    252,
+    235,
+    178
+   ],
+   "state": "observed"
+  }
+ ],
+ "albedo": {
+  "hueDeg": 64.9,
+  "chroma": 0.0489,
+  "state": "deduced",
+  "assumption": "teinte invariante par l'\u00e9clairage sur les tons moyens ; reflets (L haute, chroma basse) et encre \u00e9cart\u00e9s"
+ },
+ "specular": {
+  "state": "unknown",
+  "reason": "la couleur intrins\u00e8que d'un reflet n'est pas s\u00e9parable de la lumi\u00e8re de la r\u00e9f\u00e9rence"
+ },
+ "toneMap": {
+  "srcL": [
+   0.2753,
+   0.9767
+  ],
+  "dstGray": [
+   18,
+   215
+  ]
+ },
+ "pixels": 252601,
+ "engine": {
+  "base": "#c8b47d",
+  "shadow": "#000000",
+  "light": "#ffffff",
+  "rmsSrgb": 34.62,
+  "pixels": 101459,
+  "state": "fitted",
+  "note": "ajust\u00e9 sur les pixels de remplissage plat ; ne repr\u00e9sente pas la couleur propre des reflets (inconnue) ni les encres"
+ },
+ "observed": {
+  "ink": "#39220f",
+  "lut": [
+   [
+    31.0,
+    "#412f20"
+   ],
+   [
+    39.0,
+    "#493625"
+   ],
+   [
+    50.0,
+    "#55412b"
+   ],
+   [
+    72.0,
+    "#6c553d"
+   ],
+   [
+    78.0,
+    "#735b42"
+   ],
+   [
+    93.0,
+    "#896849"
+   ],
+   [
+    113.0,
+    "#a57a4e"
+   ],
+   [
+    122.0,
+    "#b28354"
+   ],
+   [
+    213.0,
+    "#fef9b9"
+   ]
+  ],
+  "pixelsPerEntry": [
+   1102,
+   8329,
+   5757,
+   11568,
+   54268,
+   3559,
+   1348,
+   1784,
+   13601
+  ],
+  "state": "observed"
+ },
+ "id": "h16-blond_curl_crown",
+ "matting": "pymatting-cf"
+}

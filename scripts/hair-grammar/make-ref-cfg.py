@@ -24,6 +24,7 @@ REFS = [
 
 
 _t = importlib.util.spec_from_file_location('rtf', os.path.join(HERE, 'ref-table-frontal.py')); _m = importlib.util.module_from_spec(_t); _t.loader.exec_module(_m); REFS += _m.REFS_FRONTAL   # références de face (08, 14, 03, 12)
+_t = importlib.util.spec_from_file_location('rts', os.path.join(HERE, 'ref-table-segmented.py')); _m = importlib.util.module_from_spec(_t); _t.loader.exec_module(_m); REFS += _m.REFS_SEGMENTED   # références segmentées par `segment-hair.py` (passe 21)
 
 
 def scaled(c):
@@ -55,6 +56,7 @@ if __name__ == '__main__':
         cfg['face_soft_from'] = len(cfg['face_polys']); cfg['face_polys'] += d['face_extra_polys']   # polygones « visage » supplémentaires (oreille, boucles), MOUS dans trace-bands (seul le clair y est retiré)
         m = mcc.MEASURED.get(c['id'], mcc.WIDE); cfg['limits'] = m['limits']; cfg['style_limits'] = m['style_limits']; cfg['iso_limits'] = {'inkFraction': m['ink']}
         if c.get('count_limits'): cfg['count_limits'] = c['count_limits']
+        if c.get('hair_cut_polys'): cfg['hair_cut_polys'] = [[[round(a * c['scale'], 1), round(b * c['scale'], 1)] for a, b in q] for q in c['hair_cut_polys']]   # passe 21 : polygones retirés de la silhouette (pointes de mèches) ; absent si vide -> autres cellules inchangées
         json.dump(cfg, open(os.path.join(HERE, 'cells', c['id'] + '.json'), 'w'), separators=(',', ':'))
         print(c['id'], 'unité (px réduits)', cfg['unit'], 'crop', cfg['crop'])
         if ov:

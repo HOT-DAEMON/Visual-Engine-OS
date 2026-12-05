@@ -1,0 +1,8 @@
+ref-h16-blond_curl_crown 321 restituée true écart 0.0324 ok true 
+ref-h16-blond_curl_crown 7 restituée false écart 0.1052 ok true 
+ref-h16-blond_curl_crown 42 restituée true écart 0.0457 ok true 
+ref-h16-blond_curl_crown 1000 restituée true écart 0.0354 ok true 
+ref-h41-braided_locks_center 321 restituée true écart -0.0198 ok true 
+ref-h41-braided_locks_center 7 restituée true écart 0.0336 ok true 
+ref-h41-braided_locks_center 42 restituée true écart -0.0051 ok true 
+ref-h41-braided_locks_center 1000 restituée true écart -0.0164 ok true 

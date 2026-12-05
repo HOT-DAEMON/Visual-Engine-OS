@@ -14,6 +14,8 @@ const CELLS: Record<string, { id: string; cell: [number, number] }> = {
   cornrow_long_side: { id: '12-cornrow_long_side', cell: [150, 179] },
   // passe 20 : images de face 43 et 06 (taille de cellule = recadrage de `cells/h43-*.json` / `cells/h06-*.json`, px réduits)
   curly_twin_puffs: { id: 'h43-curly_twin_puffs', cell: [354, 254] }, flip_bob: { id: 'h06-voluminous_flip_bob', cell: [206, 171] },
+  // passe 21 : références segmentées par teinte / couleur (`segment-hair.py`), recadrage de `cells/h16-*.json`
+  blond_curl_crown: { id: 'h16-blond_curl_crown', cell: [132, 120] }, braided_locks_center: { id: 'h41-braided_locks_center', cell: [129, 110] },
 };
 const r2 = (v: number, up: boolean): number => (up ? Math.ceil(v * 100) / 100 : Math.floor(v * 100) / 100);
 const out: Record<string, unknown> = {};

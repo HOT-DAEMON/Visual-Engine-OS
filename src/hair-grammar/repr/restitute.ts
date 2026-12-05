@@ -23,6 +23,18 @@ export function hairPalette(ra: ResolvedAppearance): RibbonPalette {
   return d <= 0 ? { ink, gray: raw } : darkLift(ra, ink, raw, d);   // cheveux clairs ou moyens : palette historique, au bit près
 }
 
+/**
+ * Palette OBSERVÉE d'un profil (docs/HAIR-SEGMENT.md) : gris → couleur MESURÉE de la référence, interpolée en lumière linéaire entre les entrées présentes (constante hors bornes). Rend `null` si le profil n'en porte pas.
+ * Pourquoi : la rampe du moteur (base + ombre + lumière) ne représente pas une référence bi-tonale (brun sombre / crème : écart de 35/255 mesuré sur h16). Non recolorable : c'est la couleur de LA référence.
+ */
+export function observedPalette(P: RibbonProfile): RibbonPalette | null {
+  const o = P.observedPalette; if (!o || o.lut.length === 0) return null;
+  const lin = (c: number): number => { const v = c / 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; const enc = (l: number): number => Math.round(255 * (l <= 0.0031308 ? l * 12.92 : 1.055 * l ** (1 / 2.4) - 0.055));
+  const rgb = (h: string): number[] => [1, 3, 5].map((i) => lin(parseInt(h.slice(i, i + 2), 16))); const stops = o.lut.map(([g, c]) => ({ g, c: rgb(c) }));
+  const hex = (l: number[]): string => '#' + l.map((v) => enc(Math.min(1, Math.max(0, v))).toString(16).padStart(2, '0')).join('');
+  return { ink: o.ink, gray: (g: number): string => { const a = stops[0]!; const z = stops[stops.length - 1]!; if (g <= a.g) return hex(a.c); if (g >= z.g) return hex(z.c); let i = 1; while (stops[i]!.g < g) i++; const lo = stops[i - 1]!; const hi = stops[i]!; const t = (g - lo.g) / (hi.g - lo.g); return hex(lo.c.map((v, k) => v + (hi.c[k]! - v) * t)); } };
+}
+
 /** Obscurité d'une couleur de cheveux : 0 au-dessus de `DARK_FROM` (luminance 0-255 de la base), 1 à `DARK_FROM − DARK_RANGE` et en dessous. */
 export const DARK_FROM = 90; export const DARK_RANGE = 55;
 /** Écart de luminance (0-255) visé entre l'encre et le reflet doux sur cheveux très sombres, et exposant de la courbe qui étire les tons moyens (< 1 = relève les ombres moyennes). */

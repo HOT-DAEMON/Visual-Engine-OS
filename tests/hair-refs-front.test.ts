@@ -9,6 +9,7 @@ import { HAIR_REFS_FRONT } from '../src/hair-grammar/repr/builtin-refs-front';
 import { inventory } from '../src/hair-grammar/repr/build';
 import { verifyRestitution } from '../src/hair-grammar/repr/render-verify';
 import { getRepresentation } from '../src/hair-grammar/repr/registry';
+import { observedPalette } from '../src/hair-grammar/repr/restitute';
 import { referenceHair } from '../src/render/face/hair-reference';
 import { Appearance } from '../src/schema/appearance';
 import { FaceParams } from '../src/schema';
@@ -21,11 +22,11 @@ const lmOf = (seed: number): { lm: FaceLandmarks; p: ReturnType<typeof FaceParam
 };
 const failing = (rep: (typeof HAIR_REFS_FRONT)[number], lm: FaceLandmarks): string[] => { const v = verifyRestitution(rep, lm, { layers: 'bands' }); return [...v.geometry.checks, ...v.anatomy.checks, ...v.style.checks].filter((c) => !c.ok).map((c) => c.name); };
 /** Graines où le visage s'écarte trop de la référence (écart de contour > tolérance) : repli procédural, JAMAIS de restitution déformée. */
-const FALLBACK: Record<string, number[]> = { 'ref-h08-curly_high_puff': [], 'ref-h14-curly_afro_crown': [7], 'ref-h43-curly_twin_puffs': [], 'ref-h06-voluminous_flip_bob': [] };
+const FALLBACK: Record<string, number[]> = { 'ref-h08-curly_high_puff': [], 'ref-h14-curly_afro_crown': [7], 'ref-h43-curly_twin_puffs': [], 'ref-h06-voluminous_flip_bob': [], 'ref-h16-blond_curl_crown': [7], 'ref-h41-braided_locks_center': [] };
 
-describe('références de face (08, 14, 43, 06)', () => {
+describe('références de face (08, 14, 43, 06, 16, 41)', () => {
   it('enregistrées dans ALL_BUILTIN, fidèles, pose frontale, avec provenance', () => {
-    expect(HAIR_REFS_FRONT.map((r) => r.id)).toEqual(['ref-h08-curly_high_puff', 'ref-h14-curly_afro_crown', 'ref-h43-curly_twin_puffs', 'ref-h06-voluminous_flip_bob']);
+    expect(HAIR_REFS_FRONT.map((r) => r.id)).toEqual(['ref-h08-curly_high_puff', 'ref-h14-curly_afro_crown', 'ref-h43-curly_twin_puffs', 'ref-h06-voluminous_flip_bob', 'ref-h16-blond_curl_crown', 'ref-h41-braided_locks_center']);
     for (const r of HAIR_REFS_FRONT) { expect(ALL_BUILTIN).toContain(r); expect(getRepresentation(r.id)).toBe(r); expect(r.anchor.pose).toBe('frontal'); expect(r.provenance).toMatchObject({ kind: 'reference-extraction' }); }
   });
   it('inventaire mesuré : tons, bandes de gris décroissants, mèches et pleins de cheveux', () => {
@@ -51,6 +52,21 @@ describe('références de face (08, 14, 43, 06)', () => {
       const p2 = { ...p, hair: { ...p.hair, reference: { id, layers: 'bands' as const } } } as typeof p;
       const r0 = referenceHair('t', p2, lm, ra, null); expect(r0).not.toBeNull(); expect(r0!.front.join('')).toContain('<path');
       expect(referenceHair('t', p2, lm, ra, posedFace(lm, 20))).toBeNull();
+    });
+  });
+  describe('palette observée (passe 21, références segmentées 16 et 41)', () => {
+    it('profil : palette observée présente, bornée, interpolée en lumière linéaire', () => {
+      for (const id of ['ref-h16-blond_curl_crown', 'ref-h41-braided_locks_center']) {
+        const P = getRepresentation(id)!.faithful!; expect(P.observedPalette!.lut.length).toBeGreaterThanOrEqual(3); expect(P.observedPalette!.ink).toMatch(/^#[0-9a-f]{6}$/i);
+        expect(observedPalette(P)).not.toBeNull();
+      }
+      expect(observedPalette({ ...getRepresentation('ref-h08-curly_high_puff')!.faithful!, observedPalette: undefined })).toBeNull();
+    });
+    it('rendu principal : `colors: observed` change les couleurs, sans lui le rendu reste celui du moteur', () => {
+      const { lm, p } = lmOf(321); const ra = resolveAppearance('#2a1a12', Appearance.parse({}), { model: 'hair' }); const id = 'ref-h16-blond_curl_crown';
+      const mk = (colors?: 'observed') => ({ ...p, hair: { ...p.hair, reference: { id, layers: 'bands' as const, ...(colors ? { colors } : {}) } } }) as typeof p;
+      const a = referenceHair('t', mk(), lm, ra, null)!.front.join(''), b = referenceHair('t', mk('observed'), lm, ra, null)!.front.join('');
+      expect(a).not.toBe(b); expect(referenceHair('t', mk(), lm, ra, null)!.front.join('')).toBe(a);
     });
   });
 });

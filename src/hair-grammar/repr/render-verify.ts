@@ -120,7 +120,7 @@ export function verifyRestitution(rep0: HairRepresentation, lm: FaceLandmarks, o
   const lInk = lumHex(pal.ink); const lLo = lumHex(pal.gray(GRAY_LO)); const lHi = lumHex(pal.gray(GRAY_HI));
   const lensOk = hairOf(P).filter((q) => ribbonLength(q) * U < 0.004 * lm.H).length;
   const sty: Check[] = [
-    chk('plus long bord rectiligne / H (taches rectangulaires)', straight, 0, RENDER_LIMITS.straightEdge),
+    chk('plus long bord rectiligne / H (taches rectangulaires)', straight, 0, rep0.straightEdgeMax ?? RENDER_LIMITS.straightEdge),
     chk('trait médian / H', med, RENDER_LIMITS.strokeMedian[0], RENDER_LIMITS.strokeMedian[1]),
     chk('niveaux de ton lisibles dans le rendu (pas de 12)', lvls.size, RENDER_LIMITS.tonesMin, 400),
     chk('palette : encre ≤ ombre ≤ reflet (luminance)', lInk <= lLo + 1e-6 && lLo <= lHi + 1e-6 ? 1 : 0, 1, 1),

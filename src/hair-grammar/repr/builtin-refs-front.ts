@@ -1,3 +1,5 @@
+import blondCurlCrown from '../profiles/blond_curl_crown.ribbons.json';
+import braidedLocksCenter from '../profiles/braided_locks_center.ribbons.json';
 import curlyAfroCrown from '../profiles/curly_afro_crown.ribbons.json';
 import curlyHighPuff from '../profiles/curly_high_puff.ribbons.json';
 import curlyTwinPuffs from '../profiles/curly_twin_puffs.ribbons.json';
@@ -35,5 +37,13 @@ export const HAIR_REFS_FRONT: readonly HairRepresentation[] = [
     kind: 'reference-extraction', source: 'references/hair/06.jpg', extractor: EXTRACTOR,
     note: 'carré bouclé dégradé, raie latérale, frange balayée, bouts retroussés vers l\'extérieur ; rendu 3D de face, fond gris clair uni ; pull et collier exclus (hors périmètre) ; les anneaux d\'oreilles restent en fins cercles dans la masse (non séparables par la luminance)',
   }, FRONTAL), jawBacking: JAW_RING_06 },
+  faithfulRepresentation('ref-h16-blond_curl_crown', blondCurlCrown as unknown as RibbonProfile, {
+    kind: 'reference-extraction', source: 'references/hair/16.jpg', extractor: 'scripts/hair-grammar/segment-hair.py (teinte/couleur OKLab + matting) + analyze-cell.py + trace-bands.py',
+    note: 'boucles courtes blondes en couronne, tempes et nuque dégagées ; de face (légèrement tournée), fond noir, peau brun foncé : cheveux isolés par segmentation couleur (gris d\'extraction), créoles, collier et épaules hors périmètre ; sommet et bord gauche coupés par le cadre de l\'image ; pas de `jawBacking` : la référence montre le fond noir à côté des joues',
+  }, FRONTAL),
+  { ...faithfulRepresentation('ref-h41-braided_locks_center', braidedLocksCenter as unknown as RibbonProfile, {
+    kind: 'reference-extraction', source: 'references/hair/41.jpg', extractor: 'scripts/hair-grammar/segment-hair.py (couleur OKLab + matting) + analyze-cell.py + trace-bands.py',
+    note: 'locks et tresses mi-longues, raie en couronne, tempes et oreille dégagées ; de face, peau brun foncé, fond ornemental (arche crème / gris-violet) : cheveux isolés par segmentation couleur ; col noir, bijoux et épaules hors périmètre ; extraction COUPÉE à y = 480 (les deux longues tresses sur le buste, de même teinte que le col, sont tronquées) ; pas de `jawBacking` (essayé : l\'anneau gonflé du contour du visage donne une bande noire dure qui cache les oreilles ; voir docs/HAIR-SEGMENT-REMAINING.md)',
+  }, FRONTAL), straightEdgeMax: 0.27 },   // mèches pendantes presque verticales dans la référence (mesuré 0,22-0,25 sur 3 graines)
 ];
 for (const r of HAIR_REFS_FRONT) registerRepresentation(r);

@@ -1,0 +1,154 @@
+{
+ "bands": [
+  {
+   "level": 1,
+   "oklabL": [
+    0.038,
+    0.139
+   ],
+   "rgb": [
+    8,
+    6,
+    14
+   ],
+   "state": "observed"
+  },
+  {
+   "level": 2,
+   "oklabL": [
+    0.139,
+    0.173
+   ],
+   "rgb": [
+    13,
+    10,
+    17
+   ],
+   "state": "observed"
+  },
+  {
+   "level": 3,
+   "oklabL": [
+    0.173,
+    0.242
+   ],
+   "rgb": [
+    29,
+    22,
+    27
+   ],
+   "state": "observed"
+  },
+  {
+   "level": 4,
+   "oklabL": [
+    0.242,
+    0.277
+   ],
+   "rgb": [
+    42,
+    33,
+    36
+   ],
+   "state": "observed"
+  },
+  {
+   "level": 5,
+   "oklabL": [
+    0.277,
+    0.884
+   ],
+   "rgb": [
+    54,
+    43,
+    44
+   ],
+   "state": "observed"
+  }
+ ],
+ "albedo": {
+  "hueDeg": 333.1,
+  "chroma": 0.0174,
+  "state": "deduced",
+  "assumption": "teinte invariante par l'\u00e9clairage sur les tons moyens ; reflets (L haute, chroma basse) et encre \u00e9cart\u00e9s"
+ },
+ "specular": {
+  "state": "unknown",
+  "reason": "la couleur intrins\u00e8que d'un reflet n'est pas s\u00e9parable de la lumi\u00e8re de la r\u00e9f\u00e9rence"
+ },
+ "toneMap": {
+  "srcL": [
+   0.1013,
+   0.4661
+  ],
+  "dstGray": [
+   18,
+   215
+  ]
+ },
+ "pixels": 67276,
+ "engine": {
+  "base": "#362b2f",
+  "shadow": "#000000",
+  "light": "#595959",
+  "rmsSrgb": 9.94,
+  "pixels": 28282,
+  "state": "fitted",
+  "note": "ajust\u00e9 sur les pixels de remplissage plat ; ne repr\u00e9sente pas la couleur propre des reflets (inconnue) ni les encres"
+ },
+ "observed": {
+  "ink": "#050209",
+  "lut": [
+   [
+    31.0,
+    "#07050e"
+   ],
+   [
+    38.0,
+    "#090710"
+   ],
+   [
+    50.0,
+    "#0e0c15"
+   ],
+   [
+    67.0,
+    "#171219"
+   ],
+   [
+    83.0,
+    "#20191d"
+   ],
+   [
+    97.0,
+    "#271e22"
+   ],
+   [
+    110.0,
+    "#2d2425"
+   ],
+   [
+    123.0,
+    "#34292a"
+   ],
+   [
+    134.0,
+    "#3a2e2e"
+   ]
+  ],
+  "pixelsPerEntry": [
+   3948,
+   9741,
+   2331,
+   349,
+   603,
+   2546,
+   4630,
+   3123,
+   963
+  ],
+  "state": "observed"
+ },
+ "id": "h41-braided_locks_center",
+ "matting": "pymatting-cf"
+}

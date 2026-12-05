@@ -2,7 +2,7 @@ import type { ResolvedAppearance } from '../../appearance';
 import type { FaceLandmarks } from '../../face';
 import { outlinePath } from '../../face/outline';
 import { posedFace, type PosedFace } from '../../face/pose';
-import { contourGap, hairPalette, refMapFromFace, restituteGroup } from '../../hair-grammar/repr/restitute';
+import { contourGap, hairPalette, observedPalette, refMapFromFace, restituteGroup } from '../../hair-grammar/repr/restitute';
 import { getRepresentation } from '../../hair-grammar/repr/registry';
 import type { FaceParams } from '../../schema';
 
@@ -19,6 +19,6 @@ export function referenceHair(id: string, p: FaceParams, lm: FaceLandmarks, ra: 
   // Référence de FACE (`anchor.pose === 'frontal'`) : restituée seulement à lacet nul (`posed` nul, ou lacet < 1°), sur la tête posée à 0° ; une référence 3/4 garde la règle historique (tête posée requise).
   const frontal = rep.anchor.pose === 'frontal'; const pz = frontal ? (!posed || Math.abs(posed.yaw) < 1 ? posedFace(lm, 0) : null) : posed;
   if (!pz || !(Math.abs(contourGap(rep.faithful, rep.anchor, lm, pz)) <= rep.anchor.contourTolU)) return null;
-  const g = restituteGroup(rep, refMapFromFace(rep.faithful, rep.anchor, lm, pz), hairPalette(ra), `${id}-ref`, { layers: ref.layers, scope: 'hair', faceOutline: outlinePath(lm.outline) });
+  const g = restituteGroup(rep, refMapFromFace(rep.faithful, rep.anchor, lm, pz), (ref.colors === 'observed' ? observedPalette(rep.faithful) : null) ?? hairPalette(ra), `${id}-ref`, { layers: ref.layers, scope: 'hair', faceOutline: outlinePath(lm.outline) });
   return { defs: g.defs, front: [g.markup] };
 }
