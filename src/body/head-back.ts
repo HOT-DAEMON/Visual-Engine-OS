@@ -74,3 +74,20 @@ export const nearAcromionSide = (yawDeg: number): 'R' | 'L' => (Math.sin((yawDeg
  * Bornes `min` −0,3 et `max` 0,2. Contrairement à `earShoulderShift`, peut faire avancer la tête (`torso.neckAdvance`).
  */
 export function earShoulderShiftTo(acromionZ: number, porionU: number, h: number, targetH: number, min = -0.3, max = 0.2): number { return Math.min(max, Math.max(min, earAcromionGapH(acromionZ, porionU, h) - targetH)); }
+
+/** Itération 20 : angle (degrés, [0, 180]) entre la direction de vue et la vue de FACE : 0 = face, 90 = profil, 180 = dos. (Dans `neckRaiseFor`, `ang` vaut 180 moins cette valeur, soit l'écart à la vue de DOS ; son commentaire dit « à la vue de face », la formule et ses valeurs mesurées sont celles de l'écart au dos.) */
+export const yawFromFront = (yawDeg: number): number => Math.abs((((yawDeg % 360) + 540) % 360) - 180);
+const smooth = (a: number, b: number, x: number): number => { const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
+/** Écart (degrés) de la vue de dos qui borne la coupe de nuque : au-delà (plus près de la face), la tête est entière. Choisi sur la planche de transition `artefacts/body-20/` (140° à 175°) : le menton de la tête 3D n'apparaît sous les cheveux qu'à partir de 150°. */
+export const NAPE_CUT_FROM_BACK_DEG = 30;
+/**
+ * Itération 20 : politique de coupe de la tête 3D selon le lacet. `'none'` : tête entière, sans son bloc de cou (`neck: false`), pour 0° à 150° (de face, trois quarts, profil, trois quarts arrière : l'ancienne droite
+ * horizontale passait par la bouche ou la mâchoire) ; `'nape'` : masque de nuque (`src/body/head-mask.ts`) pour les vues de dos (150° à 180° et symétriques).
+ */
+export function headCutFor(yawDeg: number): 'none' | 'nape' { return 180 - yawFromFront(yawDeg) <= NAPE_CUT_FROM_BACK_DEG ? 'nape' : 'none'; }
+/**
+ * Itération 20 : valeur automatique de `torso.neckTopFlat`. Mesuré (`scripts/body-20/interior-probe.ts`, adultMale, hôte 3) : l'intérieur du tube du cou est invisible à 90° (0 pixel avec ou sans l'option) et visible dès 92° (228 pixels sans l'option, 1088 à 100°, 4718 à 180°) ;
+ * avec `neckTopFlat = 1` il vaut 0 pixel à 92°, 95°, 97°, 100°, 105°, 110°, 135°, 180°. Une première version (rampe 100° à 125°) laissait donc 371 à 1499 pixels visibles de 105° à 120° : abandonnée. Loi retenue : 0 jusqu'à 75° de la face, 1 à partir de 90°, lissé entre les deux
+ * (pas de saut de géométrie quand le lacet varie ; l'intérieur est nul sur cette plage avec ou sans l'option).
+ */
+export const neckTopFlatFor = (yawDeg: number): number => +smooth(75, 90, yawFromFront(yawDeg)).toFixed(6);

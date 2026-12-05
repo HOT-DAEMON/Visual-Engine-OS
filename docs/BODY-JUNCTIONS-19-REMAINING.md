@@ -2,7 +2,11 @@
 
 Voir `BODY-JUNCTIONS-19.md` pour ce qui a été fait. Les points ci-dessous ne sont **pas** traités ; les défauts visibles sont ceux relevés sur les planches de `artefacts/body-19/`.
 
-## Défauts visibles non corrigés
+## État après l'itération 20
+
+Voir `BODY-JUNCTIONS-20.md`. Défauts 1, 2, 3 et 5 de la liste ci-dessous : traités à l'itération 20 (tête entière, nuque, pointe de contour, `neckTopFlat` automatique) avec preuves dans `artefacts/body-20/`, mais des défauts résiduels subsistent : `BODY-JUNCTIONS-20-REMAINING.md`. Défaut 4 (marche de `baby` / `child`) et toutes les mesures manquantes : NON traités, inchangés.
+
+## Défauts visibles non corrigés (état à l'itération 19)
 
 1. **Tête coupée à l'horizontale à 135°** (planche 05b, `adultMale`, hôte 3) : le découpage de nuque de `backFigure` (conçu pour la vue de dos) tranche le bas de la tête. À 45° et 90° il tranche le bas du visage, d'où `noHeadNeck` et `noClip` dans toutes les mesures de profil. Aucun critère d'image ne détecte une tête tranchée.
 2. **Contour noir en U / rectangle sous la tête de dos** (planches 01 et 05b, 180°) : le contour du cou de la tête 3D apparaît comme un collier sombre. Non traité.

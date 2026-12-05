@@ -109,7 +109,7 @@ describe('itération 16 — axe du cou sous la tête (torso.neckLean)', () => {
   // itération 18 : cas témoin changé (adultMale hôte 3 → toddler hôte 11). Avec la tête bien orientée (headYawFor), le crâne couvre le haut du cou de adultMale hôte 3 (2 px) ; le défaut reste mesuré à 23 px sur toddler hôte 11 (10 archétypes sur 13 de l'hôte 11 > 8 px, docs/BODY-JUNCTIONS-18.md §6).
   it('rendu de profil (toddler, hôte 11) : à raise 0,12 le bord plat dépasse sans correction, plus avec neckLean = 1', () => {
     const a = bodyHost(11).a, chinRow = Math.round((T.y + T.scale * a.chinY + 10) * 3), rowMax = chinRow + Math.round(0.05 * a.h * T.scale * 3);
-    const run = (lean: number): number => { const f = backFigure('toddler', 11, 90, '40 -10 300 330', 900, 0.12, { noHeadNeck: true, noClip: true, skinAnchor: true, ...(lean ? { vol: { torso: { neckLean: lean } } } : {}) }); return neckTopExposure({ both: px(f.compose(true, true)), head: px(f.compose(false, true)), bg, rowMin: 0, rowMax }).maxRun; };
+    const run = (lean: number): number => { const f = backFigure('toddler', 11, 90, '40 -10 300 330', 900, 0.12, { noHeadNeck: true, noClip: true, skinAnchor: true, neckTopFlat: 0, ...(lean ? { vol: { torso: { neckLean: lean } } } : {}) }); return neckTopExposure({ both: px(f.compose(true, true)), head: px(f.compose(false, true)), bg, rowMin: 0, rowMax }).maxRun; };
     expect(run(0)).toBeGreaterThan(NECK_TOP_RUN_MAX);
     expect(run(1)).toBeLessThanOrEqual(NECK_TOP_RUN_MAX);
   }, 240000);

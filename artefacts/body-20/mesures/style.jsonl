@@ -1,0 +1,8 @@
+{"bodyOutline":"défaut","arch":"adultMale","yaw":90,"headFrac":0.95,"headW":4,"bodyFrac":0.993,"bodyW":6,"gap":0.043,"ok":true}
+{"bodyOutline":"défaut","arch":"adultMale","yaw":180,"headFrac":0.777,"headW":5,"bodyFrac":0.996,"bodyW":5,"gap":0.219,"ok":true}
+{"bodyOutline":0,"arch":"adultMale","yaw":90,"headFrac":0.95,"headW":4,"bodyFrac":0.011,"bodyW":3,"gap":0.939,"ok":false}
+{"bodyOutline":0,"arch":"adultMale","yaw":180,"headFrac":0.778,"headW":5,"bodyFrac":0.002,"bodyW":3,"gap":0.776,"ok":false}
+{"bodyOutline":"défaut","arch":"child","yaw":90,"headFrac":0.948,"headW":4,"bodyFrac":0.996,"bodyW":5,"gap":0.047,"ok":true}
+{"bodyOutline":"défaut","arch":"child","yaw":180,"headFrac":0.778,"headW":5,"bodyFrac":0.997,"bodyW":5,"gap":0.219,"ok":true}
+{"bodyOutline":0,"arch":"child","yaw":90,"headFrac":0.948,"headW":4,"bodyFrac":0.008,"bodyW":3,"gap":0.94,"ok":false}
+{"bodyOutline":0,"arch":"child","yaw":180,"headFrac":0.778,"headW":5,"bodyFrac":0.003,"bodyW":3,"gap":0.775,"ok":false}
