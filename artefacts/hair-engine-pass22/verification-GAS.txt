@@ -1,0 +1,29 @@
+# verifyRestitution (G/A/S) + verifyRestitutionExtra (masse flottante, fentes crâne–cheveux, symétrie du haut), couche bands, 4 graines
+ref-h08-curly_high_puff       321 restituée true ok true | flottante 0.000 fentes 0 (0.000 H) symétrie-haut 0.879 totale 0.795 
+ref-h08-curly_high_puff         7 restituée true ok true | flottante 0.000 fentes 0 (0.000 H) symétrie-haut 0.872 totale 0.789 
+ref-h08-curly_high_puff        42 restituée true ok true | flottante 0.000 fentes 0 (0.000 H) symétrie-haut 0.878 totale 0.795 
+ref-h08-curly_high_puff      1000 restituée true ok true | flottante 0.000 fentes 0 (0.000 H) symétrie-haut 0.880 totale 0.796 
+ref-h14-curly_afro_crown      321 restituée true ok true | flottante 0.000 fentes 0 (0.000 H) symétrie-haut 0.968 totale 0.958 
+ref-h14-curly_afro_crown        7 restituée false ok false | repli procédural nommé 
+ref-h14-curly_afro_crown       42 restituée true ok true | flottante 0.000 fentes 0 (0.000 H) symétrie-haut 0.970 totale 0.958 
+ref-h14-curly_afro_crown     1000 restituée true ok true | flottante 0.000 fentes 0 (0.000 H) symétrie-haut 0.978 totale 0.965 
+ref-h43-curly_twin_puffs      321 restituée true ok true | flottante 0.001 fentes 0 (0.000 H) symétrie-haut 0.837 totale 0.794 
+ref-h43-curly_twin_puffs        7 restituée true ok true | flottante 0.001 fentes 0 (0.000 H) symétrie-haut 0.857 totale 0.810 
+ref-h43-curly_twin_puffs       42 restituée true ok true | flottante 0.001 fentes 0 (0.000 H) symétrie-haut 0.863 totale 0.817 
+ref-h43-curly_twin_puffs     1000 restituée true ok true | flottante 0.001 fentes 0 (0.000 H) symétrie-haut 0.839 totale 0.794 
+ref-h06-voluminous_flip_bob   321 restituée true ok true | flottante 0.000 fentes 0 (0.000 H) symétrie-haut 0.805 totale 0.839 
+ref-h06-voluminous_flip_bob     7 restituée true ok true | flottante 0.000 fentes 0 (0.000 H) symétrie-haut 0.798 totale 0.813 
+ref-h06-voluminous_flip_bob    42 restituée true ok true | flottante 0.000 fentes 0 (0.000 H) symétrie-haut 0.809 totale 0.838 
+ref-h06-voluminous_flip_bob  1000 restituée true ok true | flottante 0.000 fentes 0 (0.000 H) symétrie-haut 0.812 totale 0.835 
+ref-h16-blond_curl_crown      321 restituée true ok true | flottante 0.000 fentes 0 (0.000 H) symétrie-haut 0.849 totale 0.825 
+ref-h16-blond_curl_crown        7 restituée false ok false | repli procédural nommé 
+ref-h16-blond_curl_crown       42 restituée true ok true | flottante 0.000 fentes 0 (0.000 H) symétrie-haut 0.848 totale 0.824 
+ref-h16-blond_curl_crown     1000 restituée true ok true | flottante 0.000 fentes 0 (0.000 H) symétrie-haut 0.846 totale 0.821 
+ref-h41-braided_locks_center  321 restituée true ok false | flottante 0.000 fentes 1 (0.044 H) symétrie-haut 0.865 totale 0.757 | ÉCHECS: fentes de papier entre le crâne et les cheveux (tronçons nus courts entre deux tronçons couverts)=1.000 [0,0]
+ref-h41-braided_locks_center    7 restituée true ok true | flottante 0.000 fentes 0 (0.000 H) symétrie-haut 0.864 totale 0.755 
+ref-h41-braided_locks_center   42 restituée true ok true | flottante 0.000 fentes 0 (0.000 H) symétrie-haut 0.864 totale 0.755 
+ref-h41-braided_locks_center 1000 restituée true ok true | flottante 0.000 fentes 0 (0.000 H) symétrie-haut 0.856 totale 0.746 
+ref-h04-hime_twin_buns        321 restituée true ok true | flottante 0.000 fentes 0 (0.000 H) symétrie-haut 0.768 totale 0.644 
+ref-h04-hime_twin_buns          7 restituée true ok true | flottante 0.000 fentes 0 (0.000 H) symétrie-haut 0.791 totale 0.670 
+ref-h04-hime_twin_buns         42 restituée true ok true | flottante 0.000 fentes 0 (0.000 H) symétrie-haut 0.827 totale 0.695 
+ref-h04-hime_twin_buns       1000 restituée true ok true | flottante 0.000 fentes 0 (0.000 H) symétrie-haut 0.798 totale 0.672 

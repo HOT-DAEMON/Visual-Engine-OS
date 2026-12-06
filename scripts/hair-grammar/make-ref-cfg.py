@@ -25,6 +25,7 @@ REFS = [
 
 _t = importlib.util.spec_from_file_location('rtf', os.path.join(HERE, 'ref-table-frontal.py')); _m = importlib.util.module_from_spec(_t); _t.loader.exec_module(_m); REFS += _m.REFS_FRONTAL   # références de face (08, 14, 03, 12)
 _t = importlib.util.spec_from_file_location('rts', os.path.join(HERE, 'ref-table-segmented.py')); _m = importlib.util.module_from_spec(_t); _t.loader.exec_module(_m); REFS += _m.REFS_SEGMENTED   # références segmentées par `segment-hair.py` (passe 21)
+_t = importlib.util.spec_from_file_location('r22', os.path.join(HERE, 'ref-table-pass22.py')); _m = importlib.util.module_from_spec(_t); _t.loader.exec_module(_m); REFS += _m.REFS_PASS22   # références de la passe 22 (docs/HAIR-PASS22.md)
 
 
 def scaled(c):

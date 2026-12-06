@@ -1,0 +1,144 @@
+{
+ "bands": [
+  {
+   "level": 1,
+   "oklabL": [
+    0.0,
+    0.129
+   ],
+   "rgb": [
+    6,
+    6,
+    5
+   ],
+   "state": "observed"
+  },
+  {
+   "level": 2,
+   "oklabL": [
+    0.129,
+    0.164
+   ],
+   "rgb": [
+    9,
+    9,
+    7
+   ],
+   "state": "observed"
+  },
+  {
+   "level": 3,
+   "oklabL": [
+    0.164,
+    0.257
+   ],
+   "rgb": [
+    27,
+    27,
+    26
+   ],
+   "state": "observed"
+  },
+  {
+   "level": 4,
+   "oklabL": [
+    0.257,
+    0.285
+   ],
+   "rgb": [
+    39,
+    40,
+    40
+   ],
+   "state": "observed"
+  },
+  {
+   "level": 5,
+   "oklabL": [
+    0.285,
+    0.928
+   ],
+   "rgb": [
+    44,
+    45,
+    46
+   ],
+   "state": "observed"
+  }
+ ],
+ "albedo": {
+  "hueDeg": 128.3,
+  "chroma": 0.0049,
+  "state": "deduced",
+  "assumption": "teinte invariante par l'\u00e9clairage sur les tons moyens ; reflets (L haute, chroma basse) et encre \u00e9cart\u00e9s"
+ },
+ "specular": {
+  "state": "unknown",
+  "reason": "la couleur intrins\u00e8que d'un reflet n'est pas s\u00e9parable de la lumi\u00e8re de la r\u00e9f\u00e9rence"
+ },
+ "toneMap": {
+  "srcL": [
+   0.0582,
+   0.8251
+  ],
+  "dstGray": [
+   18,
+   215
+  ]
+ },
+ "pixels": 253147,
+ "engine": {
+  "base": "#413d39",
+  "shadow": "#000000",
+  "light": "#ffffff",
+  "rmsSrgb": 17.22,
+  "pixels": 128173,
+  "state": "fitted",
+  "note": "ajust\u00e9 sur les pixels de remplissage plat ; ne repr\u00e9sente pas la couleur propre des reflets (inconnue) ni les encres"
+ },
+ "observed": {
+  "ink": "#000000",
+  "lut": [
+   [
+    30.0,
+    "#040403"
+   ],
+   [
+    38.0,
+    "#090806"
+   ],
+   [
+    53.0,
+    "#151515"
+   ],
+   [
+    71.0,
+    "#242525"
+   ],
+   [
+    77.0,
+    "#292b2b"
+   ],
+   [
+    141.0,
+    "#846749"
+   ],
+   [
+    146.0,
+    "#8b6c4c"
+   ]
+  ],
+  "pixelsPerEntry": [
+   3196,
+   55421,
+   3667,
+   27073,
+   36775,
+   1429,
+   556
+  ],
+  "state": "observed"
+ },
+ "id": "h04-hime_twin_buns",
+ "matting": "pymatting-cf"
+}

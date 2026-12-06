@@ -22,11 +22,11 @@ const lmOf = (seed: number): { lm: FaceLandmarks; p: ReturnType<typeof FaceParam
 };
 const failing = (rep: (typeof HAIR_REFS_FRONT)[number], lm: FaceLandmarks): string[] => { const v = verifyRestitution(rep, lm, { layers: 'bands' }); return [...v.geometry.checks, ...v.anatomy.checks, ...v.style.checks].filter((c) => !c.ok).map((c) => c.name); };
 /** Graines où le visage s'écarte trop de la référence (écart de contour > tolérance) : repli procédural, JAMAIS de restitution déformée. */
-const FALLBACK: Record<string, number[]> = { 'ref-h08-curly_high_puff': [], 'ref-h14-curly_afro_crown': [7], 'ref-h43-curly_twin_puffs': [], 'ref-h06-voluminous_flip_bob': [], 'ref-h16-blond_curl_crown': [7], 'ref-h41-braided_locks_center': [] };
+const FALLBACK: Record<string, number[]> = { 'ref-h08-curly_high_puff': [], 'ref-h14-curly_afro_crown': [7], 'ref-h43-curly_twin_puffs': [], 'ref-h06-voluminous_flip_bob': [], 'ref-h16-blond_curl_crown': [7], 'ref-h41-braided_locks_center': [], 'ref-h04-hime_twin_buns': [] };
 
-describe('références de face (08, 14, 43, 06, 16, 41)', () => {
+describe('références de face (08, 14, 43, 06, 16, 41, 04)', () => {
   it('enregistrées dans ALL_BUILTIN, fidèles, pose frontale, avec provenance', () => {
-    expect(HAIR_REFS_FRONT.map((r) => r.id)).toEqual(['ref-h08-curly_high_puff', 'ref-h14-curly_afro_crown', 'ref-h43-curly_twin_puffs', 'ref-h06-voluminous_flip_bob', 'ref-h16-blond_curl_crown', 'ref-h41-braided_locks_center']);
+    expect(HAIR_REFS_FRONT.map((r) => r.id)).toEqual(['ref-h08-curly_high_puff', 'ref-h14-curly_afro_crown', 'ref-h43-curly_twin_puffs', 'ref-h06-voluminous_flip_bob', 'ref-h16-blond_curl_crown', 'ref-h41-braided_locks_center', 'ref-h04-hime_twin_buns']);
     for (const r of HAIR_REFS_FRONT) { expect(ALL_BUILTIN).toContain(r); expect(getRepresentation(r.id)).toBe(r); expect(r.anchor.pose).toBe('frontal'); expect(r.provenance).toMatchObject({ kind: 'reference-extraction' }); }
   });
   it('inventaire mesuré : tons, bandes de gris décroissants, mèches et pleins de cheveux', () => {

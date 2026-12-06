@@ -140,6 +140,19 @@ def seg(cfg, img, out):
     H, W = img.shape[:2]; rng = np.random.default_rng(0); lab = srgb_to_oklab(cv2.cvtColor(img, cv2.COLOR_BGR2RGB).astype(np.float64) / 255)
     zone = polys_mask((H, W), cfg['zone']) if cfg.get('zone') else np.ones((H, W), np.uint8)
     not_hair = polys_mask((H, W), cfg.get('not_hair', [])); hard_hair = polys_mask((H, W), cfg.get('hard_hair', []))
+    # `hard_hair_dark` (opt-in) : luminance OKLab maximale des pixels FORCÉS par `hard_hair`. Une mèche fine déclarée par un polygone un peu large n'emporte alors pas le fond clair voisin (qui deviendrait un faux « reflet »).
+    if cfg.get('hard_hair_dark'): hard_hair = hard_hair * (lab[..., 0] < cfg['hard_hair_dark']).astype(np.uint8)
+    # `flat_gray` : [[polygone, gris], ...] = ACCESSOIRE posé sur la coiffure (lien, chouchou) qui doit rester une masse de cheveux sans devenir un « reflet » : implique `hard_hair` (alpha 1), le gris est IMPOSÉ,
+    # et ces pixels sortent de la palette observée (leur couleur n'est pas celle des cheveux). Opt-in : les références antérieures sont inchangées au bit près.
+    # Seuls les pixels CHROMATIQUES du polygone (accessoire coloré ; les cheveux sont quasi achromatiques) sont concernés, dilatés de 2 px (liseré anticrénelé) : jamais une tache rectangulaire.
+    chroma = np.hypot(lab[..., 1], lab[..., 2]); k5 = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5)); thr = cfg.get('flat_chroma', 0.06)
+    cond = chroma > thr
+    if cfg.get('flat_hue'):   # `flat_hue` [h0, h1] (degrés OKLab, opt-in) : restreint à une teinte (vert ≈ 110-175°) pour ne pas confondre l'accessoire avec un fond de teinte voisine (jaune ≈ 85-100°)
+        hue = (np.degrees(np.arctan2(lab[..., 2], lab[..., 1])) + 360) % 360; cond = cond & (hue >= cfg['flat_hue'][0]) & (hue <= cfg['flat_hue'][1])
+    flat = []
+    for item in cfg.get('flat_gray', []):   # [polygone, gris] ou [polygone, gris, true] : le 3ᵉ champ prend TOUS les pixels du polygone (pont de cheveux DÉDUIT, caché par une oreille : jamais mesuré, voir docs/HAIR-PASS22.md)
+        p, v = item[0], item[1]; pm = polys_mask((H, W), [p]); flat.append((pm if len(item) > 2 and item[2] else cv2.dilate(pm * cond.astype(np.uint8), k5) * pm, int(v)))
+    for fm, _ in flat: hard_hair = hard_hair | fm
     seeds = {c: polys_mask((H, W), cfg.get('seeds', {}).get(c, [])) for c in CLASSES}
     bw = cfg.get('border_bg', 10)
     if bw:   # bande de bord = fond, sauf boîtes déclarées (cheveux ou corps qui touchent le cadre)
@@ -152,8 +165,10 @@ def seg(cfg, img, out):
     alpha, how = matte(img, m, cfg.get('matte_radius', 6))
     nh = cv2.GaussianBlur((not_hair > 0).astype(np.float32), (0, 0), 1.0); alpha = np.clip(alpha * (1 - nh) * (zone > 0) + (hard_hair > 0), 0, 1)   # priors durs ré-appliqués après le matting
     g, tmap = tone_map(lab[..., 0], alpha, cfg); gray = np.where(alpha > cfg.get('gray_alpha', 0.5), np.clip(np.round(g), 0, 255), cfg.get('paper', 255)).astype(np.uint8)   # PAS de mélange avec le papier : un bord mélangé tombe dans la bande « lumière » et dessine un halo clair autour de la coiffure (mesuré sur h16) ; l'alpha continu reste dans <id>-alpha.png
+    alpha_pal = alpha.copy()
+    for fm, v in flat: gray[fm > 0] = v; alpha_pal[fm > 0] = 0   # gris imposé ; hors palette
     cv2.imwrite(os.path.join(out, cfg['id'] + '-gray.png'), gray); cv2.imwrite(os.path.join(out, cfg['id'] + '-alpha.png'), np.round(alpha * 255).astype(np.uint8))
-    pal = palette(img, lab, alpha, tmap); pal['engine'] = fit_engine_appearance(img, gray, alpha); pal['observed'] = observed_lut(img, gray, alpha); pal['id'] = cfg['id']; pal['matting'] = how; json.dump(pal, open(os.path.join(out, cfg['id'] + '-palette.json'), 'w'), indent=1)
+    pal = palette(img, lab, alpha_pal, tmap); pal['engine'] = fit_engine_appearance(img, gray, alpha_pal); pal['observed'] = observed_lut(img, gray, alpha_pal); pal['id'] = cfg['id']; pal['matting'] = how; json.dump(pal, open(os.path.join(out, cfg['id'] + '-palette.json'), 'w'), indent=1)
     cs, _ = cv2.findContours((alpha > 0.5).astype(np.uint8), cv2.RETR_LIST, cv2.CHAIN_APPROX_NONE); qa = img.copy(); cv2.drawContours(qa, cs, -1, (255, 0, 255), 1)
     cv2.imwrite(os.path.join(out, cfg['id'] + '-qa.png'), np.hstack([qa, cv2.cvtColor(gray, cv2.COLOR_GRAY2BGR)]))
     print(cfg['id'], 'moteur', pal['engine']['base'], pal['engine']['shadow'], pal['engine']['light'], 'rms', pal['engine']['rmsSrgb'], '|', 'cheveux', int((alpha > 0.5).sum()), 'px', f'({100 * (alpha > 0.5).mean():.1f} % du cadre)', 'matting', how, 'albédo', pal['albedo']['hueDeg'], '°')

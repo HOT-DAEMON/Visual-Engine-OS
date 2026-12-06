@@ -17,8 +17,8 @@ const REPS = listRepresentations().map((id) => getRepresentation(id) as HairRepr
 /** Exception DOCUMENTÉE (docs/HAIR-EXTRACTION-REMAINING.md) : la couche « style » du vérificateur existant juge le rapport longueur/largeur d'une coiffure bouclée courte avec les bornes par défaut (min 3) ; le profil h14 n'a pas de `styleLimits`. */
 const STYLE_EXCEPTIONS = new Set(['ref-h14-curly_afro_crown']);
 
-describe('structure : 16 profils', () => {
-  it('les 16 profils fidèles sont couverts (12 cellules/références + 43 et 06, passe 20)', () => { expect(REPS.length).toBe(16); });
+describe('structure : 19 profils', () => {
+  it('les 19 profils fidèles sont couverts (12 cellules/références + 43 et 06 passe 20 + 16 et 41 passe 21 + 04 passe 22)', () => { expect(REPS.length).toBe(19); });   // compteur périmé depuis la passe 21 (18 ≠ 16), mis à jour en passe 22
   for (const rep of REPS) {
     it(`${rep.id} : structure valide, honnête, conservée`, () => {
       const S = structureOf(rep) as HairStructure; const R = verifyStructure(S, rep.faithful!);
