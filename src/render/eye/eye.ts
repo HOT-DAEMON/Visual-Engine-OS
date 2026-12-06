@@ -91,7 +91,7 @@ export function compileEye(rawEye: EyeSpec, worldLight: LightVector, opts: { rea
 
   const lidSurf = renderLidSurface(eye, g, L, skin, id);   // EYE-01B (passe 28) : bombement / visibilité de la paupière supérieure (peau, SOUS le pli et les cils)
   defs.push(...lidSurf.defs);
-  const compress = renderCompression(eye, g, skin, lidColor, id, look, edges);   // EYE-01 (passe 30) : plis de compression (raccord paupière-joue, peau repoussée au-dessus du pli)
+  const compress = renderCompression(eye, g, skin, lidColor, id, look, edges, eyePx / eye.shape.width);   // EYE-01 (passe 30) : plis de compression (raccord paupière-joue, peau repoussée au-dessus du pli)
   const peri = renderPeriocular(eye, g, L, skin, id, edges ? edgeFrames(g, edges) : undefined);   // EYE-02E (passe 29) : enveloppe périoculaire et raccord paupière-joue (SOUS l'œil)
   defs.push(...peri.defs);
   const relief = renderSkinRelief(eye, g, L, skin);   // EYE-07D (passe 28) : microrelief de la peau périoculaire (hors ouverture)

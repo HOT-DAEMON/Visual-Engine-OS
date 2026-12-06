@@ -31,7 +31,10 @@ export { ALMOND_REF, ALMOND_REF_SOURCES, NEUTRAL_REF, REF_PROFILE, REF_RANGES, t
 export { lidStrokeRibbon, sampleCubic, strokeWidthFactor, STROKE_MIN_FACTOR, type LidRibbon } from './lid-stroke';
 export { lowerLidGeometry, type LowerLidGeometry } from './lower-lid';
 export { lidTension, bulgeScale, reachScale, sagScale, creaseCrispness, NO_TENSION, COMPRESSION_BULGE, compressionBulgeScale, type LidTensionFactors } from './lid-tension';
-export { lidCompression, compressionFolds, effectiveLowerLid, squeezeOf, lowerFoldCount, upperFoldCount, upperFoldSpan, NO_COMPRESSION, SQUEEZE_SPAN, COMPRESSION_MIN, LOWER_FOLDS_MAX, UPPER_FOLDS_MAX, type LidCompressionFactors, type CompressionGeometry, type CompressionCtx } from './lid-compression';
+export { lidCompression, compressionFolds, effectiveLowerLid, squeezeOf, LOWER_FOLD_STEP, upperFoldStepH, lowerFoldCount, upperFoldCount, upperFoldSpan, NO_COMPRESSION, SQUEEZE_SPAN, COMPRESSION_MIN, LOWER_FOLDS_MAX, UPPER_FOLDS_MAX, type LidCompressionFactors, type CompressionGeometry, type CompressionCtx } from './lid-compression';
 export { creaseSpanGeometry, creaseIsWhole, creaseClearOfFold, subCubic, CREASE_MAX_PIECES, type CreasePiece, type CreaseSpanGeometry } from './crease-span';
 export { ringOf, cheekJoinOf, RING_LAYERS, type RingGeometry, type CheekGeometry } from './periocular';
 export { orbitOf, TROUGH_SLOPE_DEG, type OrbitGeometry, type OrbitZone, type OrbitSpec } from './orbit';
+
+export { orbitMargin, expectedCrestW, UPPER_CREST_W, MARGIN_SAMPLES, MARGIN_UPPER_THICK_W, MARGIN_LOWER_THICK_W, MARGIN_CREASE_CLEARANCE_W, MARGIN_BULGE_CLEARANCE_W, MARGIN_WEIGHTS, upperProfile as marginUpperProfile, lowerProfile as marginLowerProfile, type MarginBand, type MarginGeometry, type MarginCtx } from './orbit-margin';
+export { LOWER_CREST_W, LOWER_FOLD_FIRST_W } from './periocular-ref';

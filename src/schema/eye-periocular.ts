@@ -19,7 +19,14 @@ export const CheekJoin = z
  *   `malar` = os malaire : gouttière lacrymale (ombre allongée sous le canthus interne, qui descend vers l'extérieur) et reflet de la pommette (clair, côté externe, plus bas et plus loin que le bombement de joue).
  * Géométrie : geometry/eye/orbit.ts ; rendu : render/eye/orbit-render.ts.
  */
-export const Orbit = z.object({ brow: Unit.default(0.5), malar: Unit.default(0.5) }).strict();
+export const Orbit = z
+  .object({
+    brow: Unit.default(0.5),
+    malar: Unit.default(0.5),
+    /** MARGE OSSEUSE continue (passe 31) : biseau (ombre → crête claire) au-dessus du pli (arcade) et sous la paupière inférieure (rebord infra-orbitaire). 0 = absente (SVG identique à la passe 30). */
+    margin: Unit.default(0),
+  })
+  .strict();
 
 /**
  * Enveloppe cutanée PÉRIOCULAIRE (passe 29, opt-in, `null` = historique) : le modelé de l'orbite autour de l'ouverture. `volume` = creux orbitaire sombre au ras des paupières + rebord clair (du côté de la lumière) ;

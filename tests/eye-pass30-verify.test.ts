@@ -35,7 +35,7 @@ describe('vérification : compression des paupières', () => {
     const noLower = comp({ upper: 0, lower: 0.5, follow: 0 }, (e) => { e.lids.lower = null; }); expect(ids(checkCompression(noLower, gOf(noLower), [], undefined, null, 1))).toContain('compression-lower-has-lid');
     const noCrease = comp({ upper: 0.5, lower: 0, follow: 0 }, (e) => { e.lids.crease = { height: 0, depth: 0 }; }); expect(ids(checkCompression(noCrease, gOf(noCrease), [], undefined, null, 1))).toContain('compression-upper-has-crease');
     const follow = comp({ upper: 0, lower: 0, follow: 1 }); expect(ids(checkCompression(follow, gOf(follow), [], undefined, null, 1))).toContain('compression-follow-has-squeeze');
-    const tiny = comp({ upper: 0.6, lower: 0.6, follow: 0 }); expect(ids(checkCompression(tiny, gOf(tiny), [], undefined, null, 0.05))).toContain('compression-visible');
+    const tiny = comp({ upper: 0.6, lower: 0.6, follow: 0 }); expect(ids(checkCompression(tiny, gOf(tiny), [], undefined, null, 0.05))).toContain('compression-separated');
     expect(checkCompression(mk(), gOf(mk()), [], undefined, null, 1)).toEqual([]);   // feuille éteinte : aucun contrôle
   });
 });

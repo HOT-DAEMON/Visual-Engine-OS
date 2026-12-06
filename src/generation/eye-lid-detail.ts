@@ -28,11 +28,12 @@ export function lidDetailPatch(seed: number, finish: 'shaded' | 'flat' | 'cel', 
   const span = R(0.65, 1); const continuity = R(0.7, 1);
   const upper = { bulge: R(0.3, 0.7), visibility: R(0.3, 0.7) };
   const lower = { bulge: R(0.25, 0.6), crease: { visibility: R(0.3, 0.6), curvature: R(0.3, 0.6), softness: R(0.3, 0.7), segments: 1 } };
-  const peri = { visibility: 1, volume: R(0.45, 0.7), transition: R(0.35, 0.7), cheekJoin: { shadow: R(0.3, 0.55), lift: R(0.2, 0.45) }, orbit: { brow: R(0.35, 0.7), malar: R(0.3, 0.65) } };
+  const peri = { visibility: 1, volume: R(0.45, 0.7), transition: R(0.35, 0.7), cheekJoin: { shadow: R(0.3, 0.55), lift: R(0.2, 0.45) }, orbit: { brow: R(0.35, 0.7), malar: R(0.3, 0.65), margin: 0 } };
   const inner = { position: R(-0.4, 0.4), depth: R(0.2, 0.5), visibility: R(0.75, 1) };
   const outer = { visibility: R(0.15, 0.4), tension: R(0.4, 0.6) };
   const comp = { upper: 0, lower: 0, follow: R(0.7, 1) };   // pilotée par `shape.openness` (expression) : sans fermeture de l'œil, `follow` n'agirait pas
   const curvature = R(0.3, 0.7);
+  const margin = R(0.3, 0.6);   // passe 31 : tirage AJOUTÉ EN DERNIER (les précédents ne bougent pas) ; biseau osseux continu, lisible à toute taille (bandes de ≥ 0,09 w)
   if (eye.kind !== 'eye') return {};
   const lids = obj(eye.lids); const crease = obj(lids.crease); const hasCrease = Number(crease.height ?? 0.2) > 0.005;
   const canthi = obj(eye.canthi); const fold = obj(eye.epicanthicFold);
@@ -40,12 +41,13 @@ export function lidDetailPatch(seed: number, finish: 'shaded' | 'flat' | 'cel', 
   return {
     lids: {
       ...lids,
-      ...(fine ? { tension: tens, edge: gradients ? edge : { ...edge, upperSharpness: 1, lowerContrast: 0.55 }, ...(squeeze >= 0.15 ? { compression: comp } : {}) } : {}),
+      ...(fine ? { tension: tens, edge: gradients ? edge : { ...edge, upperSharpness: 1, lowerContrast: 0.55 } } : {}),
+      ...(squeeze >= 0.15 ? { compression: comp } : {}),   // passe 31 : plus de seuil de taille ICI — les plis ont un plancher de pixels (render/eye/legibility.ts) et la règle `compression-separated` élague ce qui ne se sépare plus
       crease: fine && hasCrease ? { ...crease, span, continuity } : crease,
       upper: gradients || finish === 'cel' ? upper : lids.upper ?? null,
       lower,
     },
-    periocular: finish === 'shaded' ? peri : finish === 'cel' ? { visibility: 1, volume: 0, transition: peri.transition, cheekJoin: { shadow: peri.cheekJoin.shadow, lift: 0 } } : null,
+    periocular: finish === 'shaded' ? { ...peri, orbit: { ...peri.orbit, margin } } : finish === 'cel' ? { visibility: 1, volume: 0, transition: peri.transition, cheekJoin: { shadow: peri.cheekJoin.shadow, lift: 0 } } : null,
     ...(fine ? { canthi: { ...canthi, inner: { ...inr, position: inner.position, ...(hasInner && gradients ? { visibility: inner.visibility } : {}), ...(gradients ? { depth: inner.depth } : {}) }, outer: { ...obj(canthi.outer), ...(Number(obj(canthi.outer).roundness ?? 0.2) >= 0.15 ? { tension: outer.tension } : {}), ...(gradients ? { visibility: outer.visibility } : {}) } } } : {}),
     ...(fine && Number(fold.amount ?? 0) > 0.005 ? { epicanthicFold: { ...fold, curvature } } : {}),
   };

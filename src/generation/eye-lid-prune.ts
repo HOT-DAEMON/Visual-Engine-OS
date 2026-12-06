@@ -9,11 +9,12 @@ import type { EyeInput } from './random-eye-helpers';
  */
 type Obj = Record<string, unknown>;
 export const PRUNE: Readonly<Record<string, readonly (readonly [string, unknown])[]>> = {
-  'compression-visible': [['lids.compression', null]], 'compression-lower-has-lid': [['lids.compression', null]], 'compression-upper-has-crease': [['lids.compression', null]], 'compression-follow-has-squeeze': [['lids.compression', null]],
+  'compression-separated': [['lids.compression', null]], 'compression-lower-has-lid': [['lids.compression', null]], 'compression-upper-has-crease': [['lids.compression', null]], 'compression-follow-has-squeeze': [['lids.compression', null]],
   'tension-upper-visible': [['lids.tension.upper', 0]], 'tension-upper-has-target': [['lids.tension.upper', 0]], 'tension-lower-visible': [['lids.tension.lower', 0]], 'tension-lower-has-lid': [['lids.tension.lower', 0]],
   'upper-edge-halo-visible': [['lids.edge.upperSharpness', 1]], 'upper-edge-flat-inert': [['lids.edge.upperSharpness', 1]], 'lower-profile-visible': [['lids.edge.lowerProfile', 0]], 'lower-contrast-flat-inert': [['lids.edge.lowerContrast', 0.55]],
   'outer-tension-visible': [['canthi.outer.tension', 0]], 'outer-tension-human-range': [['canthi.outer.tension', 0]], 'outer-corner-visible': [['canthi.outer.visibility', 0]], 'outer-corner-flat-inert': [['canthi.outer.visibility', 0]],
   'inner-lake-visible': [['canthi.inner.depth', 0]], 'inner-lake-flat-inert': [['canthi.inner.depth', 0]], 'inner-visibility-has-target': [['canthi.inner.visibility', null]], 'inner-visibility-visible': [['canthi.inner.visibility', null]],
+  'margin-visible': [['periocular.orbit.margin', 0]], 'margin-readable-size': [['periocular.orbit.margin', 0]], 'margin-flat-inert': [['periocular.orbit.margin', 0]],
   'epicanthus-curvature-visible': [['epicanthicFold.curvature', 0.5]], 'epicanthus-curvature-has-fold': [['epicanthicFold.curvature', 0.5]],
 };
 const setPath = (o: Obj, path: string, v: unknown): Obj => { const [k, ...rest] = path.split('.'); const cur = (o[k!] && typeof o[k!] === 'object' ? o[k!] : {}) as Obj; return { ...o, [k!]: rest.length ? setPath(cur, rest.join('.'), v) : v }; };

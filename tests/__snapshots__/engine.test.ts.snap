@@ -1,3 +1,3 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`déterminisme > empreinte de référence de first-eye (change si le rendu change : à relire, pas à ignorer) 1`] = `"a5a7286bbd2adb8f13c60c181c4775e2c63ff763d216009dc1570fc94c7ad3ea"`;
+exports[`déterminisme > empreinte de référence de first-eye (change si le rendu change : à relire, pas à ignorer) 1`] = `"0ac56029985b5c0b7c59a0f147a95a372fcf4cd96f9a6e522cfc993b68ba3d92"`;

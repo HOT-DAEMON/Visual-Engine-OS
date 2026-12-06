@@ -22,7 +22,7 @@ export function renderPeriocular(eye: EyeSpec, g: OpeningGeometry, L: LightVecto
   const defs: string[] = []; const under: string[] = []; const p = eye.periocular;
   if (!p || p.visibility <= 0.005) return { defs, under };
   const flat = isFlat(eye); const vis = p.visibility; const shade = darken(skin, 0.45); const tone = lighten(skin, 0.6); const glow = lighten(skin, 0.85);
-  if (!flat && p.volume > 0.005 && p.orbit) { const ob = renderOrbit(eye, g, L, skin, id); defs.push(...ob.defs); under.push(...ob.under); }   // passe 30 : orbite anatomique, REMPLACE l'ellipse douce
+  if (!flat && p.volume > 0.005 && p.orbit) { const ob = renderOrbit(eye, g, L, skin, id, { creaseHeight: eye.lids.crease.height, bulge: effectiveLowerLid(eye, g, frames)?.bulgeHeight ?? 0, frames }); defs.push(...ob.defs); under.push(...ob.under); }   // passe 30 : orbite anatomique, REMPLACE l'ellipse douce
   else if (!flat && p.volume > 0.005) {
     const r = ringOf(g, p); const half = halfVectorXY(L); const t = p.transition;
     defs.push(

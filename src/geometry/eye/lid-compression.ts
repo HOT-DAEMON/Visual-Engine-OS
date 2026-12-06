@@ -7,6 +7,7 @@ import { COMPRESSED_CLOSURE, lowerFrame } from './opening';
 import type { Cubic, Vec } from './primitives';
 import { lidTension } from './lid-tension';
 import { lowerLidGeometry, type LowerLidGeometry } from './lower-lid';
+import { LOWER_FOLD_FIRST_W, UPPER_FOLD_STEP_W } from './periocular-ref';
 
 /**
  * « Compression des paupières » (passe 30, `lids.compression`). Source UNIQUE des facteurs et des tracés, lue par le rendu (render/eye/compression-render.ts) et la vérification.
@@ -21,10 +22,11 @@ export const NO_COMPRESSION: LidCompressionFactors = { upper: 0, lower: 0 };
 export const SQUEEZE_SPAN = 0.6;
 export const COMPRESSION_MIN = 0.02;   // en deçà, rien n'est dessiné (le facteur reste continu : opacité ∝ c)
 export const LOWER_FOLDS_MAX = 3; export const UPPER_FOLDS_MAX = 2;
-const LOWER_FOLD_BASE = 0.14; const LOWER_FOLD_STEP = 0.06;   // distance sous le bord libre (fraction de h), hors bourrelet : 1er pli, pas entre plis
+export const LOWER_FOLD_STEP = 0.06;   // pas entre plis du raccord (fraction de h) : NON mesuré (1 seul écart exploitable sur 4 réfs, `LOWER_FOLD_STEP_W` = 0,058 w n'est pas adopté) ; le 1er pli est MESURÉ (`LOWER_FOLD_FIRST_W`, passe 31)
 /** Course (t) du pli de compression k : de moins en moins long, jamais jusqu'aux canthi (la peau repoussée ne referme pas l'œil d'un anneau). */
 export const upperFoldSpan = (k: number): readonly [number, number] => [0.2 + 0.1 * k, 0.9 - 0.06 * k];
-const UPPER_FOLD_STEP = 0.075;                                  // hauteur du pli secondaire au-dessus du pli palpébral (fraction de h), × (0,7 + 0,6 c)
+/** Hauteur du pli secondaire au-dessus du pli palpébral : MESURÉE en largeur d'ouverture (`UPPER_FOLD_STEP_W`, passe 31, 9 écarts sur 4 réfs ; avant : 0,075 h ≈ 0,034 w, deux fois trop serré), convertie en h ici, × (0,7 + 0,6 c) normalisé à c = 0,5. */
+export const upperFoldStepH = (g: Pick<OpeningGeometry, 'w' | 'h'>): number => (UPPER_FOLD_STEP_W * g.w) / Math.max(g.h, 1e-6);
 
 export const squeezeOf = (shape: Pick<EyeSpec['shape'], 'openness' | 'style'>): number => clamp((1 - shape.openness * (shape.style === 'compressed' ? COMPRESSED_CLOSURE : 1)) / SQUEEZE_SPAN, 0, 1);
 export const lidCompression = (eye: Pick<EyeSpec, 'lids' | 'shape'>): LidCompressionFactors => {
@@ -63,14 +65,15 @@ export function compressionFolds(g: OpeningGeometry, c: LidCompressionFactors, o
     const bulge = lowerLidGeometry(g, o.lower, o.frames, o.tensionLower ?? 0, c.lower).bulgeHeight;
     for (let k = 0; k < n; k++) {
       const t0 = 0.2 + 0.05 * k; const t1 = 0.9 - 0.07 * k; const line: Vec[] = [];
-      const dist = (t: number): number => bulge * sine(t) + g.h * (LOWER_FOLD_BASE + LOWER_FOLD_STEP * k) * sine((t - t0) / (t1 - t0));
+      const base = Math.max(g.h * 0.06, g.w * LOWER_FOLD_FIRST_W - bulge);   // 1er pli : distance TOTALE au bord libre ≈ LOWER_FOLD_FIRST_W × w (mesurée), jamais collé au bourrelet
+      const dist = (t: number): number => bulge * sine(t) + (base + g.h * LOWER_FOLD_STEP * k) * sine((t - t0) / (t1 - t0));
       for (let i = 0; i <= 12; i++) { const t = t0 + ((t1 - t0) * i) / 12; const f = at(t); const d = dist(t); line.push({ x: f.pos.x + f.N.x * d, y: f.pos.y + f.N.y * d }); }
       lowerFolds.push(line);
     }
   }
   const upperMain = creaseCurve(g, o.creaseHeight, o.edgeShift);
   const upperFolds: Cubic[] = [];
-  if (upperMain) for (let k = 0; k < upperFoldCount(c.upper); k++) { const cv = creaseCurve(g, o.creaseHeight + UPPER_FOLD_STEP * (0.7 + 0.6 * c.upper) * (k + 1), o.edgeShift); if (cv) upperFolds.push(subCubic(cv, ...upperFoldSpan(k))); }
+  if (upperMain) for (let k = 0; k < upperFoldCount(c.upper); k++) { const cv = creaseCurve(g, o.creaseHeight + upperFoldStepH(g) * (0.7 + 0.6 * c.upper) * (k + 1), o.edgeShift); if (cv) upperFolds.push(subCubic(cv, ...upperFoldSpan(k))); }
   return { lowerFolds, upperMain, upperFolds, upperWedge: upperMain && upperFolds.length ? subCubic(upperMain, ...upperFoldSpan(0)) : null };
 }
 

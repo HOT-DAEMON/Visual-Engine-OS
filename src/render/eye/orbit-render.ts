@@ -1,9 +1,10 @@
 import { darken, lighten } from '../../core/color';
 import { el, num, urlRef } from '../../core/svg';
-import { orbitOf, type OpeningGeometry, type OrbitZone } from '../../geometry/eye';
+import { orbitOf, type MarginCtx, type OpeningGeometry, type OrbitZone } from '../../geometry/eye';
 import { halfVectorXY, type LightVector } from '../../lighting/light';
 import { gradientStop as stop } from '../../materials';
 import type { EyeSpec } from '../../schema';
+import { renderMargin } from './orbit-margin-render';
 
 /**
  * EYE-02 orbite ANATOMIQUE (passe 30) : remplace l'ellipse douce de la passe 29. Géométrie : geometry/eye/orbit.ts. Dessinée SOUS l'œil ; aucun filtre, uniquement des dégradés radiaux (donc inerte en fini `flat`, signalé par la vérification).
@@ -16,7 +17,7 @@ export const orbitAlphas = (p: NonNullable<EyeSpec['periocular']>): Record<keyof
   const o = p.orbit; const gain = 2 * p.volume * p.visibility; if (!o) return { brow: 0, medial: 0, rim: 0, trough: 0, malar: 0 };
   return { brow: ORBIT_ALPHA.brow * o.brow * gain, medial: ORBIT_ALPHA.medial * o.brow * gain, rim: ORBIT_ALPHA.rim * o.brow * gain, trough: ORBIT_ALPHA.trough * o.malar * gain, malar: ORBIT_ALPHA.malar * o.malar * gain };
 };
-export function renderOrbit(eye: EyeSpec, g: OpeningGeometry, L: LightVector, skin: string, id: string): { readonly defs: string[]; readonly under: string[] } {
+export function renderOrbit(eye: EyeSpec, g: OpeningGeometry, L: LightVector, skin: string, id: string, margin: MarginCtx): { readonly defs: string[]; readonly under: string[] } {
   const p = eye.periocular!; const defs: string[] = []; const under: string[] = [];
   const a = orbitAlphas(p); const shade = darken(skin, 0.45); const tone = lighten(skin, 0.6); const glow = lighten(skin, 0.85);
   const geo = orbitOf(g, p); const half = halfVectorXY(L);
@@ -31,5 +32,6 @@ export function renderOrbit(eye: EyeSpec, g: OpeningGeometry, L: LightVector, sk
   put('rim', geo.rim, tone, a.rim, true);
   put('trough', geo.trough, shade, a.trough);
   put('malar', geo.malar, glow, a.malar, true);
+  if ((p.orbit?.margin ?? 0) > 0) { const m = renderMargin(eye, g, L, skin, id, margin); defs.push(...m.defs); under.push(...m.under); }   // passe 31 : biseau osseux continu, par-dessus les zones douces
   return { defs, under };
 }

@@ -1,10 +1,9 @@
-import { COMPRESSION_MIN, FOLD_COVER, LOWER_FOLDS_MAX, UPPER_FOLDS_MAX, cheekJoinOf, compressionFolds, cubicAt, effectiveLowerLid, innerVisibility, lidCompression, lidTension, lowerFoldCount, orbitOf, squeezeOf, upperEdgeShift, upperFoldCount, upperFrame, type Frame, type OpeningGeometry, type Vec } from '../geometry/eye';
+import { COMPRESSION_MIN, FOLD_COVER, LOWER_FOLDS_MAX, UPPER_FOLDS_MAX, cheekJoinOf, compressionFolds, cubicAt, effectiveLowerLid, innerVisibility, lidCompression, lidTension, lowerFoldCount, LOWER_FOLD_FIRST_W, orbitOf, squeezeOf, upperEdgeShift, upperFoldCount, upperFrame, type Frame, type OpeningGeometry, type Vec } from '../geometry/eye';
 import type { EdgeIrregularity } from '../geometry/eye';
 import { signedDepth } from '../geometry/eye/lash-clearance';
-import { COMPRESSION_STROKE } from '../render/eye/compression-render';
+import { RESOLVE_MIN_PX } from '../render/eye/legibility';
 import { orbitAlphas } from '../render/eye/orbit-render';
 import type { EyeSpec } from '../schema';
-import { MIN_VISIBLE_PX } from './eye-lids-canthi';
 import { check, type Check } from './types';
 
 /**
@@ -47,7 +46,7 @@ export function checkCompression(eye: EyeSpec, g: OpeningGeometry, contour: read
   if (spec.lower > 0 || (spec.follow > 0 && c.lower > COMPRESSION_MIN)) out.push(check('style', 'compression-lower-has-lid', '==', Number(!!eye.lids.lower), 1, 'la compression inférieure n’a pas de paupière inférieure à plisser (`lids.lower` absent : paramètre orphelin)', 'warn'));
   if (spec.upper > 0 || (spec.follow > 0 && c.upper > COMPRESSION_MIN)) out.push(check('style', 'compression-upper-has-crease', '==', Number(eye.lids.crease.height > 0.005), 1, 'la compression supérieure n’a pas de pli palpébral à doubler (`lids.crease.height` = 0 : paramètre orphelin)', 'warn'));
   if (spec.follow > 0 && spec.upper === 0 && spec.lower === 0) out.push(check('style', 'compression-follow-has-squeeze', '>=', squeezeOf(eye.shape), COMPRESSION_MIN, '`follow` n’agit pas : l’œil est ouvert (`shape.openness` ≥ 1) — paramètre orphelin tant qu’aucune expression ne ferme l’œil', 'warn'));
-  if (c.lower > COMPRESSION_MIN || c.upper > COMPRESSION_MIN) out.push(check('style', 'compression-visible', '>=', eye.shape.height * COMPRESSION_STROKE * ppu, MIN_VISIBLE_PX, 'les plis de compression ont un trait de moins d’un demi-pixel à cette taille (paramètre orphelin)', 'warn'));
+  if (c.lower > COMPRESSION_MIN || c.upper > COMPRESSION_MIN) out.push(check('style', 'compression-separated', '>=', LOWER_FOLD_FIRST_W * g.w * ppu, RESOLVE_MIN_PX, 'le premier pli de compression est à moins de 2 px du bord libre à cette taille : il ne s’en sépare plus (paramètre orphelin ; les traits eux-mêmes ont un plancher de 0,9 px)', 'warn'));
   return out;
 }
 
