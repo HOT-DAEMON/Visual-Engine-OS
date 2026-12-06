@@ -12,7 +12,7 @@ export interface CollarMeasure { readonly neckW: number; readonly pinch: number;
  *  – `step` : plus grand SAUT de largeur d'une ligne de pixels à la suivante (0,33 unité à 3 px/unité : une pente d'épaule, même raide, avance de quelques pixels par ligne ; une marche saute d'un coup), en fraction de la largeur du cou (une marche verticale entre le cou et la peau du tronc se lit comme un col posé sur le cou).
  */
 export function collarMeasure(p: BackFigureProbe): CollarMeasure {
-  const ppu = p.pxPerUnit, rc = Math.round((p.clipY - p.originY) * ppu), y0 = rc + Math.round(6 * ppu), y1 = Math.min(p.img.h - 1, rc + Math.round(60 * ppu)), dy = 1;
+  const ppu = p.pxPerUnit, rc = Math.round((p.clipY - p.originY) * ppu), y0 = rc + Math.round(6 * ppu), y1 = Math.min(p.img.h - 1, rc + Math.round(60 * ppu)), dy = Math.max(1, Math.round(ppu / 3)); // Itération 21 : le saut est lu sur 0,33 unité de scène quelle que soit la résolution (à 3 px/unité : 1 rangée, comme avant)
   const w: number[] = []; for (let y = y0; y <= y1; y++) w.push(widthAt(p, y));
   const neckW = w[0] ?? 0; let mx = 0, pinch = 0, step = 0, reach = 0;
   for (let i = 0; i < w.length; i++) { mx = Math.max(mx, w[i]!); pinch = Math.max(pinch, mx - w[i]!); if (i + dy < w.length) step = Math.max(step, w[i + dy]! - w[i]!); if (w[i]! >= 1.5 * neckW && !reach) reach = i / ppu + 6; }

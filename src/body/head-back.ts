@@ -91,3 +91,11 @@ export function headCutFor(yawDeg: number): 'none' | 'nape' { return 180 - yawFr
  * (pas de saut de géométrie quand le lacet varie ; l'intérieur est nul sur cette plage avec ou sans l'option).
  */
 export const neckTopFlatFor = (yawDeg: number): number => +smooth(75, 90, yawFromFront(yawDeg)).toFixed(6);
+
+/**
+ * Itération 21 : à partir de quel lacet la couleur CIBLE du gain de couture est la PEAU DE LA NUQUE rendue de la tête (et non la couleur de base de l'hôte). Avant : 150° (|sin| < 0,5, tête découpée). À 135° la tête est entière : la peau
+ * visible juste au-dessus du raccord est celle de la nuque / de la mâchoire de la tête 3D, plus sombre que la base (hôte 3 : 168, 103, 88) ; cibler la base laissait un corps plus clair que la tête dont l'écart dépendait de l'archétype
+ * (ΔE76 de 1,8 à 3,6 pour les adultes, 6,0 et 8,4 pour `elderFemale` / `elderMale`, mesures de `artefacts/body-21/mesures/tint-135-before.jsonl`). Seuil choisi sur cette mesure, non revalidé sous 120°.
+ */
+export const NAPE_TARGET_FROM_DEG = 120;
+

@@ -1,0 +1,13 @@
+{"arch":"baby","seed":42,"yaw":90,"persona":null,"dE76":0.36,"heldOutDE76":1.24,"heldOutDL":-1.11,"heldOutDAB":0.55,"bodySkinPx":980,"ms":7763}
+{"arch":"toddler","seed":42,"yaw":90,"persona":null,"dE76":0.36,"heldOutDE76":1.56,"heldOutDL":-1.4,"heldOutDAB":0.69,"bodySkinPx":980,"ms":4340}
+{"arch":"child","seed":42,"yaw":90,"persona":null,"dE76":0.58,"heldOutDE76":1.83,"heldOutDL":-1.66,"heldOutDAB":0.78,"bodySkinPx":980,"ms":4876}
+{"arch":"teenFemale","seed":42,"yaw":90,"persona":null,"dE76":0.66,"heldOutDE76":1.89,"heldOutDL":-1.76,"heldOutDAB":0.7,"bodySkinPx":980,"ms":5040}
+{"arch":"teenMale","seed":42,"yaw":90,"persona":null,"dE76":0.36,"heldOutDE76":1.82,"heldOutDL":-1.82,"heldOutDAB":0.04,"bodySkinPx":980,"ms":5208}
+{"arch":"adultFemale","seed":42,"yaw":90,"persona":null,"dE76":0.66,"heldOutDE76":1.89,"heldOutDL":-1.76,"heldOutDAB":0.7,"bodySkinPx":980,"ms":5410}
+{"arch":"adultMale","seed":42,"yaw":90,"persona":null,"dE76":0.48,"heldOutDE76":1.82,"heldOutDL":-1.82,"heldOutDAB":0.04,"bodySkinPx":980,"ms":5084}
+{"arch":"thin","seed":42,"yaw":90,"persona":null,"dE76":0.36,"heldOutDE76":1.89,"heldOutDL":-1.76,"heldOutDAB":0.7,"bodySkinPx":980,"ms":4585}
+{"arch":"obese","seed":42,"yaw":90,"persona":null,"dE76":0.48,"heldOutDE76":1.82,"heldOutDL":-1.82,"heldOutDAB":0.04,"bodySkinPx":980,"ms":5416}
+{"arch":"muscular","seed":42,"yaw":90,"persona":null,"dE76":0.36,"heldOutDE76":1.89,"heldOutDL":-1.76,"heldOutDAB":0.7,"bodySkinPx":980,"ms":5221}
+{"arch":"veryMuscular","seed":42,"yaw":90,"persona":null,"dE76":0.36,"heldOutDE76":2.14,"heldOutDL":-2.1,"heldOutDAB":0.4,"bodySkinPx":980,"ms":5944}
+{"arch":"elderFemale","seed":42,"yaw":90,"persona":null,"dE76":0.95,"heldOutDE76":1.37,"heldOutDL":-1.19,"heldOutDAB":0.66,"bodySkinPx":980,"ms":5178}
+{"arch":"elderMale","seed":42,"yaw":90,"persona":null,"dE76":0.95,"heldOutDE76":1.58,"heldOutDL":-1.27,"heldOutDAB":0.93,"bodySkinPx":980,"ms":5235}

@@ -1,0 +1,8 @@
+{"arch":"child","seed":7,"heightPx":1400,"ppu":3,"stepPct":12.5,"pinchPct":0,"neckW":88,"stepOk":false,"pinchOk":true,"ms":12359}
+{"arch":"child","seed":7,"heightPx":2800,"ppu":6,"stepPct":13.07,"pinchPct":0,"neckW":176,"stepOk":false,"pinchOk":true,"ms":31691}
+{"arch":"teenMale","seed":7,"heightPx":1400,"ppu":3,"stepPct":8.89,"pinchPct":2.22,"neckW":90,"stepOk":false,"pinchOk":true,"ms":8544}
+{"arch":"teenMale","seed":7,"heightPx":2800,"ppu":6,"stepPct":8.29,"pinchPct":1.66,"neckW":181,"stepOk":true,"pinchOk":true,"ms":33745}
+{"arch":"teenFemale","seed":7,"heightPx":1400,"ppu":3,"stepPct":7.95,"pinchPct":0,"neckW":88,"stepOk":true,"pinchOk":true,"ms":7776}
+{"arch":"teenFemale","seed":7,"heightPx":2800,"ppu":6,"stepPct":8.52,"pinchPct":0,"neckW":176,"stepOk":false,"pinchOk":true,"ms":31477}
+{"arch":"obese","seed":7,"heightPx":1400,"ppu":3,"stepPct":6.82,"pinchPct":0,"neckW":88,"stepOk":true,"pinchOk":true,"ms":9019}
+{"arch":"obese","seed":7,"heightPx":2800,"ppu":6,"stepPct":6.29,"pinchPct":0,"neckW":175,"stepOk":true,"pinchOk":true,"ms":34792}

@@ -20,8 +20,12 @@ import { noseArchetype, NOSE_ARCHETYPE_NAMES, type NoseArchetypeName } from '../
 import { applyStylization } from '../face/stylize';
 import { faceIsCel } from '../face/head-style';
 import { pick, range, type EyeInput } from './random-eye-helpers';
+import { personaAnatomy, personaBase, personaExtras, type Persona } from './persona';
+export type { Persona } from './persona';
 
 export interface RandomFaceOptions extends ExtrasOverride {
+  /** Sexe et âge (années) de l'hôte (itération 21, `persona.ts`) : mâchoire, menton, lèvres, cou, pilosité, coiffure, cheveux gris, bajoues. OPT-IN : absent, le visage est identique octet pour octet ; les surcharges explicites (`hair`, `facialHair`, `neck`, `anatomy`) l'emportent. Canon artistique, non mesuré. */
+  readonly persona?: Persona;
   /** Amplitude du tirage du SYSTÈME de cou (masse, âge, trapèzes, tension, plis…), 0–1 ; défaut 0 = cou neutre d'avant (OPT-IN : le système change le cadre `lm.neck`, donc des visages existants bougeraient). Flux dérivé : le reste du visage ne bouge pas. */
   readonly neckVariety?: number;
   /** Preset de cou (`NECK_PRESETS`) appliqué sur les tirages et sous `neck` imposé. */
@@ -96,8 +100,11 @@ export function generateRandomFace(seed: number, options: RandomFaceOptions = {}
   const intensity = options.expression?.intensity ?? range(rnd, 0.5, 1);
   const rollDeg = range(rnd, -4, 4);
   const drawnIdentity = Math.floor(rnd() * GALLERY_IDENTITIES);
-  const base = drawFaceParams(rnd, mouthFor(kind, intensity));
-  const extras = drawFaceExtras(rnd, options, { hairEngine: options.hairEngine, occlusions: options.occlusions });
+  const base = personaBase(drawFaceParams(rnd, mouthFor(kind, intensity)), options.persona);
+  const extras0 = drawFaceExtras(rnd, options, { hairEngine: options.hairEngine, occlusions: options.occlusions });
+  // Persona : calculé APRÈS tous les tirages (flux dérivé), sous les surcharges explicites de l'appelant (`options.hair`, `facialHair`, `neck`).
+  const px = personaExtras(seed, options.persona, extras0 as never);
+  const extras = px ? { ...extras0, neck: { ...extras0.neck, ...px.neck, ...options.neck }, hair: { ...extras0.hair, ...px.hair, ...options.hair }, facialHair: { ...extras0.facialHair, ...px.facialHair, ...options.facialHair } } as typeof extras0 : extras0;
   // Identité et paire d'yeux : calculées ICI (avant l'anatomie) car `eyeFinish: 'auto'` lit leur fini pour décider du style de la tête ; aucun tirage `rnd` entre les deux : flux inchangés.
   const expression = { kind, intensity };
   const source = options.eyeSource ?? 'gallery';
@@ -117,7 +124,8 @@ export function generateRandomFace(seed: number, options: RandomFaceOptions = {}
   // L'archétype est une SURCHARGE du tirage : posée sous `anatomy.nose` explicite (l'utilisateur garde le dernier mot).
   // `eyeFinish: 'auto'` (passe 19), sens « les yeux d'encre mènent » : une identité à yeux en aplats (réfs 13/17) sur une tête dont le style n'est pas imposé rend la TÊTE cel.
   const inkEyes = options.eyeFinish === 'auto' && options.anatomy?.style === undefined && pair0.left.kind === 'eye' && (pair0.left as { finish?: string }).finish === 'flat';
-  const anatomyIn: AnatomyOverride | undefined = inkEyes ? { ...(options.anatomy ?? {}), style: 'cel' } : options.anatomy;
+  const personaAn = personaAnatomy(seed, options.persona), anatomyUser: AnatomyOverride | undefined = personaAn ? deepMerge(personaAn, options.anatomy) : options.anatomy;
+  const anatomyIn: AnatomyOverride | undefined = inkEyes ? { ...(anatomyUser ?? {}), style: 'cel' } : anatomyUser;
   const anatomyOver = archetype ? { ...(anatomyIn ?? {}), nose: deepMerge((noseArchetype(archetype) as { nose: Record<string, unknown> }).nose, anatomyIn?.nose as Record<string, unknown> | undefined) } as AnatomyOverride : anatomyIn;
   const anatomy = drawAnatomy(seed, skin, anatomyOver);
   const merged = { ...base, ...anatomy, nose: { ...(base.nose ?? {}), ...(anatomy.nose ?? {}) }, neck: randomNeck(seed, extras.neck as Record<string, unknown>, options.neck as Record<string, unknown> | undefined, { variety: options.neckVariety ?? 0, preset: options.neckPreset }), hair: extras.hair, facialHair: extras.facialHair, asymmetry: extras.asymmetry };
