@@ -35,6 +35,7 @@ pose et profondeur déduites, régions/groupes, graphe typé, vérificateur, mé
 | Mesures artistiques non universelles | le vérificateur réutilise les bornes G/A/S existantes ; la couche **style** échoue pour `ref-h14` (rapport longueur/largeur 2,12 < 3, profil sans `styleLimits`) — non corrigé, exception nommée dans le test |
 
 ## Nouvelles familles de coiffures (demande initiale)
+> **Mise à jour passe 23** : couche de **descripteurs** (30 axes observé/déduit/inconnu, modèle de famille, vérification dans cet espace) et famille paramétrique « couronne bouclée » ; voir `HAIR-DESCRIPTORS.md`, `HAIR-FAMILY-GAPS.md`, reste : `HAIR-DESCRIPTORS-REMAINING.md`.
 > **Mise à jour passe 20** : deux familles faites (43 touffes jumelles, 06 carré retroussé), voir `HAIR-PASS20.md` ; refus et restes : `HAIR-PASS20-REMAINING.md`. Le paragraphe ci-dessous décrit l'état de la passe 19.
 
 **Non faites (en passe 19).** Cette passe a construit la méthode et la compréhension structurelle (le protocole devient la méthode permanente), pas de nouvelle coiffure. Candidates, à extraire avec la méthode,

@@ -1,0 +1,1712 @@
+{
+ "ref-h14-curly_afro_crown": {
+  "mass.cover": {
+   "state": "observed",
+   "space": "image",
+   "value": 1.9152,
+   "confidence": 1,
+   "basis": "aire d'encre (H²), masque fermé 3×3",
+   "assumptions": []
+  },
+  "mass.spanW": {
+   "state": "observed",
+   "space": "image",
+   "value": 1.8800000000000001,
+   "confidence": 1,
+   "basis": "étendue horizontale de l'encre",
+   "assumptions": []
+  },
+  "mass.above": {
+   "state": "deduced",
+   "space": "image",
+   "value": 0.30000000000000004,
+   "confidence": 0.85,
+   "basis": "hauteur de l'encre au-dessus du sommet du crâne (t = 0)",
+   "assumptions": [
+    "sommet et menton lus sur grille (± 5 px), axe du visage déduit de la pose",
+    "tête verticale (roulis = 0)"
+   ]
+  },
+  "mass.below": {
+   "state": "deduced",
+   "space": "image",
+   "value": 0.26,
+   "confidence": 0.85,
+   "basis": "retombée de l'encre sous le menton (t = 1)",
+   "assumptions": [
+    "sommet et menton lus sur grille (± 5 px), axe du visage déduit de la pose",
+    "tête verticale (roulis = 0)"
+   ]
+  },
+  "mass.balance": {
+   "state": "deduced",
+   "space": "image",
+   "value": 0.003341687552213868,
+   "confidence": 0.85,
+   "basis": "encre à droite − à gauche de l'axe du visage",
+   "assumptions": [
+    "sommet et menton lus sur grille (± 5 px), axe du visage déduit de la pose",
+    "tête verticale (roulis = 0)"
+   ]
+  },
+  "mass.symmetry": {
+   "state": "deduced",
+   "space": "image",
+   "value": 0.8198403648802737,
+   "confidence": 0.85,
+   "basis": "IoU du masque et de son miroir autour de l'axe du visage",
+   "assumptions": [
+    "sommet et menton lus sur grille (± 5 px), axe du visage déduit de la pose",
+    "tête verticale (roulis = 0)"
+   ]
+  },
+  "mass.lobes": {
+   "state": "deduced",
+   "space": "image",
+   "value": 1,
+   "confidence": 0.85,
+   "basis": "composantes d'encre au-dessus du sommet du crâne (t < 0.02), aire ≥ 0.015 H²",
+   "assumptions": [
+    "sommet et menton lus sur grille (± 5 px), axe du visage déduit de la pose",
+    "tête verticale (roulis = 0)"
+   ]
+  },
+  "mass.lobeSize": {
+   "state": "deduced",
+   "space": "image",
+   "value": 0.2772,
+   "confidence": 0.85,
+   "basis": "aire du plus gros lobe (0 s'il n'y en a aucun)",
+   "assumptions": [
+    "sommet et menton lus sur grille (± 5 px), axe du visage déduit de la pose",
+    "tête verticale (roulis = 0)"
+   ]
+  },
+  "mass.lobeT": {
+   "state": "deduced",
+   "space": "image",
+   "value": -0.10295815295815305,
+   "confidence": 0.85,
+   "basis": "ordonnée t du centre du plus gros lobe",
+   "assumptions": [
+    "sommet et menton lus sur grille (± 5 px), axe du visage déduit de la pose",
+    "tête verticale (roulis = 0)"
+   ]
+  },
+  "mass.peaks": {
+   "state": "deduced",
+   "space": "image",
+   "value": 2,
+   "confidence": 0.85,
+   "basis": "maxima du contour supérieur (lissé 5 colonnes), proéminence ≥ 0.06 H",
+   "assumptions": [
+    "sommet et menton lus sur grille (± 5 px), axe du visage déduit de la pose",
+    "tête verticale (roulis = 0)"
+   ]
+  },
+  "mass.peakGap": {
+   "state": "deduced",
+   "space": "image",
+   "value": 0.14000000000000012,
+   "confidence": 0.85,
+   "basis": "écart horizontal entre les deux sommets les plus hauts",
+   "assumptions": [
+    "sommet et menton lus sur grille (± 5 px), axe du visage déduit de la pose",
+    "tête verticale (roulis = 0)"
+   ]
+  },
+  "mass.fringe": {
+   "state": "deduced",
+   "space": "image",
+   "value": 0.6933333333333334,
+   "confidence": 0.85,
+   "basis": "part de la bande du front (|s| < 0,3 ; t de 0,12 à 0,42) couverte d'encre",
+   "assumptions": [
+    "sommet et menton lus sur grille (± 5 px), axe du visage déduit de la pose",
+    "tête verticale (roulis = 0)"
+   ]
+  },
+  "mass.holes": {
+   "state": "observed",
+   "space": "image",
+   "value": 0.008145363408521305,
+   "confidence": 1,
+   "basis": "espace négatif enclos (≥ 0.006 H²) / encre",
+   "assumptions": []
+  },
+  "mass.outline": {
+   "state": "observed",
+   "space": "image",
+   "value": 2.5928363867583437,
+   "confidence": 1,
+   "basis": "périmètre (arêtes de cellules) / périmètre du disque de même aire",
+   "assumptions": []
+  },
+  "lay.hairline": {
+   "state": "deduced",
+   "space": "image",
+   "value": 0.2799999999999999,
+   "confidence": 0.85,
+   "basis": "bas de la zone d'encre continue sur l'axe (|s| < 0,06 H), à partir du sommet",
+   "assumptions": [
+    "sommet et menton lus sur grille (± 5 px), axe du visage déduit de la pose",
+    "tête verticale (roulis = 0)"
+   ]
+  },
+  "str.count": {
+   "state": "observed",
+   "space": "image",
+   "value": 462,
+   "confidence": 1,
+   "basis": "traits mesurés (≥ 3 points)",
+   "assumptions": []
+  },
+  "str.len": {
+   "state": "observed",
+   "space": "image",
+   "value": 0.05621481120508293,
+   "confidence": 1,
+   "basis": "longueur médiane de la ligne médiane (traits)",
+   "assumptions": []
+  },
+  "str.lenP90": {
+   "state": "observed",
+   "space": "image",
+   "value": 0.09333421082658191,
+   "confidence": 1,
+   "basis": "90e centile de la longueur (traits)",
+   "assumptions": []
+  },
+  "str.wid": {
+   "state": "observed",
+   "space": "image",
+   "value": 0.03458,
+   "confidence": 1,
+   "basis": "largeur moyenne médiane",
+   "assumptions": []
+  },
+  "str.head": {
+   "state": "deduced",
+   "space": "image",
+   "value": 1.2695749440715884,
+   "confidence": 0.7146084337349435,
+   "basis": "largeur du premier quart côté racine / largeur moyenne, 332 / 462 traits orientés",
+   "assumptions": [
+    "sens racine → pointe déduit (effilement + gradient de gris)"
+   ]
+  },
+  "str.body": {
+   "state": "deduced",
+   "space": "image",
+   "value": 0.9900253089176716,
+   "confidence": 0.7146084337349435,
+   "basis": "largeur de la moitié centrale / largeur moyenne, 332 / 462 traits orientés",
+   "assumptions": [
+    "sens racine → pointe déduit (effilement + gradient de gris)"
+   ]
+  },
+  "str.tail": {
+   "state": "deduced",
+   "space": "image",
+   "value": 0.8569926393270242,
+   "confidence": 0.7146084337349435,
+   "basis": "largeur du dernier quart côté pointe / largeur moyenne, 332 / 462 traits orientés",
+   "assumptions": [
+    "sens racine → pointe déduit (effilement + gradient de gris)"
+   ]
+  },
+  "str.curv": {
+   "state": "observed",
+   "space": "image",
+   "value": 16.668901403433807,
+   "confidence": 1,
+   "basis": "courbure absolue moyenne (cercle par trois points), médiane",
+   "assumptions": []
+  },
+  "str.infl": {
+   "state": "observed",
+   "space": "image",
+   "value": 0,
+   "confidence": 1,
+   "basis": "inflexions par unité de longueur, médiane",
+   "assumptions": []
+  },
+  "str.flow": {
+   "state": "observed",
+   "space": "image",
+   "value": 0.023642883931033636,
+   "confidence": 1,
+   "basis": "longueur résultante moyenne des cordes (angle doublé : sens non orienté)",
+   "assumptions": []
+  },
+  "str.perGroup": {
+   "state": "observed",
+   "space": "image",
+   "value": 3,
+   "confidence": 1,
+   "basis": "taille médiane des groupes de flux",
+   "assumptions": []
+  },
+  "tone.root": {
+   "state": "deduced",
+   "space": "image",
+   "value": 0.09411764705882353,
+   "confidence": 0.6,
+   "basis": "luminance du premier quart côté racine",
+   "assumptions": [
+    "sens racine → pointe déduit",
+    "luminance ÉCLAIRÉE (l'albédo n'est pas séparable)"
+   ]
+  },
+  "tone.mid": {
+   "state": "deduced",
+   "space": "image",
+   "value": 0.1503267973856209,
+   "confidence": 0.6,
+   "basis": "luminance de la moitié centrale",
+   "assumptions": [
+    "luminance ÉCLAIRÉE (l'albédo n'est pas séparable)"
+   ]
+  },
+  "tone.tip": {
+   "state": "deduced",
+   "space": "image",
+   "value": 0.20392156862745098,
+   "confidence": 0.6,
+   "basis": "luminance du dernier quart côté pointe",
+   "assumptions": [
+    "sens racine → pointe déduit",
+    "luminance ÉCLAIRÉE (l'albédo n'est pas séparable)"
+   ]
+  },
+  "tone.solid": {
+   "state": "observed",
+   "space": "image",
+   "value": 0.7124652455977757,
+   "confidence": 1,
+   "basis": "aire des masses pleines de cheveux / aire d'encre (noir franc : contour et ombre)",
+   "assumptions": []
+  }
+ },
+ "ref-h08-curly_high_puff": {
+  "mass.cover": {
+   "state": "observed",
+   "space": "image",
+   "value": 1.2428000000000001,
+   "confidence": 1,
+   "basis": "aire d'encre (H²), masque fermé 3×3",
+   "assumptions": []
+  },
+  "mass.spanW": {
+   "state": "observed",
+   "space": "image",
+   "value": 1.46,
+   "confidence": 1,
+   "basis": "étendue horizontale de l'encre",
+   "assumptions": []
+  },
+  "mass.above": {
+   "state": "deduced",
+   "space": "image",
+   "value": 0.44,
+   "confidence": 0.85,
+   "basis": "hauteur de l'encre au-dessus du sommet du crâne (t = 0)",
+   "assumptions": [
+    "sommet et menton lus sur grille (± 5 px), axe du visage déduit de la pose",
+    "tête verticale (roulis = 0)"
+   ]
+  },
+  "mass.below": {
+   "state": "deduced",
+   "space": "image",
+   "value": 0.24,
+   "confidence": 0.85,
+   "basis": "retombée de l'encre sous le menton (t = 1)",
+   "assumptions": [
+    "sommet et menton lus sur grille (± 5 px), axe du visage déduit de la pose",
+    "tête verticale (roulis = 0)"
+   ]
+  },
+  "mass.balance": {
+   "state": "deduced",
+   "space": "image",
+   "value": -0.14258126810428065,
+   "confidence": 0.85,
+   "basis": "encre à droite − à gauche de l'axe du visage",
+   "assumptions": [
+    "sommet et menton lus sur grille (± 5 px), axe du visage déduit de la pose",
+    "tête verticale (roulis = 0)"
+   ]
+  },
+  "mass.symmetry": {
+   "state": "deduced",
+   "space": "image",
+   "value": 0.7156267255659856,
+   "confidence": 0.85,
+   "basis": "IoU du masque et de son miroir autour de l'axe du visage",
+   "assumptions": [
+    "sommet et menton lus sur grille (± 5 px), axe du visage déduit de la pose",
+    "tête verticale (roulis = 0)"
+   ]
+  },
+  "mass.lobes": {
+   "state": "deduced",
+   "space": "image",
+   "value": 1,
+   "confidence": 0.85,
+   "basis": "composantes d'encre au-dessus du sommet du crâne (t < 0.02), aire ≥ 0.015 H²",
+   "assumptions": [
+    "sommet et menton lus sur grille (± 5 px), axe du visage déduit de la pose",
+    "tête verticale (roulis = 0)"
+   ]
+  },
+  "mass.lobeSize": {
+   "state": "deduced",
+   "space": "image",
+   "value": 0.5396000000000001,
+   "confidence": 0.85,
+   "basis": "aire du plus gros lobe (0 s'il n'y en a aucun)",
+   "assumptions": [
+    "sommet et menton lus sur grille (± 5 px), axe du visage déduit de la pose",
+    "tête verticale (roulis = 0)"
+   ]
+  },
+  "mass.lobeT": {
+   "state": "deduced",
+   "space": "image",
+   "value": -0.19084507042253562,
+   "confidence": 0.85,
+   "basis": "ordonnée t du centre du plus gros lobe",
+   "assumptions": [
+    "sommet et menton lus sur grille (± 5 px), axe du visage déduit de la pose",
+    "tête verticale (roulis = 0)"
+   ]
+  },
+  "mass.peaks": {
+   "state": "deduced",
+   "space": "image",
+   "value": 1,
+   "confidence": 0.85,
+   "basis": "maxima du contour supérieur (lissé 5 colonnes), proéminence ≥ 0.06 H",
+   "assumptions": [
+    "sommet et menton lus sur grille (± 5 px), axe du visage déduit de la pose",
+    "tête verticale (roulis = 0)"
+   ]
+  },
+  "mass.peakGap": {
+   "state": "unknown",
+   "space": "image",
+   "why": "moins de deux sommets : pas d'écart"
+  },
+  "mass.fringe": {
+   "state": "deduced",
+   "space": "image",
+   "value": 0.11333333333333333,
+   "confidence": 0.85,
+   "basis": "part de la bande du front (|s| < 0,3 ; t de 0,12 à 0,42) couverte d'encre",
+   "assumptions": [
+    "sommet et menton lus sur grille (± 5 px), axe du visage déduit de la pose",
+    "tête verticale (roulis = 0)"
+   ]
+  },
+  "mass.holes": {
+   "state": "observed",
+   "space": "image",
+   "value": 0,
+   "confidence": 1,
+   "basis": "espace négatif enclos (≥ 0.006 H²) / encre",
+   "assumptions": []
+  },
+  "mass.outline": {
+   "state": "observed",
+   "space": "image",
+   "value": 2.4798220731945246,
+   "confidence": 1,
+   "basis": "périmètre (arêtes de cellules) / périmètre du disque de même aire",
+   "assumptions": []
+  },
+  "lay.hairline": {
+   "state": "deduced",
+   "space": "image",
+   "value": 0.14,
+   "confidence": 0.85,
+   "basis": "bas de la zone d'encre continue sur l'axe (|s| < 0,06 H), à partir du sommet",
+   "assumptions": [
+    "sommet et menton lus sur grille (± 5 px), axe du visage déduit de la pose",
+    "tête verticale (roulis = 0)"
+   ]
+  },
+  "str.count": {
+   "state": "observed",
+   "space": "image",
+   "value": 20,
+   "confidence": 1,
+   "basis": "traits mesurés (≥ 3 points)",
+   "assumptions": []
+  },
+  "str.len": {
+   "state": "observed",
+   "space": "image",
+   "value": 0.07628890863184443,
+   "confidence": 1,
+   "basis": "longueur médiane de la ligne médiane (traits)",
+   "assumptions": []
+  },
+  "str.lenP90": {
+   "state": "observed",
+   "space": "image",
+   "value": 0.22079368780316067,
+   "confidence": 1,
+   "basis": "90e centile de la longueur (traits)",
+   "assumptions": []
+  },
+  "str.wid": {
+   "state": "observed",
+   "space": "image",
+   "value": 0.02158,
+   "confidence": 1,
+   "basis": "largeur moyenne médiane",
+   "assumptions": []
+  },
+  "str.head": {
+   "state": "deduced",
+   "space": "image",
+   "value": 1.3262910798122065,
+   "confidence": 0.7027777777777781,
+   "basis": "largeur du premier quart côté racine / largeur moyenne, 18 / 20 traits orientés",
+   "assumptions": [
+    "sens racine → pointe déduit (effilement + gradient de gris)"
+   ]
+  },
+  "str.body": {
+   "state": "deduced",
+   "space": "image",
+   "value": 1.0466439135381116,
+   "confidence": 0.7027777777777781,
+   "basis": "largeur de la moitié centrale / largeur moyenne, 18 / 20 traits orientés",
+   "assumptions": [
+    "sens racine → pointe déduit (effilement + gradient de gris)"
+   ]
+  },
+  "str.tail": {
+   "state": "deduced",
+   "space": "image",
+   "value": 0.4054054054054055,
+   "confidence": 0.7027777777777781,
+   "basis": "largeur du dernier quart côté pointe / largeur moyenne, 18 / 20 traits orientés",
+   "assumptions": [
+    "sens racine → pointe déduit (effilement + gradient de gris)"
+   ]
+  },
+  "str.curv": {
+   "state": "observed",
+   "space": "image",
+   "value": 10.842943634905977,
+   "confidence": 1,
+   "basis": "courbure absolue moyenne (cercle par trois points), médiane",
+   "assumptions": []
+  },
+  "str.infl": {
+   "state": "observed",
+   "space": "image",
+   "value": 0,
+   "confidence": 1,
+   "basis": "inflexions par unité de longueur, médiane",
+   "assumptions": []
+  },
+  "str.flow": {
+   "state": "observed",
+   "space": "image",
+   "value": 0.10319459002816875,
+   "confidence": 1,
+   "basis": "longueur résultante moyenne des cordes (angle doublé : sens non orienté)",
+   "assumptions": []
+  },
+  "str.perGroup": {
+   "state": "observed",
+   "space": "image",
+   "value": 1,
+   "confidence": 1,
+   "basis": "taille médiane des groupes de flux",
+   "assumptions": []
+  },
+  "tone.root": {
+   "state": "deduced",
+   "space": "image",
+   "value": 0.21568627450980393,
+   "confidence": 0.6,
+   "basis": "luminance du premier quart côté racine",
+   "assumptions": [
+    "sens racine → pointe déduit",
+    "luminance ÉCLAIRÉE (l'albédo n'est pas séparable)"
+   ]
+  },
+  "tone.mid": {
+   "state": "deduced",
+   "space": "image",
+   "value": 0.257516339869281,
+   "confidence": 0.6,
+   "basis": "luminance de la moitié centrale",
+   "assumptions": [
+    "luminance ÉCLAIRÉE (l'albédo n'est pas séparable)"
+   ]
+  },
+  "tone.tip": {
+   "state": "deduced",
+   "space": "image",
+   "value": 0.3281045751633987,
+   "confidence": 0.6,
+   "basis": "luminance du dernier quart côté pointe",
+   "assumptions": [
+    "sens racine → pointe déduit",
+    "luminance ÉCLAIRÉE (l'albédo n'est pas séparable)"
+   ]
+  },
+  "tone.solid": {
+   "state": "observed",
+   "space": "image",
+   "value": 0.014853195164075992,
+   "confidence": 1,
+   "basis": "aire des masses pleines de cheveux / aire d'encre (noir franc : contour et ombre)",
+   "assumptions": []
+  }
+ },
+ "ref-h16-blond_curl_crown": {
+  "mass.cover": {
+   "state": "observed",
+   "space": "image",
+   "value": 0.73,
+   "confidence": 1,
+   "basis": "aire d'encre (H²), masque fermé 3×3",
+   "assumptions": []
+  },
+  "mass.spanW": {
+   "state": "observed",
+   "space": "image",
+   "value": 1.18,
+   "confidence": 1,
+   "basis": "étendue horizontale de l'encre",
+   "assumptions": []
+  },
+  "mass.above": {
+   "state": "deduced",
+   "space": "image",
+   "value": 0.38,
+   "confidence": 0.85,
+   "basis": "hauteur de l'encre au-dessus du sommet du crâne (t = 0)",
+   "assumptions": [
+    "sommet et menton lus sur grille (± 5 px), axe du visage déduit de la pose",
+    "tête verticale (roulis = 0)"
+   ]
+  },
+  "mass.below": {
+   "state": "deduced",
+   "space": "image",
+   "value": 0,
+   "confidence": 0.85,
+   "basis": "retombée de l'encre sous le menton (t = 1)",
+   "assumptions": [
+    "sommet et menton lus sur grille (± 5 px), axe du visage déduit de la pose",
+    "tête verticale (roulis = 0)"
+   ]
+  },
+  "mass.balance": {
+   "state": "deduced",
+   "space": "image",
+   "value": -0.09917808219178083,
+   "confidence": 0.85,
+   "basis": "encre à droite − à gauche de l'axe du visage",
+   "assumptions": [
+    "sommet et menton lus sur grille (± 5 px), axe du visage déduit de la pose",
+    "tête verticale (roulis = 0)"
+   ]
+  },
+  "mass.symmetry": {
+   "state": "deduced",
+   "space": "image",
+   "value": 0.7839687194525904,
+   "confidence": 0.85,
+   "basis": "IoU du masque et de son miroir autour de l'axe du visage",
+   "assumptions": [
+    "sommet et menton lus sur grille (± 5 px), axe du visage déduit de la pose",
+    "tête verticale (roulis = 0)"
+   ]
+  },
+  "mass.lobes": {
+   "state": "deduced",
+   "space": "image",
+   "value": 1,
+   "confidence": 0.85,
+   "basis": "composantes d'encre au-dessus du sommet du crâne (t < 0.02), aire ≥ 0.015 H²",
+   "assumptions": [
+    "sommet et menton lus sur grille (± 5 px), axe du visage déduit de la pose",
+    "tête verticale (roulis = 0)"
+   ]
+  },
+  "mass.lobeSize": {
+   "state": "deduced",
+   "space": "image",
+   "value": 0.33840000000000003,
+   "confidence": 0.85,
+   "basis": "aire du plus gros lobe (0 s'il n'y en a aucun)",
+   "assumptions": [
+    "sommet et menton lus sur grille (± 5 px), axe du visage déduit de la pose",
+    "tête verticale (roulis = 0)"
+   ]
+  },
+  "mass.lobeT": {
+   "state": "deduced",
+   "space": "image",
+   "value": -0.1484869976359337,
+   "confidence": 0.85,
+   "basis": "ordonnée t du centre du plus gros lobe",
+   "assumptions": [
+    "sommet et menton lus sur grille (± 5 px), axe du visage déduit de la pose",
+    "tête verticale (roulis = 0)"
+   ]
+  },
+  "mass.peaks": {
+   "state": "deduced",
+   "space": "image",
+   "value": 2,
+   "confidence": 0.85,
+   "basis": "maxima du contour supérieur (lissé 5 colonnes), proéminence ≥ 0.06 H",
+   "assumptions": [
+    "sommet et menton lus sur grille (± 5 px), axe du visage déduit de la pose",
+    "tête verticale (roulis = 0)"
+   ]
+  },
+  "mass.peakGap": {
+   "state": "deduced",
+   "space": "image",
+   "value": 0.21999999999999997,
+   "confidence": 0.85,
+   "basis": "écart horizontal entre les deux sommets les plus hauts",
+   "assumptions": [
+    "sommet et menton lus sur grille (± 5 px), axe du visage déduit de la pose",
+    "tête verticale (roulis = 0)"
+   ]
+  },
+  "mass.fringe": {
+   "state": "deduced",
+   "space": "image",
+   "value": 0.29333333333333333,
+   "confidence": 0.85,
+   "basis": "part de la bande du front (|s| < 0,3 ; t de 0,12 à 0,42) couverte d'encre",
+   "assumptions": [
+    "sommet et menton lus sur grille (± 5 px), axe du visage déduit de la pose",
+    "tête verticale (roulis = 0)"
+   ]
+  },
+  "mass.holes": {
+   "state": "observed",
+   "space": "image",
+   "value": 0,
+   "confidence": 1,
+   "basis": "espace négatif enclos (≥ 0.006 H²) / encre",
+   "assumptions": []
+  },
+  "mass.outline": {
+   "state": "observed",
+   "space": "image",
+   "value": 1.914968486741548,
+   "confidence": 1,
+   "basis": "périmètre (arêtes de cellules) / périmètre du disque de même aire",
+   "assumptions": []
+  },
+  "lay.hairline": {
+   "state": "deduced",
+   "space": "image",
+   "value": 0.14,
+   "confidence": 0.85,
+   "basis": "bas de la zone d'encre continue sur l'axe (|s| < 0,06 H), à partir du sommet",
+   "assumptions": [
+    "sommet et menton lus sur grille (± 5 px), axe du visage déduit de la pose",
+    "tête verticale (roulis = 0)"
+   ]
+  },
+  "str.count": {
+   "state": "observed",
+   "space": "image",
+   "value": 70,
+   "confidence": 1,
+   "basis": "traits mesurés (≥ 3 points)",
+   "assumptions": []
+  },
+  "str.len": {
+   "state": "observed",
+   "space": "image",
+   "value": 0.06621402801390984,
+   "confidence": 1,
+   "basis": "longueur médiane de la ligne médiane (traits)",
+   "assumptions": []
+  },
+  "str.lenP90": {
+   "state": "observed",
+   "space": "image",
+   "value": 0.11193589457547276,
+   "confidence": 1,
+   "basis": "90e centile de la longueur (traits)",
+   "assumptions": []
+  },
+  "str.wid": {
+   "state": "observed",
+   "space": "image",
+   "value": 0.018840000000000003,
+   "confidence": 1,
+   "basis": "largeur moyenne médiane",
+   "assumptions": []
+  },
+  "str.head": {
+   "state": "deduced",
+   "space": "image",
+   "value": 1.4354275741710294,
+   "confidence": 0.7618749999999993,
+   "basis": "largeur du premier quart côté racine / largeur moyenne, 48 / 70 traits orientés",
+   "assumptions": [
+    "sens racine → pointe déduit (effilement + gradient de gris)"
+   ]
+  },
+  "str.body": {
+   "state": "deduced",
+   "space": "image",
+   "value": 1.031045751633987,
+   "confidence": 0.7618749999999993,
+   "basis": "largeur de la moitié centrale / largeur moyenne, 48 / 70 traits orientés",
+   "assumptions": [
+    "sens racine → pointe déduit (effilement + gradient de gris)"
+   ]
+  },
+  "str.tail": {
+   "state": "deduced",
+   "space": "image",
+   "value": 0.2887700534759358,
+   "confidence": 0.7618749999999993,
+   "basis": "largeur du dernier quart côté pointe / largeur moyenne, 48 / 70 traits orientés",
+   "assumptions": [
+    "sens racine → pointe déduit (effilement + gradient de gris)"
+   ]
+  },
+  "str.curv": {
+   "state": "observed",
+   "space": "image",
+   "value": 14.383136127886521,
+   "confidence": 1,
+   "basis": "courbure absolue moyenne (cercle par trois points), médiane",
+   "assumptions": []
+  },
+  "str.infl": {
+   "state": "observed",
+   "space": "image",
+   "value": 0,
+   "confidence": 1,
+   "basis": "inflexions par unité de longueur, médiane",
+   "assumptions": []
+  },
+  "str.flow": {
+   "state": "observed",
+   "space": "image",
+   "value": 0.13385115876376488,
+   "confidence": 1,
+   "basis": "longueur résultante moyenne des cordes (angle doublé : sens non orienté)",
+   "assumptions": []
+  },
+  "str.perGroup": {
+   "state": "observed",
+   "space": "image",
+   "value": 2,
+   "confidence": 1,
+   "basis": "taille médiane des groupes de flux",
+   "assumptions": []
+  },
+  "tone.root": {
+   "state": "deduced",
+   "space": "image",
+   "value": 0.16862745098039217,
+   "confidence": 0.6,
+   "basis": "luminance du premier quart côté racine",
+   "assumptions": [
+    "sens racine → pointe déduit",
+    "luminance ÉCLAIRÉE (l'albédo n'est pas séparable)"
+   ]
+  },
+  "tone.mid": {
+   "state": "deduced",
+   "space": "image",
+   "value": 0.18300653594771243,
+   "confidence": 0.6,
+   "basis": "luminance de la moitié centrale",
+   "assumptions": [
+    "luminance ÉCLAIRÉE (l'albédo n'est pas séparable)"
+   ]
+  },
+  "tone.tip": {
+   "state": "deduced",
+   "space": "image",
+   "value": 0.20392156862745098,
+   "confidence": 0.6,
+   "basis": "luminance du dernier quart côté pointe",
+   "assumptions": [
+    "sens racine → pointe déduit",
+    "luminance ÉCLAIRÉE (l'albédo n'est pas séparable)"
+   ]
+  },
+  "tone.solid": {
+   "state": "observed",
+   "space": "image",
+   "value": 0.024096385542168672,
+   "confidence": 1,
+   "basis": "aire des masses pleines de cheveux / aire d'encre (noir franc : contour et ombre)",
+   "assumptions": []
+  }
+ },
+ "gen-puff-1": {
+  "mass.cover": {
+   "state": "observed",
+   "space": "image",
+   "value": 1.294,
+   "confidence": 1,
+   "basis": "aire d'encre (H²), masque fermé 3×3",
+   "assumptions": []
+  },
+  "mass.spanW": {
+   "state": "observed",
+   "space": "image",
+   "value": 1.6400000000000001,
+   "confidence": 1,
+   "basis": "étendue horizontale de l'encre",
+   "assumptions": []
+  },
+  "mass.above": {
+   "state": "deduced",
+   "space": "image",
+   "value": 0.42000000000000004,
+   "confidence": 0.85,
+   "basis": "hauteur de l'encre au-dessus du sommet du crâne (t = 0)",
+   "assumptions": [
+    "sommet et menton lus sur grille (± 5 px), axe du visage déduit de la pose",
+    "tête verticale (roulis = 0)"
+   ]
+  },
+  "mass.below": {
+   "state": "deduced",
+   "space": "image",
+   "value": 0,
+   "confidence": 0.85,
+   "basis": "retombée de l'encre sous le menton (t = 1)",
+   "assumptions": [
+    "sommet et menton lus sur grille (± 5 px), axe du visage déduit de la pose",
+    "tête verticale (roulis = 0)"
+   ]
+  },
+  "mass.balance": {
+   "state": "deduced",
+   "space": "image",
+   "value": -0.0015455950540958269,
+   "confidence": 0.85,
+   "basis": "encre à droite − à gauche de l'axe du visage",
+   "assumptions": [
+    "sommet et menton lus sur grille (± 5 px), axe du visage déduit de la pose",
+    "tête verticale (roulis = 0)"
+   ]
+  },
+  "mass.symmetry": {
+   "state": "deduced",
+   "space": "image",
+   "value": 0.9798041615667075,
+   "confidence": 0.85,
+   "basis": "IoU du masque et de son miroir autour de l'axe du visage",
+   "assumptions": [
+    "sommet et menton lus sur grille (± 5 px), axe du visage déduit de la pose",
+    "tête verticale (roulis = 0)"
+   ]
+  },
+  "mass.lobes": {
+   "state": "deduced",
+   "space": "image",
+   "value": 1,
+   "confidence": 0.85,
+   "basis": "composantes d'encre au-dessus du sommet du crâne (t < 0.02), aire ≥ 0.015 H²",
+   "assumptions": [
+    "sommet et menton lus sur grille (± 5 px), axe du visage déduit de la pose",
+    "tête verticale (roulis = 0)"
+   ]
+  },
+  "mass.lobeSize": {
+   "state": "deduced",
+   "space": "image",
+   "value": 0.4872,
+   "confidence": 0.85,
+   "basis": "aire du plus gros lobe (0 s'il n'y en a aucun)",
+   "assumptions": [
+    "sommet et menton lus sur grille (± 5 px), axe du visage déduit de la pose",
+    "tête verticale (roulis = 0)"
+   ]
+  },
+  "mass.lobeT": {
+   "state": "deduced",
+   "space": "image",
+   "value": -0.1611986863711003,
+   "confidence": 0.85,
+   "basis": "ordonnée t du centre du plus gros lobe",
+   "assumptions": [
+    "sommet et menton lus sur grille (± 5 px), axe du visage déduit de la pose",
+    "tête verticale (roulis = 0)"
+   ]
+  },
+  "mass.peaks": {
+   "state": "deduced",
+   "space": "image",
+   "value": 1,
+   "confidence": 0.85,
+   "basis": "maxima du contour supérieur (lissé 5 colonnes), proéminence ≥ 0.06 H",
+   "assumptions": [
+    "sommet et menton lus sur grille (± 5 px), axe du visage déduit de la pose",
+    "tête verticale (roulis = 0)"
+   ]
+  },
+  "mass.peakGap": {
+   "state": "unknown",
+   "space": "image",
+   "why": "moins de deux sommets : pas d'écart"
+  },
+  "mass.fringe": {
+   "state": "deduced",
+   "space": "image",
+   "value": 0.5333333333333333,
+   "confidence": 0.85,
+   "basis": "part de la bande du front (|s| < 0,3 ; t de 0,12 à 0,42) couverte d'encre",
+   "assumptions": [
+    "sommet et menton lus sur grille (± 5 px), axe du visage déduit de la pose",
+    "tête verticale (roulis = 0)"
+   ]
+  },
+  "mass.holes": {
+   "state": "observed",
+   "space": "image",
+   "value": 0,
+   "confidence": 1,
+   "basis": "espace négatif enclos (≥ 0.006 H²) / encre",
+   "assumptions": []
+  },
+  "mass.outline": {
+   "state": "observed",
+   "space": "image",
+   "value": 1.8450190955324013,
+   "confidence": 1,
+   "basis": "périmètre (arêtes de cellules) / périmètre du disque de même aire",
+   "assumptions": []
+  },
+  "lay.hairline": {
+   "state": "deduced",
+   "space": "image",
+   "value": 0.2600000000000001,
+   "confidence": 0.85,
+   "basis": "bas de la zone d'encre continue sur l'axe (|s| < 0,06 H), à partir du sommet",
+   "assumptions": [
+    "sommet et menton lus sur grille (± 5 px), axe du visage déduit de la pose",
+    "tête verticale (roulis = 0)"
+   ]
+  },
+  "str.count": {
+   "state": "observed",
+   "space": "image",
+   "value": 203,
+   "confidence": 1,
+   "basis": "traits mesurés (≥ 3 points)",
+   "assumptions": []
+  },
+  "str.len": {
+   "state": "observed",
+   "space": "image",
+   "value": 0.13294570592730162,
+   "confidence": 1,
+   "basis": "longueur médiane de la ligne médiane (traits)",
+   "assumptions": []
+  },
+  "str.lenP90": {
+   "state": "observed",
+   "space": "image",
+   "value": 0.2501671878357849,
+   "confidence": 1,
+   "basis": "90e centile de la longueur (traits)",
+   "assumptions": []
+  },
+  "str.wid": {
+   "state": "observed",
+   "space": "image",
+   "value": 0.013950000000000002,
+   "confidence": 1,
+   "basis": "largeur moyenne médiane",
+   "assumptions": []
+  },
+  "str.head": {
+   "state": "deduced",
+   "space": "image",
+   "value": 1.4305741458259953,
+   "confidence": 0.9000000000000034,
+   "basis": "largeur du premier quart côté racine / largeur moyenne, 203 / 203 traits orientés",
+   "assumptions": [
+    "sens racine → pointe déduit (effilement + gradient de gris)"
+   ]
+  },
+  "str.body": {
+   "state": "deduced",
+   "space": "image",
+   "value": 1,
+   "confidence": 0.9000000000000034,
+   "basis": "largeur de la moitié centrale / largeur moyenne, 203 / 203 traits orientés",
+   "assumptions": [
+    "sens racine → pointe déduit (effilement + gradient de gris)"
+   ]
+  },
+  "str.tail": {
+   "state": "deduced",
+   "space": "image",
+   "value": 0.5692307692307691,
+   "confidence": 0.9000000000000034,
+   "basis": "largeur du dernier quart côté pointe / largeur moyenne, 203 / 203 traits orientés",
+   "assumptions": [
+    "sens racine → pointe déduit (effilement + gradient de gris)"
+   ]
+  },
+  "str.curv": {
+   "state": "observed",
+   "space": "image",
+   "value": 80.24836398757245,
+   "confidence": 1,
+   "basis": "courbure absolue moyenne (cercle par trois points), médiane",
+   "assumptions": []
+  },
+  "str.infl": {
+   "state": "observed",
+   "space": "image",
+   "value": 0,
+   "confidence": 1,
+   "basis": "inflexions par unité de longueur, médiane",
+   "assumptions": []
+  },
+  "str.flow": {
+   "state": "observed",
+   "space": "image",
+   "value": 0.029814139481278666,
+   "confidence": 1,
+   "basis": "longueur résultante moyenne des cordes (angle doublé : sens non orienté)",
+   "assumptions": []
+  },
+  "str.perGroup": {
+   "state": "observed",
+   "space": "image",
+   "value": 2,
+   "confidence": 1,
+   "basis": "taille médiane des groupes de flux",
+   "assumptions": []
+  },
+  "tone.root": {
+   "state": "deduced",
+   "space": "image",
+   "value": 0.2533333333333333,
+   "confidence": 0.6,
+   "basis": "luminance du premier quart côté racine",
+   "assumptions": [
+    "sens racine → pointe déduit",
+    "luminance ÉCLAIRÉE (l'albédo n'est pas séparable)"
+   ]
+  },
+  "tone.mid": {
+   "state": "deduced",
+   "space": "image",
+   "value": 0.4019607843137255,
+   "confidence": 0.6,
+   "basis": "luminance de la moitié centrale",
+   "assumptions": [
+    "luminance ÉCLAIRÉE (l'albédo n'est pas séparable)"
+   ]
+  },
+  "tone.tip": {
+   "state": "deduced",
+   "space": "image",
+   "value": 0.5509803921568627,
+   "confidence": 0.6,
+   "basis": "luminance du dernier quart côté pointe",
+   "assumptions": [
+    "sens racine → pointe déduit",
+    "luminance ÉCLAIRÉE (l'albédo n'est pas séparable)"
+   ]
+  },
+  "tone.solid": {
+   "state": "observed",
+   "space": "image",
+   "value": 0.9996907854050712,
+   "confidence": 1,
+   "basis": "aire des masses pleines de cheveux / aire d'encre (noir franc : contour et ombre)",
+   "assumptions": []
+  }
+ },
+ "gen-puff-2": {
+  "mass.cover": {
+   "state": "observed",
+   "space": "image",
+   "value": 1.3908,
+   "confidence": 1,
+   "basis": "aire d'encre (H²), masque fermé 3×3",
+   "assumptions": []
+  },
+  "mass.spanW": {
+   "state": "observed",
+   "space": "image",
+   "value": 1.52,
+   "confidence": 1,
+   "basis": "étendue horizontale de l'encre",
+   "assumptions": []
+  },
+  "mass.above": {
+   "state": "deduced",
+   "space": "image",
+   "value": 0.6000000000000001,
+   "confidence": 0.85,
+   "basis": "hauteur de l'encre au-dessus du sommet du crâne (t = 0)",
+   "assumptions": [
+    "sommet et menton lus sur grille (± 5 px), axe du visage déduit de la pose",
+    "tête verticale (roulis = 0)"
+   ]
+  },
+  "mass.below": {
+   "state": "deduced",
+   "space": "image",
+   "value": 0,
+   "confidence": 0.85,
+   "basis": "retombée de l'encre sous le menton (t = 1)",
+   "assumptions": [
+    "sommet et menton lus sur grille (± 5 px), axe du visage déduit de la pose",
+    "tête verticale (roulis = 0)"
+   ]
+  },
+  "mass.balance": {
+   "state": "deduced",
+   "space": "image",
+   "value": -0.0002876042565429968,
+   "confidence": 0.85,
+   "basis": "encre à droite − à gauche de l'axe du visage",
+   "assumptions": [
+    "sommet et menton lus sur grille (± 5 px), axe du visage déduit de la pose",
+    "tête verticale (roulis = 0)"
+   ]
+  },
+  "mass.symmetry": {
+   "state": "deduced",
+   "space": "image",
+   "value": 0.9666289592760181,
+   "confidence": 0.85,
+   "basis": "IoU du masque et de son miroir autour de l'axe du visage",
+   "assumptions": [
+    "sommet et menton lus sur grille (± 5 px), axe du visage déduit de la pose",
+    "tête verticale (roulis = 0)"
+   ]
+  },
+  "mass.lobes": {
+   "state": "deduced",
+   "space": "image",
+   "value": 1,
+   "confidence": 0.85,
+   "basis": "composantes d'encre au-dessus du sommet du crâne (t < 0.02), aire ≥ 0.015 H²",
+   "assumptions": [
+    "sommet et menton lus sur grille (± 5 px), axe du visage déduit de la pose",
+    "tête verticale (roulis = 0)"
+   ]
+  },
+  "mass.lobeSize": {
+   "state": "deduced",
+   "space": "image",
+   "value": 0.6808000000000001,
+   "confidence": 0.85,
+   "basis": "aire du plus gros lobe (0 s'il n'y en a aucun)",
+   "assumptions": [
+    "sommet et menton lus sur grille (± 5 px), axe du visage déduit de la pose",
+    "tête verticale (roulis = 0)"
+   ]
+  },
+  "mass.lobeT": {
+   "state": "deduced",
+   "space": "image",
+   "value": -0.23752056404230268,
+   "confidence": 0.85,
+   "basis": "ordonnée t du centre du plus gros lobe",
+   "assumptions": [
+    "sommet et menton lus sur grille (± 5 px), axe du visage déduit de la pose",
+    "tête verticale (roulis = 0)"
+   ]
+  },
+  "mass.peaks": {
+   "state": "deduced",
+   "space": "image",
+   "value": 1,
+   "confidence": 0.85,
+   "basis": "maxima du contour supérieur (lissé 5 colonnes), proéminence ≥ 0.06 H",
+   "assumptions": [
+    "sommet et menton lus sur grille (± 5 px), axe du visage déduit de la pose",
+    "tête verticale (roulis = 0)"
+   ]
+  },
+  "mass.peakGap": {
+   "state": "unknown",
+   "space": "image",
+   "why": "moins de deux sommets : pas d'écart"
+  },
+  "mass.fringe": {
+   "state": "deduced",
+   "space": "image",
+   "value": 0.5733333333333334,
+   "confidence": 0.85,
+   "basis": "part de la bande du front (|s| < 0,3 ; t de 0,12 à 0,42) couverte d'encre",
+   "assumptions": [
+    "sommet et menton lus sur grille (± 5 px), axe du visage déduit de la pose",
+    "tête verticale (roulis = 0)"
+   ]
+  },
+  "mass.holes": {
+   "state": "observed",
+   "space": "image",
+   "value": 0,
+   "confidence": 1,
+   "basis": "espace négatif enclos (≥ 0.006 H²) / encre",
+   "assumptions": []
+  },
+  "mass.outline": {
+   "state": "observed",
+   "space": "image",
+   "value": 1.8274945293434306,
+   "confidence": 1,
+   "basis": "périmètre (arêtes de cellules) / périmètre du disque de même aire",
+   "assumptions": []
+  },
+  "lay.hairline": {
+   "state": "deduced",
+   "space": "image",
+   "value": 0.2799999999999999,
+   "confidence": 0.85,
+   "basis": "bas de la zone d'encre continue sur l'axe (|s| < 0,06 H), à partir du sommet",
+   "assumptions": [
+    "sommet et menton lus sur grille (± 5 px), axe du visage déduit de la pose",
+    "tête verticale (roulis = 0)"
+   ]
+  },
+  "str.count": {
+   "state": "observed",
+   "space": "image",
+   "value": 209,
+   "confidence": 1,
+   "basis": "traits mesurés (≥ 3 points)",
+   "assumptions": []
+  },
+  "str.len": {
+   "state": "observed",
+   "space": "image",
+   "value": 0.15407919568173736,
+   "confidence": 1,
+   "basis": "longueur médiane de la ligne médiane (traits)",
+   "assumptions": []
+  },
+  "str.lenP90": {
+   "state": "observed",
+   "space": "image",
+   "value": 0.26923767317780606,
+   "confidence": 1,
+   "basis": "90e centile de la longueur (traits)",
+   "assumptions": []
+  },
+  "str.wid": {
+   "state": "observed",
+   "space": "image",
+   "value": 0.014342307692307692,
+   "confidence": 1,
+   "basis": "largeur moyenne médiane",
+   "assumptions": []
+  },
+  "str.head": {
+   "state": "deduced",
+   "space": "image",
+   "value": 1.4275862068965521,
+   "confidence": 0.9000000000000034,
+   "basis": "largeur du premier quart côté racine / largeur moyenne, 209 / 209 traits orientés",
+   "assumptions": [
+    "sens racine → pointe déduit (effilement + gradient de gris)"
+   ]
+  },
+  "str.body": {
+   "state": "deduced",
+   "space": "image",
+   "value": 1.0000000000000002,
+   "confidence": 0.9000000000000034,
+   "basis": "largeur de la moitié centrale / largeur moyenne, 209 / 209 traits orientés",
+   "assumptions": [
+    "sens racine → pointe déduit (effilement + gradient de gris)"
+   ]
+  },
+  "str.tail": {
+   "state": "deduced",
+   "space": "image",
+   "value": 0.5724137931034484,
+   "confidence": 0.9000000000000034,
+   "basis": "largeur du dernier quart côté pointe / largeur moyenne, 209 / 209 traits orientés",
+   "assumptions": [
+    "sens racine → pointe déduit (effilement + gradient de gris)"
+   ]
+  },
+  "str.curv": {
+   "state": "observed",
+   "space": "image",
+   "value": 75.48372097237953,
+   "confidence": 1,
+   "basis": "courbure absolue moyenne (cercle par trois points), médiane",
+   "assumptions": []
+  },
+  "str.infl": {
+   "state": "observed",
+   "space": "image",
+   "value": 0,
+   "confidence": 1,
+   "basis": "inflexions par unité de longueur, médiane",
+   "assumptions": []
+  },
+  "str.flow": {
+   "state": "observed",
+   "space": "image",
+   "value": 0.14457232962026004,
+   "confidence": 1,
+   "basis": "longueur résultante moyenne des cordes (angle doublé : sens non orienté)",
+   "assumptions": []
+  },
+  "str.perGroup": {
+   "state": "observed",
+   "space": "image",
+   "value": 2,
+   "confidence": 1,
+   "basis": "taille médiane des groupes de flux",
+   "assumptions": []
+  },
+  "tone.root": {
+   "state": "deduced",
+   "space": "image",
+   "value": 0.2543417366946779,
+   "confidence": 0.6,
+   "basis": "luminance du premier quart côté racine",
+   "assumptions": [
+    "sens racine → pointe déduit",
+    "luminance ÉCLAIRÉE (l'albédo n'est pas séparable)"
+   ]
+  },
+  "tone.mid": {
+   "state": "deduced",
+   "space": "image",
+   "value": 0.4020915032679738,
+   "confidence": 0.6,
+   "basis": "luminance de la moitié centrale",
+   "assumptions": [
+    "luminance ÉCLAIRÉE (l'albédo n'est pas séparable)"
+   ]
+  },
+  "tone.tip": {
+   "state": "deduced",
+   "space": "image",
+   "value": 0.549579831932773,
+   "confidence": 0.6,
+   "basis": "luminance du dernier quart côté pointe",
+   "assumptions": [
+    "sens racine → pointe déduit",
+    "luminance ÉCLAIRÉE (l'albédo n'est pas séparable)"
+   ]
+  },
+  "tone.solid": {
+   "state": "observed",
+   "space": "image",
+   "value": 0.9997123130034523,
+   "confidence": 1,
+   "basis": "aire des masses pleines de cheveux / aire d'encre (noir franc : contour et ombre)",
+   "assumptions": []
+  }
+ },
+ "gen-puff-3": {
+  "mass.cover": {
+   "state": "observed",
+   "space": "image",
+   "value": 1.5084,
+   "confidence": 1,
+   "basis": "aire d'encre (H²), masque fermé 3×3",
+   "assumptions": []
+  },
+  "mass.spanW": {
+   "state": "observed",
+   "space": "image",
+   "value": 1.8,
+   "confidence": 1,
+   "basis": "étendue horizontale de l'encre",
+   "assumptions": []
+  },
+  "mass.above": {
+   "state": "deduced",
+   "space": "image",
+   "value": 0.48000000000000004,
+   "confidence": 0.85,
+   "basis": "hauteur de l'encre au-dessus du sommet du crâne (t = 0)",
+   "assumptions": [
+    "sommet et menton lus sur grille (± 5 px), axe du visage déduit de la pose",
+    "tête verticale (roulis = 0)"
+   ]
+  },
+  "mass.below": {
+   "state": "deduced",
+   "space": "image",
+   "value": 0,
+   "confidence": 0.85,
+   "basis": "retombée de l'encre sous le menton (t = 1)",
+   "assumptions": [
+    "sommet et menton lus sur grille (± 5 px), axe du visage déduit de la pose",
+    "tête verticale (roulis = 0)"
+   ]
+  },
+  "mass.balance": {
+   "state": "deduced",
+   "space": "image",
+   "value": -0.0007955449482895784,
+   "confidence": 0.85,
+   "basis": "encre à droite − à gauche de l'axe du visage",
+   "assumptions": [
+    "sommet et menton lus sur grille (± 5 px), axe du visage déduit de la pose",
+    "tête verticale (roulis = 0)"
+   ]
+  },
+  "mass.symmetry": {
+   "state": "deduced",
+   "space": "image",
+   "value": 0.9620187304890739,
+   "confidence": 0.85,
+   "basis": "IoU du masque et de son miroir autour de l'axe du visage",
+   "assumptions": [
+    "sommet et menton lus sur grille (± 5 px), axe du visage déduit de la pose",
+    "tête verticale (roulis = 0)"
+   ]
+  },
+  "mass.lobes": {
+   "state": "deduced",
+   "space": "image",
+   "value": 1,
+   "confidence": 0.85,
+   "basis": "composantes d'encre au-dessus du sommet du crâne (t < 0.02), aire ≥ 0.015 H²",
+   "assumptions": [
+    "sommet et menton lus sur grille (± 5 px), axe du visage déduit de la pose",
+    "tête verticale (roulis = 0)"
+   ]
+  },
+  "mass.lobeSize": {
+   "state": "deduced",
+   "space": "image",
+   "value": 0.6248,
+   "confidence": 0.85,
+   "basis": "aire du plus gros lobe (0 s'il n'y en a aucun)",
+   "assumptions": [
+    "sommet et menton lus sur grille (± 5 px), axe du visage déduit de la pose",
+    "tête verticale (roulis = 0)"
+   ]
+  },
+  "mass.lobeT": {
+   "state": "deduced",
+   "space": "image",
+   "value": -0.18676056338028177,
+   "confidence": 0.85,
+   "basis": "ordonnée t du centre du plus gros lobe",
+   "assumptions": [
+    "sommet et menton lus sur grille (± 5 px), axe du visage déduit de la pose",
+    "tête verticale (roulis = 0)"
+   ]
+  },
+  "mass.peaks": {
+   "state": "deduced",
+   "space": "image",
+   "value": 1,
+   "confidence": 0.85,
+   "basis": "maxima du contour supérieur (lissé 5 colonnes), proéminence ≥ 0.06 H",
+   "assumptions": [
+    "sommet et menton lus sur grille (± 5 px), axe du visage déduit de la pose",
+    "tête verticale (roulis = 0)"
+   ]
+  },
+  "mass.peakGap": {
+   "state": "unknown",
+   "space": "image",
+   "why": "moins de deux sommets : pas d'écart"
+  },
+  "mass.fringe": {
+   "state": "deduced",
+   "space": "image",
+   "value": 0.37333333333333335,
+   "confidence": 0.85,
+   "basis": "part de la bande du front (|s| < 0,3 ; t de 0,12 à 0,42) couverte d'encre",
+   "assumptions": [
+    "sommet et menton lus sur grille (± 5 px), axe du visage déduit de la pose",
+    "tête verticale (roulis = 0)"
+   ]
+  },
+  "mass.holes": {
+   "state": "observed",
+   "space": "image",
+   "value": 0,
+   "confidence": 1,
+   "basis": "espace négatif enclos (≥ 0.006 H²) / encre",
+   "assumptions": []
+  },
+  "mass.outline": {
+   "state": "observed",
+   "space": "image",
+   "value": 1.8742476063767857,
+   "confidence": 1,
+   "basis": "périmètre (arêtes de cellules) / périmètre du disque de même aire",
+   "assumptions": []
+  },
+  "lay.hairline": {
+   "state": "deduced",
+   "space": "image",
+   "value": 0.20000000000000007,
+   "confidence": 0.85,
+   "basis": "bas de la zone d'encre continue sur l'axe (|s| < 0,06 H), à partir du sommet",
+   "assumptions": [
+    "sommet et menton lus sur grille (± 5 px), axe du visage déduit de la pose",
+    "tête verticale (roulis = 0)"
+   ]
+  },
+  "str.count": {
+   "state": "observed",
+   "space": "image",
+   "value": 150,
+   "confidence": 1,
+   "basis": "traits mesurés (≥ 3 points)",
+   "assumptions": []
+  },
+  "str.len": {
+   "state": "observed",
+   "space": "image",
+   "value": 0.14884125372346077,
+   "confidence": 1,
+   "basis": "longueur médiane de la ligne médiane (traits)",
+   "assumptions": []
+  },
+  "str.lenP90": {
+   "state": "observed",
+   "space": "image",
+   "value": 0.2428382134254955,
+   "confidence": 1,
+   "basis": "90e centile de la longueur (traits)",
+   "assumptions": []
+  },
+  "str.wid": {
+   "state": "observed",
+   "space": "image",
+   "value": 0.014776190476190474,
+   "confidence": 1,
+   "basis": "largeur moyenne médiane",
+   "assumptions": []
+  },
+  "str.head": {
+   "state": "deduced",
+   "space": "image",
+   "value": 1.4277303503090961,
+   "confidence": 0.9000000000000025,
+   "basis": "largeur du premier quart côté racine / largeur moyenne, 150 / 150 traits orientés",
+   "assumptions": [
+    "sens racine → pointe déduit (effilement + gradient de gris)"
+   ]
+  },
+  "str.body": {
+   "state": "deduced",
+   "space": "image",
+   "value": 1,
+   "confidence": 0.9000000000000025,
+   "basis": "largeur de la moitié centrale / largeur moyenne, 150 / 150 traits orientés",
+   "assumptions": [
+    "sens racine → pointe déduit (effilement + gradient de gris)"
+   ]
+  },
+  "str.tail": {
+   "state": "deduced",
+   "space": "image",
+   "value": 0.5727972626176219,
+   "confidence": 0.9000000000000025,
+   "basis": "largeur du dernier quart côté pointe / largeur moyenne, 150 / 150 traits orientés",
+   "assumptions": [
+    "sens racine → pointe déduit (effilement + gradient de gris)"
+   ]
+  },
+  "str.curv": {
+   "state": "observed",
+   "space": "image",
+   "value": 71.709989159878,
+   "confidence": 1,
+   "basis": "courbure absolue moyenne (cercle par trois points), médiane",
+   "assumptions": []
+  },
+  "str.infl": {
+   "state": "observed",
+   "space": "image",
+   "value": 0,
+   "confidence": 1,
+   "basis": "inflexions par unité de longueur, médiane",
+   "assumptions": []
+  },
+  "str.flow": {
+   "state": "observed",
+   "space": "image",
+   "value": 0.020408875092662114,
+   "confidence": 1,
+   "basis": "longueur résultante moyenne des cordes (angle doublé : sens non orienté)",
+   "assumptions": []
+  },
+  "str.perGroup": {
+   "state": "observed",
+   "space": "image",
+   "value": 2,
+   "confidence": 1,
+   "basis": "taille médiane des groupes de flux",
+   "assumptions": []
+  },
+  "tone.root": {
+   "state": "deduced",
+   "space": "image",
+   "value": 0.2543417366946779,
+   "confidence": 0.6,
+   "basis": "luminance du premier quart côté racine",
+   "assumptions": [
+    "sens racine → pointe déduit",
+    "luminance ÉCLAIRÉE (l'albédo n'est pas séparable)"
+   ]
+  },
+  "tone.mid": {
+   "state": "deduced",
+   "space": "image",
+   "value": 0.4019607843137255,
+   "confidence": 0.6,
+   "basis": "luminance de la moitié centrale",
+   "assumptions": [
+    "luminance ÉCLAIRÉE (l'albédo n'est pas séparable)"
+   ]
+  },
+  "tone.tip": {
+   "state": "deduced",
+   "space": "image",
+   "value": 0.549579831932773,
+   "confidence": 0.6,
+   "basis": "luminance du dernier quart côté pointe",
+   "assumptions": [
+    "sens racine → pointe déduit",
+    "luminance ÉCLAIRÉE (l'albédo n'est pas séparable)"
+   ]
+  },
+  "tone.solid": {
+   "state": "observed",
+   "space": "image",
+   "value": 0.998938710533298,
+   "confidence": 1,
+   "basis": "aire des masses pleines de cheveux / aire d'encre (noir franc : contour et ombre)",
+   "assumptions": []
+  }
+ }
+}
