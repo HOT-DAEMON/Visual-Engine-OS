@@ -1,6 +1,6 @@
 import { effectiveLowerLid, expectedCrestW, lowerFrame, orbitMargin, upperFrame, MARGIN_SAMPLES, type Frame, type MarginBand, type OpeningGeometry, type Vec } from '../geometry/eye';
 import { signedDepth } from '../geometry/eye/lash-clearance';
-import { marginAlphas } from '../render/eye/orbit-margin-render';
+import { MARGIN_SHADE_DROP_MAX, marginAlphas, marginShadeDrop } from '../render/eye/orbit-margin-render';
 import type { EyeSpec } from '../schema';
 import { ORBIT_HUMAN_MAX, ORBIT_MIN_ALPHA } from './eye-compression-orbit';
 import { check, type Check } from './types';
@@ -37,6 +37,7 @@ export function checkMargin(eye: EyeSpec, g: OpeningGeometry, contour: readonly 
   out.push(check('anatomy', 'margin-upper-crest-measured', '<=', Math.abs(crest(geo.upper, fu) - exp.upper), MARGIN_CREST_TOL_W, 'la crête de l’arcade ne tombe ni sur la crête mesurée ni juste au-delà du pli : géométrie de la marge incohérente'));
   out.push(check('anatomy', 'margin-lower-crest-measured', '<=', Math.abs(crest(geo.lower, fl) - exp.lower), MARGIN_CREST_TOL_W, 'la crête du rebord infra-orbitaire ne tombe ni sur la crête mesurée ni juste sous le bourrelet : géométrie de la marge incohérente'));
   out.push(check('anatomy', 'margin-arcade-thicker-mid-than-ends', '>=', thick(geo.upper, k), Math.max(thick(geo.upper, 0), thick(geo.upper, n - 1)), 'l’arcade n’est pas plus épaisse au milieu qu’aux canthi'));
+  out.push(check('anatomy', 'margin-shade-within-measure', '<=', marginShadeDrop(p), MARGIN_SHADE_DROP_MAX, 'l’ombre du rebord infra-orbitaire retire plus de lumière que le creux MESURÉ sur les références (LOWER_BAND_DEPTH) : elle se lit comme des cernes', 'warn'));
   out.push(check('anatomy', 'margin-human-range', '<=', m, ORBIT_HUMAN_MAX, 'marge osseuse hors de la plage humaine (relief de caricature)', 'warn'));
   const a = marginAlphas(p);
   out.push(check('style', 'margin-visible', '>=', Math.max(a.shade, a.light), ORBIT_MIN_ALPHA, 'la marge osseuse est trop transparente pour se lire (poids × volume × visibilité trop bas : paramètre orphelin)', 'warn'));

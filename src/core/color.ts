@@ -37,6 +37,18 @@ export function mix(a: string, b: string, t: number): string {
 export const lighten = (c: string, t: number): string => mix(c, '#ffffff', t);
 export const darken = (c: string, t: number): string => mix(c, '#000000', t);
 
+/**
+ * Éclaircit de la fraction `t` de l'écart de luminance restant jusqu'au blanc (même cible que `lighten`) EN GARDANT la chromaticité : les canaux linéaires sont multipliés par un
+ * même facteur (écrêté à 1). `lighten` mélange vers le blanc et DÉSATURE : sur peau mate ou foncée une crête osseuse ainsi éclaircie se lit comme un anneau gris-rosé, pas comme de la peau
+ * qui accroche la lumière (passe 32). Le noir reste noir (aucune chromaticité à garder).
+ */
+export function lightenKeepHue(c: string, t: number): string {
+  const [r, g, b] = parseHex(c).map(toLinear) as [number, number, number];
+  const L = 0.2126 * r + 0.7152 * g + 0.0722 * b; if (L <= 1e-6) return c;
+  const f = (L + Math.min(1, Math.max(0, t)) * (1 - L)) / L;
+  return '#' + [r, g, b].map((v) => toSrgb8(Math.min(1, v * f)).toString(16).padStart(2, '0')).join('');
+}
+
 /** Luminance relative (Rec. 709, lumière linéaire) — utile pour les tests. */
 export function luminance(hex: string): number {
   const [r, g, b] = parseHex(hex);

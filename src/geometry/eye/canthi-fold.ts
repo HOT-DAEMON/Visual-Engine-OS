@@ -32,6 +32,8 @@ const innerAnchor = (g: OpeningGeometry, frames?: EdgeFrames, position = 0): Vec
   return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
 };
 const caruncleRx = (g: OpeningGeometry, size: number): number => g.w * 0.04 * (0.35 + 0.65 * size);
+/** INVERSE de `caruncleRx` (passe 32) : la valeur de `canthi.inner.caruncle` dont le rayon horizontal vaut `rx` sur une ouverture de largeur `w` ; bornée à [0, 1] (la caroncule maximale fait 0,08 w de large). */
+export const caruncleSizeForRx = (w: number, rx: number): number => Math.min(1, Math.max(0, (rx / (w * 0.04) - 0.35) / 0.65));
 
 /** `frames` (EYE-07E) : repères des bords perturbés ; la caroncule se loge entre les bords RÉELLEMENT dessinés (défaut : enveloppe). */
 export function caruncleOf(g: OpeningGeometry, size: number, frames?: EdgeFrames, position = 0): Caruncle | null {

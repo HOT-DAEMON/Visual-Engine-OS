@@ -34,13 +34,13 @@ describe('constantes mesurées (references/eyes/measures-periocular.json)', () =
   const j = JSON.parse(readFileSync('references/eyes/measures-periocular.json', 'utf8'));
   it('le module généré porte exactement les médianes adoptées du JSON (aucune valeur recopiée à la main)', () => {
     const med = j.aggregate.median_w; const adopted: string[] = j.aggregate.adopted;
-    expect(adopted.sort()).toEqual(['LOWER_CREST_W', 'LOWER_FOLD_FIRST_W', 'UPPER_FOLD_STEP_W']);   // UPPER_CREST_W : 4 colonnes fiables < 5, estimation locale
+    expect(adopted.sort()).toEqual(['LOWER_BAND_DEPTH', 'LOWER_CREST_W', 'LOWER_FOLD_FIRST_W', 'MARGIN_LOWER_THICK_W', 'MARGIN_UPPER_THICK_W', 'UPPER_CREST_W', 'UPPER_FOLD_STEP_W']);   // passe 32 : UPPER_CREST_W (8 colonnes) et les épaisseurs de marge adoptées
     for (const k of adopted) expect((RefMod as Record<string, number>)[k]).toBeCloseTo(med[k], 3);
     expect(Object.keys(RefMod).sort()).toEqual(adopted.sort());   // rien d'orphelin : tout ce qui est généré est adopté
   });
   it('les valeurs adoptées reposent sur au moins 5 mesures indépendantes ; les autres sont documentées comme non branchées', () => {
     for (const k of j.aggregate.adopted) expect(j.aggregate.n[k]).toBeGreaterThanOrEqual(5);
-    expect(j.aggregate.note).toMatch(/LOWER_FOLD_STEP_W/); expect(j.aggregate.adopted).not.toContain('UPPER_CREST_W'); expect(j.aggregate.n.UPPER_CREST_W).toBeLessThan(5);
+    expect(j.aggregate.note).toMatch(/LOWER_FOLD_STEP_W/); expect(j.aggregate.adopted).not.toContain('LOWER_FOLD_STEP_W'); expect(j.aggregate.n.LOWER_FOLD_STEP_W).toBeLessThan(5);   // passe 32 : 1 seule mesure, à tout seuil de proéminence
   });
   it('plis de compression : le 1er pli inférieur est à ≈ LOWER_FOLD_FIRST_W × w du bord libre, le pas supérieur vaut UPPER_FOLD_STEP_W × w', () => {
     const e = plain((x) => { x.lids.compression = { upper: 0.5, lower: 0.5, follow: 0 }; }); const p = parsed(e); const g = openingGeometry(p.shape, p.canthi);

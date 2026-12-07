@@ -1,0 +1,113 @@
+{
+ "yeuxVerifies": 30,
+ "erreurs": 0,
+ "regleMargeOmbreEvaluee": 30,
+ "avertissements": {
+  "pupil-to-iris": 14,
+  "lower-peak-max": 10,
+  "iris-over-opening-height-min": 3,
+  "pupil-darker-than-iris": 4,
+  "iris-over-opening-height-max": 8,
+  "iris-visible-fraction": 1,
+  "upper-peak-max": 2,
+  "envelope-vs-reference-profile": 2
+ },
+ "adoptees": [
+  "LOWER_FOLD_FIRST_W",
+  "UPPER_FOLD_STEP_W",
+  "LOWER_CREST_W",
+  "UPPER_CREST_W",
+  "MARGIN_LOWER_THICK_W",
+  "MARGIN_UPPER_THICK_W",
+  "LOWER_BAND_DEPTH"
+ ],
+ "medianes": {
+  "LOWER_FOLD_FIRST_W": 0.0879,
+  "LOWER_FOLD_STEP_W": 0.0579,
+  "UPPER_FOLD_FIRST_W": 0.0903,
+  "UPPER_FOLD_STEP_W": 0.0996,
+  "LOWER_CREST_W": 0.2345,
+  "UPPER_CREST_W": 0.1769,
+  "LOWER_SHADOW_DEPTH": 0.278,
+  "MARGIN_LOWER_THICK_W": 0.1277,
+  "MARGIN_UPPER_THICK_W": 0.1132,
+  "LOWER_BAND_DEPTH": 0.147,
+  "LOWER_BAND_GAIN": 0.438,
+  "UPPER_BAND_GAIN": 1.116
+ },
+ "ci90": {
+  "LOWER_FOLD_FIRST_W": [
+   0.0689,
+   0.1252
+  ],
+  "LOWER_FOLD_STEP_W": null,
+  "UPPER_FOLD_FIRST_W": [
+   0.0738,
+   0.1245
+  ],
+  "UPPER_FOLD_STEP_W": [
+   0.0709,
+   0.1698
+  ],
+  "LOWER_CREST_W": [
+   0.165,
+   0.2762
+  ],
+  "UPPER_CREST_W": [
+   0.1498,
+   0.2299
+  ],
+  "LOWER_SHADOW_DEPTH": [
+   0.232,
+   0.418
+  ],
+  "MARGIN_LOWER_THICK_W": [
+   0.0908,
+   0.1504
+  ],
+  "MARGIN_UPPER_THICK_W": [
+   0.0757,
+   0.1677
+  ],
+  "LOWER_BAND_DEPTH": [
+   0.119,
+   0.25
+  ],
+  "LOWER_BAND_GAIN": [
+   0.269,
+   0.757
+  ],
+  "UPPER_BAND_GAIN": [
+   0.53,
+   3.1265
+  ]
+ },
+ "n": {
+  "LOWER_FOLD_FIRST_W": 7,
+  "LOWER_FOLD_STEP_W": 1,
+  "UPPER_FOLD_FIRST_W": 18,
+  "UPPER_FOLD_STEP_W": 10,
+  "LOWER_CREST_W": 7,
+  "UPPER_CREST_W": 8,
+  "LOWER_SHADOW_DEPTH": 13,
+  "MARGIN_LOWER_THICK_W": 7,
+  "MARGIN_UPPER_THICK_W": 8,
+  "LOWER_BAND_DEPTH": 7,
+  "LOWER_BAND_GAIN": 7,
+  "UPPER_BAND_GAIN": 8
+ },
+ "refs": {
+  "LOWER_FOLD_FIRST_W": 4,
+  "LOWER_FOLD_STEP_W": 1,
+  "UPPER_FOLD_FIRST_W": 6,
+  "UPPER_FOLD_STEP_W": 5,
+  "LOWER_CREST_W": 4,
+  "UPPER_CREST_W": 4,
+  "LOWER_SHADOW_DEPTH": 6,
+  "MARGIN_LOWER_THICK_W": 4,
+  "MARGIN_UPPER_THICK_W": 4,
+  "LOWER_BAND_DEPTH": 4,
+  "LOWER_BAND_GAIN": 4,
+  "UPPER_BAND_GAIN": 4
+ }
+}

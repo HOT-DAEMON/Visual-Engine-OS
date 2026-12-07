@@ -1,6 +1,7 @@
-import { darken, lighten } from '../../core/color';
+import { darken, lightenKeepHue } from '../../core/color';
+import { LOWER_BAND_DEPTH } from '../../geometry/eye/periocular-ref';
 import { el, urlRef } from '../../core/svg';
-import { MARGIN_WEIGHTS, orbitMargin, type MarginBand, type MarginCtx, type OpeningGeometry } from '../../geometry/eye';
+import { MARGIN_END_FADE, MARGIN_END_SPAN, MARGIN_WEIGHTS, orbitMargin, type MarginBand, type MarginCtx, type OpeningGeometry } from '../../geometry/eye';
 import { halfVectorXY, type LightVector } from '../../lighting/light';
 import { gradientStop as stop } from '../../materials';
 import type { EyeSpec } from '../../schema';
@@ -18,6 +19,14 @@ export const MARGIN_FEATHER = 0.6;
 export const MARGIN_SHADE_SPAN = 0.6;   // part de l'épaisseur couverte par l'ombre (depuis le bord côté ouverture)
 export const MARGIN_LIGHT_SPAN = 0.55;  // part couverte par la crête (depuis le bord extérieur) : les deux se recouvrent un peu au milieu (biseau sans trou)
 /** Opacité TOTALE (couches cumulées) de l'ombre et de la crête à poids 1 et gain nominal ; source UNIQUE du rendu et de la vérification. */
+/** Part de luminance retirée par l'ombre à opacité pleine : `darken(peau, 0,45)` mélange vers le noir en lumière linéaire, donc la luminance est multipliée par 0,55 QUELLE QUE SOIT la peau. */
+export const MARGIN_SHADE_DARKEN = 0.45;
+/**
+ * Chute de luminance RELATIVE prédite au creux de l'ombre du rebord infra-orbitaire (couches cumulées × assombrissement × poids max de l'ombre basse) : à comparer à `LOWER_BAND_DEPTH`
+ * (creux de marge mesuré sur les références, passe 32 : médiane 0,147). Au-delà, l'ombre se lit comme des cernes (règle `margin-shade-within-measure`).
+ */
+export const marginShadeDrop = (p: NonNullable<EyeSpec['periocular']>, L?: LightVector): number => (1 - (1 - marginAlphas(p, L).shade / MARGIN_LAYERS) ** MARGIN_LAYERS) * MARGIN_SHADE_DARKEN * Math.max(...MARGIN_WEIGHTS.lower.shade);
+export const MARGIN_SHADE_DROP_MAX = LOWER_BAND_DEPTH;
 export const MARGIN_ALPHA = { shade: 0.22, light: 0.34 } as const;
 export const marginAlphas = (p: NonNullable<EyeSpec['periocular']>, L?: LightVector): { readonly shade: number; readonly light: number } => {
   const m = p.orbit?.margin ?? 0; if (m <= 0) return { shade: 0, light: 0 };
@@ -28,10 +37,11 @@ export const marginAlphas = (p: NonNullable<EyeSpec['periocular']>, L?: LightVec
 export function renderMargin(eye: EyeSpec, g: OpeningGeometry, L: LightVector, skin: string, id: string, ctx: MarginCtx): { readonly defs: string[]; readonly under: string[] } {
   const defs: string[] = []; const under: string[] = []; const p = eye.periocular!; const a = marginAlphas(p, L);
   if (a.shade < 0.004 && a.light < 0.004) return { defs, under };
-  const geo = orbitMargin(g, ctx); const shade = darken(skin, 0.45); const tone = lighten(skin, 0.7);
+  const geo = orbitMargin(g, ctx); const shade = darken(skin, MARGIN_SHADE_DARKEN); const tone = lightenKeepHue(skin, 0.7);   // passe 32 : la crête garde la teinte de la peau (lighten la désaturait : anneau gris-rosé sur peau mate)
   const gradient = (name: string, color: string, w: readonly [number, number]): string => {
     const gid = `${id}-mrg-${name}-g`;
-    defs.push(el('linearGradient', { id: gid, gradientUnits: 'userSpaceOnUse', x1: g.pi.x, y1: g.pi.y, x2: g.po.x, y2: g.po.y }, [stop(0, color, w[0]), stop(1, color, w[1])]));
+    defs.push(el('linearGradient', { id: gid, gradientUnits: 'userSpaceOnUse', x1: g.pi.x, y1: g.pi.y, x2: g.po.x, y2: g.po.y },
+      [stop(0, color, w[0] * MARGIN_END_FADE), stop(MARGIN_END_SPAN, color, w[0] + (w[1] - w[0]) * MARGIN_END_SPAN), stop(1 - MARGIN_END_SPAN, color, w[0] + (w[1] - w[0]) * (1 - MARGIN_END_SPAN)), stop(1, color, w[1] * MARGIN_END_FADE)]));
     return gid;
   };
   const slab = (b: MarginBand, from: number, to: number): string => {   // tranche [from, to] de l'épaisseur, comptée depuis le bord côté ouverture

@@ -1,0 +1,33 @@
+{
+ "unit": "R = rayon de l'iris (measures-iris-photos.json)",
+ "refs": {
+  "07": {
+   "R_px": 140.2,
+   "inner": {
+    "angleDeg": 107.8,
+    "chordR": [
+     0.367,
+     0.313
+    ],
+    "caruncle": null,
+    "outer": null,
+    "note": "caroncule cachée (marge palpébrale rose, cils) ; canthus externe coupé par le bord de l'image"
+   }
+  },
+  "10b": {
+   "R_px": 117.8,
+   "inner": {
+    "angleDeg": null,
+    "outer": null,
+    "caruncle": {
+     "color": "#b41319",
+     "widthR": 0.365,
+     "heightR": 0.357,
+     "redPixels": 282,
+     "polygonPixels": 918
+    },
+    "note": "canthus externe sans coin net (diagonale rosée) : non mesuré ; angle interne non lisible (la caroncule remplit le coin)"
+   }
+  }
+ }
+}

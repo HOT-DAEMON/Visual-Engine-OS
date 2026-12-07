@@ -57,6 +57,14 @@ export interface PhotoIris {
   readonly vibrance?: number;
   /** Luminosité des demi-teintes du disque d'iris (`iris.lift`, passe 13) ; absent : 0 (aucun filtre). */
   readonly lift?: number;
+  /** Canthus INTERNE mesuré sur la référence de la famille (passe 32, `references/eyes/measures-canthi.json`) : appliqué par `applyIrisPreset` à la forme réelle de l'œil. Absent : canthi de l'œil gardés. */
+  readonly canthus?: CanthusMeasure;
+}
+
+/** Mesures de canthus d'une référence (en rayons d'iris R) : `innerAngleDeg` = angle d'ouverture du canthus interne (cordes de 0,1 w) ; `caruncle` = teinte médiane et largeur / R de la caroncule visible. */
+export interface CanthusMeasure {
+  readonly innerAngleDeg?: number;
+  readonly caruncle?: { readonly color: string; readonly widthR: number };
 }
 
 export function photoIrisFamily(f: PhotoIrisFamily, rnd: () => number): PhotoIris {

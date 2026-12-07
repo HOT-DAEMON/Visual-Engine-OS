@@ -1,5 +1,5 @@
 import type { EyeInput } from './random-eye-helpers';
-import { pupilFromMeasure, type PhotoIris } from './eye-iris-families-photo';
+import { pupilFromMeasure, type CanthusMeasure, type PhotoIris } from './eye-iris-families-photo';
 
 /**
  * FAMILLES D'IRIS « PHOTO 2 » (passe 10) : 5 familles ADDITIVES tirées des mesures pixel par pixel des réfs 04, 07, 08 (deux yeux) et 10 (deux yeux)
@@ -20,12 +20,14 @@ export const PHOTO2_IRIS_MEASURES: Record<Photo2IrisFamily, {
   readonly ref: string; readonly pupilOverIris: number; readonly pupilAspectHW: number | null; readonly irisAspect: number | null;
   readonly specular: { readonly dx: number; readonly dy: number; readonly r: number };
   readonly dark: Tri; readonly bright: Tri; readonly vivid: Tri; readonly sectors: readonly string[]; readonly top: string; readonly bottom: string;
+  /** Canthus mesurés (passe 32) : seuls ceux qui sont LISIBLES sur la référence (07 : angle interne, canthus externe coupé par l'image ; 10b : caroncule rouge, canthus externe sans coin net). */
+  readonly canthus?: CanthusMeasure;
 }> = {
   'prism-star': { ref: '04', pupilOverIris: 0.259, pupilAspectHW: 0.99, irisAspect: 0.978, specular: { dx: -0.669, dy: -0.49, r: 0.145 }, dark: ['#565627', '#4a371c', '#0a1115'], bright: ['#d5d3a6', '#b6dfbe', '#9ad4b6'], vivid: ['#a59f54', '#a59c59', '#58c2b0'], sectors: ['#c08243', '#69a690', '#35dab9', '#1fe5d5', '#9ac97a', '#e89563', '#40aca7', '#ae8546'], top: '#6f6365', bottom: '#99bd83' },
-  'emerald-facets': { ref: '07', pupilOverIris: 0.145, pupilAspectHW: null, irisAspect: 0.931, specular: { dx: 0.433, dy: -0.399, r: 0.146 }, dark: ['#0b4627', '#176537', '#09201d'], bright: ['#6a994c', '#afe690', '#7ed398'], vivid: ['#45a249', '#59c367', '#45c091'], sectors: ['#398346', '#91b470', '#26ad6c', '#3ec88b', '#6ddf95', '#2ed99f', '#35ae6d', '#188245'], top: '#255b3f', bottom: '#96dd9b' },
+  'emerald-facets': { ref: '07', pupilOverIris: 0.145, pupilAspectHW: null, irisAspect: 0.931, specular: { dx: 0.433, dy: -0.399, r: 0.146 }, dark: ['#0b4627', '#176537', '#09201d'], bright: ['#6a994c', '#afe690', '#7ed398'], vivid: ['#45a249', '#59c367', '#45c091'], sectors: ['#398346', '#91b470', '#26ad6c', '#3ec88b', '#6ddf95', '#2ed99f', '#35ae6d', '#188245'], top: '#255b3f', bottom: '#96dd9b', canthus: { innerAngleDeg: 107.8 } },
   'lime-cyan': { ref: '08a', pupilOverIris: 0.162, pupilAspectHW: 1.062, irisAspect: 1.08, specular: { dx: -0.825, dy: -0.034, r: 0.053 }, dark: ['#326269', '#279f97', '#3d6351'], bright: ['#b5a283', '#caf448', '#d4da64'], vivid: ['#76918f', '#adef5b', '#d3ee46'], sectors: ['#2ca9a5', '#26a49a', '#3bba86', '#6be485', '#defb40', '#c8f64c', '#b8ee4c', '#2fa6a0'], top: '#5fac75', bottom: '#caf54b' },
   'fire-halo': { ref: '10a', pupilOverIris: 0.044, pupilAspectHW: null, irisAspect: null, specular: { dx: 0.508, dy: -0.419, r: 0.072 }, dark: ['#392657', '#181225', '#160e20'], bright: ['#73a9d1', '#f6be75', '#b08ab0'], vivid: ['#4896e4', '#e66a3a', '#6a4d7e'], sectors: ['#564b74', '#d17035', '#e67d47', '#eda662', '#f5b36d', '#e95f36', '#d96033', '#7d4256'], top: '#342b3b', bottom: '#ca9299' },
-  'ice-star': { ref: '10b', pupilOverIris: 0.116, pupilAspectHW: 0.935, irisAspect: 1.003, specular: { dx: 0.014, dy: -0.231, r: 0.139 }, dark: ['#2f365e', '#0a1020', '#1a2c50'], bright: ['#9f9fd9', '#6fd2e7', '#b8b7c6'], vivid: ['#6063bd', '#4fbde2', '#378ec5'], sectors: ['#4049a1', '#3695c2', '#38bee4', '#46daf2', '#59cee8', '#48c2e8', '#27a7df', '#3874ba'], top: '#2a2c4f', bottom: '#78a3bd' },
+  'ice-star': { ref: '10b', pupilOverIris: 0.116, pupilAspectHW: 0.935, irisAspect: 1.003, specular: { dx: 0.014, dy: -0.231, r: 0.139 }, dark: ['#2f365e', '#0a1020', '#1a2c50'], bright: ['#9f9fd9', '#6fd2e7', '#b8b7c6'], vivid: ['#6063bd', '#4fbde2', '#378ec5'], sectors: ['#4049a1', '#3695c2', '#38bee4', '#46daf2', '#59cee8', '#48c2e8', '#27a7df', '#3874ba'], top: '#2a2c4f', bottom: '#78a3bd', canthus: { caruncle: { color: '#b41319', widthR: 0.365 } } },
 };
 /** Réf. 08 : deux yeux de la même paire mesurés (08a 1,080 · 08b 1,202 : œil en perspective) -> l'aspect de `lime-cyan` est tiré ENTRE les deux valeurs mesurées. */
 export const LIME_CYAN_ASPECT_RANGE = [1.08, 1.202] as const;
@@ -39,7 +41,7 @@ export function pupilFor2(f: Photo2IrisFamily): { shape: 'round'; size: number; 
 type Highlights = NonNullable<NonNullable<EyeInput['highlights']>['list']>;
 type Detail = NonNullable<NonNullable<EyeInput['iris']>['detail']>;
 
-export function photoIrisFamily2(f: Photo2IrisFamily, rnd: () => number): PhotoIris {
+function buildPhotoIris2(f: Photo2IrisFamily, rnd: () => number): PhotoIris {
   const M = PHOTO2_IRIS_MEASURES[f]; const [dC, dM, dL] = M.dark; const [, bM, bL] = M.bright; const [vC, vM, vL] = M.vivid; const S = M.sectors; const pupil = pupilFor2(f);
   const j = (v: number, s: number): number => v + (rnd() - 0.5) * 2 * s;
   const spec = (k: number, sz: number, op = 1): Highlights[number] => ({ kind: 'reflection', anchor: 'iris', x: M.specular.dx * k + (rnd() - 0.5) * 0.06, y: M.specular.dy + (rnd() - 0.5) * 0.06, size: sz, opacity: op, confine: 'iris' }) as Highlights[number];
@@ -125,4 +127,10 @@ export function photoIrisFamily2(f: Photo2IrisFamily, rnd: () => number): PhotoI
         lift: 0.6, vibrance: 0.355, // calibrée par bissection sur la saturation des pics mesurée (scripts/eye-refs/calibrate-vibrance.ts)
       };
   }
+}
+
+/** La famille + son canthus mesuré (passe 32) : `applyIrisPreset` l'applique à la forme réelle de l'œil (`eye-canthus-fit.ts`). */
+export function photoIrisFamily2(f: Photo2IrisFamily, rnd: () => number): PhotoIris {
+  const p = buildPhotoIris2(f, rnd); const c = PHOTO2_IRIS_MEASURES[f].canthus;
+  return c ? { ...p, canthus: c } : p;
 }

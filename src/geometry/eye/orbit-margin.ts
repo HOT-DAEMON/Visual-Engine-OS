@@ -1,5 +1,5 @@
 import { lowerFrame, upperFrame, type Frame, type OpeningGeometry } from './opening';
-import { LOWER_CREST_W } from './periocular-ref';
+import { LOWER_CREST_W, MARGIN_LOWER_THICK_W, MARGIN_UPPER_THICK_W, UPPER_CREST_W } from './periocular-ref';
 import type { Vec } from './primitives';
 
 /**
@@ -11,10 +11,10 @@ import type { Vec } from './primitives';
  * Fonctions pures, partagées par le rendu (render/eye/orbit-margin-render.ts) et la vérification (verify/eye-compression-orbit.ts).
  */
 export const MARGIN_SAMPLES = 12;
-/** Crête de l'arcade (fraction de w) : ESTIMATION, non adoptée — la mesure ne compte que 4 colonnes fiables (0,09 à 0,26 w, médiane 0,18 ; `references/eyes/measures-periocular.json`), sous le minimum de 5. */
-export const UPPER_CREST_W = 0.2;
-export const MARGIN_UPPER_THICK_W = 0.1;
-export const MARGIN_LOWER_THICK_W = 0.09;
+export { UPPER_CREST_W, MARGIN_UPPER_THICK_W, MARGIN_LOWER_THICK_W };   // MESURÉES (périoculaire-ref.ts, généré) : une seule source, ré-exportées pour l'API existante
+/** Fondu aux canthi : poids de l'ombre et de la crête au tout dernier point de la bande, relativement au poids plein atteint à `MARGIN_END_SPAN` de la longueur — la bande s'éteint au lieu de finir en pointe claire. Source unique du rendu et de la vérification (anatomie, pas mesure). */
+export const MARGIN_END_FADE = 0.2;
+export const MARGIN_END_SPAN = 0.18;
 /** Épaisseur minimale (fraction de w) quand le pli ou le bourrelet repousse le début de la bande : la crête reste sur la crête mesurée tant qu'il reste au moins cette épaisseur. */
 export const MARGIN_MIN_THICK_W = 0.04;
 /** Crête ATTENDUE (fraction de w) : la crête mesurée, repoussée au-dessus du pli (ou sous le bourrelet) quand celui-ci monte plus haut — l'os est toujours au-delà du pli, jamais sous lui. Source unique du rendu et de la vérification. */

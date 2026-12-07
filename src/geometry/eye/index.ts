@@ -10,7 +10,8 @@ export { upperLashes, lowerLashes, eyeLashSet } from './lashes';
 export type { BrowGeometry, Hair } from './eyebrow';
 export { browGeometry, browHairs } from './eyebrow';
 export type { Caruncle, FoldGeometry } from './canthi-fold';
-export { caruncleOf, foldGeometry, plicaOf, innerLakeOf, outerCornerOf, innerAnchorT, innerVisibility, FOLD_COVER, OUTER_ANCHOR_T, type Plica, type CornerShade } from './canthi-fold';
+export { CANTHUS_CHORD_W, canthusAngleDeg, roundnessForInnerAngle } from './canthus-angle';
+export { caruncleOf, caruncleSizeForRx, foldGeometry, plicaOf, innerLakeOf, outerCornerOf, innerAnchorT, innerVisibility, FOLD_COVER, OUTER_ANCHOR_T, type Plica, type CornerShade } from './canthi-fold';
 export { linerGeometry, linerTopOffset, type LinerGeometry, type LinerSpec } from './liner';
 export { placeHighlights, hasDetailedHighlights, pupilOccludedByStar, type PlacedHighlight, type PlaceCtx } from './highlights';
 export { clearHighlightOfPupil, pupilKeepOut, pupilContoursAll, CLEARANCE_MAX_SWING_DEG } from './highlight-clearance';
@@ -36,5 +37,5 @@ export { creaseSpanGeometry, creaseIsWhole, creaseClearOfFold, subCubic, CREASE_
 export { ringOf, cheekJoinOf, RING_LAYERS, type RingGeometry, type CheekGeometry } from './periocular';
 export { orbitOf, TROUGH_SLOPE_DEG, type OrbitGeometry, type OrbitZone, type OrbitSpec } from './orbit';
 
-export { orbitMargin, expectedCrestW, UPPER_CREST_W, MARGIN_SAMPLES, MARGIN_UPPER_THICK_W, MARGIN_LOWER_THICK_W, MARGIN_CREASE_CLEARANCE_W, MARGIN_BULGE_CLEARANCE_W, MARGIN_WEIGHTS, upperProfile as marginUpperProfile, lowerProfile as marginLowerProfile, type MarginBand, type MarginGeometry, type MarginCtx } from './orbit-margin';
+export { orbitMargin, expectedCrestW, UPPER_CREST_W, MARGIN_END_FADE, MARGIN_END_SPAN, MARGIN_SAMPLES, MARGIN_UPPER_THICK_W, MARGIN_LOWER_THICK_W, MARGIN_CREASE_CLEARANCE_W, MARGIN_BULGE_CLEARANCE_W, MARGIN_WEIGHTS, upperProfile as marginUpperProfile, lowerProfile as marginLowerProfile, type MarginBand, type MarginGeometry, type MarginCtx } from './orbit-margin';
 export { LOWER_CREST_W, LOWER_FOLD_FIRST_W } from './periocular-ref';

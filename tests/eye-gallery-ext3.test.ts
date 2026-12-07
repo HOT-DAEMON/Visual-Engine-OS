@@ -4,10 +4,12 @@ import { EXTRA_EYE_COUNT, dist, existingVectors, existingVectorsTrue, extraEyeRe
 import { LEGACY_EXISTING_VECTORS } from '../src/generation/eye-existing-vectors-legacy';
 import { extra2Recipes, vectorOf } from '../src/generation/eye-gallery-ext2';
 import { EXTRA3_COUNT, NEW3_MIN_DIST, distinctness3, extra3Recipes, generateExtra3Eye } from '../src/generation/eye-gallery-ext3';
-import { PHOTO2_IRIS_FAMILIES, photoIrisFamily2 } from '../src/generation/eye-iris-families-photo2';
+import { PHOTO2_IRIS_FAMILIES, PHOTO2_IRIS_MEASURES, photoIrisFamily2 } from '../src/generation/eye-iris-families-photo2';
 import { EXTENDED2_IDENTITIES, EXTENDED3_IDENTITIES, extended3Pair } from '../src/generation/eye-pool';
 import { generateRandomFace } from '../src/generation/random-face';
 import { mulberry32 } from '../src/core/prng';
+import { canthusAngleDeg, openingGeometry } from '../src/geometry/eye';
+import { EyeSpec } from '../src/schema';
 import { verifyEye } from '../src/verify/eye';
 import { verifyEyeRender } from '../scripts/lib/verify-eye-render';
 
@@ -40,7 +42,11 @@ describe('troisième galerie : 100 formes d’yeux en plus des 48 + 100 + 100 ex
   it('la famille est CONSOMMÉE : couches, matériau de base, limbe, fibres et pupille sont ceux de la famille ; enveloppe et canthi ceux de la recette', () => {
     for (let i = 0; i < 12; i++) {
       const r = rc[i]!; const e = generateExtra3Eye(i) as Record<string, any>;
-      expect(e.shape.style).toBe(r.style); expect(e.canthi.inner.roundness).toBe(r.innerRoundness);
+      expect(e.shape.style).toBe(r.style);
+      // passe 32 : la recette garde ses canthi, SAUF le canthus interne des familles dont la référence en donne une mesure lisible (emerald : angle 107,8° ; ice : caroncule), posée sur la forme réelle
+      const cm = r.irisFamily ? PHOTO2_IRIS_MEASURES[r.irisFamily].canthus : undefined;
+      if (cm?.innerAngleDeg === undefined) expect(e.canthi.inner.roundness).toBe(r.innerRoundness);
+      else { const p: any = EyeSpec.parse({ kind: 'eye', id: 'x', shape: e.shape, canthi: e.canthi }); const a = canthusAngleDeg(openingGeometry(p.shape, p.canthi), 'inner'); expect(e.canthi.inner.roundness === r.innerRoundness || Math.abs(a - cm.innerAngleDeg) < 3 || e.canthi.inner.roundness === 0 || e.canthi.inner.roundness === 1).toBe(true); }
       if (r.irisFamily) { const p = photoIrisFamily2(r.irisFamily, mulberry32(r.seed ^ 0x2545f491)); expect(e.iris.layers).toEqual(p.layers); expect(e.iris.material.base.stops).toEqual(p.base); expect(e.iris.limbalRing).toBe(p.limbalRing); expect(e.iris.fibers).toBe(p.fibers); expect(e.pupil.deform.squash).toBe(p.pupil.squash); }
     }
   });

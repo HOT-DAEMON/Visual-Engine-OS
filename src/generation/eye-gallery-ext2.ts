@@ -4,6 +4,7 @@ import { Shape } from '../schema/eye-shape';
 import { verifyEye } from '../verify/eye';
 import { STYLES, WIDTH, buildExtraEye, candidates, dist, existingVectors, extraEyeRecipes, profileVector, type Cand, type EyeRecipe } from './eye-gallery-ext';
 import { PHOTO_IRIS_FAMILIES, photoIrisFamily, type PhotoIris, type PhotoIrisFamily } from './eye-iris-families-photo';
+import { applyCanthusMeasure } from './eye-canthus-fit';
 import type { EyeInput } from './random-eye-helpers';
 
 /**
@@ -72,8 +73,9 @@ export function extra2Recipes(): readonly Eye2Recipe[] {
 }
 
 /** Remplace l'iris par un iris « photo » déjà construit (couches, détail, lueur, limbe, fibres, pupille à aspect mesuré, reflets) ; le rayon est recalibré APRÈS (override appliqué avant la calibration). Partagé avec la galerie 3 (familles photo 2). */
-export function applyIrisPreset(e: EyeInput, p: PhotoIris, style: string, simple: boolean): EyeInput {
+export function applyIrisPreset(e0: EyeInput, p: PhotoIris, style: string, simple: boolean): EyeInput {
   const keepAspect = ROUNDISH.includes(style) || p.irisAspect === null;
+  const e = applyCanthusMeasure(e0, p.canthus);   // passe 32 : canthi mesurés sur la référence de la famille (07 : angle interne ; 10b : caroncule)
   return {
     ...e, archetype: null, finish: 'shaded',   // dégradés, fibres et lueur : un fini `flat` (encre) les retirerait
     iris: { ...e.iris, ...(p.base ? { material: { ...(e.iris as { material?: object } | undefined)?.material, base: { type: 'radial', stops: p.base } } } : {}), layers: p.layers, detail: p.detail, limbalRing: p.limbalRing, fibers: p.fibers, glow: p.glow, ...(p.vibrance === undefined ? {} : { vibrance: p.vibrance }), ...(p.lift === undefined ? {} : { lift: p.lift }), ...(keepAspect ? {} : { aspect: p.irisAspect }) },
