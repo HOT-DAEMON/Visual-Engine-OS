@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { generateRandomFace } from '../src';
 import { agingOf } from '../src/generation/persona';
 import { COLLAR_STEP_MAX, collarMeasure } from '../src/verify/body-12';
-import { shoulderSpecks, speckChecks } from '../src/verify/body-21';
+import { shoulderSpecks } from '../src/verify/body-21';
+import { CLAVICLE_EXPOSED_MAX_PX, clavicleChecks, clavicleExposure } from '../src/verify/body-22';
 import { BG } from '../scripts/lib/body-host';
 import { backFigure } from '../scripts/lib/figure-back';
 import { backTint } from '../scripts/lib/tint-back';
@@ -46,9 +47,11 @@ describe('itération 21 — teinte à 135° : cible = nuque de la tête, gain ca
 
 describe('itération 21 — éclat blanc de la clavicule des enfants à la jonction épaule / bras de dos (hôte 7)', () => {
   const o = { bodyOutline: 1.2, skinAnchor: 'seam' as const, neckForward: 'auto' as const };
-  it.each(['toddler', 'child'])('%s : défaut → aucun fragment isolé ; ancienne portée 0,38 → au moins un (négatif réel par paramètre)', (a) => {
-    expect(speckChecks(probe(a, 7, 900, { ...o, vol: { torso: { neckLean: 1 } } })).every((c) => c.ok)).toBe(true);
-    expect(shoulderSpecks(probe(a, 7, 900, { ...o, vol: { torso: { neckLean: 1, clavicleTipChild: 0.38 } } })).count).toBeGreaterThan(0);
+  // Itération 22 : le détecteur d'images (`shoulderSpecks`, seuil de luminance 170) devenait faux positif avec la teinte de nuque réelle de l'hôte 7 (reflet de 16 px) et était aveugle sur les hôtes 3 et 11 ; le critère de ces deux cas est maintenant l'os visible dans le G-buffer (`clavicleExposure`, indépendant de la couleur).
+  it.each(['toddler', 'child'])('%s : défaut → clavicule non visible (≤ 50 px) ; ancienne portée 0,38 → visible (négatif réel par paramètre)', (a) => {
+    const f = backFigure(a, 7, 180, VB, 900, 0.12, { ...o, vol: { torso: { neckLean: 1 } } }), g = backFigure(a, 7, 180, VB, 900, 0.12, { ...o, vol: { torso: { neckLean: 1, clavicleTipChild: 0.38 } } });
+    expect(clavicleChecks(clavicleExposure(f.set, f.camera, f.skin)).every((c) => c.ok)).toBe(true);
+    expect(clavicleExposure(g.set, g.camera, g.skin).max).toBeGreaterThan(CLAVICLE_EXPOSED_MAX_PX);
   }, 180000);
   it('LIMITE DOCUMENTÉE : le détecteur signale encore 1 fragment (sterno-cléido-mastoïdien, pas la clavicule) sur teenMale hôte 7', () => {
     expect(shoulderSpecks(probe('teenMale', 7, 900, { ...o, vol: { torso: { neckLean: 1 } } })).count).toBeGreaterThan(0);

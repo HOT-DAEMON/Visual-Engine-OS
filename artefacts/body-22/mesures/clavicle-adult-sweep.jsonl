@@ -1,0 +1,10 @@
+{"arch":"thin","seed":7,"tip":"défaut","adult":0.3,"left":48,"right":46,"max":48}
+{"arch":"obese","seed":7,"tip":"défaut","adult":0.3,"left":123,"right":105,"max":123}
+{"arch":"elderMale","seed":7,"tip":"défaut","adult":0.3,"left":42,"right":41,"max":42}
+{"arch":"elderFemale","seed":7,"tip":"défaut","adult":0.3,"left":37,"right":37,"max":37}
+{"arch":"adultMale","seed":7,"tip":"défaut","adult":0.3,"left":0,"right":0,"max":0}
+{"arch":"thin","seed":7,"tip":"défaut","adult":0.22,"left":27,"right":25,"max":27}
+{"arch":"obese","seed":7,"tip":"défaut","adult":0.22,"left":66,"right":49,"max":66}
+{"arch":"elderMale","seed":7,"tip":"défaut","adult":0.22,"left":22,"right":22,"max":22}
+{"arch":"elderFemale","seed":7,"tip":"défaut","adult":0.22,"left":16,"right":16,"max":16}
+{"arch":"adultMale","seed":7,"tip":"défaut","adult":0.22,"left":0,"right":0,"max":0}

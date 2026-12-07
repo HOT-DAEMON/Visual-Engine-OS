@@ -1,0 +1,6 @@
+{"arch":"child","seed":11,"tip":"défaut","source":"head","abs":{"count":0,"areas":[]},"rel":{"count":2,"areas":[21,6],"at":[[524,430],[705,542]],"ringDark":[0,0]},"relRing":{"count":0,"areas":[]}}
+{"arch":"adultMale","seed":11,"tip":"défaut","source":"head","abs":{"count":0,"areas":[]},"rel":{"count":1,"areas":[11],"at":[[372,385]],"ringDark":[0]},"relRing":{"count":0,"areas":[]}}
+{"arch":"muscular","seed":11,"tip":"défaut","source":"head","abs":{"count":0,"areas":[]},"rel":{"count":1,"areas":[10],"at":[[371,385]],"ringDark":[0]},"relRing":{"count":0,"areas":[]}}
+{"arch":"toddler","seed":7,"tip":0.38,"source":"bald","abs":{"count":2,"areas":[6,14]},"rel":{"count":1,"areas":[18],"at":[[599,456]],"ringDark":[0.12]},"relRing":{"count":0,"areas":[]}}
+{"arch":"child","seed":7,"tip":0.38,"source":"bald","abs":{"count":3,"areas":[16,10,15]},"rel":{"count":2,"areas":[17,18],"at":[[633,468],[266,475]],"ringDark":[0.23,0.45]},"relRing":{"count":0,"areas":[]}}
+{"arch":"teenMale","seed":7,"tip":"défaut","source":"bald","abs":{"count":3,"areas":[51,23,8]},"rel":{"count":2,"areas":[16,15],"at":[[688,492],[205,500]],"ringDark":[0,0]},"relRing":{"count":0,"areas":[]}}

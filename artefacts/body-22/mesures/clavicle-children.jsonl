@@ -1,0 +1,10 @@
+{"arch":"baby","seed":3,"tip":"défaut","adult":"défaut","left":0,"right":0,"max":0}
+{"arch":"toddler","seed":3,"tip":"défaut","adult":"défaut","left":15,"right":0,"max":15}
+{"arch":"child","seed":3,"tip":"défaut","adult":"défaut","left":15,"right":13,"max":15}
+{"arch":"baby","seed":11,"tip":"défaut","adult":"défaut","left":0,"right":0,"max":0}
+{"arch":"toddler","seed":11,"tip":"défaut","adult":"défaut","left":12,"right":0,"max":12}
+{"arch":"child","seed":11,"tip":"défaut","adult":"défaut","left":12,"right":15,"max":15}
+{"arch":"toddler","seed":3,"tip":0.38,"adult":"défaut","left":302,"right":152,"max":302}
+{"arch":"child","seed":3,"tip":0.38,"adult":"défaut","left":101,"right":100,"max":101}
+{"arch":"toddler","seed":11,"tip":0.38,"adult":"défaut","left":308,"right":148,"max":308}
+{"arch":"child","seed":11,"tip":0.38,"adult":"défaut","left":96,"right":99,"max":99}

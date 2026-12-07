@@ -1,0 +1,13 @@
+{"arch":"baby","seed":11,"tip":"défaut","source":"head","abs":{"count":0,"areas":[]},"rel":{"count":0,"areas":[],"at":[]}}
+{"arch":"toddler","seed":11,"tip":"défaut","source":"head","abs":{"count":0,"areas":[]},"rel":{"count":0,"areas":[],"at":[]}}
+{"arch":"child","seed":11,"tip":"défaut","source":"head","abs":{"count":0,"areas":[]},"rel":{"count":2,"areas":[21,6],"at":[[524,430],[705,542]]}}
+{"arch":"teenFemale","seed":11,"tip":"défaut","source":"head","abs":{"count":0,"areas":[]},"rel":{"count":0,"areas":[],"at":[]}}
+{"arch":"teenMale","seed":11,"tip":"défaut","source":"head","abs":{"count":0,"areas":[]},"rel":{"count":0,"areas":[],"at":[]}}
+{"arch":"adultFemale","seed":11,"tip":"défaut","source":"head","abs":{"count":0,"areas":[]},"rel":{"count":0,"areas":[],"at":[]}}
+{"arch":"adultMale","seed":11,"tip":"défaut","source":"head","abs":{"count":0,"areas":[]},"rel":{"count":1,"areas":[11],"at":[[372,385]]}}
+{"arch":"thin","seed":11,"tip":"défaut","source":"head","abs":{"count":0,"areas":[]},"rel":{"count":0,"areas":[],"at":[]}}
+{"arch":"obese","seed":11,"tip":"défaut","source":"head","abs":{"count":0,"areas":[]},"rel":{"count":0,"areas":[],"at":[]}}
+{"arch":"muscular","seed":11,"tip":"défaut","source":"head","abs":{"count":0,"areas":[]},"rel":{"count":1,"areas":[10],"at":[[371,385]]}}
+{"arch":"veryMuscular","seed":11,"tip":"défaut","source":"head","abs":{"count":0,"areas":[]},"rel":{"count":0,"areas":[],"at":[]}}
+{"arch":"elderFemale","seed":11,"tip":"défaut","source":"head","abs":{"count":0,"areas":[]},"rel":{"count":0,"areas":[],"at":[]}}
+{"arch":"elderMale","seed":11,"tip":"défaut","source":"head","abs":{"count":0,"areas":[]},"rel":{"count":0,"areas":[],"at":[]}}

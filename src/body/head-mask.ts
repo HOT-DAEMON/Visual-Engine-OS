@@ -18,12 +18,18 @@ export const HEAD_DARK_MAX = 90; // calibré : cheveux et contours (24–48 par 
  * quelle que soit la couleur des cheveux : l'hôte 7 a des cheveux châtains et la peau très claire). Sans `skin` : règle d'origine, sombre = tous les canaux sous `darkMax`.
  * (Itération 20 : la première version n'avait que la règle sombre ; elle prenait les cheveux châtains de l'hôte 7 pour de la peau.)
  */
-export function classifyHead(img: Rgba, bg: readonly [number, number, number], tol = 12, darkMax = HEAD_DARK_MAX, skin?: readonly [number, number, number], skinDE = 25): Uint8Array {
+/**
+ * Itération 22 : écart maximal en a* et en b* (CIELAB) entre un pixel et la peau de l'hôte pour compter comme PEAU. Cause du défaut « cheveux blancs en bloc rectangulaire » (femme de 70 ans, hôte 11, 180°) : les gris clairs des
+ * cheveux blancs ont le L* de la peau ombrée mais aucune teinte ; à ΔE76 < 25 seul, 24 770 des 24 917 pixels « peau » de la couche tête étaient des cheveux, la masse sombre (cheveux) ne comptait que les ombres, et le masque de nuque
+ * coupait le reste en rectangles. Même tolérance que `NAPE_AB_TOL` (échantillon de nuque, itération 21). `undefined` (défaut de `classifyHead`) = règle d'origine, ΔE76 seul (témoin des tests négatifs).
+ */
+export const HEAD_SKIN_AB_TOL = 9;
+export function classifyHead(img: Rgba, bg: readonly [number, number, number], tol = 12, darkMax = HEAD_DARK_MAX, skin?: readonly [number, number, number], skinDE = 25, skinAB?: number): Uint8Array {
   const { data, width: w, height: h } = img, out = new Uint8Array(w * h), sl = skin ? labOf([skin[0], skin[1], skin[2]]) : null;
   for (let i = 0; i < w * h; i++) {
     const r = data[i * 4]!, g = data[i * 4 + 1]!, b = data[i * 4 + 2]!;
     if (Math.abs(r - bg[0]) + Math.abs(g - bg[1]) + Math.abs(b - bg[2]) < tol) { out[i] = HEAD_BG; continue; }
-    if (sl) { const l = labOf([r, g, b]); out[i] = Math.hypot(l[0] - sl[0], l[1] - sl[1], l[2] - sl[2]) < skinDE ? HEAD_SKIN : HEAD_DARK; } else out[i] = Math.max(r, g, b) < darkMax ? HEAD_DARK : HEAD_SKIN;
+    if (sl) { const l = labOf([r, g, b]); out[i] = Math.hypot(l[0] - sl[0], l[1] - sl[1], l[2] - sl[2]) < skinDE && (skinAB === undefined || (Math.abs(l[1] - sl[1]) < skinAB && Math.abs(l[2] - sl[2]) < skinAB)) ? HEAD_SKIN : HEAD_DARK; } else out[i] = Math.max(r, g, b) < darkMax ? HEAD_DARK : HEAD_SKIN;
   }
   return out;
 }

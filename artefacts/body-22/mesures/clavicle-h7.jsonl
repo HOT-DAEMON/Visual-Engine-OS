@@ -1,0 +1,13 @@
+{"arch":"baby","seed":7,"tip":"défaut","left":0,"right":0,"max":0}
+{"arch":"toddler","seed":7,"tip":"défaut","left":15,"right":0,"max":15}
+{"arch":"child","seed":7,"tip":"défaut","left":13,"right":13,"max":13}
+{"arch":"teenFemale","seed":7,"tip":"défaut","left":0,"right":0,"max":0}
+{"arch":"teenMale","seed":7,"tip":"défaut","left":0,"right":0,"max":0}
+{"arch":"adultFemale","seed":7,"tip":"défaut","left":0,"right":0,"max":0}
+{"arch":"adultMale","seed":7,"tip":"défaut","left":0,"right":0,"max":0}
+{"arch":"thin","seed":7,"tip":"défaut","left":74,"right":74,"max":74}
+{"arch":"obese","seed":7,"tip":"défaut","left":181,"right":172,"max":181}
+{"arch":"muscular","seed":7,"tip":"défaut","left":0,"right":0,"max":0}
+{"arch":"veryMuscular","seed":7,"tip":"défaut","left":0,"right":0,"max":0}
+{"arch":"elderFemale","seed":7,"tip":"défaut","left":62,"right":59,"max":62}
+{"arch":"elderMale","seed":7,"tip":"défaut","left":63,"right":62,"max":63}

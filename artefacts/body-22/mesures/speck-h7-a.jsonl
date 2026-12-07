@@ -1,0 +1,6 @@
+{"arch":"toddler","seed":7,"tip":"défaut","source":"bald","abs":{"count":0,"areas":[]},"rel":{"count":0,"areas":[],"at":[]}}
+{"arch":"child","seed":7,"tip":"défaut","source":"bald","abs":{"count":1,"areas":[16]},"rel":{"count":0,"areas":[],"at":[]}}
+{"arch":"teenMale","seed":7,"tip":"défaut","source":"bald","abs":{"count":3,"areas":[51,23,8]},"rel":{"count":2,"areas":[16,15],"at":[[688,492],[205,500]]}}
+{"arch":"adultMale","seed":7,"tip":"défaut","source":"bald","abs":{"count":2,"areas":[10,50]},"rel":{"count":0,"areas":[],"at":[]}}
+{"arch":"baby","seed":7,"tip":"défaut","source":"bald","abs":{"count":2,"areas":[11,9]},"rel":{"count":0,"areas":[],"at":[]}}
+{"arch":"teenFemale","seed":7,"tip":"défaut","source":"bald","abs":{"count":4,"areas":[14,65,10,18]},"rel":{"count":0,"areas":[],"at":[]}}

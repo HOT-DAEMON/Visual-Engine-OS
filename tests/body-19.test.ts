@@ -101,10 +101,11 @@ describe('itération 19 — teinte : gain de couture (skinAnchor "seam")', () =>
     expect(seam.heldOutDE76!).toBeLessThanOrEqual(SKIN_TINT_DE_MAX);
     expect(base.dE76!).toBeGreaterThan(SKIN_TINT_DE_MAX);
   }, T1);
-  it('135° (adultMale, hôte 11) sous le seuil ; hôte 3 `baby` : nuque cachée par les cheveux, mesure NON CONCLUANTE (null), pas un faux succès', () => {
+  it('135° (adultMale, hôte 11) sous le seuil ; hôte 3 `baby` : nuque cachée par les cheveux, NON CONCLUANTE (null) sans la référence chauve (itération 22 : concluante avec, voir body-22)', () => {
     const ok = backTint(backFigure('adultMale', 11, 135, VB, 900, 'auto', { skinAnchor: 'seam', neckTopFlat: 1, neckForward: 'auto', vol: { torso: { neckLean: 1 } } }), 11);
     expect(ok.dE76!).toBeLessThanOrEqual(SKIN_TINT_DE_MAX);
-    const hidden = backTint(backFigure('baby', 3, 135, VB, 900, 'auto', { skinAnchor: 'seam', neckTopFlat: 1, neckForward: 'auto', vol: { torso: { neckLean: 1 } } }), 3);
+    // Itération 22 : l'ancien repli (couleur de base de l'hôte) reste le témoin : `napeFromBald: false` → mesure non concluante, pas un faux succès.
+    const hidden = backTint(backFigure('baby', 3, 135, VB, 900, 'auto', { skinAnchor: 'seam', neckTopFlat: 1, neckForward: 'auto', napeFromBald: false, vol: { torso: { neckLean: 1 } } }), 3);
     expect(hidden.headSkinPx).toBeLessThan(100);
     expect(hidden.dE76).toBeNull();
   }, T1);
