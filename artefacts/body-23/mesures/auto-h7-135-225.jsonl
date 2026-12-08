@@ -1,0 +1,8 @@
+{"arch":"thin","seed":7,"yaw":135,"clavicleFit":true,"left":0,"right":19,"max":19}
+{"arch":"thin","seed":7,"yaw":135,"clavicleFit":false,"left":0,"right":321,"max":321}
+{"arch":"obese","seed":7,"yaw":135,"clavicleFit":true,"left":0,"right":14,"max":14}
+{"arch":"obese","seed":7,"yaw":135,"clavicleFit":false,"left":0,"right":397,"max":397}
+{"arch":"thin","seed":7,"yaw":225,"clavicleFit":true,"left":85,"right":0,"max":85}
+{"arch":"thin","seed":7,"yaw":225,"clavicleFit":false,"left":560,"right":0,"max":560}
+{"arch":"obese","seed":7,"yaw":225,"clavicleFit":true,"left":63,"right":0,"max":63}
+{"arch":"obese","seed":7,"yaw":225,"clavicleFit":false,"left":517,"right":0,"max":517}

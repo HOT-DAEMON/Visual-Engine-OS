@@ -41,8 +41,8 @@ describe('itération 22 — nuque cachée par les cheveux : référence = la mê
 });
 
 describe('itération 22 — bouts de clavicule visibles de dos (G-buffer), adultes', () => {
-  it('LIMITE DOCUMENTÉE : `obese` hôte 7 garde plus de 50 px de clavicule visible par défaut (non corrigé) ; clavicleTipAdult 0,22 la réduit sans l\'annuler', () => {
-    const ex = (adult?: number) => { const f = backFigure('obese', 7, 180, VB, 900, 'auto', { ...base, vol: { torso: { neckLean: 1, ...(adult === undefined ? {} : { clavicleTipAdult: adult }) } } }); return clavicleExposure(f.set, f.camera, f.skin).max; };
+  it('limite levée à l\'itération 23 : `clavicleFit: false` redonne l\'ancien rendu (`obese` hôte 7 > 50 px) ; clavicleTipAdult 0,22 le réduit sans l\'annuler', () => {
+    const ex = (adult?: number) => { const f = backFigure('obese', 7, 180, VB, 900, 'auto', { ...base, clavicleFit: false, vol: { torso: { neckLean: 1, ...(adult === undefined ? {} : { clavicleTipAdult: adult }) } } }); return clavicleExposure(f.set, f.camera, f.skin).max; };
     const d = ex(), r = ex(0.22);
     expect(d).toBeGreaterThan(CLAVICLE_EXPOSED_MAX_PX); expect(r).toBeLessThan(d); expect(r).toBeGreaterThan(0);
   }, 180000);

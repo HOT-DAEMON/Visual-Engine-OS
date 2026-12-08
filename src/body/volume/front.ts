@@ -58,8 +58,11 @@ export function frontVolumes(tr: Trunk, nk: Neck, f: BodyFrame, bp: BodyParams, 
     [A(yA + 0.012 * H, 0.98, 0.004 * H, 0.003 * H, 0), A(y.navel + 0.19 * tl, 0.6, 0.004 * H, 0.003 * H, 0), A(y.crop + 0.015 * H, 0.17, 0.004 * H, 0.003 * H, 0)]));
   // Clavicules (os saillants, en S) et cou : sterno-cléido-mastoïdiens + pomme d'Adam.
   for (const s of [1, -1] as const) {
-    const sh = tr.shoulder(s), acr: P3 = add3(sh, p3(s * (f.x.acr - f.joint.x) * (f.age < 14 ? vp.torso.clavicleTipChild : vp.torso.clavicleTipAdult), y.acr - f.joint.y + 0.01 * H, 0.012 * H));
-    const n0 = tr.point(y.base + 0.035 * H, s * 0.08, 0.016 * H), m0 = tr.point(y.base + 0.05 * H, s * 0.6, 0.026 * H);
+    const sh = tr.shoulder(s), reach = (f.x.acr - f.joint.x) * (f.age < 14 ? vp.torso.clavicleTipChild : vp.torso.clavicleTipAdult);
+    // Itération 23 : le trapèze supérieur finit à sh.x − 0,015 H (back.ts, t3) ; au-delà le bout de clavicule n'a rien devant lui de dos (encoche trapèze / bras).
+    const fit = f.age < 14 ? 0 : vp.torso.clavicleTipFit, cap = -0.015 * H + vp.torso.clavicleTipMargin * H, lat = fit > 0 ? reach + fit * (Math.min(reach, cap) - reach) : reach;
+    const acr: P3 = add3(sh, p3(s * lat, y.acr - f.joint.y + 0.01 * H, 0.012 * H));
+    const sk = 1 - 0.6 * (f.age < 14 ? 0 : vp.torso.clavicleSink), n0 = tr.point(y.base + 0.035 * H, s * 0.08, 0.016 * H * sk), m0 = tr.point(y.base + 0.05 * H, s * 0.6, 0.026 * H * sk);
     out.push(vol({ id: `clavicle.${s > 0 ? 'L' : 'R'}`, name: 'clavicule', group: 'shoulder', kind: 'bone', side: s > 0 ? 'L' : 'R', layer: 5, level: 2, tier: 1, tone: 0.28, origin: 'sternum', insertion: 'acromion' },
       [{ c: n0.p, a: 0.016 * H, b: 0.015 * H, hint: n0.n }, { c: m0.p, a: 0.0125 * H, b: 0.0135 * H, hint: m0.n }, { c: acr, a: 0.012 * H, b: 0.011 * H, hint: p3(0, -0.4, 1) }]));
   }
