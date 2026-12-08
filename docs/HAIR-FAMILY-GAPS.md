@@ -46,3 +46,5 @@ La vérification G/A/S était **verte** sur la graine 7 avant correction : elle 
 - Refusées dans l'espace des descripteurs : h43 (11 axes hors plage), h04, h09, 12, 02, 03. BOB et PIXIE (lames) : **non concluants** (47 % d'axes connus).
 - Attention : h09 (tresse) n'est refusée que par **un seul axe** (`mass.below` +6,8 tol, la tresse pendante) : la silhouette de son chignon est dans la famille.
 - **Leave-one-out : les 3 références échouent** (h14 : `str.count` +38 et `tone.solid` +10,5 ; h08 : `str.count`, `str.curv` ; h16 : `mass.cover` +0,6). Avec 3 références, les axes de trait ne sont pas généralisables : la famille est validée sur ses graines, pas encore sur de nouvelles références.
+
+> **Passe 24** : validation corrigée (circularité mesurée, enveloppe des références seules) : `HAIR-FAMILY-VALIDATION.md` ; reste à faire : `HAIR-PASS24-REMAINING.md`.

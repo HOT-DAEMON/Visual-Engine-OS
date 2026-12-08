@@ -1,4 +1,7 @@
-import { AXES, AXIS, type AxisId, type Descriptor, type SourceKind } from './axes';
+import { AXES, AXIS, type AxisDef, type AxisId, type Descriptor, type SourceKind } from './axes';
+
+/** Valeur telle qu'elle est comparée : en magnitude pour un axe `mirror` (balance), brute sinon. */
+const cmp = (def: AxisDef, v: number): number => ((def as AxisDef).mirror ? Math.abs(v) : v);
 
 /**
  * MODÈLE DE FAMILLE dans l'espace des descripteurs (docs/HAIR-DESCRIPTORS.md). Le générateur paramétrique existe déjà (`HairProfile` : plages `range()` par famille de mèches) ; ce module ajoute
@@ -9,20 +12,31 @@ import { AXES, AXIS, type AxisId, type Descriptor, type SourceKind } from './axe
  */
 export interface Member { readonly id: string; readonly kind: SourceKind; readonly origin: 'reference' | 'seed'; readonly d: Descriptor }
 export interface Range { readonly lo: number; readonly hi: number; readonly n: number }
+/**
+ * Comment la plage est tirée des membres (docs/HAIR-FAMILY-VALIDATION.md) :
+ *  - `origins: 'all'` (défaut, rejeu et non-régression) : références ET graines ; `'reference'` : les seules références. Les graines sortent du générateur : les compter comme membres rend toute graine « dans la famille » par construction
+ *    (mesuré : 37 graines de réserve sur 40 dedans avec les graines, 0 sur 40 avec les seules références).
+ *  - `bounds: 'envelope'` (défaut) : [min − tol, max + tol]. `'unbiased'` : estimateur sans biais des bornes d'une loi uniforme, [min − e, max + e] avec e = max(tol, (max − min) / (n − 1)) : avec n échantillons, l'étendue observée
+ *    n'en couvre en moyenne que (n − 1)/(n + 1) (50 % pour n = 3) ; la plage s'élargit donc d'elle-même quand les références sont peu nombreuses et se resserre quand elles s'ajoutent. `tol` reste le plancher de mesure.
+ */
+export interface RangeOpts { readonly origins?: 'all' | 'reference'; readonly bounds?: 'envelope' | 'unbiased' }
 export interface FamilyModel { readonly id: string; readonly members: readonly Member[] }
 
 export const makeFamily = (id: string, members: readonly Member[]): FamilyModel => ({ id, members });
 export const addMember = (f: FamilyModel, m: Member): FamilyModel => ({ id: f.id, members: [...f.members, m] });
 
 /** Plage d'un axe pour un candidat de nature `kind` ; `null` si aucun membre éligible ne connaît l'axe. */
-export function rangeOf(f: FamilyModel, axis: AxisId, kind: SourceKind): Range | null {
+export function rangeOf(f: FamilyModel, axis: AxisId, kind: SourceKind, o: RangeOpts = {}): Range | null {
   const def = AXIS[axis] as (typeof AXES)[number]; let lo = Infinity; let hi = -Infinity; let n = 0;
   for (const m of f.members) {
+    if (o.origins === 'reference' && m.origin !== 'reference') continue;
     if (def.comparable === 'same-kind' && m.kind !== kind) continue;
     const p = m.d.axes[axis]; if (p.state === 'unknown') continue;
-    lo = Math.min(lo, p.value); hi = Math.max(hi, p.value); n++;
+    const v = cmp(def, p.value); lo = Math.min(lo, v); hi = Math.max(hi, v); n++;
   }
-  return n ? { lo: lo - def.tol, hi: hi + def.tol, n } : null;
+  if (!n) return null;
+  const e = o.bounds === 'unbiased' && n > 1 ? Math.max(def.tol, (hi - lo) / (n - 1)) : def.tol;
+  return { lo: lo - e, hi: hi + e, n };
 }
 
 export type Verdict = 'in' | 'out' | 'unknown' | 'no-data';
@@ -30,14 +44,14 @@ export interface AxisCheck { readonly axis: AxisId; readonly verdict: Verdict; r
 export interface FamilyCheck { readonly family: string; readonly checks: readonly AxisCheck[]; readonly out: readonly AxisCheck[]; readonly unknown: readonly AxisCheck[]; readonly noData: readonly AxisCheck[]; readonly inShare: number; /** part des axes demandés dont la valeur est connue ET comparable */ readonly knownShare: number; readonly pass: boolean; /** vrai si trop peu d'axes sont connus pour certifier (pass est alors faux) */ readonly inconclusive: boolean }
 
 /** `axes` = sous-ensemble contrôlé (défaut : tous). `maxOut` = nombre d'axes hors plage toléré (défaut 0) ; `minKnown` = part minimale d'axes connus pour certifier (défaut 0,8 : une image dont trop d'axes sont `unknown` n'est ni validée ni refusée, elle est `inconclusive`). */
-export function checkInFamily(f: FamilyModel, d: Descriptor, opts: { axes?: readonly AxisId[]; maxOut?: number; minKnown?: number } = {}): FamilyCheck {
+export function checkInFamily(f: FamilyModel, d: Descriptor, opts: RangeOpts & { axes?: readonly AxisId[]; maxOut?: number; minKnown?: number } = {}): FamilyCheck {
   const ids = opts.axes ?? AXES.map((a) => a.id as AxisId); const checks: AxisCheck[] = [];
   for (const axis of ids) {
     const p = d.axes[axis]; const def = AXIS[axis] as (typeof AXES)[number];
     if (p.state === 'unknown') { checks.push({ axis, verdict: 'unknown', excess: 0 }); continue; }
-    const r = rangeOf(f, axis, d.kind);
+    const r = rangeOf(f, axis, d.kind, opts);
     if (!r) { checks.push({ axis, verdict: 'no-data', value: p.value, excess: 0 }); continue; }
-    const ex = p.value < r.lo ? (r.lo - p.value) / def.tol : p.value > r.hi ? (p.value - r.hi) / def.tol : 0;
+    const v = cmp(def, p.value); const ex = v < r.lo ? (r.lo - v) / def.tol : v > r.hi ? (v - r.hi) / def.tol : 0;
     checks.push({ axis, verdict: ex > 0 ? 'out' : 'in', value: p.value, range: r, excess: ex });
   }
   const out = checks.filter((c) => c.verdict === 'out'); const known = checks.filter((c) => c.verdict === 'in' || c.verdict === 'out');
@@ -46,8 +60,8 @@ export function checkInFamily(f: FamilyModel, d: Descriptor, opts: { axes?: read
 }
 
 /** Distance d'un descripteur à une famille : moyenne des dépassements (unités de `tol`) sur les axes connus des deux côtés — 0 = dedans partout. Sert à classer et à repérer les trous. */
-export function distanceToFamily(f: FamilyModel, d: Descriptor, axes?: readonly AxisId[]): { dist: number; used: number; worst?: AxisCheck } {
-  const c = checkInFamily(f, d, { axes }); const known = c.checks.filter((x) => x.verdict === 'in' || x.verdict === 'out');
+export function distanceToFamily(f: FamilyModel, d: Descriptor, axes?: readonly AxisId[], o: RangeOpts = {}): { dist: number; used: number; worst?: AxisCheck } {
+  const c = checkInFamily(f, d, { axes, ...o }); const known = c.checks.filter((x) => x.verdict === 'in' || x.verdict === 'out');
   if (!known.length) return { dist: Infinity, used: 0 };
   const worst = [...known].sort((a, b) => b.excess - a.excess)[0];
   return { dist: known.reduce((s, x) => s + Math.min(x.excess, 20), 0) / known.length, used: known.length, worst };

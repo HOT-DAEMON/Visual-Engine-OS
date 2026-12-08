@@ -1,5 +1,7 @@
 # Ce qui n'est pas fait — passe 23 (par composant)
 
+> **Passe 24** : état à jour dans `HAIR-PASS24-REMAINING.md` (les lignes ci-dessous restent vraies sauf celles qu'il remplace : cale corrigée, jonction vérifiée, résolveur `gen:`, relevé de 67 images, touffes jumelles provisoires).
+
 Voir `HAIR-DESCRIPTORS.md` (méthode) et `HAIR-FAMILY-GAPS.md` (résultats). Chaque ligne : état réel, pas l'intention.
 
 ## Descripteurs

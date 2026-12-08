@@ -9,7 +9,7 @@ import type { Prop } from '../structure/state';
  *  - `comparable: 'any'` : mesurable à l'identique sur un masque de référence ou une coiffure générée ; `'same-kind'` : n'a de sens qu'entre sources de même nature (traits d'une illustration ≠ mèches du moteur).
  */
 export type AxisGroup = 'mass' | 'layout' | 'strand' | 'tone';
-export interface AxisDef { readonly id: string; readonly group: AxisGroup; readonly unit: string; readonly needs: 'none' | 'scale' | 'face'; readonly comparable: 'any' | 'same-kind'; readonly tol: number; readonly doc: string }
+export interface AxisDef { readonly id: string; readonly group: AxisGroup; readonly unit: string; readonly needs: 'none' | 'scale' | 'face'; readonly comparable: 'any' | 'same-kind'; readonly tol: number; readonly doc: string; /** vrai : la valeur est comparée en MAGNITUDE (une coiffure et son miroir sont la même coiffure ; le signe n'est pas une information de famille) */ readonly mirror?: true }
 
 export const AXES = [
   // — masses (silhouette) : raster d'encre visible, repère de tête —
@@ -17,7 +17,7 @@ export const AXES = [
   { id: 'mass.spanW', group: 'mass', unit: 'H', needs: 'scale', comparable: 'any', tol: 0.08, doc: 'largeur totale de la chevelure' },
   { id: 'mass.above', group: 'mass', unit: 'H', needs: 'face', comparable: 'any', tol: 0.06, doc: 'hauteur au-dessus du sommet du crâne (inconnue si l\'image coupe le haut)' },
   { id: 'mass.below', group: 'mass', unit: 'H', needs: 'face', comparable: 'any', tol: 0.08, doc: 'retombée sous le menton (inconnue si l\'image coupe le bas)' },
-  { id: 'mass.balance', group: 'mass', unit: '[-1,1]', needs: 'face', comparable: 'any', tol: 0.12, doc: 'encre à droite − à gauche de l\'axe du visage' },
+  { id: 'mass.balance', group: 'mass', unit: '[-1,1]', needs: 'face', comparable: 'any', tol: 0.12, mirror: true, doc: 'encre à droite − à gauche de l\'axe du visage (comparée en magnitude : le miroir est la même coiffure)' },
   { id: 'mass.symmetry', group: 'mass', unit: '[0,1]', needs: 'face', comparable: 'any', tol: 0.08, doc: 'recouvrement de la silhouette avec son miroir' },
   { id: 'mass.lobes', group: 'mass', unit: 'nombre', needs: 'face', comparable: 'any', tol: 0.5, doc: 'masses détachées du crâne au-dessus des oreilles (chignons, touffes)' },
   { id: 'mass.lobeSize', group: 'mass', unit: 'H²', needs: 'face', comparable: 'any', tol: 0.05, doc: 'aire du plus gros lobe' },
@@ -49,6 +49,13 @@ export const AXES = [
 
 export type AxisId = (typeof AXES)[number]['id'];
 export const AXIS_IDS: readonly AxisId[] = AXES.map((a) => a.id);
+/**
+ * Deux questions distinctes (docs/HAIR-FAMILY-VALIDATION.md). FORME : « est-ce la même COUPE ? » — silhouette et disposition des masses (`mass.*`, `lay.*`), mesurées à l'identique sur n'importe quelle source.
+ * TEXTURE : « est-ce le même TRAIT / la même matière ? » — statistiques de mèches et de ton (`str.*`, `tone.*`), qui dépendent de l'illustrateur, de la résolution et du support autant que de la coiffure
+ * (h14 : 485 rubans ; h09 : 185 — pour le même type de coupe). L'appartenance à une famille se juge sur la FORME ; la TEXTURE se juge contre le style visé (couche « style » de la vérification), jamais contre une autre coupe.
+ */
+export const SHAPE_AXES: readonly AxisId[] = AXES.filter((a) => a.group === 'mass' || a.group === 'layout').map((a) => a.id);
+export const TEXTURE_AXES: readonly AxisId[] = AXES.filter((a) => a.group === 'strand' || a.group === 'tone').map((a) => a.id);
 export const AXIS: Readonly<Record<string, AxisDef>> = Object.fromEntries(AXES.map((a) => [a.id, a]));
 
 /** Nature de la source : `stroke` = traits d'une illustration EXTRAITE ; `gen-stroke` = rubans GÉNÉRÉS (une spirale générée n'est pas un fragment tracé : leurs statistiques de trait ne se comparent pas) ; `lock` = mèches du moteur ; `image` = raster sans trait ni mèche. */
