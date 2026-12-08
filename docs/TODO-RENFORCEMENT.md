@@ -1,3 +1,4 @@
+Le moteur se limite dans les valeurs de variations des parametres dans une plage infimes au lieu de permettre des plages tres exaggéré pour générer de veritable variation
 # Problème A — Les distributions sont essentiellement indépendantes.
 Le moteur tire séparément la largeur, la projection, la pointe, les ailes et les narines.
 Il ne démontre pas qu'il connaît les relations morphologiques entre ces paramètres.
@@ -36,3 +37,24 @@ Le problème est ailleurs : trois archétypes reproductibles ne constituent pas 
 De plus, noseArchetype: 'random' est actuellement optionnel. Il tire uniformément parmi les trois archétypes disponibles, mais n'est pas activé par défaut.
 
 Il faut aussi remarquer que le test nose-archetype-wiring.test.ts vérifie l'utilisation des archétypes, mais son contrôle de diversité classe les résultats en deux catégories : pyramide et non-pyramide. Il ne prouve donc pas individuellement que les trois familles sont correctement représentées.
+# 5. Ce que le générateur nasal doit impérativement savoir produire
+Il faut d'abord établir une véritable couverture morphologique.
+## 5.1 Géométrie générale
+Famille	Variations nécessaires
+Famille : Largeur - Variations nécessaires (Très étroit à très large)
+Famille : Longueur - Variations nécessaires (Court, moyen, long)
+Famille : Projection - Variations nécessaires (Plat, modéré, très projeté)
+Famille : Hauteur de racine - Variations nécessaires(Basse, moyenne, haute)
+Famille : Rapport largeur/hauteur -	Variations nécessaires (Plusieurs proportions)
+Symétrie	Symétrique, légèrement asymétrique, fortement asymétrique
+## 5.2 Dorsum et arête (Pour chaqu'une des formes, il faut vraiment varié)
+- Droit;- Concave;- Convexe;- Aquilin;- Busqué;- Bosselé;- Creusé;- Large et plat;- Étroit et saillant;- Dévié latéralement;- Déviation en S;- Arête irrégulière.
+## 5.3 Pointe nasale
+- Pointue;- Arrondie;- Bulbeuse;- Large;- Étroitement définie;- Tombante;- Relevée;- Bifide;- Asymétrique;- Avec une transition progressive vers les ailes.
+- Avec une séparation marquée de la supra-pointe.
+## 5.4 Ailes et base
+- Ailes étroites;- Ailes larges;- Ailes épaisses;- Ailes fines;- Ailes évasées;- Ailes rétractées;- Ailes asymétriques;- Base étroite;- Base large;- Sillons alaires profonds ou discrets;- Dômes alaires séparés ou fusionnés.
+## 5.5 Narines et columelle
+- Narines rondes;- Ovales;- Allongées;- En fente;- Orientées vers l'intérieur;- Orientées vers l'extérieur;- Visibles ou partiellement cachées;- Asymétriques.
+- Grandes ou petites;- Columelle courte, longue, rétractée ou pendante.
+Il faudra également vérifier la cohérence des ouvertures selon la vue de face, le profil et la vue inférieure.
