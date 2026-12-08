@@ -107,7 +107,8 @@ describe('canthi mesurés d’emerald (07) et d’ice (10b)', () => {
     expect(PHOTO2_IRIS_MEASURES['emerald-facets'].canthus).toEqual({ innerAngleDeg: cj['07'].inner.angleDeg });
     expect(PHOTO2_IRIS_MEASURES['ice-star'].canthus).toEqual({ caruncle: { color: cj['10b'].inner.caruncle.color, widthR: cj['10b'].inner.caruncle.widthR } });
     expect(cj['07'].inner.outer).toBeNull(); expect(cj['10b'].inner.outer).toBeNull();
-    for (const f of ['prism-star', 'lime-cyan', 'fire-halo'] as const) expect(PHOTO2_IRIS_MEASURES[f].canthus).toBeUndefined();
+    // passe 34 : prism-star (angle externe) et fire-halo (caroncule) sont maintenant mesurés (tests/eye-pass34.test.ts) ; lime-cyan reste sans mesure adoptée (canthi en arcs)
+    expect(PHOTO2_IRIS_MEASURES['lime-cyan'].canthus).toBeUndefined();
   });
   it('emerald : l’angle du canthus interne RENDU est à ± 3° de la mesure sur almond, sharp et drooping (inversion de la géométrie réelle)', () => {
     for (const style of ['almond', 'sharp', 'drooping']) {

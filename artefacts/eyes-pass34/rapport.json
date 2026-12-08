@@ -1,0 +1,44 @@
+{
+ "angles": {
+  "prism-star/almond": {
+   "avant": {
+    "inner": 118.2,
+    "outer": 125.2
+   },
+   "apres": {
+    "inner": 117.7,
+    "outer": 132.4
+   }
+  },
+  "prism-star/sharp": {
+   "avant": {
+    "inner": 118.7,
+    "outer": 141.2
+   },
+   "apres": {
+    "inner": 119.1,
+    "outer": 136.4
+   }
+  },
+  "prism-star/drooping": {
+   "avant": {
+    "inner": 93.7,
+    "outer": 132.6
+   },
+   "apres": {
+    "inner": 93.7,
+    "outer": 132.4
+   }
+  },
+  "fire-halo/almond": {
+   "avant": {
+    "inner": 118.2,
+    "outer": 125.2
+   },
+   "apres": {
+    "inner": 118.2,
+    "outer": 125.2
+   }
+  }
+ }
+}

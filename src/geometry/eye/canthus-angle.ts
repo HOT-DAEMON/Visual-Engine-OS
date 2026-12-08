@@ -27,10 +27,22 @@ export function canthusAngleDeg(g: OpeningGeometry, side: 'inner' | 'outer'): nu
   return (Math.acos((va.x * vb.x + va.y * vb.y) / (Math.hypot(va.x, va.y) * Math.hypot(vb.x, vb.y))) * 180) / Math.PI;
 }
 
-/** `canthi.inner.roundness` (0 = coin aigu, 1 = arrondi) qui donne `targetDeg` au canthus interne de CETTE forme ; borné à [0, 1] quand la cible est hors de portée. */
-export function roundnessForInnerAngle(shape: EyeSpec['shape'], canthi: EyeSpec['canthi'], targetDeg: number): number {
-  const at = (r: number): number => canthusAngleDeg(openingGeometry(shape, { ...canthi, inner: { ...canthi.inner, roundness: r } }), 'inner');
+/** Angle du canthus `side` pour un `roundness` donné de CE côté (0 = coin aigu, 1 = arrondi) : seule fonction qui fait varier `canthi.<side>.roundness` pour lire l'angle (inverse, plage, test). */
+const angleAtRoundness = (shape: EyeSpec['shape'], canthi: EyeSpec['canthi'], side: 'inner' | 'outer', r: number): number =>
+  canthusAngleDeg(openingGeometry(shape, { ...canthi, [side]: { ...canthi[side], roundness: r } }), side);
+
+/** Plage d'angles ATTEIGNABLE par `canthi.<side>.roundness` sur CETTE forme : [angle à 0, angle à 1]. Une plage de moins de ~2° = angle fixé par la silhouette (chibi, angular, circle, triangle, diamond…). */
+export function canthusAngleRange(shape: EyeSpec['shape'], canthi: EyeSpec['canthi'], side: 'inner' | 'outer'): readonly [number, number] {
+  return [angleAtRoundness(shape, canthi, side, 0), angleAtRoundness(shape, canthi, side, 1)];
+}
+
+/** `canthi.<side>.roundness` (0 = coin aigu, 1 = arrondi) qui donne `targetDeg` au canthus `side` de CETTE forme (passe 34 : côté externe ajouté, même inversion) ; borné à [0, 1] quand la cible est hors de portée. */
+export function roundnessForCanthusAngle(shape: EyeSpec['shape'], canthi: EyeSpec['canthi'], side: 'inner' | 'outer', targetDeg: number): number {
+  const at = (r: number): number => angleAtRoundness(shape, canthi, side, r);
   let lo = 0; let hi = 1; if (targetDeg <= at(lo)) return 0; if (targetDeg >= at(hi)) return 1;
   for (let i = 0; i < 30; i++) { const m = 0.5 * (lo + hi); if (at(m) < targetDeg) lo = m; else hi = m; }
   return +(0.5 * (lo + hi)).toFixed(3);
 }
+
+/** Canthus interne : alias historique (passe 32) de `roundnessForCanthusAngle(…, 'inner', …)`. */
+export const roundnessForInnerAngle = (shape: EyeSpec['shape'], canthi: EyeSpec['canthi'], targetDeg: number): number => roundnessForCanthusAngle(shape, canthi, 'inner', targetDeg);

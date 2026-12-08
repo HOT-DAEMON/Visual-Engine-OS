@@ -28,6 +28,114 @@
     },
     "note": "canthus externe sans coin net (diagonale rosée) : non mesuré ; angle interne non lisible (la caroncule remplit le coin)"
    }
+  },
+  "04": {
+   "file": "04.jpg",
+   "inner": {
+    "angleDeg": 106.9,
+    "uncertaintyDeg": 20.1,
+    "reads": {
+     "A": {
+      "angleDeg": 86.8,
+      "bootHalf90": 6.7,
+      "wPx": 648.7
+     },
+     "B": {
+      "angleDeg": 127.1,
+      "bootHalf90": 9.6,
+      "wPx": 583.1
+     }
+    },
+    "interpretationHalfSpread": 20.1,
+    "adopted": false
+   },
+   "outer": {
+    "angleDeg": 132.4,
+    "uncertaintyDeg": 10.9,
+    "reads": {
+     "A": {
+      "angleDeg": 129.7,
+      "bootHalf90": 8.7,
+      "wPx": 648.7
+     },
+     "B": {
+      "angleDeg": 135.2,
+      "bootHalf90": 10.9,
+      "wPx": 583.1
+     }
+    },
+    "interpretationHalfSpread": 2.8,
+    "adopted": true
+   },
+   "note": "canthus externe : coude arrondi sous les cils (rayon de courbure large) ; interne : coin arrondi, caroncule rose-blanche dans le coin"
+  },
+  "08a": {
+   "file": "08.jpg",
+   "inner": {
+    "angleDeg": 161.7,
+    "uncertaintyDeg": 27.9,
+    "reads": {
+     "A": {
+      "angleDeg": 161.7,
+      "bootHalf90": 27.9,
+      "wPx": 129.0
+     }
+    },
+    "interpretationHalfSpread": 0.0,
+    "adopted": false
+   },
+   "outer": {
+    "angleDeg": 158.7,
+    "uncertaintyDeg": 29.6,
+    "reads": {
+     "A": {
+      "angleDeg": 158.7,
+      "bootHalf90": 29.6,
+      "wPx": 129.0
+     }
+    },
+    "interpretationHalfSpread": 0.0,
+    "adopted": false
+   },
+   "note": "œil rond : les deux canthi sont des ARCS (aucun coin) ; 08b (œil en perspective) exclu : un angle de face n'y est pas défini"
+  },
+  "10a": {
+   "file": "10.jpg",
+   "inner": {
+    "angleDeg": 83.4,
+    "uncertaintyDeg": 15.7,
+    "reads": {
+     "A": {
+      "angleDeg": 73.6,
+      "bootHalf90": 15.7,
+      "wPx": 365.0
+     },
+     "B": {
+      "angleDeg": 93.2,
+      "bootHalf90": 13.3,
+      "wPx": 365.0
+     }
+    },
+    "interpretationHalfSpread": 9.8,
+    "adopted": false
+   },
+   "outer": {
+    "angleDeg": null,
+    "adopted": false,
+    "note": "canthus externe : entièrement sous des mèches de cheveux -> non mesuré ; w estimée sur le contour visible (±5 %)"
+   },
+   "note": "canthus externe : entièrement sous des mèches de cheveux -> non mesuré ; w estimée sur le contour visible (±5 %)",
+   "caruncle": {
+    "color": "#8c2227",
+    "widthR": 0.287,
+    "heightR": 0.155,
+    "redPixels": 235,
+    "polygonPixels": 412
+   }
   }
+ },
+ "adoption": {
+  "rule": "incertitude <= 12.0 deg (bootstrap sigma 3.0 px + ecart entre lectures A/B)",
+  "chordW": 0.1
  }
 }

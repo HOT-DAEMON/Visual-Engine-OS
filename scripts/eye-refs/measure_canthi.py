@@ -43,8 +43,94 @@ def run():
     out['refs']['10b'] = {'R_px': R, 'inner': {'angleDeg': None, 'outer': None,
                                                 'caruncle': {'color': '#%02x%02x%02x' % tuple(med), 'widthR': round(w_px / R, 3), 'heightR': round(h_px / R, 3), 'redPixels': int(len(red)), 'polygonPixels': int(inside.sum())},
                                                 'note': 'canthus externe sans coin net (diagonale rosée) : non mesuré ; angle interne non lisible (la caroncule remplit le coin)'}}
+    out['refs'].update(measure_edges())   # passe 34 : 04, 08a, 10a
+    out['adoption'] = {'rule': f'incertitude <= {ADOPT_MAX_UNC_DEG} deg (bootstrap sigma {SIGMA_PX} px + ecart entre lectures A/B)', 'chordW': CHORD_W}
     json.dump(out, open(f'{REF}/measures-canthi.json', 'w'), ensure_ascii=False, indent=1)
     print(json.dumps(out, ensure_ascii=False, indent=1))
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------------------------------
+# PASSE 34 : canthi lus sur des polylignes annotées (04, 08a, 10a) + caroncule de 10a
+# ---------------------------------------------------------------------------------------------------------------------------------------------------------
+CHORD_W = 0.1            # = CANTHUS_CHORD_W du moteur (src/geometry/eye/canthus-angle.ts)
+ADOPT_MAX_UNC_DEG = 12.0  # règle d'adoption : au-delà, l'angle est consigné mais n'est pas posé
+BOOT_N, SIGMA_PX, SIGMA_W = 400, 3.0, 0.05
+# lectures A / B de chaque canthus : {corner, upper, lower} en px d'image ; `w` = distance coin interne -> coin externe de la MÊME lecture (ou estimée, voir note)
+EDGES = {
+    '04': {'file': '04.jpg',
+        'inner': {'A': {'corner': [88, 407], 'upper': [[86, 385], [86, 365], [100, 340], [112, 315], [124, 290], [136, 265], [150, 235]], 'lower': [[105, 412], [130, 413], [160, 414], [190, 420], [220, 427], [260, 433]]},
+                  'B': {'corner': [163, 411], 'upper': [[155, 398], [147, 380], [142, 355], [143, 330], [148, 300], [155, 270]], 'lower': [[180, 418], [205, 424], [230, 430], [260, 435]]}},
+        'outer': {'A': {'corner': [733, 338], 'upper': [[731, 320], [720, 300], [708, 280], [697, 260], [682, 240]], 'lower': [[728, 355], [718, 380], [700, 400], [685, 410], [670, 421]]},
+                  'B': {'corner': [742, 342], 'upper': [[741, 322], [732, 302], [720, 282], [708, 262], [694, 242]], 'lower': [[738, 360], [728, 380], [714, 398], [700, 412], [685, 425]]}},
+        'note': 'canthus externe : coude arrondi sous les cils (rayon de courbure large) ; interne : coin arrondi, caroncule rose-blanche dans le coin'},
+    '08a': {'file': '08.jpg',
+        'inner': {'A': {'corner': [262, 205], 'upper': [[258, 190], [251, 175], [242, 162], [230, 152], [215, 146]], 'lower': [[261, 222], [257, 238], [248, 250], [235, 258]]}},
+        'outer': {'A': {'corner': [133, 205], 'upper': [[136, 190], [143, 175], [153, 162], [165, 152], [180, 146]], 'lower': [[136, 222], [143, 237], [155, 248], [170, 255], [185, 258]]}},
+        'note': 'œil rond : les deux canthi sont des ARCS (aucun coin) ; 08b (œil en perspective) exclu : un angle de face n\'y est pas défini'},
+    '10a': {'file': '10.jpg',
+        'inner': {'A': {'corner': [168, 463], 'upper': [[178, 448], [182, 435], [182, 420], [180, 405], [176, 395]], 'lower': [[190, 466], [205, 467], [225, 471], [250, 477], [275, 482]]},
+                  'B': {'corner': [205, 468], 'upper': [[200, 450], [212, 428], [225, 415], [240, 405], [255, 400]], 'lower': [[225, 471], [250, 477], [275, 482], [300, 487]]}},
+        'outer': None, 'wPx': 365,
+        'note': 'canthus externe : entièrement sous des mèches de cheveux -> non mesuré ; w estimée sur le contour visible (±5 %)',
+        'caruncle': [[168, 458], [178, 449], [190, 456], [205, 466], [186, 469], [170, 466]]},
+}
+
+def _chord_end(corner, poly, L):
+    """Point de la polyligne (à partir du coin) dont la distance EUCLIDIENNE au coin atteint L : même définition que `chordEnd` du moteur."""
+    pts = [np.array(corner, float)] + [np.array(p, float) for p in poly]
+    c = pts[0]
+    for a, b in zip(pts[:-1], pts[1:]):
+        da, db = np.linalg.norm(a - c), np.linalg.norm(b - c)
+        if db >= L > da or (da < L <= db):
+            t = (L - da) / max(db - da, 1e-9)
+            return a + (b - a) * t
+    return pts[-1]
+
+def _angle(corner, up, lo, w):
+    L = CHORD_W * w; c = np.array(corner, float)
+    va = _chord_end(corner, up, L) - c; vb = _chord_end(corner, lo, L) - c
+    return math.degrees(math.acos(np.clip(va @ vb / (np.linalg.norm(va) * np.linalg.norm(vb)), -1, 1)))
+
+def _w(read, e_in, e_out, wPx):
+    if e_out is not None and read in e_out: return float(np.linalg.norm(np.array(e_in[read]['corner']) - np.array(e_out[read]['corner'])))
+    return float(wPx)
+
+def measure_edges():
+    rng = np.random.default_rng(34)   # graine fixe : la mesure est reproductible
+    out = {}
+    for rid, a in EDGES.items():
+        res = {}
+        for side in ('inner', 'outer'):
+            reads = a[side]
+            if reads is None:
+                res[side] = {'angleDeg': None, 'adopted': False, 'note': a['note']}; continue
+            per = {}
+            for k, r in reads.items():
+                w = _w(k, a['inner'], a['outer'], a.get('wPx', 0))
+                ang = _angle(r['corner'], r['upper'], r['lower'], w); draws = []
+                for _ in range(BOOT_N):
+                    j = lambda P: [list(np.array(p, float) + rng.normal(0, SIGMA_PX, 2)) for p in P]
+                    draws.append(_angle(np.array(r['corner'], float) + rng.normal(0, SIGMA_PX, 2), j(r['upper']), j(r['lower']), w * (1 + rng.normal(0, SIGMA_W))))
+                lo, hi = np.percentile(draws, [5, 95])
+                per[k] = {'angleDeg': round(ang, 1), 'bootHalf90': round(float((hi - lo) / 2), 1), 'wPx': round(w, 1)}
+            vals = [v['angleDeg'] for v in per.values()]; boot = max(v['bootHalf90'] for v in per.values())
+            spread = (max(vals) - min(vals)) / 2; unc = round(max(boot, spread), 1); ang = round(float(np.mean(vals)), 1)
+            res[side] = {'angleDeg': ang, 'uncertaintyDeg': unc, 'reads': per, 'interpretationHalfSpread': round(spread, 1), 'adopted': bool(unc <= ADOPT_MAX_UNC_DEG)}
+        entry = {'file': a['file'], 'inner': res['inner'], 'outer': res['outer'], 'note': a['note']}
+        if a.get('caruncle'): entry['caruncle'] = _caruncle(a['file'], a['caruncle'], rid)
+        out[rid] = entry
+    return out
+
+def _caruncle(file, poly, rid):
+    """Caroncule rouge de 10a : MÊME méthode que 10b (teinte médiane des pixels rouges saturés du polygone, largeur / hauteur en rayons d'iris)."""
+    R = iris['10a']['limbe']['rx']; im = np.asarray(Image.open(f"{REF}/{file}").convert('RGB')).astype(float)
+    P = np.array(poly); path = MPath(P)
+    ys, xs = np.mgrid[int(P[:, 1].min()):int(P[:, 1].max()) + 1, int(P[:, 0].min()):int(P[:, 0].max()) + 1]
+    inside = path.contains_points(np.c_[xs.ravel(), ys.ravel()]).reshape(xs.shape); px = im[ys, xs][inside]
+    red = px[(px[:, 0] > 120) & (px[:, 1] < 90) & (px[:, 2] < 90) & (px[:, 0] > 1.8 * px[:, 1])]
+    if len(red) < 20: return None
+    med = np.median(red, axis=0).round().astype(int)
+    return {'color': '#%02x%02x%02x' % tuple(med), 'widthR': round(float(P[:, 0].max() - P[:, 0].min()) / R, 3), 'heightR': round(float(P[:, 1].max() - P[:, 1].min()) / R, 3), 'redPixels': int(len(red)), 'polygonPixels': int(inside.sum())}
 
 
 

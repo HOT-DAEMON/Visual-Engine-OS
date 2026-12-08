@@ -92,3 +92,10 @@ Archives déplacées telles quelles ; leurs points ouverts encore valables sont 
 - ✅ **Caroncule** : `canthi.inner.caruncle` ∈ [0, 1,5] ; ice posée et dessinée à ± 3 % sur iris standard ; 🟡 plafonnée à la plage humaine (0,12 w) sur très grand iris (77 % de la mesure).
 - ✅ Vérification `src/verify/eye-orbit-tone.ts` (7 règles G/A/S, contrôles négatifs) ; `tests/eye-pass33.test.ts` (14) ; artefacts `artefacts/eyes-pass33/`.
 - ⬜ amplitude de l'éclat sur peau foncée non retouchée (non mesurée) ; ⬜ canthi de prism-star, lime-cyan, fire-halo, épicanthus recalé, silhouettes `round` / `chibi` / `angular`, canthus externe de 07 et 10b : non faits ; ⬜ ~230 fichiers hors yeux non rejoués.
+
+## Passe 34 (détail : `EYES-PASS-34.md`)
+- ✅ **Canthi mesurés par polylignes annotées** (bootstrap + lectures A/B, règle d'adoption ≤ 12°) : prism-star **externe 132,4° ± 10,9°** posé ; fire-halo **caroncule `#8c2227`, 0,287 R** posée ; `roundnessForCanthusAngle` (côté externe) remplace la duplication.
+- 🟡 **Mesurés mais NON adoptés** (incertitude > 12°, consignés dans `measures-canthi.json`) : prism-star interne (106,9° ± 20,1°), lime-cyan (arcs, ± 28°), fire-halo interne (83,4° ± 15,7°). ⬜ fire-halo externe : sous les cheveux.
+- ⬜ Silhouettes `round` / `chibi` / `angular` : angles du moteur relevés (§ 4), aucune référence lisible ne les départage ; rien posé. ⬜ rattacher les 32 silhouettes des planches 13/15/17 aux styles du moteur.
+- ✅ Épicanthus : aucun pli lisible sur 04, 05, 06, 07, 09, 11 → défaut 0 cohérent ; constat à l'œil, non mesuré.
+- ⬜ Éclat sur peau foncée : aucune référence à peau foncée, non calibrable ; ⬜ canthus externe de 07 et 10b ; ⬜ caroncule triangulaire de 10b (forme absente du moteur) ; ⬜ ~230 fichiers hors yeux non rejoués.

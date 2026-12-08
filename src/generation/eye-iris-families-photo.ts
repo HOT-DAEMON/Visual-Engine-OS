@@ -61,9 +61,10 @@ export interface PhotoIris {
   readonly canthus?: CanthusMeasure;
 }
 
-/** Mesures de canthus d'une référence (en rayons d'iris R) : `innerAngleDeg` = angle d'ouverture du canthus interne (cordes de 0,1 w) ; `caruncle` = teinte médiane et largeur / R de la caroncule visible. */
+/** Mesures de canthus d'une référence (en rayons d'iris R) : `innerAngleDeg` / `outerAngleDeg` = angle d'ouverture du canthus (cordes de 0,1 w) — SEULS les angles dont l'incertitude mesurée respecte la règle d'adoption de `measure_canthi.py` (passe 34) ; `caruncle` = teinte médiane et largeur / R de la caroncule visible. */
 export interface CanthusMeasure {
   readonly innerAngleDeg?: number;
+  readonly outerAngleDeg?: number;
   readonly caruncle?: { readonly color: string; readonly widthR: number };
 }
 
