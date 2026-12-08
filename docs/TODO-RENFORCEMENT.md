@@ -31,3 +31,8 @@ Générer des nez dont les caractéristiques sont coordonnées par une morpholog
 Le troisième niveau est essentiel.
 Un nez large n'est pas simplement un nez étroit dont on augmente nose.width. Sa base, ses ailes, ses dômes, ses parois et son rapport de projection doivent pouvoir évoluer de manière cohérente.
 Le moteur doit donc apprendre à composer des morphologies, pas simplement à tirer des nombres.
+Le problème est ailleurs : trois archétypes reproductibles ne constituent pas encore une bibliothèque morphologique suffisamment riche.
+
+De plus, noseArchetype: 'random' est actuellement optionnel. Il tire uniformément parmi les trois archétypes disponibles, mais n'est pas activé par défaut.
+
+Il faut aussi remarquer que le test nose-archetype-wiring.test.ts vérifie l'utilisation des archétypes, mais son contrôle de diversité classe les résultats en deux catégories : pyramide et non-pyramide. Il ne prouve donc pas individuellement que les trois familles sont correctement représentées.
