@@ -42,11 +42,19 @@ export const darken = (c: string, t: number): string => mix(c, '#000000', t);
  * même facteur (écrêté à 1). `lighten` mélange vers le blanc et DÉSATURE : sur peau mate ou foncée une crête osseuse ainsi éclaircie se lit comme un anneau gris-rosé, pas comme de la peau
  * qui accroche la lumière (passe 32). Le noir reste noir (aucune chromaticité à garder).
  */
-export function lightenKeepHue(c: string, t: number): string {
+export function lightenKeepHue(c: string, t: number, chromaCap = Infinity): string {
   const [r, g, b] = parseHex(c).map(toLinear) as [number, number, number];
   const L = 0.2126 * r + 0.7152 * g + 0.0722 * b; if (L <= 1e-6) return c;
   const f = (L + Math.min(1, Math.max(0, t)) * (1 - L)) / L;
-  return '#' + [r, g, b].map((v) => toSrgb8(Math.min(1, v * f)).toString(16).padStart(2, '0')).join('');
+  let out = [r, g, b].map((v) => Math.min(1, v * f));
+  // Plafond de chroma (passe 33, optionnel : `Infinity` = comportement historique, octet pour octet). Multiplier les canaux linéaires par f > 1 ENRICHIT la couleur d'une peau foncée (chroma ×1,7 à ×2 :
+  // une tache dorée) ; `chromaCap` (en multiples de la chroma sRGB de `c`) ramène les canaux vers le gris de MÊME luminance pour que l'éclat garde la teinte sans la dépasser.
+  if (Number.isFinite(chromaCap)) {
+    const enc = (v: number): number => toSrgb8(v); const chroma = (a: readonly number[]): number => Math.max(...a.map(enc)) - Math.min(...a.map(enc));
+    const have = chroma(out); const cap = chroma([r, g, b]) * chromaCap;
+    if (have > cap && have > 0) { const gray = 0.2126 * out[0]! + 0.7152 * out[1]! + 0.0722 * out[2]!; let lo = 0; let hi = 1; for (let i = 0; i < 24; i++) { const k = 0.5 * (lo + hi); const q = out.map((v) => gray + (v - gray) * k); if (chroma(q) > cap) hi = k; else lo = k; } out = out.map((v) => gray + (v - gray) * lo); }
+  }
+  return '#' + out.map((v) => toSrgb8(Math.min(1, Math.max(0, v))).toString(16).padStart(2, '0')).join('');
 }
 
 /** Luminance relative (Rec. 709, lumière linéaire) — utile pour les tests. */

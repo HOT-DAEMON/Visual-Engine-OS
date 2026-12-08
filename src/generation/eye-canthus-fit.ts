@@ -9,7 +9,7 @@ export const CANTHUS_MIN_RANGE_DEG = 2;
 /**
  * Pose sur un œil les canthi MESURÉS sur la référence de sa famille d'iris (passe 32), calculés sur la FORME RÉELLE de cet œil (pas de table par style) :
  *  - angle interne -> `canthi.inner.roundness` par inversion de la géométrie (`roundnessForInnerAngle`) — seulement si la silhouette laisse `roundness` agir ;
- *  - caroncule -> `canthi.inner.color` (teinte médiane mesurée) et `canthi.inner.caruncle` (largeur mesurée en rayons d'iris, convertie par `caruncleSizeForRx`, bornée à 1 : la caroncule du moteur ne dépasse pas 0,08 w).
+ *  - caroncule -> `canthi.inner.color` (teinte médiane mesurée) et `canthi.inner.caruncle` (largeur mesurée en rayons d'iris, convertie par `caruncleSizeForRx`, bornée à `CARUNCLE_MAX` = 1,5 depuis la passe 33 : la caroncule de 10b demande 1,40, le plafond de 1 la tronquait à 0,08 w ; l'ancienne plage 0–1 est inchangée).
  * Sans mesure : l'œil est rendu inchangé (même objet).
  */
 export function applyCanthusMeasure(e: EyeInput, m: CanthusMeasure | undefined): EyeInput {

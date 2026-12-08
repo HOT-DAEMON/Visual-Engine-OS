@@ -11,7 +11,7 @@ export type { BrowGeometry, Hair } from './eyebrow';
 export { browGeometry, browHairs } from './eyebrow';
 export type { Caruncle, FoldGeometry } from './canthi-fold';
 export { CANTHUS_CHORD_W, canthusAngleDeg, roundnessForInnerAngle } from './canthus-angle';
-export { caruncleOf, caruncleSizeForRx, foldGeometry, plicaOf, innerLakeOf, outerCornerOf, innerAnchorT, innerVisibility, FOLD_COVER, OUTER_ANCHOR_T, type Plica, type CornerShade } from './canthi-fold';
+export { caruncleOf, caruncleRadiusX, caruncleSizeForRx, foldGeometry, plicaOf, innerLakeOf, outerCornerOf, innerAnchorT, innerVisibility, FOLD_COVER, OUTER_ANCHOR_T, type Plica, type CornerShade } from './canthi-fold';
 export { linerGeometry, linerTopOffset, type LinerGeometry, type LinerSpec } from './liner';
 export { placeHighlights, hasDetailedHighlights, pupilOccludedByStar, type PlacedHighlight, type PlaceCtx } from './highlights';
 export { clearHighlightOfPupil, pupilKeepOut, pupilContoursAll, CLEARANCE_MAX_SWING_DEG } from './highlight-clearance';

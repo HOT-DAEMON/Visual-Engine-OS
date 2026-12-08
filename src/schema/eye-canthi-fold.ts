@@ -16,12 +16,15 @@ export const Plica = z
   })
   .strict();
 
+/** Borne haute de `canthi.inner.caruncle` : au-delà de 1 (ancien plafond), jusqu'à la taille que demande la plus grosse caroncule mesurée (10b : 1,40) avec une marge. Source UNIQUE (schéma, géométrie, recalage, vérification). */
+export const CARUNCLE_MAX = 1.5;
+
 export const Canthi = z
   .object({
     inner: z
       .object({
-        /** Taille de la caroncule lacrymale (petit relief rose du canthus interne). */
-        caruncle: Unit.default(0.5),
+        /** Taille de la caroncule lacrymale (petit relief rose du canthus interne). 0 à 1 : plage historique (inchangée) ; 1 à `CARUNCLE_MAX` : caroncule proéminente (passe 33), prolongement LINÉAIRE du même rayon — la référence 10b (ice) en demande 1,40. */
+        caruncle: z.number().min(0).max(CARUNCLE_MAX).default(0.5),
         color: Hex.default('#e79a96'),
         /** 0 = angle aigu, 1 = angle arrondi. */
         roundness: Unit.default(0.4),

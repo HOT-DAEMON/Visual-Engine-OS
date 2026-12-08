@@ -1,8 +1,8 @@
-import { darken, lighten } from '../../core/color';
+import { darken, lightenKeepHue } from '../../core/color';
 import { el, num, urlRef } from '../../core/svg';
 import { orbitOf, type MarginCtx, type OpeningGeometry, type OrbitZone } from '../../geometry/eye';
 import { halfVectorXY, type LightVector } from '../../lighting/light';
-import { gradientStop as stop } from '../../materials';
+import { SKIN_LIGHT_CHROMA_CAP, softStops } from './soft-falloff';
 import type { EyeSpec } from '../../schema';
 import { renderMargin } from './orbit-margin-render';
 
@@ -19,12 +19,12 @@ export const orbitAlphas = (p: NonNullable<EyeSpec['periocular']>): Record<keyof
 };
 export function renderOrbit(eye: EyeSpec, g: OpeningGeometry, L: LightVector, skin: string, id: string, margin: MarginCtx): { readonly defs: string[]; readonly under: string[] } {
   const p = eye.periocular!; const defs: string[] = []; const under: string[] = [];
-  const a = orbitAlphas(p); const shade = darken(skin, 0.45); const tone = lighten(skin, 0.6); const glow = lighten(skin, 0.85);
+  const a = orbitAlphas(p); const shade = darken(skin, 0.45); const tone = lightenKeepHue(skin, 0.6, SKIN_LIGHT_CHROMA_CAP); const glow = lightenKeepHue(skin, 0.85, SKIN_LIGHT_CHROMA_CAP);   // passe 33 : les zones claires gardent la teinte de la peau (le mélange vers le blanc les désaturait : tache blanchâtre)
   const geo = orbitOf(g, p); const half = halfVectorXY(L);
   const put = (name: string, z: OrbitZone, color: string, alpha: number, light = false): void => {
     if (alpha < 0.004) return;
     const cx = z.cx + (light ? half.x * z.rx * 0.18 : 0); const cy = z.cy + (light ? half.y * z.ry * 0.18 : 0);
-    defs.push(el('radialGradient', { id: `${id}-orb-${name}-g` }, [stop(0, color, +alpha.toFixed(3)), stop(0.55, color, +(alpha * 0.55).toFixed(3)), stop(1, color, 0)]));
+    defs.push(el('radialGradient', { id: `${id}-orb-${name}-g` }, softStops(color, alpha)));   // passe 33 : profil en cosinus (pente nulle au bord), plus de coude
     under.push(el('ellipse', { id: `${id}-orb-${name}`, cx: num(cx), cy: num(cy), rx: num(z.rx), ry: num(z.ry), transform: `rotate(${num(z.rot)} ${num(cx)} ${num(cy)})`, fill: urlRef(`${id}-orb-${name}-g`) }));
   };
   put('brow', geo.brow, shade, a.brow);

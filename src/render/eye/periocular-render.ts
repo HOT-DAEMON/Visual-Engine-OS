@@ -1,4 +1,4 @@
-import { darken, lighten } from '../../core/color';
+import { darken, lightenKeepHue } from '../../core/color';
 import { el, urlRef } from '../../core/svg';
 import { cheekJoinOf, effectiveLowerLid, ringOf, type Frame, type OpeningGeometry } from '../../geometry/eye';
 import { halfVectorXY, type LightVector } from '../../lighting/light';
@@ -6,6 +6,7 @@ import { gradientStop as stop } from '../../materials';
 import type { EyeSpec } from '../../schema';
 import { hasCastShadow, isFlat } from './flat-finish';
 import { smoothClosed } from './helpers';
+import { SKIN_LIGHT_CHROMA_CAP, softStops } from './soft-falloff';
 import { renderOrbit } from './orbit-render';
 
 /**
@@ -21,7 +22,7 @@ export const CHEEK_LAYER_ALPHA = 0.045;   // opacité d'une couche d'ombre ; RIN
 export function renderPeriocular(eye: EyeSpec, g: OpeningGeometry, L: LightVector, skin: string, id: string, frames?: { readonly upper: (t: number) => Frame; readonly lower: (t: number) => Frame }): PeriocularRender {
   const defs: string[] = []; const under: string[] = []; const p = eye.periocular;
   if (!p || p.visibility <= 0.005) return { defs, under };
-  const flat = isFlat(eye); const vis = p.visibility; const shade = darken(skin, 0.45); const tone = lighten(skin, 0.6); const glow = lighten(skin, 0.85);
+  const flat = isFlat(eye); const vis = p.visibility; const shade = darken(skin, 0.45); const tone = lightenKeepHue(skin, 0.6, SKIN_LIGHT_CHROMA_CAP); const glow = lightenKeepHue(skin, 0.85, SKIN_LIGHT_CHROMA_CAP);   // passe 33 : teinte de la peau conservée
   if (!flat && p.volume > 0.005 && p.orbit) { const ob = renderOrbit(eye, g, L, skin, id, { creaseHeight: eye.lids.crease.height, bulge: effectiveLowerLid(eye, g, frames)?.bulgeHeight ?? 0, frames }); defs.push(...ob.defs); under.push(...ob.under); }   // passe 30 : orbite anatomique, REMPLACE l'ellipse douce
   else if (!flat && p.volume > 0.005) {
     const r = ringOf(g, p); const half = halfVectorXY(L); const t = p.transition;
@@ -43,7 +44,7 @@ export function renderPeriocular(eye: EyeSpec, g: OpeningGeometry, L: LightVecto
       else {
         if (p.cheekJoin.shadow > 0.005) cj.layers.forEach((line, k) => under.push(el('path', { ...(k === 0 ? { id: `${id}-cheek-join` } : {}), d: back(line), fill: shade, 'fill-opacity': +(CHEEK_LAYER_ALPHA * p.cheekJoin!.shadow * vis).toFixed(3) })));
         if (cj.lift) {
-          defs.push(el('radialGradient', { id: `${id}-cheek-lift` }, [stop(0, glow, 0.75 * p.cheekJoin.lift * vis), stop(1, glow, 0)]));
+          defs.push(el('radialGradient', { id: `${id}-cheek-lift` }, softStops(glow, 0.75 * p.cheekJoin.lift * vis)));   // passe 33 : profil doux
           under.push(el('ellipse', { id: `${id}-cheek-lift-el`, cx: cj.lift.cx, cy: cj.lift.cy, rx: cj.lift.rx, ry: cj.lift.ry, fill: urlRef(`${id}-cheek-lift`) }));
         }
       }

@@ -1,4 +1,5 @@
 import type { EyeSpec } from '../../schema';
+import { CARUNCLE_MAX } from '../../schema/eye-canthi-fold';
 import type { Frame, OpeningGeometry } from './opening';
 import { lowerFrame, upperFrame } from './opening';
 import { cubicAt, type Cubic } from './primitives';
@@ -31,9 +32,11 @@ const innerAnchor = (g: OpeningGeometry, frames?: EdgeFrames, position = 0): Vec
   const b = (frames ? frames.lower(t) : lowerFrame(g, t)).pos;
   return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
 };
-const caruncleRx = (g: OpeningGeometry, size: number): number => g.w * 0.04 * (0.35 + 0.65 * size);
-/** INVERSE de `caruncleRx` (passe 32) : la valeur de `canthi.inner.caruncle` dont le rayon horizontal vaut `rx` sur une ouverture de largeur `w` ; bornée à [0, 1] (la caroncule maximale fait 0,08 w de large). */
-export const caruncleSizeForRx = (w: number, rx: number): number => Math.min(1, Math.max(0, (rx / (w * 0.04) - 0.35) / 0.65));
+const caruncleRx = (g: OpeningGeometry, size: number): number => caruncleRadiusX(g.w, size);
+/** Rayon horizontal de la caroncule (px) pour une taille `size` : source UNIQUE du rendu, du recalage et de la vérification (passe 33). */
+export const caruncleRadiusX = (w: number, size: number): number => w * 0.04 * (0.35 + 0.65 * size);
+/** INVERSE de `caruncleRx` (passe 32) : la valeur de `canthi.inner.caruncle` dont le rayon horizontal vaut `rx` sur une ouverture de largeur `w` ; bornée à [0, CARUNCLE_MAX] (passe 33 : le plafond était 1, soit 0,08 w de large ; il est maintenant 0,106 w). */
+export const caruncleSizeForRx = (w: number, rx: number): number => Math.min(CARUNCLE_MAX, Math.max(0, (rx / (w * 0.04) - 0.35) / 0.65));
 
 /** `frames` (EYE-07E) : repères des bords perturbés ; la caroncule se loge entre les bords RÉELLEMENT dessinés (défaut : enveloppe). */
 export function caruncleOf(g: OpeningGeometry, size: number, frames?: EdgeFrames, position = 0): Caruncle | null {

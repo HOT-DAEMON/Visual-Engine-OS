@@ -118,7 +118,7 @@ describe('canthi mesurés d’emerald (07) et d’ice (10b)', () => {
   it('emerald : sur chibi et angular (coin interne fixé par la silhouette) la valeur n’est PAS posée (paramètre orphelin évité)', () => {
     for (const style of ['chibi', 'angular']) expect(emerald(style).canthi.inner.roundness).toBe(styleEye(style).canthi.inner.roundness);   // l'œil garde SA valeur : rien n'est posé
   });
-  it('ice : teinte et taille de caroncule posées et DESSINÉES (la couleur mesurée est dans le SVG, la taille est celle qui donne la largeur mesurée, plafonnée à 1)', () => {
+  it('ice : teinte et taille de caroncule posées et DESSINÉES (la couleur mesurée est dans le SVG, la taille est celle qui donne la largeur mesurée ; le plafond de 1 est levé en passe 33)', () => {
     const e = ice('almond'); expect(e.canthi.inner.color).toBe(cj['10b'].inner.caruncle.color); expect(e.canthi.inner.caruncle).toBeGreaterThan(0.9);
     const r: any = compileScene({ width: W, height: H, background: '#eec9ad', objects: [{ kind: 'eye', ...e, id: 'e', transform: { x: 200, y: 150, scale: 1 } }] } as never);
     expect(r.svg.toLowerCase()).toContain(cj['10b'].inner.caruncle.color);
