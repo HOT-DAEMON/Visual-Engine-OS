@@ -1,0 +1,376 @@
+{
+ "provenance": "measure-braid.py : lignes choisies a l'oeil (braid-picks.json), recentrees et mesurees sur les pixels",
+ "images": {
+  "09": {
+   "R1": {
+    "kind": "plait3-thick",
+    "lengthPx": {
+     "state": "observed",
+     "value": 564.0
+    },
+    "lengthH": {
+     "state": "observed",
+     "value": 1.492063492063492
+    },
+    "widthPx": {
+     "state": "observed",
+     "value": 59.0
+    },
+    "widthH": {
+     "state": "observed",
+     "value": 0.15608465608465608
+    },
+    "widthProfilePx": [
+     85.0,
+     96.0,
+     86.0,
+     56.5,
+     54.0
+    ],
+    "widthSharePx": 0.2553191489361702,
+    "periodPx": {
+     "state": "observed",
+     "value": 42.0
+    },
+    "periodQuality": 0.4114996931400933,
+    "periodOverWidth": {
+     "state": "observed",
+     "value": 0.711864406779661
+    },
+    "plaitsPerH": {
+     "state": "observed",
+     "value": 9.0
+    },
+    "chevronEdgeModeDeg": {
+     "state": "observed",
+     "value": 2.5
+    },
+    "chevronEdgeMeanDeg": 29.644971404393708,
+    "chevronModeShare": 0.11780005880237779,
+    "lumRootMidTip": {
+     "state": "observed",
+     "value": [
+      0.35864962651727356,
+      0.5630539649488113,
+      0.49991439643704083
+     ]
+    },
+    "lumP10P50P90": [
+     0.13725490196078433,
+     0.4549019607843137,
+     0.8313725490196079
+    ],
+    "highlightShare": 0.00933806146572104,
+    "axisTurnDeg": 9.06943304758272,
+    "axisBend": 0.004697333483820461,
+    "Hpx": 378
+   },
+   "A": {
+    "kind": "plait3",
+    "lengthPx": {
+     "state": "observed",
+     "value": 314.0
+    },
+    "lengthH": {
+     "state": "observed",
+     "value": 0.8306878306878307
+    },
+    "widthPx": {
+     "state": "observed",
+     "value": 43.0
+    },
+    "widthH": {
+     "state": "observed",
+     "value": 0.11375661375661375
+    },
+    "widthProfilePx": [
+     37.5,
+     39.0,
+     44.0,
+     51.5,
+     34.5
+    ],
+    "widthSharePx": 0.1910828025477707,
+    "periodPx": {
+     "state": "observed",
+     "value": 37.0
+    },
+    "periodQuality": 0.7184995350467764,
+    "periodOverWidth": {
+     "state": "observed",
+     "value": 0.8604651162790697
+    },
+    "plaitsPerH": {
+     "state": "observed",
+     "value": 10.216216216216216
+    },
+    "chevronEdgeModeDeg": {
+     "state": "observed",
+     "value": 7.5
+    },
+    "chevronEdgeMeanDeg": 28.594629708128906,
+    "chevronModeShare": 0.14911297057290948,
+    "lumRootMidTip": {
+     "state": "observed",
+     "value": [
+      0.5825570697487207,
+      0.5606456724103783,
+      0.5658659423365305
+     ]
+    },
+    "lumP10P50P90": [
+     0.3254901960784314,
+     0.611764705882353,
+     0.796078431372549
+    ],
+    "highlightShare": 0.0008685581933989577,
+    "axisTurnDeg": 29.28001167599329,
+    "axisBend": 0.001590695292758876,
+    "Hpx": 378
+   },
+   "B": {
+    "kind": "plait3",
+    "lengthPx": {
+     "state": "observed",
+     "value": 322.0
+    },
+    "lengthH": {
+     "state": "observed",
+     "value": 0.8518518518518519
+    },
+    "widthPx": {
+     "state": "observed",
+     "value": 28.0
+    },
+    "widthH": {
+     "state": "observed",
+     "value": 0.07407407407407407
+    },
+    "widthProfilePx": [
+     24.0,
+     28.0,
+     32.0,
+     24.0,
+     28.0
+    ],
+    "widthSharePx": 0.2360248447204969,
+    "periodPx": {
+     "state": "observed",
+     "value": 36.0
+    },
+    "periodQuality": 0.17959721814515903,
+    "periodOverWidth": {
+     "state": "observed",
+     "value": 1.2857142857142858
+    },
+    "plaitsPerH": {
+     "state": "observed",
+     "value": 10.5
+    },
+    "chevronEdgeModeDeg": {
+     "state": "observed",
+     "value": 17.5
+    },
+    "chevronEdgeMeanDeg": 22.917976321892098,
+    "chevronModeShare": 0.15491199400824834,
+    "lumRootMidTip": {
+     "state": "observed",
+     "value": [
+      0.7175898692810458,
+      0.7068677727501257,
+      0.5550729009552539
+     ]
+    },
+    "lumP10P50P90": [
+     0.4549019607843137,
+     0.6823529411764706,
+     0.8549019607843137
+    ],
+    "highlightShare": 0.0068322981366459624,
+    "axisTurnDeg": 38.51515085096226,
+    "axisBend": 0.002045713175369566,
+    "Hpx": 378
+   }
+  },
+  "33": {
+   "Rr": {
+    "kind": "plait3",
+    "reliable": false,
+    "why": "tresse sombre sur fond sombre : les seuils de luminance ne separent pas la tresse de son entourage (largeur mesuree 60 px contre ~30 lus) ; lecture visuelle sur grille seulement",
+    "Hpx": 649,
+    "lengthH": {
+     "state": "deduced",
+     "value": 0.5855161787365177,
+     "confidence": 0.5,
+     "assumption": "lecture visuelle sur crop quadrille, non mesuree"
+    },
+    "widthH": {
+     "state": "deduced",
+     "value": 0.0847457627118644,
+     "confidence": 0.5,
+     "assumption": "lecture visuelle sur crop quadrille, non mesuree"
+    },
+    "plaitsPerH": {
+     "state": "deduced",
+     "value": 18.02777777777778,
+     "confidence": 0.5,
+     "assumption": "lecture visuelle sur crop quadrille, non mesuree"
+    },
+    "periodOverWidth": {
+     "state": "deduced",
+     "value": 0.6545454545454545,
+     "confidence": 0.5,
+     "assumption": "lecture visuelle sur crop quadrille, non mesuree"
+    },
+    "widthPx": {
+     "state": "unknown",
+     "why": "tresse sombre sur fond sombre : les seuils de luminance ne separent pas la tresse de son entourage (largeur mesuree 60 px contre ~30 lus) ; lecture visuelle sur grille seulement"
+    },
+    "periodPx": {
+     "state": "unknown",
+     "why": "tresse sombre sur fond sombre : les seuils de luminance ne separent pas la tresse de son entourage (largeur mesuree 60 px contre ~30 lus) ; lecture visuelle sur grille seulement"
+    },
+    "chevronEdgeMeanDeg": null,
+    "lumRootMidTip": {
+     "state": "unknown",
+     "why": "tresse sombre sur fond sombre : les seuils de luminance ne separent pas la tresse de son entourage (largeur mesuree 60 px contre ~30 lus) ; lecture visuelle sur grille seulement"
+    },
+    "highlightShare": null
+   },
+   "Lc": {
+    "kind": "plait3",
+    "reliable": false,
+    "why": "tresse sombre sur fond sombre : les seuils de luminance ne separent pas la tresse de son entourage (largeur mesuree 60 px contre ~30 lus) ; lecture visuelle sur grille seulement",
+    "Hpx": 649,
+    "lengthH": {
+     "state": "deduced",
+     "value": 0.26194144838212635,
+     "confidence": 0.5,
+     "assumption": "lecture visuelle sur crop quadrille, non mesuree"
+    },
+    "widthH": {
+     "state": "deduced",
+     "value": 0.0847457627118644,
+     "confidence": 0.5,
+     "assumption": "lecture visuelle sur crop quadrille, non mesuree"
+    },
+    "plaitsPerH": {
+     "state": "deduced",
+     "value": 19.08823529411765,
+     "confidence": 0.5,
+     "assumption": "lecture visuelle sur crop quadrille, non mesuree"
+    },
+    "periodOverWidth": {
+     "state": "deduced",
+     "value": 0.6181818181818182,
+     "confidence": 0.5,
+     "assumption": "lecture visuelle sur crop quadrille, non mesuree"
+    },
+    "widthPx": {
+     "state": "unknown",
+     "why": "tresse sombre sur fond sombre : les seuils de luminance ne separent pas la tresse de son entourage (largeur mesuree 60 px contre ~30 lus) ; lecture visuelle sur grille seulement"
+    },
+    "periodPx": {
+     "state": "unknown",
+     "why": "tresse sombre sur fond sombre : les seuils de luminance ne separent pas la tresse de son entourage (largeur mesuree 60 px contre ~30 lus) ; lecture visuelle sur grille seulement"
+    },
+    "chevronEdgeMeanDeg": null,
+    "lumRootMidTip": {
+     "state": "unknown",
+     "why": "tresse sombre sur fond sombre : les seuils de luminance ne separent pas la tresse de son entourage (largeur mesuree 60 px contre ~30 lus) ; lecture visuelle sur grille seulement"
+    },
+    "highlightShare": null
+   }
+  },
+  "41": {
+   "L": {
+    "kind": "plait3-dark",
+    "reliable": false,
+    "why": "tresse sombre sur fond sombre : les seuils de luminance ne separent pas la tresse de son entourage (largeur mesuree 60 px contre ~30 lus) ; lecture visuelle sur grille seulement",
+    "Hpx": 254,
+    "lengthH": {
+     "state": "deduced",
+     "value": 1.1023622047244095,
+     "confidence": 0.5,
+     "assumption": "lecture visuelle sur crop quadrille, non mesuree"
+    },
+    "widthH": {
+     "state": "deduced",
+     "value": 0.11811023622047244,
+     "confidence": 0.5,
+     "assumption": "lecture visuelle sur crop quadrille, non mesuree"
+    },
+    "plaitsPerH": {
+     "state": "deduced",
+     "value": 10.583333333333334,
+     "confidence": 0.5,
+     "assumption": "lecture visuelle sur crop quadrille, non mesuree"
+    },
+    "periodOverWidth": {
+     "state": "deduced",
+     "value": 0.8,
+     "confidence": 0.5,
+     "assumption": "lecture visuelle sur crop quadrille, non mesuree"
+    },
+    "widthPx": {
+     "state": "unknown",
+     "why": "tresse sombre sur fond sombre : les seuils de luminance ne separent pas la tresse de son entourage (largeur mesuree 60 px contre ~30 lus) ; lecture visuelle sur grille seulement"
+    },
+    "periodPx": {
+     "state": "unknown",
+     "why": "tresse sombre sur fond sombre : les seuils de luminance ne separent pas la tresse de son entourage (largeur mesuree 60 px contre ~30 lus) ; lecture visuelle sur grille seulement"
+    },
+    "chevronEdgeMeanDeg": null,
+    "lumRootMidTip": {
+     "state": "unknown",
+     "why": "tresse sombre sur fond sombre : les seuils de luminance ne separent pas la tresse de son entourage (largeur mesuree 60 px contre ~30 lus) ; lecture visuelle sur grille seulement"
+    },
+    "highlightShare": null
+   },
+   "R": {
+    "kind": "plait3-dark",
+    "reliable": false,
+    "why": "tresse sombre sur fond sombre : les seuils de luminance ne separent pas la tresse de son entourage (largeur mesuree 60 px contre ~30 lus) ; lecture visuelle sur grille seulement",
+    "Hpx": 254,
+    "lengthH": {
+     "state": "deduced",
+     "value": 1.0236220472440944,
+     "confidence": 0.5,
+     "assumption": "lecture visuelle sur crop quadrille, non mesuree"
+    },
+    "widthH": {
+     "state": "deduced",
+     "value": 0.11811023622047244,
+     "confidence": 0.5,
+     "assumption": "lecture visuelle sur crop quadrille, non mesuree"
+    },
+    "plaitsPerH": {
+     "state": "deduced",
+     "value": 10.583333333333334,
+     "confidence": 0.5,
+     "assumption": "lecture visuelle sur crop quadrille, non mesuree"
+    },
+    "periodOverWidth": {
+     "state": "deduced",
+     "value": 0.8,
+     "confidence": 0.5,
+     "assumption": "lecture visuelle sur crop quadrille, non mesuree"
+    },
+    "widthPx": {
+     "state": "unknown",
+     "why": "tresse sombre sur fond sombre : les seuils de luminance ne separent pas la tresse de son entourage (largeur mesuree 60 px contre ~30 lus) ; lecture visuelle sur grille seulement"
+    },
+    "periodPx": {
+     "state": "unknown",
+     "why": "tresse sombre sur fond sombre : les seuils de luminance ne separent pas la tresse de son entourage (largeur mesuree 60 px contre ~30 lus) ; lecture visuelle sur grille seulement"
+    },
+    "chevronEdgeMeanDeg": null,
+    "lumRootMidTip": {
+     "state": "unknown",
+     "why": "tresse sombre sur fond sombre : les seuils de luminance ne separent pas la tresse de son entourage (largeur mesuree 60 px contre ~30 lus) ; lecture visuelle sur grille seulement"
+    },
+    "highlightShare": null
+   }
+  }
+ }
+}

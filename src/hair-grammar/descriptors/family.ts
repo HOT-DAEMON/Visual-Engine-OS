@@ -35,8 +35,13 @@ export function rangeOf(f: FamilyModel, axis: AxisId, kind: SourceKind, o: Range
     const v = cmp(def, p.value); lo = Math.min(lo, v); hi = Math.max(hi, v); n++;
   }
   if (!n) return null;
-  const e = o.bounds === 'unbiased' && n > 1 ? Math.max(def.tol, (hi - lo) / (n - 1)) : def.tol;
-  return { lo: lo - e, hi: hi + e, n };
+  return { ...widenBounds(lo, hi, n, def.tol, o.bounds === 'unbiased'), n };
+}
+
+/** Règle UNIQUE des bornes de famille (aussi utilisée par `braid/refs.ts`) : `unbiased` → demi-marge max(floor, (hi − lo)/(n − 1)), sinon le plancher seul. */
+export function widenBounds(lo: number, hi: number, n: number, floor: number, unbiased: boolean): { readonly lo: number; readonly hi: number } {
+  const e = unbiased && n > 1 ? Math.max(floor, (hi - lo) / (n - 1)) : floor;
+  return { lo: lo - e, hi: hi + e };
 }
 
 export type Verdict = 'in' | 'out' | 'unknown' | 'no-data';

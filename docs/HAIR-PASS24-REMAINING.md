@@ -12,8 +12,8 @@ Méthode : `TODO-HAIR-REFERENCE-EXTRACTION.md`. Faits de la passe : `HAIR-FAMILY
 | Tolérances = planchers | **ne pas** les ajuster ; marge de famille = dispersion des références | σ = 0 sur `below`, `lobes`, `holes`, `infl` (non discriminants) ; calibration par famille à faire quand n ≥ 3 |
 | ≈ 35 images jamais vues | **67 lignes relevées** sur 6 planches (`survey.json`) | lecture à l'œil, **aucune mesure pixel** ; 28 « C » non extraites |
 | Touffes jumelles (h43) | générateur provisoire (n = 1), 12 tests | 2e référence ; `outline`, `cover`, `below` non tenus ; accessoires hors cheveux ; collier de h43 capté comme cheveu (**à vérifier sur la source**) |
-| Plaquée en arrière (03) | **non fait** (relevé : « bouclé-long », retombée sous le menton) | aucun générateur ; la couronne ne descend pas |
-| Longue tresse (h09) | **non fait** ; 4 références « tresses » repérées (09, 33, 41, 42) | candidate la plus riche pour la passe 25 |
+| Plaquée en arrière (03) | **non fait** (03 est une chevelure longue bouclée, pas plaquée : voir `HAIR-PASS25-REMAINING.md`) | cible à redéfinir |
+| Longue tresse (h09) | **fait en passe 25** (`HAIR-BRAID-FAMILY.md`) | voir `HAIR-PASS25-REMAINING.md` |
 
 ## Descripteurs (inchangé depuis la passe 23, `HAIR-DESCRIPTORS-REMAINING.md`)
 Pas de profil de largeur échantillonné, pas de sous-groupes de mèches, pas de texture/frisottis, pas de **raie** mesurée, pas de rotation de la coiffure pour un 3/4 (axes latéraux inconnus, non corrigés), « déduit » rare, aucune provenance par pixel.

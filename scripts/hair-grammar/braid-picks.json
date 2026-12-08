@@ -1,0 +1,257 @@
+{
+ "_note": "Lignes centrales de tresses choisies A L'OEIL sur grille (px de l'image source, ordre racine -> pointe). Elles ne sont PAS une mesure : measure-braid.py les redresse et mesure sur les pixels autour. H_px = hauteur de tete (sommet du crane -> menton) en px de l'image source : 09 et 41 viennent de cells/*.json (unit / image_scale), 33 est DEDUIT (ligne des yeux a t = 0,53 H, menton lu sur l'image).",
+ "images": {
+  "09": {
+   "path": "references/hair/09.jpg",
+   "H_px": 378,
+   "H_state": "observed",
+   "H_how": "cells/h09 : unit 109,6 / image_scale 0,29",
+   "view": "3Q",
+   "braids": {
+    "R1": {
+     "pts": [
+      [
+       545,
+       330
+      ],
+      [
+       555,
+       400
+      ],
+      [
+       585,
+       500
+      ],
+      [
+       615,
+       600
+      ],
+      [
+       637,
+       700
+      ],
+      [
+       660,
+       800
+      ],
+      [
+       665,
+       880
+      ]
+     ],
+     "kind": "plait3-thick"
+    },
+    "A": {
+     "pts": [
+      [
+       420,
+       655
+      ],
+      [
+       385,
+       700
+      ],
+      [
+       360,
+       750
+      ],
+      [
+       335,
+       800
+      ],
+      [
+       315,
+       850
+      ],
+      [
+       302,
+       900
+      ],
+      [
+       297,
+       940
+      ]
+     ],
+     "kind": "plait3",
+     "recentre": false
+    },
+    "B": {
+     "pts": [
+      [
+       325,
+       668
+      ],
+      [
+       275,
+       715
+      ],
+      [
+       245,
+       745
+      ],
+      [
+       215,
+       785
+      ],
+      [
+       190,
+       820
+      ],
+      [
+       165,
+       860
+      ],
+      [
+       150,
+       900
+      ],
+      [
+       150,
+       930
+      ]
+     ],
+     "kind": "plait3",
+     "recentre": false
+    }
+   }
+  },
+  "33": {
+   "path": "references/hair/33.jpg",
+   "H_px": 649,
+   "H_state": "deduced",
+   "H_how": "yeux a t = 0,53 H (mesure sur h09), menton lu a y = 790 : H = 649 +/- 15 %",
+   "view": "3Q",
+   "braids": {
+    "Rr": {
+     "pts": [
+      [
+       530,
+       400
+      ],
+      [
+       528,
+       500
+      ],
+      [
+       525,
+       600
+      ],
+      [
+       528,
+       700
+      ],
+      [
+       532,
+       780
+      ]
+     ],
+     "kind": "plait3",
+     "reliable": false,
+     "visual": {
+      "lengthPx": 380,
+      "widthPx": 55,
+      "pitchPx": 36
+     }
+    },
+    "Lc": {
+     "pts": [
+      [
+       165,
+       300
+      ],
+      [
+       175,
+       380
+      ],
+      [
+       165,
+       460
+      ]
+     ],
+     "kind": "plait3",
+     "reliable": false,
+     "visual": {
+      "lengthPx": 170,
+      "widthPx": 55,
+      "pitchPx": 34
+     }
+    }
+   }
+  },
+  "41": {
+   "path": "references/hair/41.jpg",
+   "H_px": 254,
+   "H_state": "observed",
+   "H_how": "cells/h41 : unit 58,4 / image_scale 0,23",
+   "view": "F",
+   "braids": {
+    "L": {
+     "pts": [
+      [
+       161,
+       401
+      ],
+      [
+       168,
+       450
+      ],
+      [
+       175,
+       500
+      ],
+      [
+       178,
+       560
+      ],
+      [
+       180,
+       620
+      ],
+      [
+       176,
+       680
+      ]
+     ],
+     "kind": "plait3-dark",
+     "reliable": false,
+     "visual": {
+      "lengthPx": 280,
+      "widthPx": 30,
+      "pitchPx": 24
+     }
+    },
+    "R": {
+     "pts": [
+      [
+       385,
+       425
+      ],
+      [
+       388,
+       500
+      ],
+      [
+       390,
+       560
+      ],
+      [
+       386,
+       620
+      ],
+      [
+       383,
+       680
+      ]
+     ],
+     "kind": "plait3-dark",
+     "reliable": false,
+     "visual": {
+      "lengthPx": 260,
+      "widthPx": 30,
+      "pitchPx": 24
+     }
+    }
+   }
+  }
+ }
+}

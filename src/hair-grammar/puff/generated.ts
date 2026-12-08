@@ -4,6 +4,7 @@ import { getRepresentation, registerRepresentation } from '../repr/registry';
 import type { HairRepresentation } from '../repr/types';
 import { jawBackingOf, puffProfile, sampleSpec } from './puff';
 import { twinBackingOf, twinProfile, sampleTwin } from './twin';
+import { braidBackingOf, braidProfile, sampleBraid } from '../braid/braid';
 
 /**
  * RÉSOLVEUR EXPLICITE des familles génératives. Une représentation générée a l'id `gen:<famille>:<graine>` (`gen:puff:7`, `gen:twin:3`) ; elle n'est JAMAIS enregistrée par effet de bord (même règle que `ensureBuiltinRepresentations`,
@@ -17,14 +18,15 @@ import { twinBackingOf, twinProfile, sampleTwin } from './twin';
  */
 export const GEN_CONTOUR_TOL = 0.2;
 const GEN_ANCHOR = { ...FRONTAL, contourTolU: GEN_CONTOUR_TOL };
-export type GenFamily = 'puff' | 'twin';
+export type GenFamily = 'puff' | 'twin' | 'braid';
 export const genId = (family: GenFamily, seed: number): string => `gen:${family}:${seed}`;
-const NOTE: Record<GenFamily, string> = { puff: 'couronne bouclée générée (3 références : h14, h08, h16)', twin: 'touffes jumelles générées (1 référence : h43 — famille PROVISOIRE)' };
+const NOTE: Record<GenFamily, string> = { puff: 'couronne bouclée générée (3 références : h14, h08, h16)', twin: 'touffes jumelles générées (1 référence : h43 — famille PROVISOIRE)', braid: 'longue tresse générée (références 09 mesurée sur pixels, 33 et 41 lues à l\'œil : famille PROVISOIRE, voir docs/HAIR-BRAID-FAMILY.md)' };
 
 export function generatedRepresentation(family: GenFamily, seed: number): HairRepresentation {
   if (!Number.isInteger(seed) || seed < 0) throw new RangeError(`graine invalide : ${seed}`);
-  const id = genId(family, seed); const src = `puff/${family === 'puff' ? 'puff' : 'twin'}.ts`;
+  const id = genId(family, seed); const src = family === 'braid' ? 'braid/braid.ts' : `puff/${family === 'puff' ? 'puff' : 'twin'}.ts`;
   if (family === 'puff') { const S = sampleSpec(seed); return { ...faithfulRepresentation(id, puffProfile(S), { kind: 'derived', source: src, note: `${NOTE.puff}, graine ${seed}` }, GEN_ANCHOR), jawBacking: jawBackingOf(S) }; }
+  if (family === 'braid') { const S = sampleBraid(seed); return { ...faithfulRepresentation(id, braidProfile(S), { kind: 'derived', source: src, note: `${NOTE.braid}, graine ${seed}` }, GEN_ANCHOR), jawBacking: braidBackingOf(S) }; }
   const S = sampleTwin(seed); return { ...faithfulRepresentation(id, twinProfile(S), { kind: 'derived', source: src, note: `${NOTE.twin}, graine ${seed}` }, GEN_ANCHOR), jawBacking: twinBackingOf(S) };
 }
 /** Enregistre (si absente) et rend la représentation `gen:<famille>:<graine>`. */
