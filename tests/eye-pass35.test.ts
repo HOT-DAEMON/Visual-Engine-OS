@@ -40,7 +40,7 @@ describe('EYE-04O : variation angulaire de la densité des fibres (passe 35)', (
     const cv = idx.map((i) => atomMetrics(generateExtra2Eye(i) as never).sectors.cv).sort((a, b) => a - b); const med = cv[Math.floor(cv.length / 2)]!;
     expect(med).toBeGreaterThanOrEqual(refCv[0]!); expect(med).toBeLessThanOrEqual(refCv[refCv.length - 1]!);
   }, 120_000);
-  it.todo('biais angulaire commun du moteur (45–105°) : cause non isolée (ablations layers / detail / glow / fibers / limbalRing négatives) ; à corriger quand elle l'+"'"+'est, avec un seuil qui sépare avant / après');
+  // Biais angulaire commun (45–105°) : cause en partie isolée en passe 36 (tests/eye-pass36.test.ts : il suit la lumière de la scène ; les reflets en expliquent une part) ; aucune propriété des fibres en cause, aucune correction du moteur.
   it('le détecteur est déterministe (même œil, même mesure)', () => {
     const e = generateExtra2Eye(0) as never; expect(atomMetrics(e).sectors).toEqual(atomMetrics(e).sectors);
   }, 60_000);

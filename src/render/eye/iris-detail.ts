@@ -7,7 +7,7 @@ import type { EyeSpec } from '../../schema';
 import { irisLod } from '../../geometry/eye';
 import { arcs, embers, slits } from './iris-atoms';
 import { bubbles, facets, lightRays, rainbow } from './iris-crystal';
-import { collarette, crypts, flames, irisFrame, irisPalette, sparkles, stromaFibers } from './iris-strands';
+import { collarette, crypts, flames, irisFrame, irisPalette, sparkles, stromaFibers, type FiberExtra } from './iris-strands';
 
 export interface IrisDetailRender {
   readonly defs: string[];
@@ -21,7 +21,7 @@ const radial = (id: string, stops: string[]): string => el('radialGradient', { i
  * découpées dans l'ellipse de l'iris et dessinées SOUS la pupille. Les dégradés radiaux sont
  * exprimés en fraction du rayon de l'iris (le bbox de l'ellipse = l'iris), donc suivent son aspect.
  */
-export function renderIrisDetail(eye: EyeSpec, c: Vec, rx: number, ry: number, id: string, pxPerUnit: number | null = null): IrisDetailRender {
+export function renderIrisDetail(eye: EyeSpec, c: Vec, rx: number, ry: number, id: string, pxPerUnit: number | null = null, lightDir: Vec | null = null): IrisDetailRender {
   const d = eye.iris.detail;
   if (!d) return { defs: [], markup: [] };
   const defs: string[] = [];
@@ -53,9 +53,12 @@ export function renderIrisDetail(eye: EyeSpec, c: Vec, rx: number, ry: number, i
   }
   // 3-4. Fibres du stroma, grosses puis fines.
   const k = d.density;
+  // Passe 36 : ramifications (04N) et relief (04K) — opt-in ; la lumière est celle de la scène (repère local), jamais une direction propre au relief.
+  const xl = lightDir ?? { x: 0, y: -1 };
+  const extra = (salt: number): FiberExtra | null => (d.branching || d.relief ? { seed: (eye.seed ^ salt) >>> 0, light: xl, ...(d.branching ? { branching: d.branching } : {}), ...(d.relief ? { relief: d.relief } : {}) } : null);
   layers.push(
-    stromaFibers(f, pal, rnd, Math.round(50 + 90 * k), { from: [rhoP * 1.04, rhoP * 1.04 + 0.06], to: [0.78, 0.97] }, [0.009, 0.022], [0.1, 0.4], d.contrast),
-    stromaFibers(f, pal, rnd, Math.round(80 + 170 * k), { from: [0.5, 0.74], to: [0.84, 0.99] }, [0.003, 0.007], [0.12, 0.34], d.contrast, lod.fibers),
+    stromaFibers(f, pal, rnd, Math.round(50 + 90 * k), { from: [rhoP * 1.04, rhoP * 1.04 + 0.06], to: [0.78, 0.97] }, [0.009, 0.022], [0.1, 0.4], d.contrast, 1, extra(0x5bd1e995)),
+    stromaFibers(f, pal, rnd, Math.round(80 + 170 * k), { from: [0.5, 0.74], to: [0.84, 0.99] }, [0.003, 0.007], [0.12, 0.34], d.contrast, lod.fibers, extra(0x1b873593)),
   );
   // 5. Cryptes.
   if (d.crypts > 0) layers.push(crypts(f, pal, rnd, d.crypts, rhoC));

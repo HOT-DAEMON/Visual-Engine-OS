@@ -193,24 +193,50 @@ def dark_by_band(bgr, cx, cy, rx, ry):
     return out
 
 
-def fibre_sectors(bgr, cx, cy, rx, ry, rho_lo=0.30, rho_hi=0.92):
-    """VARIATION ANGULAIRE DE LA DENSITÉ DES FIBRES (passe 35, EYE-04O) : énergie passe-haut de la luminance (fibres fines : retrait d'un flou de 6° en angle x 3 lignes en rayon) par angle, moyennée
-    sur 10 secteurs de 15 deg de la moitié BASSE de l'iris (15..165 deg, y vers le bas : jamais sous la paupière haute), reflets et PUPILLE exclus. cv = ecart-type / moyenne des secteurs (0 = fibres uniformes),
-    minOverMax = secteur le plus pauvre / le plus riche. Meme detecteur sur les references et sur le rendu du moteur."""
+def exclusion(bgr, cx, cy, rx, ry, rho_lo, rho_hi, nr=120, na=720):
+    """Déroulé polaire de la luminance + masque des pixels EXPLOITABLES (passe 36 : extrait de `fibre_sectors`, partagé par tous les détecteurs de fibres). Exclus : reflets (V > 0,93 et S < 0,35, dilatés de 3x3)
+    et PUPILLE (rond ou non : fente verticale, bord a rho jusqu'a 0,5) = composante sombre contenant le centre, dilatee ; sans cela son bord domine l'energie vers 90 deg (constat de la passe 35)."""
     hsv = cv2.cvtColor(bgr, cv2.COLOR_BGR2HSV).astype(np.float32)
-    P = lum(polar(bgr, cx, cy, rx, ry, nr=120, na=720, r0=rho_lo, r1=rho_hi))
-    refl = cv2.dilate(polar(((hsv[..., 2] / 255 > 0.93) & (hsv[..., 1] / 255 < 0.35)).astype(np.uint8) * 255, cx, cy, rx, ry, nr=120, na=720, r0=rho_lo, r1=rho_hi), np.ones((3, 3), np.uint8)) > 0
-    # PUPILLE exclue (rond ou non : fente verticale, bord a rho jusqu'a 0,5) : composante sombre contenant le centre, dilatee ; sans cela son bord domine l'energie vers 90 deg (constat de la passe 35).
+    P = lum(polar(bgr, cx, cy, rx, ry, nr=nr, na=na, r0=rho_lo, r1=rho_hi))
+    refl = cv2.dilate(polar(((hsv[..., 2] / 255 > 0.93) & (hsv[..., 1] / 255 < 0.35)).astype(np.uint8) * 255, cx, cy, rx, ry, nr=nr, na=na, r0=rho_lo, r1=rho_hi), np.ones((3, 3), np.uint8)) > 0
     g = lum(bgr); ring = polar(bgr, cx, cy, rx, ry, nr=40, na=360, r0=0.5, r1=0.9); thr = min(45.0, 0.55 * float(np.median(lum(ring))))
     dark = (g < thr).astype(np.uint8); n, lab = cv2.connectedComponents(dark)
     ys, xs = np.mgrid[int(cy - 0.15 * ry):int(cy + 0.15 * ry) + 1, int(cx - 0.15 * rx):int(cx + 0.15 * rx) + 1]; ids = lab[np.clip(ys, 0, lab.shape[0] - 1), np.clip(xs, 0, lab.shape[1] - 1)]; ids = ids[ids > 0]
     pm = (lab == np.bincount(ids).argmax()).astype(np.uint8) if ids.size else np.zeros_like(dark)
     pm = cv2.dilate(pm, np.ones((2 * max(2, int(0.05 * min(rx, ry))) + 1,) * 2, np.uint8))
-    pupil = polar(pm * 255, cx, cy, rx, ry, nr=120, na=720, r0=rho_lo, r1=rho_hi) > 0
-    hp = np.abs(P - cv2.GaussianBlur(P, (0, 0), sigmaX=12, sigmaY=3)); ok = ~(refl | pupil)
+    pupil = polar(pm * 255, cx, cy, rx, ry, nr=nr, na=na, r0=rho_lo, r1=rho_hi) > 0
+    return P, ~(refl | pupil)
+
+
+def fibre_sectors(bgr, cx, cy, rx, ry, rho_lo=0.30, rho_hi=0.92):
+    """VARIATION ANGULAIRE DE LA DENSITÉ DES FIBRES (passe 35, EYE-04O) : énergie passe-haut de la luminance (fibres fines : retrait d'un flou de 6° en angle x 3 lignes en rayon) par angle, moyennée
+    sur 10 secteurs de 15 deg de la moitié BASSE de l'iris (15..165 deg, y vers le bas : jamais sous la paupière haute), reflets et PUPILLE exclus (`exclusion`). cv = ecart-type / moyenne des secteurs (0 = fibres uniformes),
+    minOverMax = secteur le plus pauvre / le plus riche. Meme detecteur sur les references et sur le rendu du moteur."""
+    P, ok = exclusion(bgr, cx, cy, rx, ry, rho_lo, rho_hi)
+    hp = np.abs(P - cv2.GaussianBlur(P, (0, 0), sigmaX=12, sigmaY=3))
     en = (hp * ok).sum(axis=0) / np.maximum(1, ok.sum(axis=0))
     sec = np.array([en[a * 2:(a + 15) * 2].mean() for a in range(15, 165, 15)])
     return {'cv': round(float(sec.std() / max(1e-6, sec.mean())), 3), 'minOverMax': round(float(sec.min() / max(1e-6, sec.max())), 3), 'meanEnergy': round(float(sec.mean()), 2), 'sectors': [round(float(v), 2) for v in sec]}
+
+
+def fibre_rings(bgr, cx, cy, rx, ry, rhos=(0.50, 0.65, 0.80, 0.90)):
+    """RAMIFICATION DES FIBRES (passe 36, EYE-04N) : densité angulaire de fibres (extrema locaux de la luminance passe-haut, par degré valide) sur des anneaux fins (rho +- 0,02), moitié BASSE de l'iris (15..165 deg),
+    reflets et pupille exclus (`exclusion`). Des fibres radiales sans bifurcation ont la MÊME densité par degré à tous les rayons ; des fibres qui se divisent en ont davantage vers le bord.
+    growth = densité(rho externe) / densité(rho interne). Même détecteur sur les références et sur le rendu du moteur. Valeur sans unité ; peu fiable si le rayon d'iris est < ~60 px (`radiusPx`)."""
+    from scipy.signal import find_peaks
+    dens = []
+    for rho in rhos:
+        P, ok = exclusion(bgr, cx, cy, rx, ry, rho - 0.02, rho + 0.02, nr=5, na=1440)
+        sig = P.mean(axis=0).astype(np.float32); valid = ok.all(axis=0)
+        sm = cv2.GaussianBlur(sig.reshape(1, -1), (0, 0), sigmaX=1.0, sigmaY=0.1).ravel(); hp = sm - cv2.GaussianBlur(sig.reshape(1, -1), (0, 0), sigmaX=16, sigmaY=0.1).ravel()
+        lo, hi = 15 * 4, 165 * 4; seg = hp[lo:hi]; v = valid[lo:hi]
+        if v.sum() < 40: dens.append(None); continue
+        prom = 0.5 * float(np.std(seg[v]))
+        pk = np.concatenate([find_peaks(seg, prominence=prom, distance=3)[0], find_peaks(-seg, prominence=prom, distance=3)[0]])
+        n = int(np.sum(v[pk])) if pk.size else 0
+        dens.append(round(n / (float(v.sum()) * 0.25), 3))
+    ok_d = [d for d in dens if d]
+    return {'rho': list(rhos), 'perDeg': dens, 'growth': round(ok_d[-1] / ok_d[0], 3) if len(ok_d) >= 2 else None, 'radiusPx': round(float(min(rx, ry)), 1)}
 
 
 def panel(name, bgr, cx, cy, rx, ry, extra=None):
@@ -250,11 +276,27 @@ def main():
 def measure_png(path, cx, cy, rx, ry):
     """Mode moteur : MÊMES détecteurs sur un rendu du moteur (png, ellipse d'iris en pixels) -> JSON sur stdout. Garantit que moteur et références sont mesurés à l'identique."""
     bgr = cv2.imread(path)
-    return {'darkByBand': dark_by_band(bgr, cx, cy, rx, ry), 'slits': slits(bgr, cx, cy, rx, ry), 'cells': cells(bgr, cx, cy, rx, ry), 'stars': stars(bgr, cx, cy, rx, ry), 'ring': ring_embers(bgr, cx, cy, rx, ry), 'sectors': fibre_sectors(bgr, cx, cy, rx, ry)}
+    return {'darkByBand': dark_by_band(bgr, cx, cy, rx, ry), 'slits': slits(bgr, cx, cy, rx, ry), 'cells': cells(bgr, cx, cy, rx, ry), 'stars': stars(bgr, cx, cy, rx, ry), 'ring': ring_embers(bgr, cx, cy, rx, ry), 'sectors': fibre_sectors(bgr, cx, cy, rx, ry), 'rings': fibre_rings(bgr, cx, cy, rx, ry)}
+
+
+def fibres_refs():
+    """Passe 36 : densité de fibres par anneau (EYE-04N) + secteurs (EYE-04O) sur les 10 références -> references/eyes/measures-iris-fibres.json. `growthMaxReliable` = max de `growth` sur les irises de rayon >= 60 px."""
+    res = {}
+    for e in meas:
+        bgr = cv2.imread(f"{REF}/{e['file']}"); cx, cy, rx, ry = ellipse(e)
+        res[e['id']] = {'rings': fibre_rings(bgr, cx, cy, rx, ry), 'sectors': fibre_sectors(bgr, cx, cy, rx, ry)}
+    g = sorted(v['rings']['growth'] for v in res.values() if v['rings']['growth'] is not None and v['rings']['radiusPx'] >= 60)
+    summary = {'n': len(g), 'growthMedian': round(float(np.median(g)), 3), 'growthMax': max(g), 'growthMin': min(g)}
+    json.dump({'method': "fibre_rings (anneaux rho 0,50 / 0,65 / 0,80 / 0,90, moitie basse 15..165 deg, extrema locaux du passe-haut, reflets et pupille exclus) ; fibre_sectors (passe 35) ; aucune valeur interpretee", 'summary': summary, 'eyes': res}, open(f'{REF}/measures-iris-fibres.json', 'w'), indent=1, ensure_ascii=False)
+    print(summary)
 
 
 if __name__ == '__main__':
-    if len(sys.argv) >= 7 and sys.argv[1] == '--png':
-        print(json.dumps(measure_png(sys.argv[2], *[float(v) for v in sys.argv[3:7]])))
+    if len(sys.argv) >= 2 and sys.argv[1] == '--fibres-refs':
+        fibres_refs()
+    elif len(sys.argv) >= 7 and sys.argv[1] == '--png':
+        bgr = cv2.imread(sys.argv[2]); a = [float(v) for v in sys.argv[3:7]]
+        which = sys.argv[7] if len(sys.argv) > 7 else 'all'   # passe 36 : 'sectors' | 'rings' = un seul détecteur (rapide) ; 'all' = historique
+        print(json.dumps(fibre_sectors(bgr, *a) if which == 'sectors' else fibre_rings(bgr, *a) if which == 'rings' else measure_png(sys.argv[2], *a)))
     else:
         main()

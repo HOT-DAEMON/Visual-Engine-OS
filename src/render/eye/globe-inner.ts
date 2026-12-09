@@ -85,7 +85,7 @@ export function renderGlobeInner(
   if (ring) irisGroup.push(ring);
 
   // Iris détaillé (opt-in : vide si `iris.detail` est null) — couches sous la pupille, voir iris-detail.ts.
-  const detail = renderIrisDetail(eye, c, irisRx, irisRy, id, pxPerUnit);
+  const detail = renderIrisDetail(eye, c, irisRx, irisRy, id, pxPerUnit, direction2D(L));
   defs.push(...detail.defs);
   irisGroup.push(...detail.markup);
 

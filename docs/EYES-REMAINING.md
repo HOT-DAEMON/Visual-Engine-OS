@@ -17,7 +17,7 @@ Légende : ✅ fait et testé · 🟡 partiel (précisé) · ⬜ non fait · ❔
 
 ## 04 Iris
 - ✅ Couches de couleur (masques, gradients radial/angulaire, spots, fusion émulée, halo, irrégularité à graine).
-- ✅ (passe 35) Audité contre la spec (`EYES-PASS-35.md` § 3) : 04A, B, C, E, F, G, H/I, M ✅ ; 04D, J, L, N 🟡 (cryptes sans taille ni position, pas de ramifications, pas de réglage d'asymétrie) ; 04O mesuré (§ 1). ⬜ Relief stromal (04K) réel (normales).
+- ✅ (passe 35) Audité contre la spec (`EYES-PASS-35.md` § 3) : 04A, B, C, E, F, G, H/I, M ✅ ; 04D, J, L 🟡 (cryptes sans taille ni position, pas de réglage d'asymétrie) ; 04O mesuré (§ 1) et expliqué en passe 36 ; 🟡 04K relief et 04N ramifications : feuilles opt-in livrées en passe 36 (voir § passe 36), non mesurées / non adoptées par défaut.
 - 🟡 `blend` limité à normal / multiply / screen, **émulés** par pré-mélange avec la couleur dominante (pas de `mix-blend-mode` en SVG whitelisté).
 - 🟡 Dégradé angulaire : secteurs de 7,5° ; des traînées radiales fines peuvent apparaître sur les grands iris (augmenter `stepsFor` si besoin).
 
@@ -102,7 +102,17 @@ Archives déplacées telles quelles ; leurs points ouverts encore valables sont 
 
 ## Passe 35 (détail : `EYES-PASS-35.md`) — aucune modification de `src/`
 - ✅ **EYE-04O mesuré** : détecteur `fibre_sectors` (pupille et reflets exclus ; une première version faussée par le bord de la pupille a été corrigée) ; hypothèse « pas angulaire uniforme » **réfutée** (cv moteur 0,39 médian pour 0,21 en références) ; aucun paramètre ajouté.
-- 🟡 **Biais angulaire commun** des yeux du moteur (plus riches à 45–105° : 9 / 12 contre 3 / 10 en références) : cause NON isolée (6 ablations négatives), rien corrigé, `it.todo`.
-- ✅ **Dette de vérification** : 119 fichiers hors yeux rejoués (face, random, head, neck, skull, 25 hair, nose, ear, pipeline), 3 100 tests ; 1 échec (`nose-visibility`, empreinte) expliqué par diff structurel (oreilles + yeux, nez identique) et recalé. ⬜ **141 fichiers hors yeux non rejoués** (`hair-*` 54, `body-*` 30, `figure-*` 5…).
+- ✅ (passe 36) **Biais angulaire commun** : il suit la lumière de la scène, ce n'est pas une propriété des fibres (`EYES-PASS-36.md` § 1).
+- ✅ **Dette de vérification** : 119 fichiers hors yeux rejoués (face, random, head, neck, skull, 25 hair, nose, ear, pipeline), 3 100 tests ; 1 échec (`nose-visibility`, empreinte) expliqué par diff structurel (oreilles + yeux, nez identique) et recalé. ✅ (passe 36) les 138 fichiers restants sont rejoués : 136 verts, `body-12` et `body-13` en échec sur la base.
 - ✅ Audit de l'iris 04 (§ 3) ; ligne périmée sur l'orbite corrigée.
-- ⬜ Lacune hors yeux signalée : la vérification des cheveux laisse passer des fragments blancs désordonnés dans la frange (graine 7).
+- 🟡 (passe 36) Frange de la graine 7 : cause localisée (`hair-lock.ts:114`), détecteur + `it.fails` livrés, correction à l'auteur de `hair-grammar`.
+
+
+## Passe 36 (détail : `EYES-PASS-36.md`)
+- ✅ **04O** : biais angulaire = lumière de la scène (1,44 à 330°, 0,95 à 240°) ; les reflets en expliquent une part (1,21 sans eux). Aucun défaut de fibres, aucune correction du moteur.
+- ✅ **04N** `iris.detail.branching` et **04K** `iris.detail.relief` : feuilles opt-in, consommées et prouvées en pixels (croissance 1,90 → 2,67 ; corrélation de texture sous deux lumières 0,98 → ≈ 0,6 / ≈ 0,07), vérifiées G/A/S (`eye-iris-fibres.ts`), 0 orphelin à l'audit.
+- 🟡 Références : aucune croissance de densité des fibres mesurable (médiane 0,98) ⇒ ramification dans aucune recette ; relief non mesurable sur photos (⬜ à mesurer sur références éclairées de direction connue) ⇒ valeurs réglées à l'œil.
+- 🟡 Irises « détail » du moteur : croissance de densité 1,9 pour ≤ 1,8 mesuré ; le détecteur de fibres lit 66 % d'énergie sans aucune fibre (à durcir) ; reste du biais de lumière (ombrage, ombre de paupière) non décomposé.
+- ✅ **Caroncule hors de l'ouverture** (galerie 4 n° 17, préexistant, passe 34) corrigée dans `caruncleOf`.
+- ✅ Rejeu : 86 fichiers yeux verts ; 138 hors yeux : 136 verts.
+- ⬜ Hors yeux : `body-12` / `body-13` (raccord cou / épaules, préexistants, piste : itérations 20–23 du corps) ; cheveux : reflet cel des mèches bouclées (`hair-lock.ts:114`) et paramètre `highlight` sans effet apparent.

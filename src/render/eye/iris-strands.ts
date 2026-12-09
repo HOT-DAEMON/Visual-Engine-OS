@@ -1,4 +1,5 @@
 import { darken, lighten } from '../../core/color';
+import { mulberry32 } from '../../core/prng';
 import { el } from '../../core/svg';
 import type { Vec } from '../../geometry/eye';
 import type { ColorSource } from '../../schema';
@@ -53,6 +54,26 @@ function lens(p0: Vec, p1: Vec, w: number): string {
 }
 
 /**
+ * Fille d'une fibre (EYE-04N) : fourche à la fraction `t` de la mère (rayon `rt`), pointe au rayon `re` (≤ 0,99), écart angulaire `da` (radians). Fonction PURE, partagée par le rendu et par la
+ * vérification (`verify/eye-iris-fibres.ts`) : la géométrie vérifiée est celle qui est dessinée. `lg` ∈ [0, 1] (tirage de longueur), `side` = ±1.
+ */
+export function daughterSpan(ra: number, rb: number, lg: number, side: number, br: { readonly reach: number; readonly spreadDeg: number }): { t: number; rt: number; re: number; da: number } {
+  const t = Math.min(0.92, Math.max(0.1, br.reach * (0.8 + 0.4 * lg)));
+  const rt = ra + (rb - ra) * t;
+  const re = Math.min(0.99, rb + 0.05 * lg);
+  const da = (side * Math.tan((br.spreadDeg * Math.PI) / 180) * (re - rt)) / Math.max(0.2, (rt + re) / 2);
+  return { t, rt, re, da };
+}
+
+/** Options de la passe 36 des fibres : ramifications (EYE-04N), relief (EYE-04K) ; `light` = direction 2D de la lumière (repère local, unitaire). */
+export interface FiberExtra {
+  readonly seed: number;
+  readonly light: Vec;
+  readonly branching?: { readonly rate: number; readonly reach: number; readonly spreadDeg: number };
+  readonly relief?: { readonly strength: number; readonly width: number };
+}
+
+/**
  * Fibres du stroma : fuseaux effilés rayonnant entre `rhoFrom` et le bord, alternativement clairs et
  * sombres, avec une légère spirale. Nombre fixe de tirages par fibre (7) : réglages ultérieurs sans
  * décalage des tirages suivants.
@@ -68,8 +89,11 @@ export function stromaFibers(
   contrast: number,
   /** Part (0–1) des fibres tracées (LOD) : tous les tirages sont faits, le tracé est réparti uniformément sur les angles. */
   keep = 1,
+  /** Passe 36 : ramifications (04N) et relief (04K), opt-in ; graines propres (tirages indépendants de ceux des fibres). */
+  extra: FiberExtra | null = null,
 ): string {
   const out: string[] = [];
+  const xr = extra ? mulberry32(extra.seed) : null;
   for (let i = 0; i < n; i++) {
     const j = rnd();
     const r0 = rnd();
@@ -84,13 +108,38 @@ export function stromaFibers(
     if (rb <= ra + 0.06) continue;
     if (Math.floor((i + 1) * keep) === Math.floor(i * keep)) continue;
     const color = pick < 0.08 ? lighten(pal.mid, 0.75) : pick < 0.55 ? pal.light : pal.dark;
-    out.push(
-      el('path', {
-        d: lens(f.at(ra, a), f.at(rb, a + (bend - 0.5) * 0.07), f.rx * (width[0] + (width[1] - width[0]) * wd)),
-        fill: color,
-        'fill-opacity': Math.min(1, (opacity[0] + (opacity[1] - opacity[0]) * op) * (0.4 + contrast * 1.2)),
-      }),
-    );
+    const w = f.rx * (width[0] + (width[1] - width[0]) * wd);
+    const fo = Math.min(1, (opacity[0] + (opacity[1] - opacity[0]) * op) * (0.4 + contrast * 1.2));
+    const pa = f.at(ra, a);
+    const pb = f.at(rb, a + (bend - 0.5) * 0.07);
+    out.push(el('path', { d: lens(pa, pb, w), fill: color, 'fill-opacity': fo }));
+    if (xr && extra) {
+      // Trois tirages fixes par fibre RETENUE (même si pas de fille) : réglages ultérieurs sans décalage.
+      const u = xr();
+      const side = xr() < 0.5 ? -1 : 1;
+      const lg = xr();
+      const br = extra.branching;
+      if (br && u < br.rate) {
+        const { t, rt, re, da } = daughterSpan(ra, rb, lg, side, br);
+        if (re > rt + 0.04) out.push(el('path', { d: lens(f.at(rt, a + (bend - 0.5) * 0.07 * t), f.at(re, a + (bend - 0.5) * 0.07 + da), w * 0.72), fill: color, 'fill-opacity': fo * 0.92 }));
+      }
+      const rl = extra.relief;
+      if (rl && rl.strength > 0) {
+        // Normale de la fibre (repère local) et son produit scalaire avec la direction de la lumière : biseau clair côté lumière, sombre côté opposé.
+        const len = Math.hypot(pb.x - pa.x, pb.y - pa.y) || 1;
+        const nx = -(pb.y - pa.y) / len;
+        const ny = (pb.x - pa.x) / len;
+        const s = nx * extra.light.x + ny * extra.light.y;
+        if (Math.abs(s) > 0.05) {
+          const k = Math.sign(s);
+          const off = w * rl.width;
+          const sh = (q: Vec, m: number): Vec => ({ x: q.x + nx * k * off * m, y: q.y + ny * k * off * m });
+          const o = Math.min(0.85, rl.strength * Math.abs(s) * 0.7);
+          out.push(el('path', { d: lens(sh(pa, 1), sh(pb, 1), w * 0.38), fill: lighten(pal.mid, 0.65), 'fill-opacity': o }));
+          out.push(el('path', { d: lens(sh(pa, -1), sh(pb, -1), w * 0.38), fill: darken(pal.edge, 0.5), 'fill-opacity': o * 0.9 }));
+        }
+      }
+    }
   }
   return el('g', {}, out);
 }

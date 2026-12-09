@@ -1,0 +1,199 @@
+{
+ "biais": {
+  "lumière 330° (défaut)": {
+   "ratioGeo": 1.512,
+   "plusRichesVers60_105": 7,
+   "profilMoyen": [
+    0.947,
+    1.032,
+    1.123,
+    1.278,
+    1.13,
+    1.138,
+    0.937,
+    0.823,
+    0.801,
+    0.792
+   ]
+  },
+  "lumière 240°": {
+   "ratioGeo": 0.978,
+   "plusRichesVers60_105": 4,
+   "profilMoyen": [
+    0.954,
+    0.905,
+    0.922,
+    1.151,
+    0.9,
+    0.978,
+    1.076,
+    1.052,
+    1.101,
+    0.959
+   ]
+  },
+  "330° sans reflets": {
+   "ratioGeo": 1.319,
+   "plusRichesVers60_105": 5,
+   "profilMoyen": [
+    1.055,
+    0.947,
+    0.932,
+    1.159,
+    1.018,
+    1.232,
+    1.016,
+    0.895,
+    0.884,
+    0.863
+   ]
+  }
+ },
+ "croissance": {
+  "references": {
+   "03": {
+    "growth": 1.412,
+    "radiusPx": 99.5
+   },
+   "05": {
+    "growth": 0.939,
+    "radiusPx": 83.7
+   },
+   "06": {
+    "growth": 0.578,
+    "radiusPx": 158.5
+   },
+   "09": {
+    "growth": 0.949,
+    "radiusPx": 167
+   },
+   "04": {
+    "growth": 0.732,
+    "radiusPx": 171.9
+   },
+   "07": {
+    "growth": 1.012,
+    "radiusPx": 130.5
+   },
+   "08a": {
+    "growth": 1.164,
+    "radiusPx": 46.8
+   },
+   "08b": {
+    "growth": 1.699,
+    "radiusPx": 39.4
+   },
+   "10a": {
+    "growth": 1.796,
+    "radiusPx": 108
+   },
+   "10b": {
+    "growth": 1.315,
+    "radiusPx": 117.8
+   }
+  },
+  "resume": {
+   "n": 8,
+   "growthMedian": 0.98,
+   "growthMax": 1.796,
+   "growthMin": 0.578
+  },
+  "sans": 1.899,
+  "rate 0,5": 2.392,
+  "rate 1": 2.668
+ },
+ "relief": {
+  "a_sans": {
+   "corr330_150": 0.983
+  },
+  "b_relief05": {
+   "corr330_150": 0.642
+  },
+  "c_relief1": {
+   "corr330_150": 0.131
+  },
+  "d_ramif": {
+   "corr330_150": 0.982
+  },
+  "e_les_deux": {
+   "corr330_150": 0.554
+  }
+ },
+ "tetes": {
+  "12-base": {
+   "svgKo": 1305
+  },
+  "12-detail": {
+   "svgKo": 1365
+  },
+  "12-atomes": {
+   "svgKo": 1468
+  },
+  "23-base": {
+   "svgKo": 3155
+  },
+  "23-detail": {
+   "svgKo": 3206
+  },
+  "23-atomes": {
+   "svgKo": 3288
+  },
+  "7-base": {
+   "svgKo": 1308
+  }
+ },
+ "verification": {
+  "a_sans": {
+   "ok": true,
+   "controlesFibres": [],
+   "echecsErreur": []
+  },
+  "b_relief05": {
+   "ok": true,
+   "controlesFibres": [
+    "style/relief-strength-natural: ok"
+   ],
+   "echecsErreur": []
+  },
+  "c_relief1": {
+   "ok": true,
+   "controlesFibres": [
+    "style/relief-strength-natural: warn"
+   ],
+   "echecsErreur": []
+  },
+  "d_ramif": {
+   "ok": true,
+   "controlesFibres": [
+    "geometry/fibre-daughter-after-pupil: ok",
+    "geometry/fibre-daughter-in-iris: ok",
+    "anatomy/fibre-branching-growth: warn"
+   ],
+   "echecsErreur": []
+  },
+  "e_les_deux": {
+   "ok": true,
+   "controlesFibres": [
+    "geometry/fibre-daughter-after-pupil: ok",
+    "geometry/fibre-daughter-in-iris: ok",
+    "anatomy/fibre-branching-growth: ok",
+    "style/relief-strength-natural: ok"
+   ],
+   "echecsErreur": []
+  },
+  "f_trop": {
+   "ok": true,
+   "controlesFibres": [
+    "geometry/fibre-daughter-after-pupil: ok",
+    "geometry/fibre-daughter-in-iris: ok",
+    "anatomy/fibre-branching-growth: warn",
+    "style/relief-strength-natural: warn"
+   ],
+   "echecsErreur": []
+  }
+ },
+ "frange7": {
+  "bands": 96,
+  "fragments": 57
+ }
+}

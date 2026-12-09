@@ -41,6 +41,34 @@ export const IrisDetail = z
       .nullable()
       .default({}),
     crypts: z.number().int().min(0).max(24).default(10),
+    /**
+     * RAMIFICATIONS des fibres (passe 36, EYE-04N, opt-in, absent = aucune : octet pour octet). Une fibre du stroma se divise en deux en s'éloignant de la pupille : le nombre de fibres PAR DEGRÉ
+     * croît avec le rayon (anneau externe plus dense que l'anneau interne), ce que le moteur historique (nombre d'angles constant à tous les rayons) ne sait pas faire. Tirages dédiés : les fibres existantes ne bougent pas.
+     */
+    branching: z
+      .object({
+        /** Part des fibres qui se divisent (0 = aucune fille ; 1 = chaque fibre a une fille). */
+        rate: Unit.default(0.5),
+        /** Position de la fourche le long de la fibre mère (0,2 = près de la pupille ; 0,9 = tout près du bord). */
+        reach: z.number().min(0.2).max(0.9).default(0.5),
+        /** Écart angulaire de la fille par rapport à la mère, en degrés (2 = quasi parallèle ; 40 = en V ouvert). */
+        spreadDeg: z.number().min(2).max(40).default(12),
+      })
+      .strict()
+      .optional(),
+    /**
+     * RELIEF stromal (passe 36, EYE-04K, opt-in, absent = aucun : octet pour octet). Chaque fibre est un petit relief : son flanc tourné vers la lumière s'éclaircit, son flanc opposé s'assombrit, en proportion de
+     * l'angle entre sa normale et la lumière de la scène (une fibre parallèle à la lumière n'a pas de biseau). La direction de la lumière est celle de la scène (même repère que la lueur et la bande de lumière) : si la lumière tourne, le biseau tourne.
+     */
+    relief: z
+      .object({
+        /** Contraste du biseau (0 = aucun). */
+        strength: Unit.default(0.5),
+        /** Décalage des flancs, en demi-largeurs de fibre (0,2 = collé à l'axe ; 1,5 = flancs séparés). */
+        width: z.number().min(0.2).max(1.5).default(0.7),
+      })
+      .strict()
+      .optional(),
     /** Flammes autour de la pupille (motif décoratif, hétérochromie centrale). null : aucune. */
     accent: z
       .object({

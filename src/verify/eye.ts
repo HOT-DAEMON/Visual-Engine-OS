@@ -9,6 +9,7 @@ import { EyeSpec } from '../schema';
 import { REFERENCE_LIGHT } from './face-engine';
 import { checkEyeEnvelope } from './eye-envelope';
 import { checkEyeCornea } from './eye-cornea';
+import { checkIrisFibres } from './eye-iris-fibres';
 import { checkEyeLashes, type LashMetrics } from './eye-lashes';
 import { checkCanthusLines } from './eye-canthus-lines';
 import { checkCorneaProjection, checkLowerLid, checkPlica } from './eye-periocular';
@@ -103,6 +104,7 @@ export function verifyEye(input: unknown, light: LightVector = lightVector(REFER
   if (turned) out.push(check('geometry', 'eye-facing-camera', '>=', turned.facing, 0.05, 'l’œil est passé derrière le crâne (rotation trop forte pour sa position)'));
 
   out.push(...checkEyeCornea(raw, eye, g0, light.intensity)); // cornée (réfraction) et bords palpébraux irréguliers : geometry / anatomy / style (eye-cornea.ts)
+  out.push(...checkIrisFibres(eye)); // passe 36 : ramifications et relief des fibres d'iris (eye-iris-fibres.ts)
   out.push(...checkEyeEnvelope(g0, eye.shape.style, irisRy)); // enveloppe vs références mesurées (geometry / anatomy / style)
   const lashTh = eye.lids.thickness * eye.shape.height;
   const lashCheck = checkEyeLashes(eye, g, lashTh, eyeLashSet(lodEye, g, lashTh, edges, turned?.jac ?? null), fr?.upper ?? ((t) => upperFrame(g, t)), fr?.lower ?? ((t) => lowerFrame(g, t)), poly); // cils : géométrie / anatomie / style (eye-lashes.ts)

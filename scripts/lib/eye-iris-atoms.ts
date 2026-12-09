@@ -23,9 +23,9 @@ export interface AtomMetrics {
   readonly sectors: { cv: number; minOverMax: number; meanEnergy: number; sectors: number[] };
 }
 const W = 1000, H = 700, K = 3.2;
-export function renderEyePng(input: Record<string, unknown>, k = K): { png: Buffer; cx: number; cy: number; rx: number; ry: number } {
+export function renderEyePng(input: Record<string, unknown>, k = K, light?: { azimuthDeg: number; elevationDeg: number }): { png: Buffer; cx: number; cy: number; rx: number; ry: number } {
   const eye = resolveEye(EyeSpec.parse({ ...input, eyebrow: null })); const g = openingGeometry(eye.shape, eye.canthi);
-  const r: any = compileScene({ width: W, height: H, background: '#f4ede6', objects: [{ kind: 'eye', id: 'a', transform: { x: W / 2, y: H / 2, scale: k }, ...input, eyebrow: null }] } as never);
+  const r: any = compileScene({ width: W, height: H, background: '#f4ede6', ...(light ? { light } : {}), objects: [{ kind: 'eye', id: 'a', transform: { x: W / 2, y: H / 2, scale: k }, ...input, eyebrow: null }] } as never);
   if (!r.ok) throw new Error(r.issues.join('\n'));
   const png = Buffer.from(new Resvg(r.svg as string, { fitTo: { mode: 'width', value: W } }).render().asPng());
   const c = irisCenter(eye, g); const { rx, ry } = irisRadii(eye);
@@ -34,4 +34,10 @@ export function renderEyePng(input: Record<string, unknown>, k = K): { png: Buff
 export function atomMetrics(input: Record<string, unknown>): AtomMetrics {
   const m = renderEyePng(input); const dir = mkdtempSync(join(tmpdir(), 'atoms-')); const f = join(dir, 'e.png'); writeFileSync(f, m.png);
   return JSON.parse(execFileSync('python3', ['scripts/eye-refs/extract_iris_atoms.py', '--png', f, String(m.cx), String(m.cy), String(m.rx), String(m.ry)], { encoding: 'utf8' })) as AtomMetrics;
+}
+
+/** Passe 36 : UN détecteur de fibres (`sectors` = EYE-04O, `rings` = EYE-04N) sur un rendu du moteur, sous une lumière donnée — même code Python que pour les références (`extract_iris_atoms.py --png … <détecteur>`). */
+export function fibreMetric<T = unknown>(input: Record<string, unknown>, which: 'sectors' | 'rings', light?: { azimuthDeg: number; elevationDeg: number }): T {
+  const m = renderEyePng(input, K, light); const dir = mkdtempSync(join(tmpdir(), 'fib-')); const f = join(dir, 'e.png'); writeFileSync(f, m.png);
+  return JSON.parse(execFileSync('python3', ['scripts/eye-refs/extract_iris_atoms.py', '--png', f, String(m.cx), String(m.cy), String(m.rx), String(m.ry), which], { encoding: 'utf8' })) as T;
 }

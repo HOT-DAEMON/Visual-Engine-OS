@@ -2,7 +2,8 @@ import type { EyeSpec } from '../../schema';
 import { CARUNCLE_MAX } from '../../schema/eye-canthi-fold';
 import type { Frame, OpeningGeometry } from './opening';
 import { lowerFrame, upperFrame } from './opening';
-import { cubicAt, type Cubic } from './primitives';
+import { openingPolygon } from './opening-polygon';
+import { cubicAt, pointInPolygon, type Cubic } from './primitives';
 import type { Vec } from './primitives';
 
 // ------------------------------------------------------------------ Caroncule et pli épicanthique
@@ -41,7 +42,13 @@ export const caruncleSizeForRx = (w: number, rx: number): number => Math.min(CAR
 /** `frames` (EYE-07E) : repères des bords perturbés ; la caroncule se loge entre les bords RÉELLEMENT dessinés (défaut : enveloppe). */
 export function caruncleOf(g: OpeningGeometry, size: number, frames?: EdgeFrames, position = 0): Caruncle | null {
   if (size <= 0.005) return null;
-  const m = innerAnchor(g, frames, position);
+  let m = innerAnchor(g, frames, position);
+  // Passe 36 : sur un canthus interne très aigu (roundness ≲ 0,2, galerie 4 n° 17) le milieu des deux bords peut tomber HORS de la fente (le bord se courbe vers l'extérieur de la pointe) : le centre de la caroncule est alors ramené vers le centre de l'ouverture jusqu'à y entrer (≤ 60 pas de 1,5 %). Inchangé quand il est déjà dedans (tous les yeux valides).
+  const poly = openingPolygon(g);
+  if (!pointInPolygon(m, poly)) {
+    const c = { x: (g.pi.x + g.po.x) / 2, y: (g.pi.y + g.po.y) / 2 };
+    for (let k = 0; k < 60 && !pointInPolygon(m, poly); k++) m = { x: m.x + (c.x - m.x) * 0.015, y: m.y + (c.y - m.y) * 0.015 };
+  }
   const rx = caruncleRx(g, size);
   return { cx: m.x, cy: m.y, rx, ry: rx * 1.2 };
 }
