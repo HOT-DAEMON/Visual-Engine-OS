@@ -1,9 +1,0 @@
-{"arch":"adultMale","seed":3,"yaw":135,"persona":null,"dE76":0.65,"heldOutDE76":0.9,"headSkinPx":119,"bodySkinPx":2809,"headRgb":[168,103,88],"bodyRgb":[167,102,88],"ms":11423}
-{"arch":"adultFemale","seed":3,"yaw":135,"persona":null,"dE76":0.65,"heldOutDE76":0.9,"headSkinPx":107,"bodySkinPx":2814,"headRgb":[168,103,88],"bodyRgb":[167,102,88],"ms":9774}
-{"arch":"thin","seed":3,"yaw":135,"persona":null,"dE76":0.47,"heldOutDE76":0,"headSkinPx":113,"bodySkinPx":3260,"headRgb":[168,103,88],"bodyRgb":[169,103,88],"ms":9448}
-{"arch":"obese","seed":3,"yaw":135,"persona":null,"dE76":0.47,"heldOutDE76":0,"headSkinPx":119,"bodySkinPx":3268,"headRgb":[168,103,88],"bodyRgb":[169,103,88],"ms":9781}
-{"arch":"muscular","seed":3,"yaw":135,"persona":null,"dE76":1.24,"heldOutDE76":0.9,"headSkinPx":119,"bodySkinPx":2749,"headRgb":[168,103,88],"bodyRgb":[167,101,88],"ms":10192}
-{"arch":"veryMuscular","seed":3,"yaw":135,"persona":null,"dE76":1.37,"heldOutDE76":1.12,"headSkinPx":124,"bodySkinPx":2714,"headRgb":[168,103,88],"bodyRgb":[168,101,88],"ms":10536}
-{"arch":"elderFemale","seed":3,"yaw":135,"persona":null,"dE76":1.12,"heldOutDE76":1.47,"headSkinPx":235,"bodySkinPx":3323,"headRgb":[168,103,88],"bodyRgb":[168,102,89],"ms":9545}
-{"arch":"elderMale","seed":3,"yaw":135,"persona":null,"dE76":0.57,"heldOutDE76":1.47,"headSkinPx":242,"bodySkinPx":3320,"headRgb":[168,103,88],"bodyRgb":[168,103,89],"ms":9499}
-{"arch":"teenMale","seed":3,"yaw":135,"persona":null,"dE76":null,"heldOutDE76":null,"headSkinPx":85,"bodySkinPx":2811,"headRgb":[168,103,88],"bodyRgb":[167,102,87],"ms":10034}
