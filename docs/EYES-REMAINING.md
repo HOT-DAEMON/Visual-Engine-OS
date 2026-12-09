@@ -17,7 +17,7 @@ Légende : ✅ fait et testé · 🟡 partiel (précisé) · ⬜ non fait · ❔
 
 ## 04 Iris
 - ✅ Couches de couleur (masques, gradients radial/angulaire, spots, fusion émulée, halo, irrégularité à graine).
-- ❔ Régions, collarette, fibres, cryptes, anneaux (EYE-04A→G, J, K, N) : `iris.detail` existant, non audité. ⬜ Relief stromal (04K) réel (normales).
+- ✅ (passe 35) Audité contre la spec (`EYES-PASS-35.md` § 3) : 04A, B, C, E, F, G, H/I, M ✅ ; 04D, J, L, N 🟡 (cryptes sans taille ni position, pas de ramifications, pas de réglage d'asymétrie) ; 04O mesuré (§ 1). ⬜ Relief stromal (04K) réel (normales).
 - 🟡 `blend` limité à normal / multiply / screen, **émulés** par pré-mélange avec la couleur dominante (pas de `mix-blend-mode` en SVG whitelisté).
 - 🟡 Dégradé angulaire : secteurs de 7,5° ; des traînées radiales fines peuvent apparaître sur les grands iris (augmenter `stepsFor` si besoin).
 
@@ -83,7 +83,7 @@ Archives déplacées telles quelles ; leurs points ouverts encore valables sont 
 
 ## Passe 32 (détail : `EYES-PASS-32.md`)
 - ✅ **Mesure étendue** (6 réfs, IC bootstrap, règle d'adoption ≥ 5 colonnes / ≥ 3 réfs / demi-IC ≤ 50 %) : `UPPER_CREST_W` 0,177 w, épaisseurs de marge 0,128 / 0,113 w, `LOWER_BAND_DEPTH` 0,147 adoptées et consommées. 🟡 `UPPER_FOLD_STEP_W` passe de 0,080 à 0,0996 (IC 0,07–0,17 : ordre de grandeur). ⬜ `LOWER_FOLD_STEP_W` : n = 1 aux trois seuils → non adopté, convention du moteur conservée.
-- ✅ **Cernes** : cause mesurée = crête désaturée (`lighten`), pas une ombre trop profonde ; `lightenKeepHue`, fondu aux canthi, règle `margin-shade-within-measure`. ✅ (passe 33) tache claire à bords nets = ellipses `orb-malar` + `cheek-lift-el` (dégradé à palier + éclat blanchâtre), corrigée : `EYES-PASS-33.md` § 1–2. ⬜ orbite (`tone`, `glow` de `periocular-render.ts`) encore éclaircie par `lighten`.
+- ✅ **Cernes** : cause mesurée = crête désaturée (`lighten`), pas une ombre trop profonde ; `lightenKeepHue`, fondu aux canthi, règle `margin-shade-within-measure`. ✅ (passe 33) tache claire à bords nets = ellipses `orb-malar` + `cheek-lift-el` (dégradé à palier + éclat blanchâtre), corrigée : `EYES-PASS-33.md` § 1–2. ✅ (constat de la passe 35) orbite (`tone`, `glow`) : déjà en `lightenKeepHue` depuis la passe 33 — la mention « encore éclaircie par `lighten` » était périmée.
 - ✅ **Canthi emerald / ice** : angle interne 107,8° (07) et caroncule `#b41319` (10b) posés par `applyCanthusMeasure`. ⬜ canthus externe de 07 (coupé par l'image) et de 10b (sans coin net) non mesurables ; ✅ (passe 33) caroncule d'ice : plage étendue à `CARUNCLE_MAX` 1,5 (prolongement linéaire, yeux 0–1 inchangés) ; 🟡 plafonnée à 0,106 w sur très grand iris ; ⬜ silhouettes `round` / `chibi` / `angular` : angle hors de portée, rien posé ; ⬜ prism-star (04), lime-cyan (08), fire-halo (10a) : canthi non mesurés.
 - ⬜ **non rejoués** : ~230 fichiers hors yeux (corps, cheveux, mains, cou…), `face-engine-verify` et `npm run regress` complets (1 CPU).
 
@@ -99,3 +99,10 @@ Archives déplacées telles quelles ; leurs points ouverts encore valables sont 
 - ⬜ Silhouettes `round` / `chibi` / `angular` : angles du moteur relevés (§ 4), aucune référence lisible ne les départage ; rien posé. ⬜ rattacher les 32 silhouettes des planches 13/15/17 aux styles du moteur.
 - ✅ Épicanthus : aucun pli lisible sur 04, 05, 06, 07, 09, 11 → défaut 0 cohérent ; constat à l'œil, non mesuré.
 - ⬜ Éclat sur peau foncée : aucune référence à peau foncée, non calibrable ; ⬜ canthus externe de 07 et 10b ; ⬜ caroncule triangulaire de 10b (forme absente du moteur) ; ⬜ ~230 fichiers hors yeux non rejoués.
+
+## Passe 35 (détail : `EYES-PASS-35.md`) — aucune modification de `src/`
+- ✅ **EYE-04O mesuré** : détecteur `fibre_sectors` (pupille et reflets exclus ; une première version faussée par le bord de la pupille a été corrigée) ; hypothèse « pas angulaire uniforme » **réfutée** (cv moteur 0,39 médian pour 0,21 en références) ; aucun paramètre ajouté.
+- 🟡 **Biais angulaire commun** des yeux du moteur (plus riches à 45–105° : 9 / 12 contre 3 / 10 en références) : cause NON isolée (6 ablations négatives), rien corrigé, `it.todo`.
+- ✅ **Dette de vérification** : 119 fichiers hors yeux rejoués (face, random, head, neck, skull, 25 hair, nose, ear, pipeline), 3 100 tests ; 1 échec (`nose-visibility`, empreinte) expliqué par diff structurel (oreilles + yeux, nez identique) et recalé. ⬜ **141 fichiers hors yeux non rejoués** (`hair-*` 54, `body-*` 30, `figure-*` 5…).
+- ✅ Audit de l'iris 04 (§ 3) ; ligne périmée sur l'orbite corrigée.
+- ⬜ Lacune hors yeux signalée : la vérification des cheveux laisse passer des fragments blancs désordonnés dans la frange (graine 7).

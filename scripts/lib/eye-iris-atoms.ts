@@ -19,6 +19,8 @@ export interface AtomMetrics {
   readonly cells: { count: number; areaMedian: number; areaCV: number; areaP10: number; areaP90: number; elongationMedian: number | null; solidityMedian: number | null };
   readonly stars: { count: number; top: { feretOverR: number; rho: number }[]; feretTop6Mean: number | null };
   readonly ring: { ringRho: number; ringWidthRho: number; angularDashes: number };
+  /** Passe 35 (EYE-04O) : variation angulaire de l'énergie des fibres (moitié basse de l'iris). */
+  readonly sectors: { cv: number; minOverMax: number; meanEnergy: number; sectors: number[] };
 }
 const W = 1000, H = 700, K = 3.2;
 export function renderEyePng(input: Record<string, unknown>, k = K): { png: Buffer; cx: number; cy: number; rx: number; ry: number } {

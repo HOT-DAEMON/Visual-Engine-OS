@@ -25,6 +25,9 @@ describe('nez : chaque axe renforcé produit une différence mesurable sur tête
     const h = createHash('sha256').update(headShot(11, 'structured', {}).svg).digest('hex');
     // PASSE 10 (yeux) : hash recalé — le contrat de hauteur s'applique désormais aux yeux GAUCHES sharp / drooping (docs/EYES-PASS-10.md § 1). Vérifié : avec l'ancien height-contract.ts
     // le hash d'avant (d4f1ee64…91d0) est retrouvé exactement ; l'axe du nez n'y est pour rien.
-    expect(h).toBe('995eb7f48600ab5f75685c5213332c19af620dbf3f42608649c190e78fcf5c74');
+    // PASSE 35 (yeux) : hash recalé (995eb7f4… → 174917ad…). Preuve par diff structurel du SVG de la graine 11 entre 2456d6a (hash d'avant, retrouvé exactement) et 1ad82f0 : seuls changent les groupes
+    // earL / earR (passes oreille : ids earX-e*, earX-cg*, earX-lob*) et les deux groupes d'yeux (cils, trait de paupière) ; les 109 enfants du groupe de visage hors oreilles, dont tous les éléments du nez, sont
+    // identiques. L'axe du nez n'y est pour rien (docs/EYES-PASS-35.md § 2).
+    expect(h).toBe('174917ad69f1cbb2606fa2a8623729a4256eef231cff9374ca4d096ae9c228e2');
   }, 60_000);
 });

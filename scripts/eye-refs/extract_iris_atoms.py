@@ -193,6 +193,26 @@ def dark_by_band(bgr, cx, cy, rx, ry):
     return out
 
 
+def fibre_sectors(bgr, cx, cy, rx, ry, rho_lo=0.30, rho_hi=0.92):
+    """VARIATION ANGULAIRE DE LA DENSITÉ DES FIBRES (passe 35, EYE-04O) : énergie passe-haut de la luminance (fibres fines : retrait d'un flou de 6° en angle x 3 lignes en rayon) par angle, moyennée
+    sur 10 secteurs de 15 deg de la moitié BASSE de l'iris (15..165 deg, y vers le bas : jamais sous la paupière haute), reflets et PUPILLE exclus. cv = ecart-type / moyenne des secteurs (0 = fibres uniformes),
+    minOverMax = secteur le plus pauvre / le plus riche. Meme detecteur sur les references et sur le rendu du moteur."""
+    hsv = cv2.cvtColor(bgr, cv2.COLOR_BGR2HSV).astype(np.float32)
+    P = lum(polar(bgr, cx, cy, rx, ry, nr=120, na=720, r0=rho_lo, r1=rho_hi))
+    refl = cv2.dilate(polar(((hsv[..., 2] / 255 > 0.93) & (hsv[..., 1] / 255 < 0.35)).astype(np.uint8) * 255, cx, cy, rx, ry, nr=120, na=720, r0=rho_lo, r1=rho_hi), np.ones((3, 3), np.uint8)) > 0
+    # PUPILLE exclue (rond ou non : fente verticale, bord a rho jusqu'a 0,5) : composante sombre contenant le centre, dilatee ; sans cela son bord domine l'energie vers 90 deg (constat de la passe 35).
+    g = lum(bgr); ring = polar(bgr, cx, cy, rx, ry, nr=40, na=360, r0=0.5, r1=0.9); thr = min(45.0, 0.55 * float(np.median(lum(ring))))
+    dark = (g < thr).astype(np.uint8); n, lab = cv2.connectedComponents(dark)
+    ys, xs = np.mgrid[int(cy - 0.15 * ry):int(cy + 0.15 * ry) + 1, int(cx - 0.15 * rx):int(cx + 0.15 * rx) + 1]; ids = lab[np.clip(ys, 0, lab.shape[0] - 1), np.clip(xs, 0, lab.shape[1] - 1)]; ids = ids[ids > 0]
+    pm = (lab == np.bincount(ids).argmax()).astype(np.uint8) if ids.size else np.zeros_like(dark)
+    pm = cv2.dilate(pm, np.ones((2 * max(2, int(0.05 * min(rx, ry))) + 1,) * 2, np.uint8))
+    pupil = polar(pm * 255, cx, cy, rx, ry, nr=120, na=720, r0=rho_lo, r1=rho_hi) > 0
+    hp = np.abs(P - cv2.GaussianBlur(P, (0, 0), sigmaX=12, sigmaY=3)); ok = ~(refl | pupil)
+    en = (hp * ok).sum(axis=0) / np.maximum(1, ok.sum(axis=0))
+    sec = np.array([en[a * 2:(a + 15) * 2].mean() for a in range(15, 165, 15)])
+    return {'cv': round(float(sec.std() / max(1e-6, sec.mean())), 3), 'minOverMax': round(float(sec.min() / max(1e-6, sec.max())), 3), 'meanEnergy': round(float(sec.mean()), 2), 'sectors': [round(float(v), 2) for v in sec]}
+
+
 def panel(name, bgr, cx, cy, rx, ry, extra=None):
     x0, y0 = int(cx - rx * 1.15), int(cy - ry * 1.15); x1, y1 = int(cx + rx * 1.15), int(cy + ry * 1.15)
     crop = bgr[max(0, y0):y1, max(0, x0):x1].copy()
@@ -210,6 +230,7 @@ def main():
         bgr = cache[f]
         cx, cy, rx, ry = ellipse(e)
         r = {'file': f, 'ellipse': {'cx': cx, 'cy': cy, 'rx': rx, 'ry': ry}, 'darkByBand': dark_by_band(bgr, cx, cy, rx, ry)}
+        r['sectors'] = fibre_sectors(bgr, cx, cy, rx, ry)             # passe 35 : EYE-04O
         r['slits'] = slits(bgr, cx, cy, rx, ry)                       # passe 13 : toutes les références (04, 03, 05, 06, 07, 08a, 08b, 09, 10a, 10b), pas seulement 04
         if e['id'] in ('07', '04', '08a', '10a', '10b'): r['cells'] = cells(bgr, cx, cy, rx, ry)
         if e['id'] in ('10a', '10b', '07', '04'): r['stars'] = stars(bgr, cx, cy, rx, ry)
@@ -229,7 +250,7 @@ def main():
 def measure_png(path, cx, cy, rx, ry):
     """Mode moteur : MÊMES détecteurs sur un rendu du moteur (png, ellipse d'iris en pixels) -> JSON sur stdout. Garantit que moteur et références sont mesurés à l'identique."""
     bgr = cv2.imread(path)
-    return {'darkByBand': dark_by_band(bgr, cx, cy, rx, ry), 'slits': slits(bgr, cx, cy, rx, ry), 'cells': cells(bgr, cx, cy, rx, ry), 'stars': stars(bgr, cx, cy, rx, ry), 'ring': ring_embers(bgr, cx, cy, rx, ry)}
+    return {'darkByBand': dark_by_band(bgr, cx, cy, rx, ry), 'slits': slits(bgr, cx, cy, rx, ry), 'cells': cells(bgr, cx, cy, rx, ry), 'stars': stars(bgr, cx, cy, rx, ry), 'ring': ring_embers(bgr, cx, cy, rx, ry), 'sectors': fibre_sectors(bgr, cx, cy, rx, ry)}
 
 
 if __name__ == '__main__':
