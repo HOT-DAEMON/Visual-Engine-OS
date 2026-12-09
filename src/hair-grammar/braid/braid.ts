@@ -20,7 +20,7 @@ const clampR = (r: readonly [number, number], lo: number, hi: number): readonly 
 /** Plages mesurées (refs.ts) puis bornées. `len` : borne basse 1,0 H connue (tresses coupées par le cadre), haut = 1,6 H (genou) — DÉDUIT, non mesuré. */
 export const BRAID_RANGES = {
   w: clampR(span(WIDTH, 0.01), 0.07, 0.16), rho: clampR(span(PITCH_OVER_WIDTH, 0.05), 0.6, 0.92), tilt: clampR(span(TILT_DEG, 3), 24, 34), taper: clampR(span(TAPER, 0.05), 0.6, 1.0), rootShade: clampR(span(ROOT_SHADE, 0.03), 0, 0.25),
-  len: [1.0, 1.6] as const, drift: [0, 0.07] as const, sway: [0, 0.012] as const, s0: [0.4, 0.48] as const, above: [0.05, 0.1] as const, rx: [0.46, 0.66] as const, jawT: [0.58, 0.74] as const, cornrows: [4, 7] as const, cornW: [0.04, 0.056] as const, hairlineT: [0.12, 0.28] as const, lean: [0, 0.05] as const,
+  len: [1.0, 1.6] as const, drift: [0, 0.07] as const, sway: [0, 0.012] as const, s0: [0.4, 0.48] as const, above: [0.05, 0.1] as const, rx: [0.46, 0.66] as const, jawT: [0.58, 0.74] as const, cornrows: [6, 9] as const, cornW: [0.04, 0.056] as const, hairlineT: [0.12, 0.28] as const, lean: [0, 0.05] as const,
 };
 /**
  * Gris du contour / remplissage / reflet = moyenne des p10 / p50 / p90 MESURÉS sur la bande d'axe de 09 (luminance papier : 1 = blanc), convertis en gris MOTEUR.
@@ -74,12 +74,14 @@ export const modelOf = (b: BraidPlacement): PlaitModel => plaitModel(makeAxis(b.
  * NATTES COLLÉES (cornrows, visibles sur 09 et 33) : de la lisière (la même courbe que l'ouverture du visage) vers le contour de la calotte, en arc au-dessus du crâne ; chaque natte est un TRESSAGE à une rangée de lentilles en zigzag
  * (`plaitModel`, version légère). Largeur lue sur 09 (~14 px / 378 = 0,037 H) : DÉDUITE (lecture visuelle), plage [0,04 ; 0,056] (plancher du trait de style).
  */
+/** Les nattes collées couvrent TOUT le crâne (09 : aucune plage lisse entre la lisière et le contour) : elles finissent au contour (0,97 du rayon de la calotte) et leur dernier arc descend sur le lobe latéral (angle négatif = sous l'équateur de la calotte). Avant la passe 26 : 78° → 14° à 0,9 du rayon — un « bol » noir lisse autour des nattes. */
+export const CORN_ANGLE = [82, -38] as const; export const CORN_REACH = 0.95;
 export function cornrowModels(S: PuffSpec, n: number, w: number): PlaitModel[] {
   const out: PlaitModel[] = []; const tT = Math.min(0.38, S.jawT);
   for (const sg of [-1, 1] as const) for (let i = 0; i < n; i++) {
     const f = (i + 0.5) / n; const sS = sg * lerp(0.03, 0.3, f); const tS = S.hairlineT + (tT - S.hairlineT) * Math.abs(sS / 0.34) ** 2.2 - 0.01;
-    const al = ((lerp(78, 14, f)) * Math.PI) / 180; const e: P2 = [S.lean + sg * S.rx * 0.9 * Math.cos(al), Math.min(S.jawT - 0.03, S.cy - S.ry * 0.9 * Math.sin(al))];
-    const c: P2 = [lerp(sS, e[0], 0.4), Math.min(tS, e[1]) - 0.045 - 0.04 * (1 - f)]; const raw: P2[] = [];
+    const al = ((lerp(CORN_ANGLE[0], CORN_ANGLE[1], f)) * Math.PI) / 180; const e: P2 = [S.lean + sg * S.rx * CORN_REACH * Math.cos(al), Math.min(S.jawT - 0.03, S.cy - S.ry * CORN_REACH * Math.sin(al))];
+    const c: P2 = [lerp(sS, e[0], 0.4), Math.max(S.cy - S.ry * 0.92, Math.min(tS, e[1]) - 0.045 - 0.04 * (1 - f))]; const raw: P2[] = [];   /* le point de contrôle ne dépasse pas le sommet de la calotte (sinon l'arc déborde du contour) */
     for (let j = 0; j <= 24; j++) { const u = j / 24; raw.push([(1 - u) ** 2 * sS + 2 * u * (1 - u) * c[0] + u * u * e[0], (1 - u) ** 2 * tS + 2 * u * (1 - u) * c[1] + u * u * e[1]]); }
     out.push(plaitModel(axisFromPolyline(raw, 60), { w, taper: 1, rho: 0.85, tiltDeg: 35, rows: 1, strands: 1, rootShade: 0.1, tie: false, gray: BRAID_GRAY, seed: S.seed * 31 + i }));
   }

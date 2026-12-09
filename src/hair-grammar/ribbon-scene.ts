@@ -1,5 +1,5 @@
 import { eyeInk } from './eye-slot';
-import { ribbonPath, solidPath, tonePath, type Ribbon, type RibbonProfile } from './ribbon';
+import { ribbonPath, solidPath, tonePath, type HeadFrame, type Ribbon, type RibbonProfile } from './ribbon';
 
 /** Palette de la scène au trait : encre, papier. Les gris des bandes de ton viennent du profil (mesurés sur la référence). */
 export interface RibbonStyle { readonly ink: string; readonly paper: string; readonly widthScale: number; readonly minW: number }
@@ -10,7 +10,19 @@ const hex = (g: number): string => { const h = Math.max(0, Math.min(255, Math.ro
  * PALETTE INJECTABLE : comment un gris MESURÉ (0-255) devient une couleur de remplissage, et de quelle couleur est l'encre. Par défaut (`GRAY_PALETTE`) le gris reste un gris : la scène de référence
  * est identique octet pour octet à celle d'avant. Le moteur principal en injecte une autre (gris → teinte des cheveux, `repr/restitute.ts`) : MÊMES chemins, MÊMES niveaux, autre couleur.
  */
-export interface RibbonPalette { readonly ink: string; readonly gray: (g: number) => string }
+export interface RibbonPalette {
+  readonly ink: string; readonly gray: (g: number) => string;
+  /**
+   * PEINTURE DÉPENDANT DE LA POSITION (passe 26, `repr/restitute.ts#gradientPalette`, docs/HAIR-COLOR-RENDER.md) : le dégradé racine → pointe du moteur (`appearance.gradient`) n'avait aucun effet sur la couche de rubans, qui ne connaît que « gris → couleur ».
+   * `paint` rend le remplissage (`url(#rg…)`, dégradé radial centré sur le crâne) d'un ton ou d'une bande ; `at` rend la couleur d'un gris à une position (u, v) du profil (rubans à dégradé propre) ; `defs` rend les dégradés enregistrés par `paint`.
+   * Les trois sont absents de la palette grise et de la palette des cheveux : le rendu historique est alors identique octet pour octet.
+   */
+  readonly paint?: (g: number, f: HeadFrame) => string;
+  readonly at?: (g: number, u: number, v: number) => string;
+  /** Remplissage de l'ENCRE (masses pleines et traits noirs : en une seule balise, c'est la plus grande surface de la plupart des coiffures) : `url(#rg…)`, l'encre de chaque palette de la rampe. */
+  readonly inkPaint?: (f: HeadFrame) => string;
+  readonly defs?: (f: HeadFrame) => string;
+}
 export const GRAY_PALETTE = (ink: string): RibbonPalette => ({ ink, gray: hex });
 /** Masque appliqué aux BANDES DE TON seulement (jamais à l'encre) : `defs` définit `<mask id="id">`. Absent : aucune différence avec la scène d'avant. */
 export interface ToneMask { readonly id: string; readonly defs: string }
@@ -34,13 +46,17 @@ function ribbonGradient(r: Ribbon, id: string, f: { ox: number; oy: number; unit
   return `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${f1(x1)}" y1="${f1(y1)}" x2="${f1(x2)}" y2="${f1(y2)}">${stops}</linearGradient>`;
 }
 
+/** Centre (moyenne des points, repère u, v) d'un ruban : sa position pour la palette dépendant de la position. */
+const centre = (r: Ribbon): readonly [number, number] => { let u = 0; let v = 0; for (const q of r.p) { u += q[0]; v += q[1]; } return [u / r.p.length, v / r.p.length]; };
+
 const wrap = (inner: RibbonInner, view: { w: number; h: number; px: number }, paper: string): string =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${view.w} ${view.h}" width="${view.w * view.px}" height="${view.h * view.px}"><defs>${inner.defs}</defs><rect width="100%" height="100%" fill="${paper}"/>${inner.body}</svg>`;
 
 /** Couche à bandes iso-tons : un `<path>` évenodd par seuil, du plus clair au plus sombre ; le dernier seuil porte l'encre de la palette. */
 export function bandInner(P: RibbonProfile, pal: RibbonPalette): RibbonInner {
   const b = P.bands ?? []; const last = b.length - 1;
-  return { defs: '', body: b.map((q, i) => `<path d="${q.d}" fill="${i === last ? pal.ink : pal.gray(q.gray)}" fill-rule="evenodd"/>`).join('') };
+  const body = b.map((q, i) => `<path d="${q.d}" fill="${i === last ? (pal.inkPaint ? pal.inkPaint(P.frame) : pal.ink) : (pal.paint ? pal.paint(q.gray, P.frame) : pal.gray(q.gray))}" fill-rule="evenodd"/>`).join('');
+  return { defs: pal.defs ? pal.defs(P.frame) : '', body };   // `body` est calculé d'abord : les définitions sont enregistrées à l'appel de `paint` / `inkPaint`
 }
 
 /** Scène à bandes : un `<path>` évenodd par seuil, du plus clair au plus sombre. Le dernier seuil porte l'encre : son gris est remplacé par l'encre de la scène. */
@@ -59,7 +75,7 @@ export function ribbonInner(P: RibbonProfile, st: RibbonStyle = RIBBON_STYLE, pa
   // Si le profil porte une place d'œil, le vrai moteur d'yeux remplace l'encre tracée du rôle `eye` ; sinon la trace est conservée.
   const eye = P.eyeSlot ? eyeInk(P.eyeSlot) : null;
   const roles = eye ? rolesIn : new Set([...rolesIn, 'eye']);
-  const tones0 = [...P.tones].sort((a, b) => a.level - b.level).map((t) => `<path d="${tonePath(t, f)}" fill="${pal.gray(t.gray)}" fill-rule="evenodd"/>`).join('');
+  const tones0 = [...P.tones].sort((a, b) => a.level - b.level).map((t) => `<path d="${tonePath(t, f)}" fill="${pal.paint ? pal.paint(t.gray, f) : pal.gray(t.gray)}" fill-rule="evenodd"/>`).join('');
   const tones = toneMask ? `<g mask="url(#${toneMask.id})">${tones0}</g>` : tones0;
   const solids = P.solids.filter((s) => roles.has(s.role)).map((s) => solidPath(s, f)).join(' ');
   // Rubans à gris mesuré clair quelque part : remplis un à un par un dégradé racine → pointe ; les autres restent dans le trait noir commun.
@@ -69,11 +85,12 @@ export function ribbonInner(P: RibbonProfile, st: RibbonStyle = RIBBON_STYLE, pa
   const flat: Ribbon[] = [];
   for (const r of kept) {
     const d = isGrad(r) ? ribbonPath(r, f, st.widthScale, st.minW) : '';
-    const id = `rg${r.id}`; const gr = d ? ribbonGradient(r, id, f, pal.gray) : null;
+    const id = `rg${r.id}`; const c = pal.at && d ? centre(r) : null; const gr = d ? ribbonGradient(r, id, f, c ? ((g: number): string => pal.at!(g, c[0], c[1])) : pal.gray) : null;
     if (d && gr) { gradDefs.push(gr); gradPaths.push(`<path d="${d}" fill="url(#${id})"/>`); } else flat.push(r);
   }
   const ink = flat.map((r) => ribbonPath(r, f, st.widthScale, st.minW)).filter(Boolean).join(' ');
-  return { defs: `${toneMask ? toneMask.defs : ''}${eye ? eye.defs : ''}${gradDefs.join('')}`, body: `${tones}${eye ? eye.markup : ''}<path d="${solids} ${ink}" fill="${pal.ink}" fill-rule="nonzero"/>${gradPaths.join('')}` };
+  const inkFill = pal.inkPaint ? pal.inkPaint(f) : pal.ink;   // AVANT `defs` : la palette à dégradé enregistre ses définitions à la demande (un `url(#…)` sans définition = encre invisible, vu sur la tresse)
+  return { defs: `${toneMask ? toneMask.defs : ''}${eye ? eye.defs : ''}${pal.defs ? pal.defs(f) : ''}${gradDefs.join('')}`, body: `${tones}${eye ? eye.markup : ''}<path d="${solids} ${ink}" fill="${inkFill}" fill-rule="nonzero"/>${gradPaths.join('')}` };
 }
 
 /**

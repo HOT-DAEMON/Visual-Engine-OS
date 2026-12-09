@@ -1,0 +1,13 @@
+braid 1: ok  {"holes":0,"comps":1,"centerCover":0,"crownCover":1,"widthRatio":1.55,"asym":0.132,"lowestBelowChin":1.174,"white":0.002,"levels":14,"sd":24.346,"hueSd":0,"hairPx":47111}
+braid 2: ok  {"holes":0,"comps":1,"centerCover":0,"crownCover":1,"widthRatio":1.778,"asym":0.068,"lowestBelowChin":1.219,"white":0.002,"levels":14,"sd":25.498,"hueSd":0,"hairPx":43449}
+braid 3: ok  {"holes":0,"comps":1,"centerCover":0,"crownCover":1,"widthRatio":1.626,"asym":0.02,"lowestBelowChin":0.927,"white":0.002,"levels":14,"sd":25.607,"hueSd":0,"hairPx":37441}
+braid 4: ok  {"holes":1,"comps":1,"centerCover":0,"crownCover":1,"widthRatio":1.678,"asym":0.04,"lowestBelowChin":1.082,"white":0.001,"levels":14,"sd":23.736,"hueSd":0,"hairPx":52975}
+braid 5: ok  {"holes":2,"comps":1,"centerCover":0,"crownCover":1,"widthRatio":1.556,"asym":0.02,"lowestBelowChin":0.973,"white":0.002,"levels":14,"sd":25.306,"hueSd":0,"hairPx":45954}
+braid 6: ok  {"holes":0,"comps":1,"centerCover":0,"crownCover":1,"widthRatio":1.684,"asym":0.008,"lowestBelowChin":0.881,"white":0.002,"levels":14,"sd":23.738,"hueSd":0,"hairPx":42770}
+braid 7: ok  {"holes":0,"comps":1,"centerCover":0,"crownCover":1,"widthRatio":1.596,"asym":0.011,"lowestBelowChin":0.781,"white":0.002,"levels":14,"sd":24.267,"hueSd":0,"hairPx":42286}
+braid 8: ok  {"holes":0,"comps":1,"centerCover":0,"crownCover":1,"widthRatio":1.585,"asym":0.317,"lowestBelowChin":1.201,"white":0.002,"levels":14,"sd":23.929,"hueSd":0,"hairPx":36849}
+braid 9: ok  {"holes":0,"comps":1,"centerCover":0,"crownCover":1,"widthRatio":1.474,"asym":0.025,"lowestBelowChin":1.087,"white":0.003,"levels":14,"sd":27.705,"hueSd":0,"hairPx":36665}
+braid 10: ok  {"holes":0,"comps":1,"centerCover":0,"crownCover":1,"widthRatio":1.626,"asym":0.3,"lowestBelowChin":1.187,"white":0.001,"levels":14,"sd":23.526,"hueSd":0,"hairPx":39380}
+braid 11: ok  {"holes":0,"comps":1,"centerCover":0,"crownCover":1,"widthRatio":1.778,"asym":0.03,"lowestBelowChin":1.169,"white":0.002,"levels":14,"sd":24.271,"hueSd":0,"hairPx":55454}
+braid 12: ok  {"holes":0,"comps":1,"centerCover":0,"crownCover":1,"widthRatio":1.637,"asym":0.021,"lowestBelowChin":0.858,"white":0.002,"levels":14,"sd":25.039,"hueSd":0,"hairPx":40724}
+12/12 sans défaut de rendu

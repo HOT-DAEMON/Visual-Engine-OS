@@ -1,0 +1,134 @@
+{
+ "rt": {
+  "id": "rt",
+  "style": "render3d",
+  "pose": "frontal",
+  "source": "artefacts/hair-pass26/roundtrip/puff4/rt.png",
+  "mask": "différence avec le rendu chauve (boucle fermée)",
+  "note": "boucle fermée gen:puff:4",
+  "imagePx": [
+   860,
+   1100
+  ],
+  "scale": 1.0,
+  "hairPx": 71794,
+  "framed": true,
+  "accessoryRemovedPx": 0,
+  "topology": "free",
+  "cut": {
+   "top": false,
+   "left": false,
+   "right": false,
+   "bottom": false
+  },
+  "tones": {
+   "p5": 0.157,
+   "p50": 0.335,
+   "p95": 0.616,
+   "inkShare": 0.0,
+   "state": "observed"
+  },
+  "rootTip": {
+   "state": "derived",
+   "hypothesis": "une mèche part du crâne (ellipse SKULL du moteur) et s'en éloigne ; ρ = distance au crâne / son 98e centile ; pixels dans la silhouette du crâne écartés (frange)",
+   "d98": 0.456,
+   "stops": [
+    {
+     "offset": 0.1,
+     "n": 12008,
+     "L": 0.248,
+     "C": 0.042,
+     "h": 55.0,
+     "hex": "#301b0c",
+     "Lp10": 0.157,
+     "Lp90": 0.341
+    },
+    {
+     "offset": 0.3,
+     "n": 12626,
+     "L": 0.314,
+     "C": 0.046,
+     "h": 58.2,
+     "hex": "#432b18",
+     "Lp10": 0.208,
+     "Lp90": 0.451
+    },
+    {
+     "offset": 0.5,
+     "n": 12083,
+     "L": 0.395,
+     "C": 0.069,
+     "h": 69.9,
+     "hex": "#5e3f17",
+     "Lp10": 0.303,
+     "Lp90": 0.515
+    },
+    {
+     "offset": 0.7,
+     "n": 10993,
+     "L": 0.475,
+     "C": 0.081,
+     "h": 68.6,
+     "hex": "#7a5324",
+     "Lp10": 0.38,
+     "Lp90": 0.609
+    },
+    {
+     "offset": 0.9,
+     "n": 9019,
+     "L": 0.495,
+     "C": 0.092,
+     "h": 73.5,
+     "hex": "#81591c",
+     "Lp10": 0.436,
+     "Lp90": 0.654
+    }
+   ],
+   "dL": {
+    "value": 0.247,
+    "state": "derived",
+    "note": "mêlé à l'occlusion (ombre portée à la racine) : NE PAS lire comme matière"
+   },
+   "dC": {
+    "value": 0.05,
+    "state": "derived"
+   },
+   "dHue": {
+    "value": 18.5,
+    "state": "derived"
+   },
+   "visibleShare": 0.79
+  },
+  "highlights": {
+   "state": "observed",
+   "count": 38,
+   "share": 0.0297,
+   "perH2": 37.86,
+   "length": 0.053,
+   "width": 0.024,
+   "elong": 2.15,
+   "vertical": 42.9,
+   "hardness": 0.77,
+   "dL": 0.158,
+   "dC": 0.006,
+   "dHue": -3.8,
+   "upperShare": 0.882,
+   "delta": "0,06 + 0,15·L_loc",
+   "window": 19,
+   "t": {
+    "value": -0.103,
+    "state": "derived",
+    "hypothesis": "cadre de tête lu à la grille"
+   },
+   "s": {
+    "value": 0.229,
+    "state": "derived",
+    "hypothesis": "cadre de tête lu à la grille"
+   }
+  },
+  "fill": {
+   "L": 0.335,
+   "state": "observed"
+  }
+ }
+}

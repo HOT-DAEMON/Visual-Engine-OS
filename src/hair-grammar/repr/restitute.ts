@@ -2,9 +2,11 @@ import type { ResolvedAppearance } from '../../appearance';
 import { mix } from '../../core/color';
 import type { FaceLandmarks } from '../../face';
 import { posedFace, type PosedFace } from '../../face/pose';
+import { hexOf, labRgb, toLab } from '../../relief/oklab';
+import { SKULL } from '../descriptors/mask';
 import { FACE01 } from '../ribbon-verify';
 import { GRAY_PALETTE, RIBBON_STYLE, ribbonInner, type RibbonInner, type RibbonPalette, type ToneMask } from '../ribbon-scene';
-import { solidPath, toCell, type RibbonProfile } from '../ribbon';
+import { solidPath, toCell, type HeadFrame, type RibbonProfile } from '../ribbon';
 import type { HairRepresentation, RefMap, ReprAnchor } from './types';
 
 /**
@@ -33,6 +35,59 @@ export function observedPalette(P: RibbonProfile): RibbonPalette | null {
   const rgb = (h: string): number[] => [1, 3, 5].map((i) => lin(parseInt(h.slice(i, i + 2), 16))); const stops = o.lut.map(([g, c]) => ({ g, c: rgb(c) }));
   const hex = (l: number[]): string => '#' + l.map((v) => enc(Math.min(1, Math.max(0, v))).toString(16).padStart(2, '0')).join('');
   return { ink: o.ink, gray: (g: number): string => { const a = stops[0]!; const z = stops[stops.length - 1]!; if (g <= a.g) return hex(a.c); if (g >= z.g) return hex(z.c); let i = 1; while (stops[i]!.g < g) i++; const lo = stops[i - 1]!; const hi = stops[i]!; const t = (g - lo.g) / (hi.g - lo.g); return hex(lo.c.map((v, k) => v + (hi.c[k]! - v) * t)); } };
+}
+
+/**
+ * CHAMP DE CRÂNE (passe 26, docs/HAIR-COLOR-RENDER.md) : la position « le long de la mèche » d'un point de cheveu = sa distance à la surface du crâne du moteur (ellipse `SKULL`, 0,45 × 0,46 H) rapportée à la distance de la pointe `d98`
+ * (98e centile des points d'encre hors du crâne). C'est LA définition de `scripts/hair-grammar/measure-color.py` : ce que la mesure lit, le rendu le reproduit, et la boucle mesure → rendu → mesure se vérifie.
+ * Repère de tête des descripteurs : s = (u − axe)/H, t = (v − sommet)/H, H = menton − sommet ; axe = demi-contour du visage (la tête de face est symétrique), sommet et menton = repères du profil (`FACE01` par défaut).
+ * Les points sont ceux du profil (rubans, anneaux de ton et de masse de rôle `hair`) : approximation du centile en AIRE de la mesure (les sommets de bord sont un peu plus loin que les pixels) — l'écart est mesuré par la boucle (docs/HAIR-COLOR-RENDER.md).
+ */
+export interface SkullField { readonly cu: number; readonly cv: number; readonly ru: number; readonly rv: number; readonly d98: number; readonly rho: (u: number, v: number) => number }
+const SKULL_D = 0.455;   // (r − 1) × SKULL_D ≈ distance à la surface, en H (moyenne des deux demi-axes)
+export function skullFieldOf(P: RibbonProfile): SkullField | null {
+  const lm = P.landmarks ?? FACE01; const H = lm.chinV - lm.crownV; const axis = lm.faceContourU / 2;
+  const cu = axis + SKULL.cs * H; const cv = lm.crownV + SKULL.ct * H; const ru = SKULL.rs * H; const rv = SKULL.rt * H;
+  const dist = (u: number, v: number): number => (Math.hypot((u - cu) / ru, (v - cv) / rv) - 1) * SKULL_D;
+  const ds: number[] = []; const add = (u: number, v: number): void => { const r = Math.hypot((u - cu) / ru, (v - cv) / rv); if (r > 1.02) ds.push((r - 1) * SKULL_D); };
+  for (const r of P.ribbons) if (r.role === 'hair') for (const q of r.p) add(q[0], q[1]);
+  for (const t of P.tones) if (t.level === 1) for (const ring of t.rings) for (const q of ring) add(q[0], q[1]);
+  for (const s of P.solids) if (s.role === 'hair') for (const q of s.ring) add(q[0], q[1]);
+  if (ds.length < 30) return null;
+  ds.sort((a, b) => a - b); const d98 = ds[Math.min(ds.length - 1, Math.floor(0.98 * ds.length))] as number; if (!(d98 > 0.06)) return null;
+  return { cu, cv, ru, rv, d98, rho: (u, v) => clamp01(dist(u, v) / d98) };
+}
+
+/**
+ * ENCRE TEINTÉE par la rampe (dégradé seulement ; la palette plate reste « au bit près »). L'encre historique = l'ombre la plus profonde de la base : sa teinte glisse vers le rouge/brun saturé (`ra.tone(TONE_INK)`) — sur une pointe dorée, la masse de
+ * cheveux devenait CUIVRE ROUGE alors que le plan demandait de l'or (mesuré en boucle fermée : course de teinte 4° pour 32° planifiés). On garde la CLARTÉ de l'encre (la structure ombre/lumière ne bouge pas) et on lui donne la TEINTE de la rampe,
+ * avec la chroma de la rampe réduite comme l'est la clarté (√L_encre / L_base), hors gamut → chroma réduite.
+ */
+export function tintInk(ink: string, base: string): string {
+  const i = toLab(ink); const b = toLab(base); const C = Math.hypot(b.a, b.b); const h = Math.atan2(b.b, b.a); const k = Math.sqrt(Math.max(0, i.L) / Math.max(0.05, b.L));
+  for (let n = 0; n <= 10; n++) { const c = C * Math.min(1, k) * (1 - n / 10); const rgb = labRgb({ L: i.L, a: c * Math.cos(h), b: c * Math.sin(h) }); if (rgb.every((v) => v >= -0.5 && v <= 255.5) || n === 10) return hexOf(rgb.map((v) => Math.min(255, Math.max(0, v)))); }
+  return ink;
+}
+
+/**
+ * PALETTE À DÉGRADÉ RACINE → POINTE : `ra.ramp(ρ)` (le dégradé du moteur : `appearance.gradient` ou `look.tipColor`) donne la couleur de base à la position ρ ; chaque base redevient une palette de cheveux complète (`hairPalette` de son apparence : ombre, lumière, relèvement des cheveux
+ * sombres), et chaque ton est peint par un dégradé radial centré sur le crâne qui passe d'une palette à l'autre. `mk` fabrique l'apparence d'une couleur de base (même réglage que la chevelure, sans dégradé).
+ * Rend `null` si le profil n'a pas de champ de crâne (trop peu de points hors du crâne) : la palette des cheveux reste.
+ */
+export const GRADIENT_STOPS = 6;
+export function gradientPalette(P: RibbonProfile, ra: ResolvedAppearance, mk: (base: string) => ResolvedAppearance): RibbonPalette | null {
+  const F = skullFieldOf(P); if (!F) return null;
+  const pals = Array.from({ length: GRADIENT_STOPS }, (_, k) => hairPalette(mk(ra.ramp(k / (GRADIENT_STOPS - 1)))));
+  const inks = pals.map((p, k) => tintInk(p.ink, ra.ramp(k / (GRADIENT_STOPS - 1))));
+  const rmax = 1 + F.d98 / SKULL_D; const defs = new Map<string, string>(); const q = (v: number): string => (Math.round(v * 1000) / 1000).toString();
+  const radial = (id: string, f: HeadFrame, col: (p: RibbonPalette, k: number) => string): string => {
+    if (defs.has(id)) return `url(#${id})`;
+    const c = toCell(f, F.cu, F.cv); const sx = F.ru * f.unit * rmax; const sy = F.rv * f.unit * rmax;
+    const stops = [`<stop offset="0" stop-color="${col(pals[0]!, 0)}"/>`, ...pals.map((p, k) => `<stop offset="${q((1 + (k / (GRADIENT_STOPS - 1)) * (rmax - 1)) / rmax)}" stop-color="${col(p, k)}"/>`)].join('');
+    defs.set(id, `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="matrix(${q(sx)} 0 0 ${q(sy)} ${q(c.x)} ${q(c.y)})">${stops}</radialGradient>`); return `url(#${id})`;
+  };
+  const paint = (g: number, f: HeadFrame): string => radial(`rgf${g}`, f, (p) => p.gray(g));
+  return { ink: pals[0]!.ink, gray: pals[0]!.gray, paint, inkPaint: (f) => radial('rgfink', f, (_p, k) => inks[k]!), at: (g, u, v) => pals[Math.round(F.rho(u, v) * (GRADIENT_STOPS - 1))]!.gray(g), defs: () => [...defs.values()].join('') };
 }
 
 /** Obscurité d'une couleur de cheveux : 0 au-dessus de `DARK_FROM` (luminance 0-255 de la base), 1 à `DARK_FROM − DARK_RANGE` et en dessous. */

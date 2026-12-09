@@ -1,0 +1,82 @@
+import { Resvg } from '@resvg/resvg-js';
+import { compileScene, generateRandomFace, type SceneInput } from '../../src';
+import { faceLandmarks } from '../../src/face';
+import { FaceParams } from '../../src/schema';
+import { ensureGenerated, type GenFamily } from '../../src/hair-grammar/puff/generated';
+import { fitYaw } from '../../src/hair-grammar/repr';
+import type { RibbonProfile } from '../../src/hair-grammar/ribbon';
+
+/**
+ * COUCHE DE VÉRIFICATION DE RENDU, toutes familles (passe 26, docs/HAIR-RENDER-VERIFY-GEN.md ; généralise `verify-render-braid.ts` de la passe 25). La couche MODÈLE ne voit pas ce que le moteur peint : chaque graine est rendue DEUX fois
+ * sur le même visage (avec la coiffure, puis crâne nu) ; masque de coiffure = pixels qui diffèrent (somme des canaux > 24). Trois familles de contrôles, tous mesurés sur le rendu :
+ *  GÉOMÉTRIE : pas de TROU (fond enclos, absent crâne nu : ≤ max(3 px, `maxHoleShare` × surface) — les boucles ouvertes laissent voir le fond (puff 0,2 %), un interstice de lentille au bord d'une tresse aussi (0,03 %), pas une masse pleine) ; silhouette d'un seul tenant (≤ `maxComps`) ; emprise raisonnable (largeur coiffure ≤ `maxWidthRatio` × largeur de peau) ;
+ *  ANATOMIE  : rien sur le centre du visage (yeux → bouche) ; la coiffure COUVRE LE SOMMET (≥ `minCrown` des colonnes centrales de peau ont de la coiffure au-dessus du front : pas de crâne nu) ; tresses sous le menton (`hangs`) ; symétrie gauche/droite de la masse (`maxAsym`, famille symétrique seulement) ;
+ *  STYLE     : pas de blanc (reflet > 215 ≤ 0,5 % : max mesuré 0,33 % sur 4 visages × 24 graines) ; ≥ 6 niveaux de luminance ; contraste σ ≥ 8 ; ACCORD DE TEINTE : écart-type circulaire des teintes des pixels chromatiques ≤ `maxHueSd` (couleur unie) — un dégradé racine → pointe l'assouplit (`gradient: true`).
+ * Les seuils par famille (`EXPECT`) sont fixés APRÈS mesure sur les graines 1-24 (docs/HAIR-RENDER-VERIFY-GEN.md), pas devinés.
+ */
+export interface Expect { readonly maxComps: number; readonly hangs: boolean; readonly maxAsym: number; readonly minCrown: number; readonly maxWidthRatio: number; readonly maxHueSd: number; readonly maxHoleShare: number }
+export const EXPECT: Readonly<Record<GenFamily, Expect>> = {
+  puff: { maxComps: 3, hangs: false, maxAsym: 0.45, minCrown: 0.7, maxWidthRatio: 3.2, maxHueSd: 14, maxHoleShare: 0.002 },
+  twin: { maxComps: 4, hangs: false, maxAsym: 0.4, minCrown: 0.0, maxWidthRatio: 3.2, maxHueSd: 14, maxHoleShare: 0.0003 },
+  braid: { maxComps: 4, hangs: true, maxAsym: 1, minCrown: 0.7, maxWidthRatio: 3.2, maxHueSd: 14, maxHoleShare: 0.0003 },
+};
+export interface Metrics { holes: number; comps: number; centerCover: number; crownCover: number; widthRatio: number; asym: number; lowestBelowChin: number; white: number; levels: number; sd: number; hueSd: number; hairPx: number; holeAt?: string }
+export interface Shot { rgba: Uint8Array; w: number; h: number; png: Buffer; chinPx: number }
+export interface RenderOpts { faceSeed?: number; width?: number; color?: string; look?: { tipColor: string; tipReach: number } }
+const BG = [0xef, 0xec, 0xe6] as const;
+/** Les visages aléatoires tirent AUSSI un `look` (pointes/mi-longueur colorées), une `appearance`, une couleur de racine et des reflets : pour juger la GÉOMÉTRIE d'une famille on les neutralise (couleur unie `color`, sans reflet), sinon l'accord de teinte jugerait le tirage du visage (visage 900 : pointes vertes) et non la coiffure. */
+const NEUTRAL = (h: Record<string, unknown>): Record<string, unknown> => { const { look: _l, appearance: _a, rootColor: _r, ...rest } = h; void _l; void _a; void _r; return { ...rest, highlight: 0 }; };
+export function renderShot(family: GenFamily, seed: number, bald: boolean, o: RenderOpts = {}): Shot {
+  const rep = ensureGenerated(family, seed); const P = rep.faithful as RibbonProfile; const color = o.color ?? '#2a1d18';
+  const f = generateRandomFace(o.faceSeed ?? 321, { id: 'h', transform: { x: 430, y: 470, scale: 0.62 }, hair: { style: 'bald', color, seed: 4 } } as never);
+  const host = f.objects[0] as unknown as { face: Record<string, unknown>; width: number; height: number };
+  if (!bald) { const lm = faceLandmarks(FaceParams.parse(host.face), host.width, host.height); const fit = fitYaw(P, rep.anchor, lm); host.face = { ...host.face, headPose: { yawDeg: fit.yawDeg }, hair: { ...NEUTRAL(host.face.hair as Record<string, unknown>), ...(o.look ? { look: o.look } : {}), reference: { id: rep.id, layers: 'ribbons' } } }; }
+  const lmP = faceLandmarks(FaceParams.parse(host.face), host.width, host.height); const px0 = (o.width ?? 700) / 860; const chinPx = (470 + 0.62 * lmP.chinY) * px0;
+  const sc = compileScene({ width: 860, height: 1100, background: '#efece6', objects: f.objects } as SceneInput); if (!sc.ok) throw new Error(sc.issues.join('\n'));
+  const r = new Resvg(sc.svg, { fitTo: { mode: 'width', value: o.width ?? 700 } }).render(); return { rgba: r.pixels as unknown as Uint8Array, w: r.width, h: r.height, png: r.asPng(), chinPx };
+}
+const px = (p: Uint8Array, i: number): [number, number, number] => [p[i] as number, p[i + 1] as number, p[i + 2] as number];
+const lumOf = (p: Uint8Array, i: number): number => { const [r, g, b] = px(p, i); return 0.299 * r + 0.587 * g + 0.114 * b; };
+const isBg = (p: Uint8Array, i: number): boolean => { const [r, g, b] = px(p, i); return Math.abs(r - BG[0]) < 6 && Math.abs(g - BG[1]) < 6 && Math.abs(b - BG[2]) < 6; };
+function components(mask: Uint8Array, w: number, h: number): number {
+  const seen = new Uint8Array(w * h); let n = 0; const st: number[] = [];
+  for (let s = 0; s < w * h; s++) { if (!mask[s] || seen[s]) continue; let size = 0; st.push(s); seen[s] = 1;
+    while (st.length) { const q = st.pop() as number; size++; const x = q % w; const y = (q - x) / w; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) { const X = x + dx; const Y = y + dy; if (X < 0 || Y < 0 || X >= w || Y >= h) continue; const k = Y * w + X; if (mask[k] && !seen[k]) { seen[k] = 1; st.push(k); } } }
+    if (size > 40) n++; }
+  return n;
+}
+/** Pixels de fond ENCLOS (non reliés au bord par du fond ; on traverse aussi les pixels clairs : un goulot d'un pixel dû à l'anti-crénelage n'est pas un trou). */
+function enclosed(R: Shot): Uint8Array {
+  const { w, h } = R; const reach = new Uint8Array(w * h); const st: number[] = []; const push = (x: number, y: number): void => { const k = y * w + x; if (!reach[k] && lumOf(R.rgba, 4 * k) > 190) { reach[k] = 1; st.push(k); } };
+  for (let x = 0; x < w; x++) { push(x, 0); push(x, h - 1); } for (let y = 0; y < h; y++) { push(0, y); push(w - 1, y); }
+  while (st.length) { const q = st.pop() as number; const x = q % w; const y = (q - x) / w; if (x > 0) push(x - 1, y); if (x < w - 1) push(x + 1, y); if (y > 0) push(x, y - 1); if (y < h - 1) push(x, y + 1); }
+  const o = new Uint8Array(w * h); for (let k = 0; k < w * h; k++) if (isBg(R.rgba, 4 * k) && !reach[k]) o[k] = 1; return o;
+}
+export function measure(A: Shot, B: Shot): Metrics & { mask: Uint8Array } {
+  const { w, h } = A; const hair = new Uint8Array(w * h); const lum: number[] = []; const hues: number[] = [];
+  for (let k = 0; k < w * h; k++) { const i = 4 * k; const a = px(A.rgba, i); const b = px(B.rgba, i); if (Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) > 24) { hair[k] = 1; lum.push(lumOf(A.rgba, i));
+    const mx = Math.max(...a); const mn = Math.min(...a); if (mx - mn > 24 && mx > 40) { const d = mx - mn; const hh = mx === a[0] ? ((a[1] - a[2]) / d) % 6 : mx === a[1] ? (a[2] - a[0]) / d + 2 : (a[0] - a[1]) / d + 4; hues.push((((hh * 60) % 360) + 360) % 360); } } }
+  const eA = enclosed(A); const eB = enclosed(B); let holes = 0; let holeAt = ''; for (let k = 0; k < w * h; k++) if (eA[k] && !eB[k]) { if (!holes) holeAt = `${k % w},${Math.floor(k / w)}`; holes++; }
+  // tête nue : pixels non-fond du rendu crâne nu AU-DESSUS du menton (repère du moteur : indépendant de la couleur de peau) ; y1 = menton
+  let x0 = w, x1 = 0, y0 = h; const y1 = Math.round(B.chinPx); for (let k = 0; k < w * Math.min(h, y1); k++) { const i = 4 * k; if (!isBg(B.rgba, i)) { const x = k % w; const y = (k - x) / w; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); } }
+  const cx = (x0 + x1) / 2; const bw = (x1 - x0) * 0.15; const by0 = y0 + (y1 - y0) * 0.45; const by1 = y0 + (y1 - y0) * 0.75; let cov = 0; let tot = 0;
+  for (let y = Math.round(by0); y < by1; y++) for (let x = Math.round(cx - bw); x < cx + bw; x++) { tot++; if (hair[y * w + x]) cov++; }
+  // sommet : colonnes centrales (± 25 % de la largeur de peau) ; la coiffure doit toucher la zone [sommet − 12 % hauteur, sommet + 12 %]
+  let crownHit = 0; let crownCols = 0; const hy = Math.round((y1 - y0) * 0.12);
+  for (let x = Math.round(cx - (x1 - x0) * 0.25); x <= cx + (x1 - x0) * 0.25; x++) { crownCols++; let hit = false; for (let y = Math.max(0, y0 - hy); y <= y0 + hy && !hit; y++) if (hair[y * w + x]) hit = true; if (hit) crownHit++; }
+  let hx0 = w, hx1 = 0, lowest = 0, left = 0, right = 0; for (let k = 0; k < w * h; k++) if (hair[k]) { const x = k % w; const y = (k - x) / w; hx0 = Math.min(hx0, x); hx1 = Math.max(hx1, x); lowest = Math.max(lowest, y); if (x < cx) left++; else right++; }
+  const mu = lum.reduce((s, l) => s + l, 0) / Math.max(1, lum.length); const sd = Math.sqrt(lum.reduce((s, l) => s + (l - mu) ** 2, 0) / Math.max(1, lum.length));
+  // écart-type circulaire des teintes (°) : R = |moyenne des vecteurs unitaires|, sd = √(−2 ln R)
+  const cs = hues.reduce((s, t) => s + Math.cos((t * Math.PI) / 180), 0) / Math.max(1, hues.length); const sn = hues.reduce((s, t) => s + Math.sin((t * Math.PI) / 180), 0) / Math.max(1, hues.length); const R = Math.min(1, Math.hypot(cs, sn));
+  return { holes, comps: components(hair, w, h), centerCover: cov / tot, crownCover: crownHit / Math.max(1, crownCols), widthRatio: (hx1 - hx0) / Math.max(1, x1 - x0), asym: Math.abs(left - right) / Math.max(1, left + right), lowestBelowChin: (lowest - y1) / Math.max(1, y1 - y0),
+    white: lum.filter((l) => l > 215).length / Math.max(1, lum.length), levels: new Set(lum.map((l) => Math.floor(l / 16))).size, sd, hueSd: hues.length < 200 ? 0 : (Math.sqrt(-2 * Math.log(Math.max(R, 1e-9))) * 180) / Math.PI, hairPx: lum.length, holeAt, mask: hair };
+}
+export function issuesOf(m: Metrics, family: GenFamily, opts: { gradient?: boolean } = {}): string[] {
+  const e = EXPECT[family]; const out: string[] = [];
+  if (m.holes > Math.max(3, e.maxHoleShare * m.hairPx)) out.push(`géométrie: ${m.holes} px de fond enclos (trou) vers ${m.holeAt ?? '?'}`); if (m.comps > e.maxComps) out.push(`géométrie: ${m.comps} composantes (> ${e.maxComps})`); if (m.widthRatio > e.maxWidthRatio) out.push(`géométrie: emprise ${m.widthRatio.toFixed(2)} × la peau (> ${e.maxWidthRatio})`);
+  if (m.centerCover > 0.01) out.push(`anatomie: coiffure sur ${(100 * m.centerCover).toFixed(1)} % du centre du visage`); if (m.crownCover < e.minCrown) out.push(`anatomie: sommet couvert à ${(100 * m.crownCover).toFixed(0)} % (< ${100 * e.minCrown} %)`);
+  if (e.hangs && m.lowestBelowChin < 0.15) out.push('anatomie: les tresses ne descendent pas sous le menton'); if (m.asym > e.maxAsym) out.push(`anatomie: masse asymétrique ${m.asym.toFixed(2)} (> ${e.maxAsym})`);
+  if (m.white > 0.005) out.push(`style: ${(100 * m.white).toFixed(2)} % de pixels blancs`); if (m.levels < 6) out.push(`style: ${m.levels} niveaux de luminance < 6`); if (m.sd < 8) out.push(`style: écart-type ${m.sd.toFixed(1)} < 8`);
+  if (!opts.gradient && m.hueSd > e.maxHueSd) out.push(`style: teintes dispersées (σ ${m.hueSd.toFixed(0)}° > ${e.maxHueSd}°) sur couleur unie`);
+  return out;
+}

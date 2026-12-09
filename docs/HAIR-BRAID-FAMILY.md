@@ -27,3 +27,8 @@ Mesures : `HAIR-BRAID-MEASURE.md`. Reste : `HAIR-PASS25-REMAINING.md`. Résolveu
 - Tresses rectilignes (sway ≤ 0,012 H) : pas de tresse passée sur l'épaule ni de torsion.
 - Pas de variante 3/4 : lacet non testé ; seule la face est vérifiée.
 - Pas de métrique de beauté : les planches (`artefacts/hair-pass25/braid-heads-sheet.png`) font foi.
+
+## Passe 26 — le « bol » corrigé
+Constat (rendu, planche avant/après `artefacts/hair-pass26/braid/`) : la calotte était un **casque noir lisse** ; les nattes collées finissaient à 0,9 du rayon, de 78° à 14°, et le lobe latéral restait plein. Sur 09 la lisière et le contour sont reliés par des nattes, sans plage lisse.
+Correctif (`braid.ts`) : nattes jusqu'à **0,95 du rayon**, balayage **82° → −38°** (le dernier arc descend sur le lobe), point de contrôle borné au sommet de la calotte (sinon l'arc débordait du contour), **6-9 nattes par côté** (était 4-7). Test : `tests/hair-braid-cornrows.test.ts`. Rendu : 72/72 sur 4 visages (`HAIR-RENDER-VERIFY-GEN.md`).
+Pas fait : les lobes sous l'oreille restent noirs et lisses (cachés par les tresses pendantes sur la plupart des graines) ; nombre de nattes et largeur toujours **déduits** de 09/33 (lecture visuelle).

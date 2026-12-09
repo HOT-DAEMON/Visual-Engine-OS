@@ -1,0 +1,76 @@
+{
+ "id": "rt",
+ "family": "gen:braid:2",
+ "root": "#2a1d18",
+ "tip": "#e0a24a",
+ "reach": 0.9,
+ "skull": {
+  "d98Profile": 1.165,
+  "d98Measured": 1.075
+ },
+ "rows": [
+  {
+   "offset": 0.1,
+   "ramp": "#0e0a08",
+   "measured": "#10141d",
+   "dL": 0.043,
+   "dC": 0.01,
+   "dHue": -147.5
+  },
+  {
+   "offset": 0.3,
+   "ramp": "#715329",
+   "measured": "#3b2b19",
+   "dL": -0.164,
+   "dC": -0.034,
+   "dHue": -5.1
+  },
+  {
+   "offset": 0.5,
+   "ramp": "#9b733a",
+   "measured": "#6a4a2a",
+   "dL": -0.147,
+   "dC": -0.026,
+   "dHue": -9.2
+  },
+  {
+   "offset": 0.7,
+   "ramp": "#ba8a47",
+   "measured": "#8d6339",
+   "dL": -0.133,
+   "dC": -0.024,
+   "dHue": -8.8
+  },
+  {
+   "offset": 0.9,
+   "ramp": "#d39d51",
+   "measured": "#ad7b46",
+   "dL": -0.11,
+   "dC": -0.019,
+   "dHue": -8
+  }
+ ],
+ "travel": {
+  "measuredL": 0.43,
+  "planL": 0.583,
+  "measuredHue": 163.4,
+  "planHue": 24
+ },
+ "criteria": {
+  "monotone": true,
+  "lightnessTravel": {
+   "ratio": 0.74,
+   "min": 0.5,
+   "max": 1.4
+  },
+  "hueTravelSameSignAtLeast40pct": true,
+  "hueChecked": false,
+  "rootWithin": 0.12,
+  "endpoints": {
+   "rootDL": 0.043,
+   "tipDL": -0.11
+  },
+  "note": "tipDL < 0 attendu : la surface ombrée (encre dominante) mesurée au percentile 35-70 est plus sombre que la rampe de base, d autant plus que la base est claire"
+ },
+ "pass": true
+}

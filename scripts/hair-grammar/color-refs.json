@@ -1,0 +1,355 @@
+{
+ "_doc": "Références EN COULEUR mesurées par measure-color.py (passe 26, docs/HAIR-COLOR-MEASURE.md). Repères lus à la grille (px de l'image d'origine) : eye = iris proche (image droite), far = iris lointain, chin = y du menton. Cadre de tête = celui des descripteurs : t = 0 au sommet du crâne (œil − 0,98·(menton − œil)), t = 1 au menton, s = (x − axe)/H avec axe = milieu des deux iris. Germes = rectangles [x0, y0, x1, y1] ; zone = rectangle où les cheveux peuvent être. Sans eye/far/chin (tête renversée ou penchée) : pas de repère de crâne, donc pas de racine → pointe (unknown), seuls les reflets sont mesurés. style : cel (aplats + contour dur) | pencil (crayon de couleur) | render3d (rendu 3D, reflets doux).",
+ "refs": [
+  {
+   "id": "04",
+   "style": "cel",
+   "image": "references/hair/04.jpg",
+   "alpha": "references/hair/extracted/h04-hime_twin_buns-alpha.png",
+   "eye": [
+    470,
+    607
+   ],
+   "far": [
+    277,
+    610
+   ],
+   "chin": 834,
+   "pose": "frontal",
+   "note": "noir à reflets bruns en bandes dures ; les chouchous verts SONT dans le masque alpha : retirés par la garde anti-accessoire (chroma)",
+   "topology": "tied"
+  },
+  {
+   "id": "16",
+   "style": "render3d",
+   "image": "references/hair/16.jpg",
+   "alpha": "references/hair/extracted/h16-blond_curl_crown-alpha.png",
+   "eye": [
+    472,
+    533
+   ],
+   "far": [
+    272,
+    552
+   ],
+   "chin": 837,
+   "pose": "frontal",
+   "note": "boucles blondes, fond noir, lumière rasante ; sommet et bord gauche coupés par le cadre"
+  },
+  {
+   "id": "07",
+   "style": "render3d",
+   "image": "references/hair/07.jpg",
+   "eye": [
+    357,
+    428
+   ],
+   "far": [
+    233,
+    403
+   ],
+   "chin": 553,
+   "pose": "frontal-roll11",
+   "zone": [
+    0,
+    0,
+    564,
+    720
+   ],
+   "seeds": {
+    "hair": [
+     [
+      200,
+      120,
+      330,
+      175
+     ],
+     [
+      430,
+      250,
+      490,
+      330
+     ],
+     [
+      60,
+      440,
+      110,
+      540
+     ],
+     [
+      470,
+      420,
+      520,
+      500
+     ]
+    ],
+    "skin": [
+     [
+      190,
+      455,
+      250,
+      520
+     ],
+     [
+      380,
+      445,
+      405,
+      500
+     ],
+     [
+      250,
+      530,
+      300,
+      550
+     ],
+     [
+      260,
+      445,
+      290,
+      480
+     ],
+     [
+      260,
+      610,
+      330,
+      660
+     ]
+    ],
+    "bg": [
+     [
+      5,
+      5,
+      80,
+      60
+     ],
+     [
+      480,
+      5,
+      555,
+      60
+     ],
+     [
+      5,
+      720,
+      35,
+      780
+     ],
+     [
+      520,
+      720,
+      555,
+      780
+     ]
+    ],
+    "other": [
+     [
+      200,
+      790,
+      400,
+      930
+     ]
+    ]
+   },
+   "note": "bouclé cuivré, racine sombre → pointes dorées ; tête inclinée d'environ 11° (roulis non corrigé)"
+  },
+  {
+   "id": "18",
+   "style": "cel",
+   "image": "references/hair/18.jpg",
+   "eye": [
+    382,
+    162
+   ],
+   "far": [
+    330,
+    162
+   ],
+   "chin": 220,
+   "pose": "frontal",
+   "zone": [
+    225,
+    40,
+    480,
+    300
+   ],
+   "seeds": {
+    "hair": [
+     [
+      235,
+      80,
+      262,
+      150
+     ],
+     [
+      425,
+      90,
+      462,
+      165
+     ],
+     [
+      250,
+      170,
+      285,
+      205
+     ],
+     [
+      300,
+      60,
+      330,
+      75
+     ]
+    ],
+    "skin": [
+     [
+      330,
+      108,
+      385,
+      125
+     ],
+     [
+      335,
+      170,
+      383,
+      200
+     ]
+    ],
+    "bg": [
+     [
+      205,
+      5,
+      300,
+      35
+     ],
+     [
+      400,
+      5,
+      470,
+      25
+     ]
+    ],
+    "other": [
+     [
+      318,
+      86,
+      392,
+      100
+     ],
+     [
+      262,
+      236,
+      440,
+      262
+     ],
+     [
+      330,
+      232,
+      385,
+      262
+     ]
+    ]
+   },
+   "note": "planche de 8 têtes, tête du haut au centre ; H = 116 px seulement (basse résolution : la dureté des bords est SUR-ÉVALUÉE par le rééchantillonnage d'origine)"
+  },
+  {
+   "id": "38",
+   "style": "pencil",
+   "image": "references/hair/38.jpg",
+   "pose": "pitch-up",
+   "zone": [
+    0,
+    0,
+    736,
+    830
+   ],
+   "seeds": {
+    "hair": [
+     [
+      30,
+      200,
+      90,
+      330
+     ],
+     [
+      600,
+      200,
+      700,
+      330
+     ],
+     [
+      150,
+      60,
+      260,
+      140
+     ],
+     [
+      100,
+      500,
+      160,
+      640
+     ]
+    ],
+    "skin": [
+     [
+      250,
+      420,
+      300,
+      470
+     ],
+     [
+      470,
+      380,
+      540,
+      440
+     ],
+     [
+      300,
+      520,
+      420,
+      560
+     ]
+    ],
+    "bg": [
+     [
+      0,
+      0,
+      70,
+      50
+     ],
+     [
+      650,
+      0,
+      736,
+      60
+     ],
+     [
+      3,
+      760,
+      40,
+      820
+     ]
+    ],
+    "other": [
+     [
+      260,
+      780,
+      500,
+      830
+     ],
+     [
+      395,
+      235,
+      540,
+      282
+     ],
+     [
+      285,
+      440,
+      415,
+      500
+     ]
+    ]
+   },
+   "note": "tête renversée (tangage) : aucun repère de crâne lisible → racine → pointe inconnue ; reflets = mèches claires du crayon"
+  }
+ ]
+}

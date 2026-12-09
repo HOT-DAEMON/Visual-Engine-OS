@@ -7,3 +7,4 @@ export * from './measure-strands';
 export * from './describe';
 export * from './family';
 export * from './material';
+export * from './color';
