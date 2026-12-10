@@ -85,7 +85,7 @@ export function photoIrisFamily(f: PhotoIrisFamily, rnd: () => number): PhotoIri
           { color: '#fff3c4', mask: 'spot', angleDeg: 180, inner: 0.55, outer: 0.8, spotRadius: 0.3, feather: 0.55, opacity: 0.85, glow: 0.3 },
         ],
         highlights: hl(sparkle(0.45, 0.3, 0.12)), pupil, irisAspect: M.irisAspect, limbalRing: 0.85, fibers: 96, glow: { color: '#ffe9a0', strength: 0.15 },
-        detail: { density: 0.95, contrast: 0.9, collarette: { radius: 0.4, irregularity: 0.7, opacity: 0.5 }, innerZone: { color: dC, strength: 0.6 }, crypts: 6, limbal: { width: 0.2, strength: 0.8 }, topShade: 0.7, bottomGlow: { color: '#fff3c4', strength: 0.75 }, pupilHalo: 0.1, sparkles: 5 } as Detail,
+        detail: { density: 0.95, fibreFlatten: 1, contrast: 0.9, collarette: { radius: 0.4, irregularity: 0.7, opacity: 0.5 }, innerZone: { color: dC, strength: 0.6 }, crypts: 6, limbal: { width: 0.2, strength: 0.8 }, topShade: 0.7, bottomGlow: { color: '#fff3c4', strength: 0.75 }, pupilHalo: 0.1, sparkles: 5 } as Detail,
       };
     case 'ember-sky': // 05 : fond brun-rouge sombre, accents orange vif en bas et à droite, calotte de ciel bleu-gris en haut (reflet de fenêtre), pupille ronde 0,17
       return {
@@ -96,7 +96,7 @@ export function photoIrisFamily(f: PhotoIrisFamily, rnd: () => number): PhotoIri
           { color: bC, color2: '#3d4a78', mask: 'sector', angleDeg: j(8, 10), span: 105, gradient: 'radial', inner: 0.12, outer: 0.88, feather: 0.5, opacity: 0.92 },
         ],
         highlights: hl(sparkle(-0.4, 0.55, 0.1)), pupil, irisAspect: M.irisAspect, limbalRing: 0.7, fibers: 80, glow: { color: '#ffb36b', strength: 0.2 },
-        detail: { density: 0.85, contrast: 0.8, collarette: { radius: 0.38, irregularity: 0.6, opacity: 0.45 }, innerZone: null, crypts: 8, limbal: { width: 0.22, strength: 0.7 }, topShade: 0.45, bottomGlow: { color: '#ffb36b', strength: 0.55 }, pupilHalo: 0.1, sparkles: 8 } as Detail,
+        detail: { density: 0.85, fibreFlatten: 1, contrast: 0.8, collarette: { radius: 0.38, irregularity: 0.6, opacity: 0.45 }, innerZone: null, crypts: 8, limbal: { width: 0.22, strength: 0.7 }, topShade: 0.45, bottomGlow: { color: '#ffb36b', strength: 0.55 }, pupilHalo: 0.1, sparkles: 8 } as Detail,
       };
     case 'gold-filigree': // 06 : fond brun-orangé, filigrane jaune vif, collerette vive à r = 0,41, pupille minuscule, limbe presque noir
       return {
@@ -107,7 +107,7 @@ export function photoIrisFamily(f: PhotoIrisFamily, rnd: () => number): PhotoIri
           { color: bC, mask: 'ring', inner: 0.5, outer: 0.93, feather: 0.3, irregularity: 1, opacity: 0.55, glow: 0.5 },
         ],
         highlights: hl(sparkle(-0.3, 0.45, 0.1)), pupil, irisAspect: M.irisAspect, limbalRing: 0.95, fibers: 110, glow: { color: '#ffd34a', strength: 0.4 },
-        detail: { density: 0.9, contrast: 0.75, collarette: { radius: 0.41, irregularity: 0.35, opacity: 0.85 }, innerZone: { color: bC, strength: 0.5 }, crypts: 4, accent: { color: '#fff0a8', reach: 0.35, spikes: 36, opacity: 0.5 }, limbal: { width: 0.18, strength: 0.9 }, topShade: 0.5, bottomGlow: { color: bM, strength: 0.6 }, pupilHalo: 0.2, sparkles: 12 } as Detail,
+        detail: { density: 0.9, fibreFlatten: 1, contrast: 0.75, collarette: { radius: 0.41, irregularity: 0.35, opacity: 0.85 }, innerZone: { color: bC, strength: 0.5 }, crypts: 4, accent: { color: '#fff0a8', reach: 0.35, spikes: 36, opacity: 0.5 }, limbal: { width: 0.18, strength: 0.9 }, topShade: 0.5, bottomGlow: { color: bM, strength: 0.6 }, pupilHalo: 0.2, sparkles: 12 } as Detail,
       };
     case 'frost-fern': // 09 : marine sombre, fougères cyan vif dans l'anneau externe, collerette fibreuse, pupille quasi noire, bas plus clair
       return {
@@ -119,7 +119,7 @@ export function photoIrisFamily(f: PhotoIrisFamily, rnd: () => number): PhotoIri
           { color: '#e0f8ff', mask: 'ring', inner: 0.5, outer: 0.93, feather: 0.25, irregularity: 1, opacity: 0.5, glow: 0.6 },
         ],
         highlights: hl(sparkle(-0.35, -0.12, 0.14)), pupil, irisAspect: M.irisAspect, limbalRing: 0.9, fibers: 120, glow: { color: '#5ab8ff', strength: 0.35 },
-        detail: { density: 0.9, contrast: 0.7, collarette: { radius: 0.5, irregularity: 0.8, opacity: 0.7 }, innerZone: { color: bC, strength: 0.55 }, crypts: 0, bubbles: { count: 8, size: 0.06, opacity: 0.8, zone: 'lower' }, limbal: { width: 0.2, strength: 0.8 }, topShade: 0.4, bottomGlow: { color: bL, strength: 0.6 }, pupilHalo: 0.25, sparkles: 10 } as Detail,
+        detail: { density: 0.9, fibreFlatten: 1, contrast: 0.7, collarette: { radius: 0.5, irregularity: 0.8, opacity: 0.7 }, innerZone: { color: bC, strength: 0.55 }, crypts: 0, bubbles: { count: 8, size: 0.06, opacity: 0.8, zone: 'lower' }, limbal: { width: 0.2, strength: 0.8 }, topShade: 0.4, bottomGlow: { color: bL, strength: 0.6 }, pupilHalo: 0.25, sparkles: 10 } as Detail,
       };
   }
 }

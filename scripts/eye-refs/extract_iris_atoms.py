@@ -193,9 +193,10 @@ def dark_by_band(bgr, cx, cy, rx, ry):
     return out
 
 
-def exclusion(bgr, cx, cy, rx, ry, rho_lo, rho_hi, nr=120, na=720):
+def exclusion(bgr, cx, cy, rx, ry, rho_lo, rho_hi, nr=120, na=720, pupil_margin=0.05):
     """Déroulé polaire de la luminance + masque des pixels EXPLOITABLES (passe 36 : extrait de `fibre_sectors`, partagé par tous les détecteurs de fibres). Exclus : reflets (V > 0,93 et S < 0,35, dilatés de 3x3)
-    et PUPILLE (rond ou non : fente verticale, bord a rho jusqu'a 0,5) = composante sombre contenant le centre, dilatee ; sans cela son bord domine l'energie vers 90 deg (constat de la passe 35)."""
+    et PUPILLE (rond ou non : fente verticale, bord a rho jusqu'a 0,5) = composante sombre contenant le centre, dilatee de `pupil_margin` x le petit rayon (0,05 par defaut = historique) ; sans cela son bord domine l'energie vers 90 deg (constat de la passe 35).
+    Passe 38 : les FLANCS d'une pupille en fente sont quasi radiaux et leur halo (anti-aliasing, `edge.softness`) deborde de la marge historique : lus comme des stries radiales ; `pupil_margin` 0,14 les exclut (voir `fibre_attribution`)."""
     hsv = cv2.cvtColor(bgr, cv2.COLOR_BGR2HSV).astype(np.float32)
     P = lum(polar(bgr, cx, cy, rx, ry, nr=nr, na=na, r0=rho_lo, r1=rho_hi))
     refl = cv2.dilate(polar(((hsv[..., 2] / 255 > 0.93) & (hsv[..., 1] / 255 < 0.35)).astype(np.uint8) * 255, cx, cy, rx, ry, nr=nr, na=na, r0=rho_lo, r1=rho_hi), np.ones((3, 3), np.uint8)) > 0
@@ -203,7 +204,7 @@ def exclusion(bgr, cx, cy, rx, ry, rho_lo, rho_hi, nr=120, na=720):
     dark = (g < thr).astype(np.uint8); n, lab = cv2.connectedComponents(dark)
     ys, xs = np.mgrid[int(cy - 0.15 * ry):int(cy + 0.15 * ry) + 1, int(cx - 0.15 * rx):int(cx + 0.15 * rx) + 1]; ids = lab[np.clip(ys, 0, lab.shape[0] - 1), np.clip(xs, 0, lab.shape[1] - 1)]; ids = ids[ids > 0]
     pm = (lab == np.bincount(ids).argmax()).astype(np.uint8) if ids.size else np.zeros_like(dark)
-    pm = cv2.dilate(pm, np.ones((2 * max(2, int(0.05 * min(rx, ry))) + 1,) * 2, np.uint8))
+    pm = cv2.dilate(pm, np.ones((2 * max(2, int(pupil_margin * min(rx, ry))) + 1,) * 2, np.uint8))
     pupil = polar(pm * 255, cx, cy, rx, ry, nr=nr, na=na, r0=rho_lo, r1=rho_hi) > 0
     return P, ~(refl | pupil)
 
@@ -239,21 +240,51 @@ def fibre_rings(bgr, cx, cy, rx, ry, rhos=(0.50, 0.65, 0.80, 0.90)):
     return {'rho': list(rhos), 'perDeg': dens, 'growth': round(ok_d[-1] / ok_d[0], 3) if len(ok_d) >= 2 else None, 'radiusPx': round(float(min(rx, ry)), 1)}
 
 
-def fibre_coherence(bgr, cx, cy, rx, ry, rho_lo=0.40, rho_hi=0.90):
-    """COHÉRENCE RADIALE DES FIBRES (passe 37, EYE-04 « détecteur durci ») : une fibre est une strie RADIALE (même signe du passe-haut angulaire sur toute sa longueur) ; un ombrage, un anneau ou un reste de reflet ne l'est pas.
-    Passe-haut angulaire (flou de 6 deg) du déroulé polaire (reflets et pupille exclus, `exclusion`), puis, sur des fenetres de 24 lignes (0,2 rho), moyenne SIGNEE le long du rayon : les stries radiales se renforcent, le reste s'annule.
-    coherence = sqrt(E[moyenne signee^2] / E[moyenne des |.|^2]) in [0,1] (1 = stries purement radiales) ; radialAmp = sqrt(E[moyenne signee^2]) en niveaux de luminance (amplitude des stries radiales).
-    Moitie BASSE de l'iris (15..165 deg). Meme detecteur sur les references et sur le rendu du moteur."""
-    P, ok = exclusion(bgr, cx, cy, rx, ry, rho_lo, rho_hi, nr=120, na=720)
-    hp = (P - cv2.GaussianBlur(P, (0, 0), sigmaX=12, sigmaY=0.1)) * ok
+def _radial_stats(P, ok):
+    """Statistiques du détecteur de cohérence radiale sur un déroulé polaire `P` et son masque `ok` (passe 38 : extrait de `fibre_coherence`, partagé avec `fibre_attribution`).
+    Retourne (co, to) : par fenêtre de 24 lignes, énergie de la moyenne SIGNÉE le long du rayon et énergie de la moyenne des valeurs absolues, moyennées sur les angles exploitables (moitié basse 15..165 deg)."""
+    # Passe 38 : flou NORMALISÉ par le masque (convolution normalisée). Avant, le flou angulaire (6 deg) mélangeait les valeurs des pixels exclus (pupille sombre, reflets) à celles de leurs voisins :
+    # la réponse passe-haut débordait de ±9 deg autour de chaque zone exclue et se lisait comme des stries radiales (bords de pupille en fente, œil #5 de la galerie).
+    okf = ok.astype(np.float32)
+    low = cv2.GaussianBlur(P * okf, (0, 0), sigmaX=12, sigmaY=0.1) / np.maximum(1e-3, cv2.GaussianBlur(okf, (0, 0), sigmaX=12, sigmaY=0.1))
+    hp = (P - low) * okf
     lo, hi = 15 * 2, 165 * 2; win = 24; co, to = [], []
     for r0 in range(0, hp.shape[0] - win + 1, win // 2):
         w = hp[r0:r0 + win, lo:hi]; m = ok[r0:r0 + win, lo:hi]; n = m.sum(axis=0); good = n >= 0.8 * win
         if good.sum() < 20: continue
         sg = w.sum(axis=0) / np.maximum(1, n); ab = np.abs(w).sum(axis=0) / np.maximum(1, n)
         co.append(float((sg[good] ** 2).mean())); to.append(float((ab[good] ** 2).mean()))
+    return co, to
+
+
+def fibre_coherence(bgr, cx, cy, rx, ry, rho_lo=0.40, rho_hi=0.90):
+    """COHÉRENCE RADIALE DES FIBRES (passe 37, EYE-04 « détecteur durci ») : une fibre est une strie RADIALE (même signe du passe-haut angulaire sur toute sa longueur) ; un ombrage, un anneau ou un reste de reflet ne l'est pas.
+    Passe-haut angulaire (flou de 6 deg) du déroulé polaire (reflets et pupille exclus, `exclusion`), puis, sur des fenetres de 24 lignes (0,2 rho), moyenne SIGNEE le long du rayon : les stries radiales se renforcent, le reste s'annule.
+    coherence = sqrt(E[moyenne signee^2] / E[moyenne des |.|^2]) in [0,1] (1 = stries purement radiales) ; radialAmp = sqrt(E[moyenne signee^2]) en niveaux de luminance (amplitude des stries radiales).
+    Moitie BASSE de l'iris (15..165 deg). Meme detecteur sur les references et sur le rendu du moteur."""
+    P, ok = exclusion(bgr, cx, cy, rx, ry, rho_lo, rho_hi, nr=120, na=720)
+    co, to = _radial_stats(P, ok)
     if not co: return {'coherence': None, 'radialAmp': None, 'windows': 0}
     return {'coherence': round(float(np.sqrt(np.mean(co) / max(1e-9, np.mean(to)))), 3), 'radialAmp': round(float(np.sqrt(np.mean(co))), 3), 'windows': len(co)}
+
+
+def fibre_attribution(full, ablated, cx, cy, rx, ry, rho_lo=0.40, rho_hi=0.90):
+    """ISOLATION DES FIBRES PAR ABLATION (passe 38) : `full` = rendu du moteur, `ablated` = le MÊME œil dont seul le tracé des fibres est supprimé (`withFibresAblated`, mêmes tirages aléatoires), mêmes pixels ailleurs.
+    Le masque (reflets, pupille) vient de `full` pour les trois mesures ; le détecteur est celui de `fibre_coherence`. La différence de luminance `full - ablated` ne contient QUE les fibres.
+      ampFull = amplitude radiale du rendu complet ; ampWithout = amplitude radiale sans fibres (les autres stries radiales : familles, couches, reflets) ; ampFibres = amplitude radiale de la seule différence (la contribution isolée des fibres).
+      fibreShare = ampFibres^2 / ampFull^2 (part de l'énergie radiale due aux fibres seules) ; withoutShare = ampWithout^2 / ampFull^2 (part qui subsiste sans fibres ; le reste est le terme croisé).
+      removedShare = 1 - withoutShare : part de l'énergie radiale qui DISPARAÎT quand on retire les fibres (borne haute de la contribution des fibres, croisements compris)."""
+    Pa = lum(polar(ablated, cx, cy, rx, ry, nr=120, na=720, r0=rho_lo, r1=rho_hi))
+    def amps_for(margin):
+        P, ok = exclusion(full, cx, cy, rx, ry, rho_lo, rho_hi, nr=120, na=720, pupil_margin=margin); amps = {}
+        for k, F in (('full', P), ('without', Pa), ('fibres', P - Pa)):
+            co, _ = _radial_stats(F.astype(np.float32), ok); amps[k] = float(np.sqrt(np.mean(co))) if co else None
+        return amps
+    a0, a1 = amps_for(0.05), amps_for(0.14)   # marge historique (comparable aux passes 36-37) puis marge large (flancs de fente exclus)
+    if a0['full'] is None or a1['full'] is None: return {'ampFull': None, 'ampWithout': None, 'ampFibres': None, 'fibreShare': None, 'withoutShare': None, 'removedShare': None, 'withoutShareWide': None}
+    e = max(1e-9, a0['full'] ** 2); e1 = max(1e-9, a1['full'] ** 2)
+    return {'ampFull': round(a0['full'], 3), 'ampWithout': round(a0['without'], 3), 'ampFibres': round(a0['fibres'], 3), 'fibreShare': round(a0['fibres'] ** 2 / e, 3), 'withoutShare': round(a0['without'] ** 2 / e, 3), 'removedShare': round(1 - a0['without'] ** 2 / e, 3),
+            'ampFullWide': round(a1['full'], 3), 'ampWithoutWide': round(a1['without'], 3), 'withoutShareWide': round(a1['without'] ** 2 / e1, 3)}
 
 
 def panel(name, bgr, cx, cy, rx, ry, extra=None):
@@ -315,7 +346,7 @@ def coherence_refs():
         bgr = cv2.imread(f"{REF}/{e['file']}"); cx, cy, rx, ry = ellipse(e)
         res[e['id']] = {**fibre_coherence(bgr, cx, cy, rx, ry), 'radiusPx': round(float(min(rx, ry)), 1)}
     v = sorted(r['coherence'] for r in res.values() if r['coherence'] is not None)
-    json.dump({'method': 'fibre_coherence (passe-haut angulaire 6 deg, moyenne signee le long du rayon sur fenetres de 0,2 rho, reflets et pupille exclus, moitie basse)', 'summary': {'n': len(v), 'coherenceMedian': round(float(np.median(v)), 3), 'coherenceMin': v[0], 'coherenceMax': v[-1]}, 'eyes': res}, open(f'{REF}/measures-iris-coherence.json', 'w'), indent=1, ensure_ascii=False)
+    json.dump({'method': 'fibre_coherence (passe-haut angulaire 6 deg a flou normalise par le masque [passe 38], moyenne signee le long du rayon sur fenetres de 0,2 rho, reflets et pupille exclus, moitie basse)', 'summary': {'n': len(v), 'coherenceMedian': round(float(np.median(v)), 3), 'coherenceMin': v[0], 'coherenceMax': v[-1]}, 'eyes': res}, open(f'{REF}/measures-iris-coherence.json', 'w'), indent=1, ensure_ascii=False)
     print({k: (r['coherence'], r['radialAmp']) for k, r in res.items()})
 
 
@@ -326,7 +357,7 @@ if __name__ == '__main__':
         fibres_refs()
     elif len(sys.argv) >= 7 and sys.argv[1] == '--png':
         bgr = cv2.imread(sys.argv[2]); a = [float(v) for v in sys.argv[3:7]]
-        which = sys.argv[7] if len(sys.argv) > 7 else 'all'   # passe 36 : 'sectors' | 'rings' ; passe 37 : 'coherence' = un seul détecteur (rapide) ; 'all' = historique
-        print(json.dumps(fibre_sectors(bgr, *a) if which == 'sectors' else fibre_rings(bgr, *a) if which == 'rings' else fibre_coherence(bgr, *a) if which == 'coherence' else measure_png(sys.argv[2], *a)))
+        which = sys.argv[7] if len(sys.argv) > 7 else 'all'   # passe 36 : 'sectors' | 'rings' ; passe 37 : 'coherence' = un seul détecteur (rapide) ; passe 38 : 'attribution' (+ chemin du rendu SANS fibres en argv[8]) ; 'all' = historique
+        print(json.dumps(fibre_sectors(bgr, *a) if which == 'sectors' else fibre_rings(bgr, *a) if which == 'rings' else fibre_coherence(bgr, *a) if which == 'coherence' else fibre_attribution(bgr, cv2.imread(sys.argv[8]), *a) if which == 'attribution' else measure_png(sys.argv[2], *a)))
     else:
         main()

@@ -119,6 +119,8 @@ export const SWEEPS: readonly Sweep[] = [
   { path: 'periocular.orbit.malar', lo: 0, hi: 1, needs: [['periocular.volume', 0.7], ['periocular.orbit', { brow: 0 }], ['shape.width', 170], ['shape.height', 70]], region: 'gouttière lacrymale et reflet de la pommette', minPixels: 200 },
   { path: 'periocular.orbit.margin', lo: 0, hi: 1, needs: [['periocular.volume', 0.7], ['periocular.orbit', { brow: 0, malar: 0 }], ['lids.lower', { bulge: 0.4, crease: null }], ['shape.width', 170], ['shape.height', 70]], region: 'marge orbitaire osseuse : biseau ombre / crête au-dessus du pli et sous le bourrelet', minPixels: 300 },
   { path: 'iris.detail.limbal.sharpness', lo: 0, hi: 1, region: 'liseré du limbe (iris)', minPixels: 30 },
+  // Passe 38 — aplatissement de la densité des fibres (EYE-04N) : les fibres fines naissent plus près de la pupille.
+  { path: 'iris.detail.fibreFlatten', lo: 0, hi: 1, region: 'fibres fines du stroma (départ plus proche de la pupille)', minPixels: 200 },
   { path: 'lashes.upper.count', lo: 8, hi: 30, region: 'cils hauts' },
   { path: 'lashes.upper.length', lo: 0.12, hi: 0.34, region: 'cils hauts' },
   { path: 'lashes.upper.curl', lo: 0.1, hi: 0.95, region: 'cils hauts' },

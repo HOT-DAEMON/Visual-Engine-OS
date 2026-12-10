@@ -1,3 +1,4 @@
+import { fibresAblated } from './fibre-ablation';
 import { darken, lighten } from '../../core/color';
 import { dominantColor, edgeColor } from '../../materials';
 import { gazeOf } from '../../lighting/gaze3d';
@@ -143,7 +144,7 @@ export function eyePupilContours(eye: EyeSpec, irisRx: number, irisRy: number): 
 /** Fibres de l'iris : géométrie déterministe (seed), donc éditable et identique d'un rendu à l'autre. */
 export function irisFibers(eye: EyeSpec, c: Vec, irisRx: number, irisRy: number): string {
   const n = eye.iris.fibers;
-  if (n === 0) return '';
+  if (n === 0 || fibresAblated()) return '';
   const rnd = mulberry32(eye.seed);
   const mid = dominantColor(eye.iris.material.base);
   const light = lighten(mid, 0.35);

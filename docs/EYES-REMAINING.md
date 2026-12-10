@@ -124,3 +124,12 @@ Archives déplacées telles quelles ; leurs points ouverts encore valables sont 
 - ✅ `hair.highlight` consommé (garde-fou) ; ⬜ 2 graines sur 14 sans effet, non diagnostiquées.
 - ⬜ Constat : écart de teinte ombre de la tête / encre de paupière 10,8° (médiane), 25° (max) ; aucune correction. ⬜ Croissance de densité 1,9 (détail) ; ⬜ isoler les fibres ; ⬜ `body-12` / `body-13` ; ⬜ ~140 fichiers hors yeux non rejoués cette passe.
 
+## Passe 38 (détail : `EYES-PASS-38.md`)
+- ✅ **Détecteur de fibres** : défaut trouvé (le flou angulaire mélangeait les pixels exclus à leurs voisins, ±9°) ; flou normalisé par le masque. « 66 % sans fibres » résolu : #5 71 % → 10 %, #11 18 % → 11 % ; références 0,569–0,936 / 2,54–22,9 ; constantes recalées (0,5 / 34,3).
+- ✅ **Isolation par ablation** (`fibre-ablation.ts`, `fibre-attribution.ts`) : exacte sur le moteur, par composant. 🟡 Sans objet sur les références (une image) ; couches au flux de tirage partagé non ablatées une à une ; #14 et #31 gardent 23–40 % d'énergie radiale hors fibres.
+- ✅ **04N `iris.detail.fibreFlatten`** (opt-in) : croissance 1,90 → 0,98 ; adopté dans 8 familles sur 9 ; galerie : médiane 1,64 → 1,17, 21 → 2 yeux au-dessus de 1,8 ; règle de rendu `fibres-density-growth`. 🟡 `fire-halo` exclue (cellules 92 > 88). ⬜ #23 (1,96, dégradé par l'aplatissement : cause non diagnostiquée) et #71 (1,95, hors familles photo).
+- ✅ **`eyeShade: 'head'`** (opt-in, `generateRandomFace`) : écart de teinte ombre tête / yeux 10,8° → 0,2° (médiane). ⬜ Non adopté par défaut ; yeux en aplats (`flat`) : encre de paupière inchangée.
+- ✅ `hair.highlight` : les 2 graines sans effet (4, 13) sont chauves ; test.
+- ⬜ `body-12` / `body-13` diagnostiqués (seuils antérieurs aux itérations 20–23 du corps : onset 1,33 u > 1 ; marche 0,063 < 0,085 ; `baby` pincement) : à reprendre par l'auteur du corps. ⬜ Reflet cel des mèches (`hair-lock.ts:114`), à l'auteur des cheveux.
+- ⬜ ≈ 163 fichiers corps / cheveux / oreilles / nez / crâne / cou / figure non rejoués (158 autres verts) ; relief 04K non mesuré sur références ; reste du biais de lumière (ombrage, ombre de paupière) non décomposé.
+

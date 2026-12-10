@@ -1,4 +1,4 @@
-import { daughterSpan } from '../render/eye/iris-strands';
+import { daughterSpan, fineFibreFrom } from '../render/eye/iris-strands';
 import type { EyeSpec } from '../schema';
 import { check, type Check } from './types';
 
@@ -13,7 +13,7 @@ import { check, type Check } from './types';
  */
 export const FIBRE_GROWTH_MAX = 1.8;
 export const RELIEF_STRENGTH_NATURAL_MAX = 0.8;
-const FAMILIES = (rhoP: number): readonly (readonly [readonly [number, number], readonly [number, number]])[] => [[[rhoP * 1.04, rhoP * 1.04 + 0.06], [0.78, 0.97]], [[0.5, 0.74], [0.84, 0.99]]];
+const FAMILIES = (rhoP: number, flatten?: number): readonly (readonly [readonly [number, number], readonly [number, number]])[] => [[[rhoP * 1.04, rhoP * 1.04 + 0.06], [0.78, 0.97]], [fineFibreFrom(rhoP, flatten), [0.84, 0.99]]];
 
 export function checkIrisFibres(eye: EyeSpec): Check[] {
   const d = eye.iris.detail;
@@ -24,7 +24,7 @@ export function checkIrisFibres(eye: EyeSpec): Check[] {
     const rhoP = eye.pupil.shape === 'round' ? eye.pupil.size : Math.min(0.2, eye.pupil.size);
     let minRt = 1;
     let maxRe = 0;
-    for (const [from, to] of FAMILIES(rhoP)) for (const ra of from) for (const rb of to) for (const lg of [0, 1]) for (const side of [-1, 1]) {
+    for (const [from, to] of FAMILIES(rhoP, d.fibreFlatten)) for (const ra of from) for (const rb of to) for (const lg of [0, 1]) for (const side of [-1, 1]) {
       if (rb <= ra + 0.06) continue;
       const sp = daughterSpan(ra, rb, lg, side, br);
       if (sp.re <= sp.rt + 0.04) continue; // fille non tracée (trop courte)

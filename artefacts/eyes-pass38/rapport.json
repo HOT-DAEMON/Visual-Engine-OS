@@ -1,0 +1,359 @@
+{
+ "attribution": {
+  "#0": {
+   "pupille": "round",
+   "fibres": {
+    "ampFull": 5.84,
+    "ampWithout": 2.023,
+    "ampFibres": 5.457,
+    "fibreShare": 0.873,
+    "withoutShare": 0.12,
+    "removedShare": 0.88,
+    "ampFullWide": 5.846,
+    "ampWithoutWide": 2.064,
+    "withoutShareWide": 0.125
+   },
+   "composants": {},
+   "premierHorsFibres": null
+  },
+  "#4": {
+   "pupille": "round",
+   "fibres": {
+    "ampFull": 4.946,
+    "ampWithout": 0.047,
+    "ampFibres": 4.947,
+    "fibreShare": 1,
+    "withoutShare": 0,
+    "removedShare": 1,
+    "ampFullWide": 4.946,
+    "ampWithoutWide": 0.047,
+    "withoutShareWide": 0
+   },
+   "composants": {},
+   "premierHorsFibres": null
+  },
+  "#5": {
+   "pupille": "slit_vertical",
+   "fibres": {
+    "ampFull": 5.235,
+    "ampWithout": 1.668,
+    "ampFibres": 4.969,
+    "fibreShare": 0.901,
+    "withoutShare": 0.102,
+    "removedShare": 0.898,
+    "ampFullWide": 5.342,
+    "ampWithoutWide": 1.455,
+    "withoutShareWide": 0.074
+   },
+   "composants": {},
+   "premierHorsFibres": null
+  },
+  "#11": {
+   "pupille": "round",
+   "fibres": {
+    "ampFull": 6.092,
+    "ampWithout": 2.051,
+    "ampFibres": 5.656,
+    "fibreShare": 0.862,
+    "withoutShare": 0.113,
+    "removedShare": 0.887,
+    "ampFullWide": 5.623,
+    "ampWithoutWide": 1.256,
+    "withoutShareWide": 0.05
+   },
+   "composants": {
+    "layers": -1.895
+   },
+   "premierHorsFibres": {
+    "nom": "layers",
+    "part": -1.895
+   }
+  },
+  "#14": {
+   "pupille": "round",
+   "fibres": {
+    "ampFull": 9.953,
+    "ampWithout": 6.284,
+    "ampFibres": 8.35,
+    "fibreShare": 0.704,
+    "withoutShare": 0.399,
+    "removedShare": 0.601,
+    "ampFullWide": 9.993,
+    "ampWithoutWide": 6.483,
+    "withoutShareWide": 0.421
+   },
+   "composants": {
+    "layers": 0.113,
+    "facets": -0.648,
+    "bubbles": 0.021
+   },
+   "premierHorsFibres": {
+    "nom": "layers",
+    "part": 0.113
+   }
+  },
+  "#31": {
+   "pupille": "round",
+   "fibres": {
+    "ampFull": 13.315,
+    "ampWithout": 6.404,
+    "ampFibres": 11.876,
+    "fibreShare": 0.796,
+    "withoutShare": 0.231,
+    "removedShare": 0.769,
+    "ampFullWide": 13.683,
+    "ampWithoutWide": 6.464,
+    "withoutShareWide": 0.223
+   },
+   "composants": {
+    "layers": 0.312,
+    "facets": -1.089,
+    "bubbles": -0.029
+   },
+   "premierHorsFibres": {
+    "nom": "layers",
+    "part": 0.312
+   }
+  }
+ },
+ "croissance": {
+  "controle fibreFlatten 0": {
+   "medianeCinqGraines": 1.899,
+   "valeurs": [
+    2.168,
+    1.742,
+    1.93,
+    1.899,
+    1.862
+   ]
+  },
+  "controle fibreFlatten 0.5": {
+   "medianeCinqGraines": 1.391,
+   "valeurs": [
+    1.611,
+    1.391,
+    1.26,
+    1.58,
+    1.242
+   ]
+  },
+  "controle fibreFlatten 1": {
+   "medianeCinqGraines": 0.984,
+   "valeurs": [
+    1.265,
+    1.029,
+    0.974,
+    0.732,
+    0.984
+   ]
+  },
+  "galerie": {
+   "yeuxMesurables": 76,
+   "mediane": 1.171,
+   "max": 1.956,
+   "auDessusDe1_8": [
+    {
+     "i": 23,
+     "growth": 1.956
+    },
+    {
+     "i": 71,
+     "growth": 1.953
+    }
+   ]
+  }
+ },
+ "tetes": {
+  "12-sans": {
+   "yeux": [
+    {
+     "ok": true,
+     "controles": 90,
+     "erreurs": [],
+     "avertissements": [
+      "style/lash-ink-dark",
+      "anatomy/lower-crease-between-canthi",
+      "anatomy/iris-visible-fraction"
+     ]
+    },
+    {
+     "ok": true,
+     "controles": 90,
+     "erreurs": [],
+     "avertissements": [
+      "style/lash-ink-dark",
+      "anatomy/lower-crease-between-canthi"
+     ]
+    }
+   ],
+   "paireEchecs": [],
+   "fibres": {
+    "coherence": 0.831,
+    "radialAmp": 14.637,
+    "windows": 9,
+    "echecs": [],
+    "croissance": []
+   }
+  },
+  "12-eyeShade": {
+   "yeux": [
+    {
+     "ok": true,
+     "controles": 90,
+     "erreurs": [],
+     "avertissements": [
+      "style/lash-ink-dark",
+      "anatomy/lower-crease-between-canthi",
+      "anatomy/iris-visible-fraction"
+     ]
+    },
+    {
+     "ok": true,
+     "controles": 90,
+     "erreurs": [],
+     "avertissements": [
+      "style/lash-ink-dark",
+      "anatomy/lower-crease-between-canthi"
+     ]
+    }
+   ],
+   "paireEchecs": [],
+   "fibres": {
+    "coherence": 0.834,
+    "radialAmp": 14.646,
+    "windows": 9,
+    "echecs": [],
+    "croissance": []
+   }
+  },
+  "23-sans": {
+   "yeux": [
+    {
+     "ok": true,
+     "controles": 70,
+     "erreurs": [],
+     "avertissements": [
+      "style/lash-ink-dark"
+     ]
+    },
+    {
+     "ok": true,
+     "controles": 94,
+     "erreurs": [],
+     "avertissements": [
+      "style/lash-ink-dark"
+     ]
+    }
+   ],
+   "paireEchecs": [],
+   "fibres": {
+    "coherence": 0.984,
+    "radialAmp": 6.231,
+    "windows": 7,
+    "echecs": [],
+    "croissance": []
+   }
+  },
+  "23-eyeShade": {
+   "yeux": [
+    {
+     "ok": true,
+     "controles": 70,
+     "erreurs": [],
+     "avertissements": [
+      "style/lash-ink-dark"
+     ]
+    },
+    {
+     "ok": true,
+     "controles": 94,
+     "erreurs": [],
+     "avertissements": [
+      "style/lash-ink-dark"
+     ]
+    }
+   ],
+   "paireEchecs": [],
+   "fibres": {
+    "coherence": 0.984,
+    "radialAmp": 6.231,
+    "windows": 7,
+    "echecs": [],
+    "croissance": []
+   }
+  },
+  "41-sans": {
+   "yeux": [
+    {
+     "ok": true,
+     "controles": 94,
+     "erreurs": [],
+     "avertissements": [
+      "style/highlights-clipped-share",
+      "anatomy/iris-visible-fraction"
+     ]
+    },
+    {
+     "ok": true,
+     "controles": 94,
+     "erreurs": [],
+     "avertissements": [
+      "style/highlights-clipped-share",
+      "anatomy/iris-visible-fraction"
+     ]
+    }
+   ],
+   "paireEchecs": [],
+   "fibres": {
+    "coherence": 0.803,
+    "radialAmp": 14.495,
+    "windows": 5,
+    "echecs": [],
+    "croissance": []
+   }
+  },
+  "41-eyeShade": {
+   "yeux": [
+    {
+     "ok": true,
+     "controles": 94,
+     "erreurs": [],
+     "avertissements": [
+      "style/highlights-clipped-share",
+      "anatomy/iris-visible-fraction"
+     ]
+    },
+    {
+     "ok": true,
+     "controles": 94,
+     "erreurs": [],
+     "avertissements": [
+      "style/highlights-clipped-share",
+      "anatomy/iris-visible-fraction"
+     ]
+    }
+   ],
+   "paireEchecs": [],
+   "fibres": {
+    "coherence": 0.806,
+    "radialAmp": 14.522,
+    "windows": 5,
+    "echecs": [],
+    "croissance": []
+   }
+  }
+ },
+ "teinte": {
+  "n": 60,
+  "avantDegres": {
+   "mediane": 10.8,
+   "p90": 20.2,
+   "max": 25.3
+  },
+  "apresDegres": {
+   "mediane": 0.2,
+   "p90": 0.7,
+   "max": 1.2
+  }
+ }
+}

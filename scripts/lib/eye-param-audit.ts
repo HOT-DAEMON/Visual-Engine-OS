@@ -62,7 +62,7 @@ const CONTEXTS: Obj[] = [
   merge(BASE, { lids: { lower: {}, compression: {} }, periocular: { cheekJoin: {}, orbit: {} }, canthi: { inner: { caruncle: 0.6, visibility: 0.8 } } }) as Obj,   // passe 30 : compression, orbite anatomique, visibilité du canthus interne
   merge(BASE, { shape: { openness: 0.5 }, lids: { lower: {}, compression: {} } }) as Obj,   // passe 30 : œil mi-fermé (`compression.follow` lit `shape.openness`)
   merge(BASE, { microdetail: { vessels: {}, chroma: {}, tearFilm: {}, edge: {}, canthusLines: { outer: 0.5, count: 3, spread: 0.5, inner: 0.4 }, imperfections: 3, occlusion: 0.5, lidContact: {}, surface: {}, skinRelief: {} }, cornea: {} }) as Obj,   // passe 28 : contact des paupières (03H), surface cornéenne (03E), microrelief cutané (07D)
-  merge(BASE, { iris: { fibers: 0, detail: { density: 0.6, branching: {}, relief: {} } } }) as Obj,   // passe 36 : ramifications (04N) et relief (04K) des fibres du stroma — blocs opt-in absents de toutes les galeries
+  merge(BASE, { iris: { fibers: 0, detail: { density: 0.6, branching: {}, relief: {}, fibreFlatten: 0.5 } } }) as Obj,   // passe 36 : ramifications (04N) et relief (04K) des fibres du stroma — blocs opt-in absents de toutes les galeries
 ];
 
 export function auditEyeParams(opts: { corpusPerGallery?: number } = {}): AuditReport {

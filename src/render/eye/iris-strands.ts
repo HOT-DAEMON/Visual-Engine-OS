@@ -1,3 +1,4 @@
+import { fibresAblated } from './fibre-ablation';
 import { darken, lighten } from '../../core/color';
 import { mulberry32 } from '../../core/prng';
 import { el } from '../../core/svg';
@@ -74,6 +75,17 @@ export interface FiberExtra {
 }
 
 /**
+ * Intervalle de DÉPART (ρ) de la famille de fibres fines (passe 38 : `iris.detail.fibreFlatten`). `flatten` absent ou 0 : [0,50 ; 0,74] (historique, octet pour octet) ; 1 : [0,30 ; 0,50], jamais en deçà de 1,06 × le rayon de pupille.
+ * SOURCE UNIQUE du rendu (`iris-detail.ts`) et de la vérification (`verify/eye-iris-fibres.ts`).
+ */
+export function fineFibreFrom(rhoP: number, flatten: number | undefined): [number, number] {
+  const t = flatten ?? 0;
+  if (t <= 0) return [0.5, 0.74];
+  const lo = Math.max(rhoP * 1.06, 0.5 + (0.3 - 0.5) * t);
+  return [lo, Math.max(lo + 0.06, 0.74 + (0.5 - 0.74) * t)];
+}
+
+/**
  * Fibres du stroma : fuseaux effilés rayonnant entre `rhoFrom` et le bord, alternativement clairs et
  * sombres, avec une légère spirale. Nombre fixe de tirages par fibre (7) : réglages ultérieurs sans
  * décalage des tirages suivants.
@@ -106,7 +118,7 @@ export function stromaFibers(
     const ra = range.from[0] + (range.from[1] - range.from[0]) * r0;
     const rb = range.to[0] + (range.to[1] - range.to[0]) * r1;
     if (rb <= ra + 0.06) continue;
-    if (Math.floor((i + 1) * keep) === Math.floor(i * keep)) continue;
+    if (fibresAblated() || Math.floor((i + 1) * keep) === Math.floor(i * keep)) continue;
     const color = pick < 0.08 ? lighten(pal.mid, 0.75) : pick < 0.55 ? pal.light : pal.dark;
     const w = f.rx * (width[0] + (width[1] - width[0]) * wd);
     const fo = Math.min(1, (opacity[0] + (opacity[1] - opacity[0]) * op) * (0.4 + contrast * 1.2));

@@ -7,7 +7,7 @@ import type { EyeSpec } from '../../schema';
 import { irisLod } from '../../geometry/eye';
 import { arcs, embers, slits } from './iris-atoms';
 import { bubbles, facets, lightRays, rainbow } from './iris-crystal';
-import { collarette, crypts, flames, irisFrame, irisPalette, sparkles, stromaFibers, type FiberExtra } from './iris-strands';
+import { collarette, crypts, fineFibreFrom, flames, irisFrame, irisPalette, sparkles, stromaFibers, type FiberExtra } from './iris-strands';
 
 export interface IrisDetailRender {
   readonly defs: string[];
@@ -58,7 +58,7 @@ export function renderIrisDetail(eye: EyeSpec, c: Vec, rx: number, ry: number, i
   const extra = (salt: number): FiberExtra | null => (d.branching || d.relief ? { seed: (eye.seed ^ salt) >>> 0, light: xl, ...(d.branching ? { branching: d.branching } : {}), ...(d.relief ? { relief: d.relief } : {}) } : null);
   layers.push(
     stromaFibers(f, pal, rnd, Math.round(50 + 90 * k), { from: [rhoP * 1.04, rhoP * 1.04 + 0.06], to: [0.78, 0.97] }, [0.009, 0.022], [0.1, 0.4], d.contrast, 1, extra(0x5bd1e995)),
-    stromaFibers(f, pal, rnd, Math.round(80 + 170 * k), { from: [0.5, 0.74], to: [0.84, 0.99] }, [0.003, 0.007], [0.12, 0.34], d.contrast, lod.fibers, extra(0x1b873593)),
+    stromaFibers(f, pal, rnd, Math.round(80 + 170 * k), { from: fineFibreFrom(rhoP, d.fibreFlatten), to: [0.84, 0.99] }, [0.003, 0.007], [0.12, 0.34], d.contrast, lod.fibers, extra(0x1b873593)),
   );
   // 5. Cryptes.
   if (d.crypts > 0) layers.push(crypts(f, pal, rnd, d.crypts, rhoC));

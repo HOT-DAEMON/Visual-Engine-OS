@@ -42,6 +42,13 @@ export const IrisDetail = z
       .default({}),
     crypts: z.number().int().min(0).max(24).default(10),
     /**
+     * APLATISSEMENT de la densité des fibres (passe 38, EYE-04N, opt-in, absent ou 0 = historique : octet pour octet). Le moteur dessine deux familles de fibres : les grosses (de la pupille vers 0,78–0,97 R) et les fines,
+     * qui ne naissent qu'entre 0,50 et 0,74 R. Résultat : peu de fibres près de la pupille, beaucoup au bord, soit une densité par degré 1,9 fois plus forte à 0,90 R qu'à 0,50 R (médiane de 5 graines), alors que les
+     * références mesurent 0,98 en médiane (de 0,58 à 1,80 ; `references/eyes/measures-iris-fibres.json`). Une valeur v fait naître les fibres fines plus près de la pupille (départ 0,50–0,74 R → 0,30–0,50 R à v = 1,
+     * sans jamais entrer dans la pupille) : la croissance mesurée passe de 1,9 (v = 0) à ≈ 1,3 (v = 0,5) puis ≈ 0,9 (v = 1). Les fibres fines gardent leur nombre, leur largeur et leur arrivée au limbe.
+     */
+    fibreFlatten: Unit.optional(),
+    /**
      * RAMIFICATIONS des fibres (passe 36, EYE-04N, opt-in, absent = aucune : octet pour octet). Une fibre du stroma se divise en deux en s'éloignant de la pupille : le nombre de fibres PAR DEGRÉ
      * croît avec le rayon (anneau externe plus dense que l'anneau interne), ce que le moteur historique (nombre d'angles constant à tous les rayons) ne sait pas faire. Tirages dédiés : les fibres existantes ne bougent pas.
      */
