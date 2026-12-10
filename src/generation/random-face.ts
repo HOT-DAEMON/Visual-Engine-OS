@@ -18,6 +18,8 @@ import { randomNeck } from './random-face-neck';
 import { drawStructure, type StructureOverride } from './random-face-structure';
 import { noseArchetype, NOSE_ARCHETYPE_NAMES, type NoseArchetypeName } from '../face/nose/archetypes';
 import { applyStylization } from '../face/stylize';
+import { composeFaceVariety, NECK_VARIETY, type FaceVariety } from './face-variety';
+import { composeNose, NOSE_FAMILY_NAMES, type ComposedNose, type NoseAmplitude, type NoseFamily } from '../face/nose/grammar';
 import { faceIsCel } from '../face/head-style';
 import { skinAppearance } from '../render/face/face';
 import { fromHsl, pullHue, toHsl } from '../appearance/hsl';
@@ -42,6 +44,13 @@ export interface RandomFaceOptions extends ExtrasOverride {
    * Étude `docs/NOSE-ARCHETYPE-WIRING.md` : la silhouette est la même en `classic` et en `structured` (écart de L/H < 0,002 sur 40 graines).
    */
   readonly noseArchetype?: NoseArchetypeName | 'random';
+  /**
+   * GRANDE VARIÉTÉ (`docs/FACE-VARIETY.md`) : compose proportions, nez, bouche, menton, mâchoire, joues, oreilles avec des plages larges et corrélées,
+   * en moteur `structured` et proportions `free`. OPT-IN : sans l'option, les visages sont identiques graine pour graine.
+   */
+  readonly variety?: NoseAmplitude;
+  /** Famille de nez de la grammaire (`docs/NOSE-GRAMMAR.md`) ; `'random'` laisse la graine choisir. Seul (sans `variety`), il ne change que le nez. */
+  readonly noseFamily?: NoseFamily | 'random';
   /** Moteur de cheveux : 'v2' (défaut) ou 'classic' (reproduit exactement les visages d'avant la v2). */
   readonly hairEngine?: 'v2' | 'classic';
   /** Autorise des occlusions du visage par les cheveux tirées au hasard (v2) ; défaut : non. */
@@ -92,6 +101,8 @@ export interface RandomFace {
   readonly fits: Record<EyeSide, EyeFit>;
   /** Axes indépendants tirés pour ce visage (pli de l'œil, sourcils/cils) : pour les tests et les artefacts. */
   readonly axes: { readonly fold: EyelidFold; readonly browLash: BrowLash };
+  /** Nez composé par la grammaire (famille, facteurs, asymétrie) quand `variety` ou `noseFamily` est demandé ; sinon `null`. */
+  readonly noseMorphology: ComposedNose | null;
 }
 
 /**
@@ -137,11 +148,21 @@ export function generateRandomFace(seed: number, options: RandomFaceOptions = {}
   const anatomyIn: AnatomyOverride | undefined = inkEyes ? { ...(anatomyUser ?? {}), style: 'cel' } : anatomyUser;
   const anatomyOver = archetype ? { ...(anatomyIn ?? {}), nose: deepMerge((noseArchetype(archetype) as { nose: Record<string, unknown> }).nose, anatomyIn?.nose as Record<string, unknown> | undefined) } as AnatomyOverride : anatomyIn;
   const anatomy = drawAnatomy(seed, skin, anatomyOver);
-  const merged = { ...base, ...anatomy, nose: { ...(base.nose ?? {}), ...(anatomy.nose ?? {}) }, neck: randomNeck(seed, extras.neck as Record<string, unknown>, options.neck as Record<string, unknown> | undefined, { variety: options.neckVariety ?? 0, preset: options.neckPreset }), hair: extras.hair, facialHair: extras.facialHair, asymmetry: extras.asymmetry };
+  const family = options.noseFamily && options.noseFamily !== 'random' ? options.noseFamily : undefined;
+  if (family && !NOSE_FAMILY_NAMES.includes(family)) throw new Error(`noseFamily inconnue : ${family}`);
+  const variety: FaceVariety | null = options.variety ? composeFaceVariety(seed, { amplitude: options.variety, width, height, ...(family ? { noseFamily: family } : {}) }) : null;
+  // Sous `variety`, le cou varie aussi (sauf réglage explicite de l'appelant).
+  const neckVariety = options.neckVariety ?? (options.variety ? NECK_VARIETY[options.variety] : 0);
+  const merged = { ...base, ...anatomy, nose: { ...(base.nose ?? {}), ...(anatomy.nose ?? {}) }, neck: randomNeck(seed, extras.neck as Record<string, unknown>, options.neck as Record<string, unknown> | undefined, { variety: neckVariety, preset: options.neckPreset }), hair: extras.hair, facialHair: extras.facialHair, asymmetry: extras.asymmetry };
   // Structure (optionnelle) : axes tirés dans un flux dérivé, fusionnés en profondeur. Puis profil de stylisation appliqué UNE fois (idempotent) : les repères qui suivent
   // (ajustement des yeux) lisent déjà la géométrie stylisée.
   const withStructure = options.structure ? deepMerge(merged, drawStructure(seed, options.structure === true ? {} : options.structure)) : merged;
-  const params = applyStylization(FaceParams.parse(withStructure));
+  // Grammaire (opt-in) : composée APRÈS tous les tirages historiques. Priorité croissante : grammaire < persona < surcharges de l'appelant.
+  const composed: ComposedNose | null = variety ? variety.nose : options.noseFamily ? composeNose(seed, { amplitude: 'wide', eyeGap: withStructure.eyeGap ?? 0.2, ...(family ? { family } : {}) }) : null;
+  const over = JSON.parse(JSON.stringify({ nose: anatomyOver?.nose, chin: anatomyOver?.chin, jaw: anatomyOver?.jaw })) as Record<string, unknown>;
+  const layer = variety ? personaBase(variety.params, options.persona) : composed ? { nose: composed.nose } : null;
+  const grammar = layer ? deepMerge(deepMerge(withStructure, layer as Record<string, unknown>), over) : withStructure;
+  const params = applyStylization(FaceParams.parse(grammar));
   const lm = faceLandmarks(params, width, height);
 
   const id = options.id ?? `face-${(seed >>> 0).toString(16)}`;
@@ -174,7 +195,7 @@ export function generateRandomFace(seed: number, options: RandomFaceOptions = {}
     anchors,
   };
   const withAxes = (e: EyeInput): EyeInput => (e.kind === 'eye' ? applyEyeAxes(e, extras.fold, extras.browLash) : e);
-  const fitOpts = { size: options.eyeSize, perimeters: !!options.structure };
+  const fitOpts = { size: options.eyeSize, perimeters: !!options.structure || !!variety };
   const fits = { left: fitEyeToFace(withAxes(pair.left), 'left', lm, fitOpts), right: fitEyeToFace(withAxes(pair.right), 'right', lm, fitOpts) };
   // Appariement : si l'écart d'échelle dépasse la borne anatomique (yeux bridés par le sourcil + asymétrie d'ouverture), l'œil le plus grand est ramené sous `plus petit × PAIR_SCALE_MAX`.
   const [big, small] = fits.left.scale >= fits.right.scale ? (['left', 'right'] as const) : (['right', 'left'] as const);
@@ -196,5 +217,5 @@ export function generateRandomFace(seed: number, options: RandomFaceOptions = {}
     const fit = fits[side];
     return { ...fit.eye, id: `${id}-eye-${side}`, place: { host: id, anchors: [`canthus-${side}`] }, transform: fit.transform };
   });
-  return { objects: [host, ...eyes], identity, width, height, params, fits, axes: { fold: extras.fold, browLash: extras.browLash } };
+  return { objects: [host, ...eyes], identity, width, height, params, fits, axes: { fold: extras.fold, browLash: extras.browLash }, noseMorphology: composed };
 }

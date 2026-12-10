@@ -70,6 +70,8 @@ export interface NoseGeometry {
   /** Largeur totale des ailes (px). */
   readonly widthPx: number;
   readonly baseY: number;
+  /** Repère vertical des ailes et des narines : la hauteur de la pointe SANS sa chute (`morph.tip.droop`). Égal à `tip.c.y` quand la pointe ne tombe ni ne se retrousse. */
+  readonly alarY: number;
   readonly root: NoseRootGeo;
   readonly dorsum: NoseDorsumGeo;
   readonly tip: NoseTipGeo;

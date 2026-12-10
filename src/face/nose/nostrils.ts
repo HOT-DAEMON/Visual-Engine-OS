@@ -3,7 +3,9 @@ import { rotate } from '../curve';
 import type { Vec } from '../../geometry/eye/primitives';
 import type { FaceParams } from '../../schema';
 import type { NoseFrame } from './frame';
-import type { NostrilGeo } from './types';
+import { inPoly } from '../poly';
+import { bipolar } from './morph';
+import type { NoseAlaGeo, NostrilGeo } from './types';
 
 /** Nombre de sommets du contour d'une narine. */
 const N_POINTS = 28;
@@ -39,20 +41,29 @@ export function dropPoly(c: Vec, a: number, b: number, tiltDeg: number, side: -1
  * l'orientation de la pointe : relevée → ouvertes, abaissée → cachées) et leur asymétrie. Elles sont bornées à la bande
  * pointe → base du nez : jamais deux points noirs posés n'importe où, toujours une ouverture située SOUS la pointe, dans l'aile.
  */
-export function nostrilGeometry(p: FaceParams, F: NoseFrame): { left: NostrilGeo; right: NostrilGeo } {
+export function nostrilGeometry(p: FaceParams, F: NoseFrame, alae?: { left: NoseAlaGeo; right: NoseAlaGeo }): { left: NostrilGeo; right: NostrilGeo } {
   const n = p.nose;
   const o = n.nostrils;
-  const band = F.baseY - F.tipY;
+  const band = F.baseY - F.alarY;
+  const m = n.morph;
+  const sizeK = bipolar(m.nostril.size, 0.5, 1.75);
+  // Une aile rétractée découvre la narine (plus haute) ; une aile qui descend la couvre.
+  const archK = 1 + 0.22 * m.alae.arch;
+  const lift = Math.max(0, m.alae.arch) * 0.3 * band;
+  const splay = m.nostril.splay > 0 ? 22 * m.nostril.splay : 38 * m.nostril.splay;
+  // Contenance dans l'aile : vérifiée seulement quand un axe de forme déforme l'aile ou la narine (la loi historique la garantit sinon).
+  const shaped = m.nostril.size !== 0 || m.nostril.splay !== 0 || m.alae.arch !== 0 || m.alae.size !== 0 || m.alae.asymmetry !== 0 || m.alae.spread !== 0;
   // Visibilité : imposée, ou dérivée de la rotation de la pointe (-1 → 0,1 ; 0 → 0,55 ; +1 → 1).
   const vis = o.visibility ?? clamp01(0.55 + 0.45 * n.tip.rotation);
   const scale = 0.35 + 0.65 * vis;
   const make = (side: -1 | 1): NostrilGeo => {
     // Asymétrie : la narine du côté positif grandit, l'autre rétrécit (±25 %) et s'incline de ±6°.
-    const k = 1 + 0.25 * o.asymmetry * side;
-    const a = Math.min(F.nw * (0.07 + 0.07 * n.nostril) * scale * k, 0.42 * band + 0.002 * F.H);
+    const k = (1 + 0.25 * o.asymmetry * side) * (1 + 0.22 * m.alae.asymmetry * side);
+    const grow = Math.max(1, sizeK);
+    const a = Math.min(F.nw * (0.07 + 0.07 * n.nostril) * scale * k * sizeK * archK, (0.42 * band + 0.002 * F.H) * grow);
     // Demi-axe court borné à 0,1 × la largeur des ailes : une grande narine reste dans son aile.
-    const b = Math.min(a * (1 - 0.62 * o.shape), 0.1 * F.nw);
-    const tilt = clamp(o.tiltDeg + 6 * o.asymmetry * side, 0, 55);
+    const b = Math.min(a * (1 - 0.62 * o.shape), 0.1 * F.nw * grow);
+    const tilt = splay === 0 ? clamp(o.tiltDeg + 6 * o.asymmetry * side, 0, 55) : clamp(o.tiltDeg + 6 * o.asymmetry * side + splay, -35, 55);
     const t = (tilt * Math.PI) / 180;
     // Emprise d'une ellipse de demi-axes (a, b) tournée de `tilt` : demi-largeur et demi-hauteur du rectangle qui la contient.
     const extX = (aa: number, bb: number): number => Math.hypot(aa * Math.sin(t), bb * Math.cos(t));
@@ -60,14 +71,27 @@ export function nostrilGeometry(p: FaceParams, F: NoseFrame): { left: NostrilGeo
     // Couloir disponible dans l'aile : de la columelle (+ marge) à 78 % de la crête alaire. Une narine trop grande est RÉDUITE pour y tenir :
     // elle ne sort jamais de son aile, quelles que soient la taille, l'inclinaison et l'écartement des ailes. Elle est ensuite posée à NOSTRIL_PLACEMENT de la marge restante.
     const lo = F.colHalf + 0.03 * F.nw;
-    const hi = F.alarX * 0.78;
+    const hi = F.alarX * 0.78 * (1 + 0.22 * m.alae.asymmetry * side);
     const fit = Math.min(1, (hi - lo) / Math.max(1e-6, 2 * extX(a, b)));
     const a2 = a * fit;
     const b2 = b * fit;
     // Marge libre une fois la narine posée contre la columelle ; la narine s'en éloigne de NOSTRIL_PLACEMENT (toujours dans le couloir : jamais au-delà de `hi`).
     const slack = Math.max(0, hi - lo - 2 * extX(a2, b2));
-    const c: Vec = { x: side * (lo + extX(a2, b2) + NOSTRIL_PLACEMENT * slack), y: F.baseY - 0.001 * F.H - extY(a2, b2) };
-    return { side, c, a: a2, b: b2, tiltDeg: tilt, shape: o.shape, poly: dropPoly(c, a2, b2, tilt, side) };
+    let c: Vec = { x: side * (lo + extX(a2, b2) + NOSTRIL_PLACEMENT * slack), y: F.baseY - 0.001 * F.H - extY(a2, b2) - lift };
+    // Un centre de narine ne passe jamais au-dessus du centre du lobule (règle `nostrils-below-tip`) : une aile rétractée ou une grande narine la relèverait sinon.
+    if (shaped) c = { x: c.x, y: Math.max(c.y, F.tipY + 0.001 * F.H) };
+    let a3 = a2, b3 = b2, poly = dropPoly(c, a3, b3, tilt, side);
+    const ala = side === 1 ? alae?.right : alae?.left;
+    if (shaped && ala) {
+      // Réduction par pas vers le centre de l'aile jusqu'à 97 % de sommets contenus (au plus 10 pas : la narine garde au moins 40 % de sa taille).
+      const g: Vec = ala.poly.reduce((s, q) => ({ x: s.x + q.x / ala.poly.length, y: s.y + q.y / ala.poly.length }), { x: 0, y: 0 });
+      for (let i = 0; i < 10 && poly.filter((q) => inPoly(ala.poly, q.x, q.y)).length / poly.length < 0.97; i++) {
+        a3 *= 0.915; b3 *= 0.915;
+        c = { x: c.x + (g.x - c.x) * 0.16, y: c.y + (g.y - c.y) * 0.16 };
+        poly = dropPoly(c, a3, b3, tilt, side);
+      }
+    }
+    return { side, c, a: a3, b: b3, tiltDeg: tilt, shape: o.shape, poly };
   };
   return { left: make(-1), right: make(1) };
 }

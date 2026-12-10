@@ -27,6 +27,10 @@ export function profileEar(g: SkullGeo, faceIn: FaceParams, skin: string, ra: Re
   const Lm = { ...L, x: -Math.abs(light.x), y: light.y };
   const out = renderEarProjected('sk-ear', pe, e.model, face.ears, skin, ra, Lm, e.placement.hPx);
   const b = pe.bbox;
-  return { defs: out.defs, markup: el('g', { transform: `matrix(${num(-S)} 0 0 ${num(S)} ${num(tx)} ${num(ty)})` }, [out.markup]), box: { x0: -S * b.x1 + tx, x1: -S * b.x0 + tx, y0: S * b.y0 + ty, y1: S * b.y1 + ty } };
+  // En look `anime` le rendu d'oreille DÉCLARE un filtre de flou par surimpression (pont de conque, dégradé de scapha) sans le référencer : le profil n'émet
+  // aucun filtre (règle `no-filters` de `verify/skull.ts`). Les définitions orphelines sont écartées ICI, pas dans le rendu de face : ses octets ne bougent pas.
+  const used = (id: string): boolean => out.markup.includes(`url(#${id})`);
+  const defs = out.defs.filter((d) => { const id = /^<filter id="([^"]+)"/.exec(d)?.[1]; return id === undefined || used(id); });
+  return { defs, markup: el('g', { transform: `matrix(${num(-S)} 0 0 ${num(S)} ${num(tx)} ${num(ty)})` }, [out.markup]), box: { x0: -S * b.x1 + tx, x1: -S * b.x0 + tx, y0: S * b.y0 + ty, y1: S * b.y1 + ty } };
 }
 export { resolveAppearance };

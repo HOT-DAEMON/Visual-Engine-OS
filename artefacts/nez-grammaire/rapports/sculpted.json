@@ -1,0 +1,560 @@
+{
+ "seed": 102,
+ "finish": "sculpted",
+ "frame": [
+  260,
+  400
+ ],
+ "thresholdPx": 260,
+ "rows": [
+  {
+   "path": "length",
+   "lo": 0.08,
+   "hi": 0.26,
+   "px": 41372,
+   "visible": true,
+   "profileShift": 0.2212,
+   "profileVisible": true
+  },
+  {
+   "path": "width",
+   "lo": 0.08,
+   "hi": 0.3,
+   "px": 25016,
+   "visible": true,
+   "profileShift": 0.017,
+   "profileVisible": true
+  },
+  {
+   "path": "nostril",
+   "lo": 0,
+   "hi": 1,
+   "px": 569,
+   "visible": true,
+   "profileShift": 0,
+   "profileVisible": false
+  },
+  {
+   "path": "bridge",
+   "lo": 0,
+   "hi": 1,
+   "px": 5088,
+   "visible": true,
+   "profileShift": 0,
+   "profileVisible": false
+  },
+  {
+   "path": "root.height",
+   "lo": 0,
+   "hi": 1,
+   "px": 14999,
+   "visible": true,
+   "profileShift": 0.076,
+   "profileVisible": true
+  },
+  {
+   "path": "root.depth",
+   "lo": 0,
+   "hi": 1,
+   "px": 6555,
+   "visible": true,
+   "profileShift": 0.0367,
+   "profileVisible": true
+  },
+  {
+   "path": "root.width",
+   "lo": 0,
+   "hi": 1,
+   "px": 5132,
+   "visible": true,
+   "profileShift": 0,
+   "profileVisible": false
+  },
+  {
+   "path": "dorsum.width",
+   "lo": 0,
+   "hi": 1,
+   "px": 1099,
+   "visible": true,
+   "profileShift": 0,
+   "profileVisible": false
+  },
+  {
+   "path": "dorsum.curvature",
+   "lo": 0,
+   "hi": 1,
+   "px": 0,
+   "visible": false,
+   "profileShift": 0.022,
+   "profileVisible": true
+  },
+  {
+   "path": "dorsum.deviation",
+   "lo": -1,
+   "hi": 1,
+   "px": 8250,
+   "visible": true,
+   "profileShift": 0,
+   "profileVisible": false
+  },
+  {
+   "path": "tip.width",
+   "lo": 0,
+   "hi": 1,
+   "px": 2880,
+   "visible": true,
+   "profileShift": 0.0095,
+   "profileVisible": true
+  },
+  {
+   "path": "tip.roundness",
+   "lo": 0,
+   "hi": 1,
+   "px": 744,
+   "visible": true,
+   "profileShift": 0.0045,
+   "profileVisible": true
+  },
+  {
+   "path": "tip.projection",
+   "lo": 0,
+   "hi": 1,
+   "px": 2645,
+   "visible": true,
+   "profileShift": 0.0918,
+   "profileVisible": true
+  },
+  {
+   "path": "tip.rotation",
+   "lo": -1,
+   "hi": 1,
+   "px": 4767,
+   "visible": true,
+   "profileShift": 0.024,
+   "profileVisible": true
+  },
+  {
+   "path": "tip.alarBlend",
+   "lo": 0,
+   "hi": 1,
+   "px": 457,
+   "visible": true,
+   "profileShift": 0,
+   "profileVisible": false
+  },
+  {
+   "path": "tip.highlight",
+   "lo": 0,
+   "hi": 1,
+   "px": 439,
+   "visible": true,
+   "profileShift": 0,
+   "profileVisible": false
+  },
+  {
+   "path": "alae.thickness",
+   "lo": 0,
+   "hi": 1,
+   "px": 1284,
+   "visible": true,
+   "profileShift": 0,
+   "profileVisible": false
+  },
+  {
+   "path": "alae.volume",
+   "lo": 0,
+   "hi": 1,
+   "px": 1260,
+   "visible": true,
+   "profileShift": 0,
+   "profileVisible": false
+  },
+  {
+   "path": "alae.flare",
+   "lo": 0,
+   "hi": 1,
+   "px": 3800,
+   "visible": true,
+   "profileShift": 0,
+   "profileVisible": false
+  },
+  {
+   "path": "alae.attachment",
+   "lo": 0,
+   "hi": 1,
+   "px": 996,
+   "visible": true,
+   "profileShift": 0,
+   "profileVisible": false
+  },
+  {
+   "path": "nostrils.shape",
+   "lo": 0,
+   "hi": 1,
+   "px": 450,
+   "visible": true,
+   "profileShift": 0,
+   "profileVisible": false
+  },
+  {
+   "path": "nostrils.tiltDeg",
+   "lo": 0,
+   "hi": 50,
+   "px": 295,
+   "visible": true,
+   "profileShift": 0,
+   "profileVisible": false
+  },
+  {
+   "path": "nostrils.asymmetry",
+   "lo": -1,
+   "hi": 1,
+   "px": 381,
+   "visible": true,
+   "profileShift": 0,
+   "profileVisible": false
+  },
+  {
+   "path": "nostrils.columella",
+   "lo": 0,
+   "hi": 1,
+   "px": 1036,
+   "visible": true,
+   "profileShift": 0,
+   "profileVisible": false
+  },
+  {
+   "path": "nostrils.visibility",
+   "lo": 0,
+   "hi": 1,
+   "px": 535,
+   "visible": true,
+   "profileShift": 0,
+   "profileVisible": false
+  },
+  {
+   "path": "nostrils.opening",
+   "lo": 0,
+   "hi": 1,
+   "px": 128,
+   "visible": false,
+   "profileShift": 0,
+   "profileVisible": false
+  },
+  {
+   "path": "nostrils.rim",
+   "lo": 0,
+   "hi": 1,
+   "px": 468,
+   "visible": true,
+   "profileShift": 0,
+   "profileVisible": false
+  },
+  {
+   "path": "junction.glabella",
+   "lo": 0,
+   "hi": 1,
+   "px": 4176,
+   "visible": true,
+   "profileShift": 0,
+   "profileVisible": false
+  },
+  {
+   "path": "junction.orbital",
+   "lo": 0,
+   "hi": 1,
+   "px": 1011,
+   "visible": true,
+   "profileShift": 0,
+   "profileVisible": false
+  },
+  {
+   "path": "junction.cheek",
+   "lo": 0,
+   "hi": 1,
+   "px": 348,
+   "visible": true,
+   "profileShift": 0,
+   "profileVisible": false
+  },
+  {
+   "path": "junction.nasolabial",
+   "lo": 0,
+   "hi": 1,
+   "px": 1921,
+   "visible": true,
+   "profileShift": 0,
+   "profileVisible": false
+  },
+  {
+   "path": "sidewall.slope",
+   "lo": 0,
+   "hi": 1,
+   "px": 3824,
+   "visible": true,
+   "profileShift": 0,
+   "profileVisible": false
+  },
+  {
+   "path": "sidewall.concavity",
+   "lo": 0,
+   "hi": 1,
+   "px": 666,
+   "visible": true,
+   "profileShift": 0,
+   "profileVisible": false
+  },
+  {
+   "path": "domes.prominence",
+   "lo": 0,
+   "hi": 1,
+   "px": 282,
+   "visible": true,
+   "profileShift": 0,
+   "profileVisible": false
+  },
+  {
+   "path": "domes.separation",
+   "lo": 0,
+   "hi": 1,
+   "px": 507,
+   "visible": true,
+   "profileShift": 0,
+   "profileVisible": false
+  },
+  {
+   "path": "groove.depth",
+   "lo": 0,
+   "hi": 1,
+   "px": 996,
+   "visible": true,
+   "profileShift": 0,
+   "profileVisible": false
+  },
+  {
+   "path": "groove.length",
+   "lo": 0,
+   "hi": 1,
+   "px": 505,
+   "visible": true,
+   "profileShift": 0,
+   "profileVisible": false
+  },
+  {
+   "path": "base.width",
+   "lo": -1,
+   "hi": 1,
+   "px": 1124,
+   "visible": true,
+   "profileShift": 0,
+   "profileVisible": false
+  },
+  {
+   "path": "base.depth",
+   "lo": 0,
+   "hi": 1,
+   "px": 484,
+   "visible": true,
+   "profileShift": 0,
+   "profileVisible": false
+  },
+  {
+   "path": "columella.hang",
+   "lo": -1,
+   "hi": 1,
+   "px": 509,
+   "visible": true,
+   "profileShift": 0,
+   "profileVisible": false
+  },
+  {
+   "path": "philtrum.depth",
+   "lo": 0,
+   "hi": 1,
+   "px": 4408,
+   "visible": true,
+   "profileShift": 0,
+   "profileVisible": false
+  },
+  {
+   "path": "philtrum.width",
+   "lo": 0,
+   "hi": 1,
+   "px": 839,
+   "visible": true,
+   "profileShift": 0,
+   "profileVisible": false
+  },
+  {
+   "path": "philtrum.blend",
+   "lo": 0,
+   "hi": 1,
+   "px": 297,
+   "visible": true,
+   "profileShift": 0,
+   "profileVisible": false
+  },
+  {
+   "path": "morph.bridge.width",
+   "lo": -1,
+   "hi": 1,
+   "px": 9242,
+   "visible": true,
+   "profileShift": 0,
+   "profileVisible": false
+  },
+  {
+   "path": "morph.bridge.hump",
+   "lo": -1,
+   "hi": 1,
+   "px": 4593,
+   "visible": true,
+   "profileShift": 0.0587,
+   "profileVisible": true
+  },
+  {
+   "path": "morph.bridge.humpAt",
+   "lo": -1,
+   "hi": 1,
+   "px": 2957,
+   "visible": true,
+   "profileShift": 0.0234,
+   "profileVisible": true
+  },
+  {
+   "path": "morph.bridge.irregular",
+   "lo": 0,
+   "hi": 1,
+   "px": 1071,
+   "visible": true,
+   "profileShift": 0.0068,
+   "profileVisible": true
+  },
+  {
+   "path": "morph.bridge.deviation",
+   "lo": -1,
+   "hi": 1,
+   "px": 10481,
+   "visible": true,
+   "profileShift": 0,
+   "profileVisible": false
+  },
+  {
+   "path": "morph.tip.size",
+   "lo": -1,
+   "hi": 1,
+   "px": 4970,
+   "visible": true,
+   "profileShift": 0.0184,
+   "profileVisible": true
+  },
+  {
+   "path": "morph.tip.point",
+   "lo": -1,
+   "hi": 1,
+   "px": 456,
+   "visible": true,
+   "profileShift": 0,
+   "profileVisible": false
+  },
+  {
+   "path": "morph.tip.droop",
+   "lo": -1,
+   "hi": 1,
+   "px": 5462,
+   "visible": true,
+   "profileShift": 0.0403,
+   "profileVisible": true
+  },
+  {
+   "path": "morph.tip.cleft",
+   "lo": 0,
+   "hi": 1,
+   "px": 677,
+   "visible": true,
+   "profileShift": 0,
+   "profileVisible": false
+  },
+  {
+   "path": "morph.tip.deviation",
+   "lo": -1,
+   "hi": 1,
+   "px": 1853,
+   "visible": true,
+   "profileShift": 0,
+   "profileVisible": false
+  },
+  {
+   "path": "morph.tip.supratip",
+   "lo": 0,
+   "hi": 1,
+   "px": 470,
+   "visible": true,
+   "profileShift": 0,
+   "profileVisible": false
+  },
+  {
+   "path": "morph.alae.spread",
+   "lo": -1,
+   "hi": 1,
+   "px": 6961,
+   "visible": true,
+   "profileShift": 0,
+   "profileVisible": false
+  },
+  {
+   "path": "morph.alae.size",
+   "lo": -1,
+   "hi": 1,
+   "px": 1577,
+   "visible": true,
+   "profileShift": 0,
+   "profileVisible": false
+  },
+  {
+   "path": "morph.alae.arch",
+   "lo": -1,
+   "hi": 1,
+   "px": 2344,
+   "visible": true,
+   "profileShift": 0,
+   "profileVisible": false
+  },
+  {
+   "path": "morph.alae.asymmetry",
+   "lo": -1,
+   "hi": 1,
+   "px": 6287,
+   "visible": true,
+   "profileShift": 0,
+   "profileVisible": false
+  },
+  {
+   "path": "morph.nostril.size",
+   "lo": -1,
+   "hi": 1,
+   "px": 790,
+   "visible": true,
+   "profileShift": 0,
+   "profileVisible": false
+  },
+  {
+   "path": "morph.nostril.splay",
+   "lo": -1,
+   "hi": 1,
+   "px": 322,
+   "visible": true,
+   "profileShift": 0,
+   "profileVisible": false
+  },
+  {
+   "path": "morph.columella.drop",
+   "lo": -1,
+   "hi": 1,
+   "px": 687,
+   "visible": true,
+   "profileShift": 0,
+   "profileVisible": false
+  }
+ ]
+}

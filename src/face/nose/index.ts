@@ -7,7 +7,9 @@ import { resolveNoseConstraints } from './constraints';
 import { noseRegions } from './regions';
 import { DORSUM_SAMPLES, dorsumGeometry } from './dorsum';
 import { noseFrame } from './frame';
+import { deloop } from './deloop';
 import { junctionGeometry } from './junctions';
+import { isLopsided } from './morph';
 import { nostrilGeometry } from './nostrils';
 import { noseProfile } from './profile';
 import { tipGeometry } from './tip';
@@ -36,16 +38,24 @@ function noseGeometryRaw(p: FaceParams, lm: FaceLandmarks): NoseGeometry {
   // Contraintes anatomiques (T2) : arbitrage des axes indépendants AVANT de construire les volumes qui en dépendent.
   const R = resolveNoseConstraints(p, F, lm);
   const alae = alaGeometry(p, F, tip.c.x, R.baseWidth);
-  const nostrils = nostrilGeometry(p, F);
+  const nostrils = nostrilGeometry(p, F, alae);
   // Silhouette : paroi droite (racine → supra-pointe), puis le bord EXTÉRIEUR de l'aile droite dans son ordre de parcours (jonction → crête → attache),
   // puis le seuil jusqu'à la columelle ; le côté gauche en est le miroir parcouru à l'envers. Aucun point n'est trié : le contour ne se recoupe pas.
   const wallR: Vec[] = dorsum.axis.map((q, i) => ({ x: q.x + (dorsum.wallHalf[i] as number), y: q.y }));
   const sill: Vec = { x: F.colHalf, y: alae.right.base.y + 0.002 * F.H };
   const right = [...wallR, ...alae.right.outerEdge, sill];
-  const silhouette = [...right, ...[...right].reverse().map((q) => ({ x: -q.x, y: q.y }))];
+  // Nez dissymétrique (axes de forme) : le côté gauche a sa propre paroi et sa propre aile ; sinon il est le miroir exact du droit.
+  const left = isLopsided(p.nose.morph)
+    ? [...dorsum.axis.map((q, i) => ({ x: q.x - (dorsum.wallHalf[i] as number), y: q.y })), ...alae.left.outerEdge, { x: -F.colHalf, y: alae.left.base.y + 0.002 * F.H }]
+    : right.map((q) => ({ x: -q.x, y: q.y }));
+  // La construction historique redescend sous la jonction haute de l'aile et se croise (997 nez sur 1 000). Le fini `sculpted` la déboucle ;
+  // `veil` la garde telle quelle pour ne pas déplacer les ombres de contact des graines existantes.
+  const raw = [...right, ...[...left].reverse()];
+  const silhouette = p.nose.finish === 'sculpted' ? deloop(raw) : raw;
   return {
     widthPx: F.nw,
     baseY: F.baseY,
+    alarY: F.alarY,
     root,
     dorsum,
     tip,
@@ -61,3 +71,4 @@ function noseGeometryRaw(p: FaceParams, lm: FaceLandmarks): NoseGeometry {
 
 /** Version mémoïsée par contenu (fonction pure : voir `src/perf/content-cache.ts`) ; temps compté dans l'étape `geometry`. */
 export const noseGeometry: (p: FaceParams, lm: FaceLandmarks) => NoseGeometry = memoPure('noseGeometry', 'geometry', noseGeometryRaw, 512);
+export * from './grammar';

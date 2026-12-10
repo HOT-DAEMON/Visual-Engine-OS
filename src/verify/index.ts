@@ -7,6 +7,7 @@ import { checkGeometry } from './geometry';
 import { checkStyle } from './style';
 import { checkFaceEngine } from './face-engine';
 import { checkStructure } from './structure';
+import { checkNoseMorphology } from './nose-morphology';
 import { checkContracts } from './contracts';
 import { checkHairSim } from './hair-sim';
 import { checkHairZones } from './hair-zones';
@@ -48,6 +49,7 @@ export { checkPerimeters } from './perimeters';
 export { checkNoseRelief, noseReliefChecks, NOSE_RELIEF_LIMITS } from './nose-relief';
 export { checkNoseView, noseViewChecks, NOSE_VIEW_LIMITS } from './nose-underview';
 export { checkNoseLit, noseLitReliefChecks, noseLitStyleChecks, silhouetteOf, NOSE_LIT_LIMITS } from './nose-lit';
+export { checkNoseMorphology, noseMorphologyGeometry, noseMorphologyAnatomy, noseMorphologyStyle, selfIntersections, NOSE_MORPHOLOGY_LIMITS } from './nose-morphology';
 export { checkStructure, structureContext, geometryDigest, type StructureContext } from './structure';
 
 /**
@@ -77,6 +79,8 @@ export function verifyFace(face: RandomFace): Report {
   checks.push(...checkNoseRelief(face));
   checks.push(...checkNoseView(face));
   checks.push(...checkNoseLit(face));
+  // Nez composés par la grammaire (fini `sculpted`) : géométrie, anatomie, style (`nose-morphology.ts`). Les nez historiques ne sont pas concernés.
+  if (face.params.nose.finish === 'sculpted') checks.push(...checkNoseMorphology(face));
   // Contrats entre composants : mesures observables, corrections du résolveur, ordre anatomique, budget de rendu.
   checks.push(...checkContracts(face, svg));
   // Cou (moteur de cou) : géométrie, anatomie, style — voir `neck.ts`.

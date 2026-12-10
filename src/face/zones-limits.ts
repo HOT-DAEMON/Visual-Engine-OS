@@ -30,8 +30,11 @@ export const ZONE_LIMITS = {
 
 export const usesZones = (p: FaceParams): boolean => p.anatomyEngine === 'structured';
 
+/** Bornes de la zone du nez : en proportions `free`, le plancher descend à 0,115 (nez en bouton, retroussé) au lieu d'écraser ces formes. */
+export const noseZone = (p: FaceParams): { readonly min: number; readonly max: number } => (p.proportions === 'free' ? { min: 0.115, max: ZONE_LIMITS.nose.max } : ZONE_LIMITS.nose);
+
 /** Longueur du nez EFFECTIVE (fraction de H) : le nez ne se rapproche jamais de l'espace entre les yeux (moteur `structured`). */
-export const noseLengthFrac = (p: FaceParams): number => (usesZones(p) ? Math.max(p.nose.length, ZONE_LIMITS.nose.min) : p.nose.length);
+export const noseLengthFrac = (p: FaceParams): number => (usesZones(p) ? Math.max(p.nose.length, noseZone(p).min) : p.nose.length);
 
 /** Plafond de la ligne de bouche (px depuis le centre) : le philtrum ne dépasse pas `ZONE_LIMITS.philtrum.max` ; `Infinity` en `classic`. */
 export function mouthCeilingY(p: FaceParams, H: number, noseBaseY: number): number {

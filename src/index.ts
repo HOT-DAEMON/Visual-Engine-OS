@@ -19,3 +19,5 @@ export { faceLandmarks, fitEyeToFace, headOutline, outlinePath, halfWidthAt, eye
 export { renderProfile, skullGeometry, SkullParams, type ProfileRender } from './skull';
 export { generateRandomProfile, type RandomProfile } from './generation/random-skull';
 export { verifyProfile } from './verify/skull';
+export { composeNose, NOSE_FAMILIES, NOSE_FAMILY_NAMES, NOSE_AMPLITUDES, NOSE_AXES, type ComposedNose, type NoseFamily, type NoseAmplitude, type NoseAsymmetry, type NoseComposeOptions } from './face/nose/grammar';
+export { composeFaceVariety, type FaceVariety, type VarietyOptions } from './generation/face-variety';

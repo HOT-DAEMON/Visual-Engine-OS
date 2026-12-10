@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { Unit } from './primitives';
 import { NoseBase, NoseColumella, NoseDomes, NoseGroove, NosePhiltrum, NoseSidewall } from './face-nose-regions';
+import { NOSE_FINISHES, NoseMorph } from './face-nose-morph';
 
 /**
  * CONTRAT DU MOTEUR DE NEZ (`src/face/nose/`, `src/render/face/nose/`).
@@ -129,6 +130,10 @@ export const FaceNose = z
     base: NoseBase.default({}),
     columella: NoseColumella.default({}),
     philtrum: NosePhiltrum.default({}),
+    /** Axes de forme à grande amplitude : voir `face-nose-morph.ts`. Neutres à 0. */
+    morph: NoseMorph.default({}),
+    /** Style de dessin du nez. */
+    finish: z.enum(NOSE_FINISHES).default('veil'),
   })
   .strict();
 export type FaceNose = z.infer<typeof FaceNose>;

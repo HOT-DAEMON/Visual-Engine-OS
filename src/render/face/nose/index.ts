@@ -6,6 +6,7 @@ import type { FaceParams } from '../../../schema';
 import { softKit } from '../soft';
 import { renderAlae, renderNasolabial, renderNostrils } from './alae';
 import type { NoseCtx } from './context';
+import { renderSculptedNose } from './sculpt';
 import { renderTip } from './tip';
 import { renderUpperJunctions, renderWalls } from './walls';
 
@@ -27,6 +28,6 @@ export function renderNose(id: string, p: FaceParams, lm: FaceLandmarks, skin: s
   const kit = softKit(`${id}-nose`, lm.W, lm.H);
   const defs: string[] = [];
   const ctx: NoseCtx = { id, p, lm, g, skin, ra, L, dir: direction2D(L), I: intensityFor(L, 'skin'), u: lm.W / 300, kit, defs };
-  const markup = [...renderUpperJunctions(ctx), ...renderWalls(ctx), ...renderNasolabial(ctx), ...renderAlae(ctx), ...renderTip(ctx), ...renderNostrils(ctx)];
+  const markup = p.nose.finish === 'sculpted' ? renderSculptedNose(ctx) : [...renderUpperJunctions(ctx), ...renderWalls(ctx), ...renderNasolabial(ctx), ...renderAlae(ctx), ...renderTip(ctx), ...renderNostrils(ctx)];
   return { defs: [...kit.defs, ...defs], markup, geometry: g };
 }

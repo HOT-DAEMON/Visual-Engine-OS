@@ -88,6 +88,8 @@ export const FaceParams = z
     lighting: FaceLighting.default({}),
     /** `classic` : visage d'avant (aucun calque de structure). `structured` : moteur de structure (régions du nez, tissus mous, bouche structurée, plis). */
     anatomyEngine: z.enum(['classic', 'structured']).default('classic'),
+    /** `canon` : proportions bornées par le canon (défaut). `free` : plages étendues (nez courts en `structured`, arc de Cupidon marqué) — activé par `variety`. */
+    proportions: z.enum(['canon', 'free']).default('canon'),
     /** Structure profonde et tissus mous : voir `face-structure.ts`. Défauts neutres. */
     mandible: FaceMandible.default({}),
     softTissue: FaceSoftTissue.default({}),

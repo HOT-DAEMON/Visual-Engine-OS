@@ -67,9 +67,11 @@ export function mouthGeometry(p: FaceParams, lm: FaceLandmarks): MouthGeo {
   const upperBottom = closure.map((q) => ({ x: q.x, y: q.y - raise(q.x) }));
   // (5) Arc de Cupidon : deux pics à ±ub (largeur) et un creux central (profondeur) ; tubercule = bosse vers le bas du bord bas de la lèvre supérieure.
   const ub = 0.1 + 0.12 * m.cupid.width;
-  const cup = (x: number): number => m.cupid.depth * 0.3 * (gauss(Math.abs(x / hm), ub, 0.16) - 0.9 * gauss(x / hm, 0, 0.14));
+  // Proportions `free` : l'arc est dessiné à une amplitude lisible (à 0,3 il ne déplaçait que ≈ 3 px ; audit `docs/FACE-VARIETY.md`).
+  const bow = p.proportions === 'free' ? 0.85 : 0.3;
+  const cup = (x: number): number => m.cupid.depth * bow * (gauss(Math.abs(x / hm), ub, 0.16) - 0.9 * gauss(x / hm, 0, 0.14));
   const upperTop = closure.map((q, i) => ({ x: q.x, y: q.y - raise(q.x) - ul * (bell(u[i] as number, 0.7) + cup(q.x)) }));
-  const tub = m.cupid.tubercle * 0.003 * H;
+  const tub = m.cupid.tubercle * (p.proportions === 'free' ? 0.009 : 0.003) * H;
   const upperEdge = upperBottom.map((q) => ({ x: q.x, y: q.y + tub * gauss(q.x / hm, 0, 0.12) }));
   const upperLip: Poly = [...upperTop, ...[...upperEdge].reverse()];
   // (6) Lèvre inférieure et dents : LIÉES à la mandibule. Le haut de la lèvre = ligne de fermeture déplacée par le poids de la lèvre à chaque abscisse.

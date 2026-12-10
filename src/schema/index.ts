@@ -15,6 +15,7 @@ export { FaceParams, FaceMouth, FaceEars, type FaceParamsInput } from './face';
 export { FaceNose, NoseRoot, NoseDorsum, NoseTip, NoseAlae, NoseNostrils, NoseJunction, DORSUM_SHAPES, type FaceNoseInput } from './face-nose';
 export { FaceChin, FaceJaw, SYMPHYSIS_SHAPES } from './face-jaw';
 export { NoseSidewall, NoseDomes, NoseGroove, NoseBase, NoseColumella, NosePhiltrum } from './face-nose-regions';
+export { NoseMorph, NOSE_FINISHES } from './face-nose-morph';
 export { FaceMandible, FaceSoftTissue, FaceCheek, SoftMasseter } from './face-structure';
 export { FaceDeform, DeformArticulation, DeformExpression } from './face-deform';
 export { FaceStylization, FaceRenderMode, RENDER_MODES } from './face-style';

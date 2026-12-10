@@ -114,7 +114,7 @@ export function noseRegions(i: RegionInputs): NoseRegionsGeo {
   // Base : trapèze sous les narines ; large au niveau des attaches des ailes, resserré (1,6 × la columelle) vers le philtrum.
   const base = { halfWidth: baseHalf, y: y0, depthPx, poly: [{ x: -baseHalf, y: y0 }, { x: baseHalf, y: y0 }, { x: F.colHalf * 1.6, y: y0 + depthPx }, { x: -F.colHalf * 1.6, y: y0 + depthPx }] };
   // Columelle : de la pointe (sous-pointe) au-delà de la base d'une descente `hang` (arbitrée : ne touche jamais la lèvre).
-  const bottomY = F.baseY + (0.006 + 0.012 * R.columellaHang) * H;
+  const bottomY = F.baseY + (0.006 + 0.012 * R.columellaHang + 0.018 * R.columellaDrop) * H;
   const topY = F.tipY;
   const col = { half: F.colHalf, topY, bottomY, poly: [{ x: -F.colHalf, y: topY }, { x: F.colHalf, y: topY }, { x: F.colHalf * 1.25, y: bottomY }, { x: -F.colHalf * 1.25, y: bottomY }] };
   // Philtrum : de la columelle (demi-largeur 1,1 × colHalf) à la lèvre ; sa largeur au bas est une part de la demi-bouche (de 12 % à 36 %).

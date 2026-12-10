@@ -1,0 +1,81 @@
+{
+ "amplitude": "extreme",
+ "seconds": 94.2,
+ "nose": {
+  "run": 1000,
+  "errors": 0,
+  "failed": 0,
+  "byRule": {
+   "nose-morph-nostril-contrast": {
+    "count": 5,
+    "seeds": [
+     384,
+     539,
+     632
+    ]
+   }
+  }
+ },
+ "profile": {
+  "run": 300,
+  "errors": 0,
+  "failed": 0,
+  "byRule": {}
+ },
+ "full": {
+  "run": 100,
+  "errors": 0,
+  "failed": 7,
+  "byRule": {
+   "ear-vertical-order-L": {
+    "count": 1,
+    "seeds": [
+     11
+    ]
+   },
+   "ear-vertical-order-R": {
+    "count": 1,
+    "seeds": [
+     11
+    ]
+   },
+   "structure-groove-outside-nostril": {
+    "count": 1,
+    "seeds": [
+     13
+    ]
+   },
+   "nose-lit-single-mass": {
+    "count": 1,
+    "seeds": [
+     27
+    ]
+   },
+   "structure-relation:neck-between-chin-and-jaw": {
+    "count": 1,
+    "seeds": [
+     46
+    ]
+   },
+   "nose-lit-cavity-deeper": {
+    "count": 1,
+    "seeds": [
+     46
+    ]
+   },
+   "nose-relief-slope": {
+    "count": 2,
+    "seeds": [
+     65,
+     96
+    ]
+   },
+   "boundary-clears-ear": {
+    "count": 1,
+    "seeds": [
+     66
+    ]
+   }
+  }
+ }
+}

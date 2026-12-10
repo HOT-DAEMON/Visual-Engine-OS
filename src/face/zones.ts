@@ -3,7 +3,7 @@ import type { FaceParams } from '../schema';
 import { buildHairline } from './hair/hairline';
 import type { FaceLandmarks } from './landmarks';
 import { halfWidthAt, rightSamples } from './outline';
-import { ZONE_LIMITS } from './zones-limits';
+import { noseZone, ZONE_LIMITS } from './zones-limits';
 
 /** Une zone verticale : repères haut/bas (px, repère de l'hôte), hauteur, fraction de H et bornes admises (si la zone en a). */
 export interface ZoneBand {
@@ -78,7 +78,7 @@ export function faceZones(p: FaceParams, lm: FaceLandmarks): FaceZones {
     ['scalp', 'cuir chevelu', top, lm.hair.centerY, null],
     ['forehead', 'front', lm.hair.centerY, lm.browLimitY, ZONE_LIMITS.forehead],
     ['eyes', 'yeux', lm.browLimitY, lm.eyeY, null],
-    ['nose', 'nez', lm.eyeY, lm.noseBaseY, ZONE_LIMITS.nose],
+    ['nose', 'nez', lm.eyeY, lm.noseBaseY, noseZone(p)],
     ['philtrum', 'philtrum', lm.noseBaseY, lm.lips.topY, ZONE_LIMITS.philtrum],
     ['lips', 'lèvres', lm.lips.topY, lm.lips.bottomY, null],
     ['chin', 'menton', lm.lips.bottomY, lm.chinY, ZONE_LIMITS.chin],

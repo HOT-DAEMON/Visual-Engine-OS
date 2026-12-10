@@ -38,7 +38,8 @@ export function renderStructure(id: string, p: FaceParams, lm: FaceLandmarks, no
   const pose = facePose(p, lm, geometry.tissue.cheeks);
   const c = structureCtx(id, p, lm.W, lm.H, ra, L);
   const tissue = renderTissue(c, geometry);
-  const noseRegions = renderNoseRegions(c, nose, skin);
+  // Le fini `sculpted` peint lui-même toutes les régions du nez (`render/face/nose/sculpt/`) : pas de seconde couche.
+  const noseRegions = p.nose.finish === 'sculpted' ? [] : renderNoseRegions(c, nose, skin);
   const mouth = renderMouthStructured(c, mouthGeo, skin);
   const after = [...renderFolds(c, geometry, mouthGeo, pose.field, pose.pulls.foldDeepen), ...renderChinStructure(c, geometry), ...renderInk(c, lm, nose, geometry, mouthGeo, outline)];
   const neck = renderNeckStructure(c, lm, geometry);

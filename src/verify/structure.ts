@@ -80,7 +80,9 @@ export function structureAnatomyChecks(c: StructureContext): Check[] {
   const k = (id: string, cmp: '<=' | '>=' | '==', v: number, lim: number, msg: string, sev: 'error' | 'warn' = 'error', tol = 1e-6): void => void o.push(check('anatomy', id, cmp, v, lim, msg, sev, tol));
   const R = nose.regions;
   k('structure-columella-above-lip', '>=', lm.lips.topY - R.columella.bottomY, 0.01 * lm.H, 'la columelle descend sur la lèvre supérieure');
-  k('structure-domes-above-nostrils', '>=', Math.min(R.nostrils.left.outer.reduce((s, q) => s + q.y, 0) / R.nostrils.left.outer.length - R.domes.left.c.y, R.nostrils.right.outer.reduce((s, q) => s + q.y, 0) / R.nostrils.right.outer.length - R.domes.right.c.y), 0, 'un dôme alaire est sous les narines');
+  // `morph.tip.droop` abaisse le lobule (et ses dômes) par CHOIX : la règle compare à la pointe sans sa chute (nulle, donc inchangée, pour les nez historiques).
+  const drop = nose.tip.c.y - nose.alarY;
+  k('structure-domes-above-nostrils', '>=', Math.min(R.nostrils.left.outer.reduce((s, q) => s + q.y, 0) / R.nostrils.left.outer.length - R.domes.left.c.y + drop, R.nostrils.right.outer.reduce((s, q) => s + q.y, 0) / R.nostrils.right.outer.length - R.domes.right.c.y + drop), 0, 'un dôme alaire est sous les narines (à chute de pointe près)');
   k('structure-groove-outside-nostril', '>=', Math.min(...[R.grooves.left, R.grooves.right].map((gr, i) => Math.min(...gr.line.map((q) => Math.abs(q.x))) - Math.abs((i === 0 ? nose.nostrils.left : nose.nostrils.right).c.x) * 0.9)), 0, 'un sillon alaire est à l\'intérieur d\'une narine');
   k('structure-masseter-between-zygoma-and-gonion', '>=', Math.min(g.mandible.masseter.right.c.y - g.tissue.cheeks.right.zygoma.c.y, g.mandible.gonion.y - g.mandible.masseter.right.c.y), 0, 'le masséter n\'est pas entre la pommette et l\'angle de la mâchoire');
   const s = g.mandible.silhouette;

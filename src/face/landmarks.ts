@@ -140,7 +140,7 @@ function faceLandmarksRaw(p: FaceParams, W: number, H: number): FaceLandmarks {
     innerCanthus: { left: { x: -half, y: eyeY - dy }, right: { x: half, y: eyeY + dy } },
     noseBaseY,
     // Pointe du nez : même formule que le moteur de nez (`nose/frame.ts`), jamais une copie divergente.
-    noseTipY: noseBaseY - tipLift(p.nose.tip.rotation) * H,
+    noseTipY: noseBaseY - tipLift(p.nose.tip.rotation, p.nose.morph.tip.droop) * H,
     mouthY,
     chinY: outline.bottomY,
     jawY,

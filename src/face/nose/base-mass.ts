@@ -45,7 +45,7 @@ export function sdSlit(x: number, w: number, cx: number, cw: number, side: -1 | 
 }
 
 export function baseMass(nose: NoseGeometry, m: UnderviewModel): BaseMass {
-  const P = nose.tip.projectionPx, hw = nose.widthPx, yB = nose.baseY, yT = nose.tip.c.y, rise = Math.max(1e-6, yB - yT), col = nose.columella;
+  const P = nose.tip.projectionPx, hw = nose.widthPx, yB = nose.baseY, yT = nose.alarY, rise = Math.max(1e-6, yB - yT), col = nose.columella;
   /** Profondeur d'un point de face de hauteur y : la sous-face monte du sous-nez (w = 0) à la pointe (w = P). */
   const depthOf = (y: number): number => clamp((yB - y) / rise, 0, 1.15) * P;
   const lob = { cx: nose.tip.c.x, cw: 0.80 * P, a: Math.max(1.12 * nose.tip.rx, 0.24 * hw), b: clamp(nose.tip.rx, 0.18 * P, 0.34 * P) };

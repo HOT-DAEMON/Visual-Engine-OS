@@ -1,0 +1,1811 @@
+{
+ "n": 300,
+ "legacy": [
+  {
+   "component": "proportions",
+   "axes": 6,
+   "frozen": 0,
+   "medianShare": 0.67
+  },
+  {
+   "component": "nose",
+   "axes": 61,
+   "frozen": 33,
+   "medianShare": 0
+  },
+  {
+   "component": "chin",
+   "axes": 13,
+   "frozen": 8,
+   "medianShare": 0
+  },
+  {
+   "component": "jaw",
+   "axes": 6,
+   "frozen": 0,
+   "medianShare": 0.53
+  },
+  {
+   "component": "mouth",
+   "axes": 18,
+   "frozen": 12,
+   "medianShare": 0
+  },
+  {
+   "component": "ears",
+   "axes": 78,
+   "frozen": 75,
+   "medianShare": 0
+  },
+  {
+   "component": "neck",
+   "axes": 50,
+   "frozen": 46,
+   "medianShare": 0
+  },
+  {
+   "component": "asymmetry",
+   "axes": 1,
+   "frozen": 0,
+   "medianShare": 0.61
+  },
+  {
+   "component": "mandible",
+   "axes": 4,
+   "frozen": 4,
+   "medianShare": 0
+  },
+  {
+   "component": "softTissue",
+   "axes": 4,
+   "frozen": 4,
+   "medianShare": 0
+  },
+  {
+   "component": "cheek",
+   "axes": 7,
+   "frozen": 7,
+   "medianShare": 0
+  },
+  {
+   "component": "deform",
+   "axes": 12,
+   "frozen": 12,
+   "medianShare": 0
+  },
+  {
+   "component": "headPose",
+   "axes": 1,
+   "frozen": 1,
+   "medianShare": 0
+  }
+ ],
+ "wide": [
+  {
+   "component": "proportions",
+   "axes": 6,
+   "frozen": 0,
+   "medianShare": 0.76
+  },
+  {
+   "component": "nose",
+   "axes": 61,
+   "frozen": 3,
+   "medianShare": 0.75
+  },
+  {
+   "component": "chin",
+   "axes": 13,
+   "frozen": 3,
+   "medianShare": 0.77
+  },
+  {
+   "component": "jaw",
+   "axes": 6,
+   "frozen": 0,
+   "medianShare": 0.73
+  },
+  {
+   "component": "mouth",
+   "axes": 18,
+   "frozen": 3,
+   "medianShare": 0.65
+  },
+  {
+   "component": "ears",
+   "axes": 78,
+   "frozen": 21,
+   "medianShare": 0.32
+  },
+  {
+   "component": "neck",
+   "axes": 50,
+   "frozen": 37,
+   "medianShare": 0
+  },
+  {
+   "component": "asymmetry",
+   "axes": 1,
+   "frozen": 0,
+   "medianShare": 0.76
+  },
+  {
+   "component": "mandible",
+   "axes": 4,
+   "frozen": 2,
+   "medianShare": 0.7
+  },
+  {
+   "component": "softTissue",
+   "axes": 4,
+   "frozen": 2,
+   "medianShare": 0.58
+  },
+  {
+   "component": "cheek",
+   "axes": 7,
+   "frozen": 3,
+   "medianShare": 0.73
+  },
+  {
+   "component": "deform",
+   "axes": 12,
+   "frozen": 12,
+   "medianShare": 0
+  },
+  {
+   "component": "headPose",
+   "axes": 1,
+   "frozen": 1,
+   "medianShare": 0
+  }
+ ],
+ "extreme": [
+  {
+   "component": "proportions",
+   "axes": 6,
+   "frozen": 0,
+   "medianShare": 0.9
+  },
+  {
+   "component": "nose",
+   "axes": 61,
+   "frozen": 3,
+   "medianShare": 0.95
+  },
+  {
+   "component": "chin",
+   "axes": 13,
+   "frozen": 3,
+   "medianShare": 0.95
+  },
+  {
+   "component": "jaw",
+   "axes": 6,
+   "frozen": 0,
+   "medianShare": 0.89
+  },
+  {
+   "component": "mouth",
+   "axes": 18,
+   "frozen": 3,
+   "medianShare": 0.8
+  },
+  {
+   "component": "ears",
+   "axes": 78,
+   "frozen": 21,
+   "medianShare": 0.54
+  },
+  {
+   "component": "neck",
+   "axes": 50,
+   "frozen": 37,
+   "medianShare": 0
+  },
+  {
+   "component": "asymmetry",
+   "axes": 1,
+   "frozen": 0,
+   "medianShare": 1
+  },
+  {
+   "component": "mandible",
+   "axes": 4,
+   "frozen": 2,
+   "medianShare": 0.98
+  },
+  {
+   "component": "softTissue",
+   "axes": 4,
+   "frozen": 2,
+   "medianShare": 0.75
+  },
+  {
+   "component": "cheek",
+   "axes": 7,
+   "frozen": 3,
+   "medianShare": 1
+  },
+  {
+   "component": "deform",
+   "axes": 12,
+   "frozen": 12,
+   "medianShare": 0
+  },
+  {
+   "component": "headPose",
+   "axes": 1,
+   "frozen": 1,
+   "medianShare": 0
+  }
+ ],
+ "axes": [
+  {
+   "path": "jawWidth",
+   "legacy": 0.7532930523884714,
+   "wide": 0.7564583333333333,
+   "extreme": 0.8958333333333333
+  },
+  {
+   "path": "chinWidth",
+   "legacy": 0.6682065939954059,
+   "wide": 0.8004545454545455,
+   "extreme": 0.9318181818181818
+  },
+  {
+   "path": "templeY",
+   "legacy": 0.5621201056720955,
+   "wide": 0.5978571428571428,
+   "extreme": 0.8264285714285713
+  },
+  {
+   "path": "jawY",
+   "legacy": 0.4797479922417548,
+   "wide": 0.562142857142857,
+   "extreme": 0.7142857142857141
+  },
+  {
+   "path": "eyeLine",
+   "legacy": 0.7547128743285111,
+   "wide": 0.8250000000000004,
+   "extreme": 0.9383333333333334
+  },
+  {
+   "path": "eyeGap",
+   "legacy": 0.6507667955011127,
+   "wide": 0.7058333333333333,
+   "extreme": 0.8354166666666667
+  },
+  {
+   "path": "nose.length",
+   "legacy": 0.5392186930920516,
+   "wide": 0.5027777777777778,
+   "extreme": 0.6022222222222222
+  },
+  {
+   "path": "nose.width",
+   "legacy": 0.6154699534262447,
+   "wide": 0.5390909090909092,
+   "extreme": 0.5463636363636364
+  },
+  {
+   "path": "nose.nostril",
+   "legacy": 0.7820325806736945,
+   "wide": 0.5602,
+   "extreme": 0.779
+  },
+  {
+   "path": "nose.bridge",
+   "legacy": 0.8698650231817737,
+   "wide": 1,
+   "extreme": 1
+  },
+  {
+   "path": "nose.root.height",
+   "legacy": 0.5843717329669745,
+   "wide": 0.9339,
+   "extreme": 1
+  },
+  {
+   "path": "nose.root.depth",
+   "legacy": 0.4899460606975481,
+   "wide": 0.9077999999999999,
+   "extreme": 1
+  },
+  {
+   "path": "nose.root.width",
+   "legacy": 0.4343157503055409,
+   "wide": 0.8396,
+   "extreme": 1
+  },
+  {
+   "path": "nose.dorsum.width",
+   "legacy": 0.488796318648383,
+   "wide": 0.8805999999999999,
+   "extreme": 1
+  },
+  {
+   "path": "nose.dorsum.curvature",
+   "legacy": 0.4863159641390667,
+   "wide": 0.7715,
+   "extreme": 0.8407
+  },
+  {
+   "path": "nose.dorsum.deviation",
+   "legacy": 0.7803169202641584,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "nose.tip.width",
+   "legacy": 0.47640199249144644,
+   "wide": 1,
+   "extreme": 1
+  },
+  {
+   "path": "nose.tip.roundness",
+   "legacy": 0.6267083361744881,
+   "wide": 1,
+   "extreme": 1
+  },
+  {
+   "path": "nose.tip.projection",
+   "legacy": 0.5327533012372442,
+   "wide": 1,
+   "extreme": 1
+  },
+  {
+   "path": "nose.tip.rotation",
+   "legacy": 0.5374500159639866,
+   "wide": 0.8141499999999999,
+   "extreme": 1
+  },
+  {
+   "path": "nose.tip.alarBlend",
+   "legacy": 0.5378439511172474,
+   "wide": 0.9531,
+   "extreme": 1
+  },
+  {
+   "path": "nose.tip.highlight",
+   "legacy": 0.4447542685666122,
+   "wide": 0.5690999999999999,
+   "extreme": 0.8245
+  },
+  {
+   "path": "nose.alae.thickness",
+   "legacy": 0.48374379810411483,
+   "wide": 0.9692,
+   "extreme": 1
+  },
+  {
+   "path": "nose.alae.volume",
+   "legacy": 0.4786076768068597,
+   "wide": 0.8376,
+   "extreme": 1
+  },
+  {
+   "path": "nose.alae.flare",
+   "legacy": 0.5379412963520736,
+   "wide": 0.7979,
+   "extreme": 1
+  },
+  {
+   "path": "nose.alae.attachment",
+   "legacy": 0.5251558234449476,
+   "wide": 0.641,
+   "extreme": 0.9059
+  },
+  {
+   "path": "nose.nostrils.shape",
+   "legacy": 0.49020218267105525,
+   "wide": 1,
+   "extreme": 1
+  },
+  {
+   "path": "nose.nostrils.tiltDeg",
+   "legacy": 0.4736772498115897,
+   "wide": 0.801486,
+   "extreme": 0.84
+  },
+  {
+   "path": "nose.nostrils.asymmetry",
+   "legacy": 0.2939562639920041,
+   "wide": 0.5943,
+   "extreme": 0.6838500000000001
+  },
+  {
+   "path": "nose.nostrils.columella",
+   "legacy": 0.4369300070218742,
+   "wide": 0.6936,
+   "extreme": 0.9671
+  },
+  {
+   "path": "nose.nostrils.visibility",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "nose.nostrils.opening",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "nose.nostrils.rim",
+   "legacy": 0,
+   "wide": 0.8321999999999999,
+   "extreme": 0.9343
+  },
+  {
+   "path": "nose.junction.glabella",
+   "legacy": 0.4923061708686874,
+   "wide": 0.7791,
+   "extreme": 1
+  },
+  {
+   "path": "nose.junction.orbital",
+   "legacy": 0.4921684077708051,
+   "wide": 0.7976000000000001,
+   "extreme": 1
+  },
+  {
+   "path": "nose.junction.cheek",
+   "legacy": 0.4799425200326369,
+   "wide": 0.7536,
+   "extreme": 0.9477
+  },
+  {
+   "path": "nose.junction.nasolabial",
+   "legacy": 0.4933391925878822,
+   "wide": 0.7157,
+   "extreme": 0.9176
+  },
+  {
+   "path": "nose.sidewall.slope",
+   "legacy": 0,
+   "wide": 1,
+   "extreme": 1
+  },
+  {
+   "path": "nose.sidewall.concavity",
+   "legacy": 0,
+   "wide": 0.5717,
+   "extreme": 0.6755
+  },
+  {
+   "path": "nose.domes.prominence",
+   "legacy": 0,
+   "wide": 0.8152,
+   "extreme": 1
+  },
+  {
+   "path": "nose.domes.separation",
+   "legacy": 0,
+   "wide": 0.8309,
+   "extreme": 1
+  },
+  {
+   "path": "nose.groove.depth",
+   "legacy": 0,
+   "wide": 0.6431,
+   "extreme": 0.9408000000000001
+  },
+  {
+   "path": "nose.groove.length",
+   "legacy": 0,
+   "wide": 0.5492,
+   "extreme": 0.7803
+  },
+  {
+   "path": "nose.base.width",
+   "legacy": 0,
+   "wide": 0.9149,
+   "extreme": 1
+  },
+  {
+   "path": "nose.base.depth",
+   "legacy": 0,
+   "wide": 0.6153000000000001,
+   "extreme": 0.8861
+  },
+  {
+   "path": "nose.columella.hang",
+   "legacy": 0,
+   "wide": 0.6214500000000001,
+   "extreme": 0.86495
+  },
+  {
+   "path": "nose.philtrum.depth",
+   "legacy": 0,
+   "wide": 0.49950000000000006,
+   "extreme": 0.6997
+  },
+  {
+   "path": "nose.philtrum.width",
+   "legacy": 0,
+   "wide": 0.6969000000000001,
+   "extreme": 0.9821
+  },
+  {
+   "path": "nose.philtrum.blend",
+   "legacy": 0,
+   "wide": 0.7411000000000001,
+   "extreme": 0.9985
+  },
+  {
+   "path": "nose.morph.bridge.width",
+   "legacy": 0,
+   "wide": 1,
+   "extreme": 1
+  },
+  {
+   "path": "nose.morph.bridge.hump",
+   "legacy": 0,
+   "wide": 0.88095,
+   "extreme": 1
+  },
+  {
+   "path": "nose.morph.bridge.humpAt",
+   "legacy": 0,
+   "wide": 0.47895,
+   "extreme": 0.6174999999999999
+  },
+  {
+   "path": "nose.morph.bridge.irregular",
+   "legacy": 0,
+   "wide": 0.75,
+   "extreme": 1
+  },
+  {
+   "path": "nose.morph.bridge.deviation",
+   "legacy": 0,
+   "wide": 0.43485,
+   "extreme": 0.6431
+  },
+  {
+   "path": "nose.morph.tip.size",
+   "legacy": 0,
+   "wide": 0.8683000000000001,
+   "extreme": 0.9995499999999999
+  },
+  {
+   "path": "nose.morph.tip.point",
+   "legacy": 0,
+   "wide": 0.6919,
+   "extreme": 0.8893
+  },
+  {
+   "path": "nose.morph.tip.droop",
+   "legacy": 0,
+   "wide": 0.77645,
+   "extreme": 0.99
+  },
+  {
+   "path": "nose.morph.tip.cleft",
+   "legacy": 0,
+   "wide": 0.75,
+   "extreme": 1
+  },
+  {
+   "path": "nose.morph.tip.deviation",
+   "legacy": 0,
+   "wide": 0.5548500000000001,
+   "extreme": 0.6113999999999999
+  },
+  {
+   "path": "nose.morph.tip.supratip",
+   "legacy": 0,
+   "wide": 0.8288,
+   "extreme": 0.7111
+  },
+  {
+   "path": "nose.morph.alae.spread",
+   "legacy": 0,
+   "wide": 1,
+   "extreme": 1
+  },
+  {
+   "path": "nose.morph.alae.size",
+   "legacy": 0,
+   "wide": 0.69155,
+   "extreme": 0.9376
+  },
+  {
+   "path": "nose.morph.alae.arch",
+   "legacy": 0,
+   "wide": 0.40315,
+   "extreme": 0.49905
+  },
+  {
+   "path": "nose.morph.alae.asymmetry",
+   "legacy": 0,
+   "wide": 0.8681000000000001,
+   "extreme": 0.90395
+  },
+  {
+   "path": "nose.morph.nostril.size",
+   "legacy": 0,
+   "wide": 0.7227,
+   "extreme": 0.9346
+  },
+  {
+   "path": "nose.morph.nostril.splay",
+   "legacy": 0,
+   "wide": 0.49795,
+   "extreme": 0.7289
+  },
+  {
+   "path": "nose.morph.columella.drop",
+   "legacy": 0,
+   "wide": 0.70675,
+   "extreme": 0.7994
+  },
+  {
+   "path": "chin.height",
+   "legacy": 0.33550469177134806,
+   "wide": 0.66,
+   "extreme": 0.78125
+  },
+  {
+   "path": "chin.projection",
+   "legacy": 0.5843812514562161,
+   "wide": 0.7723,
+   "extreme": 0.96
+  },
+  {
+   "path": "chin.cleft",
+   "legacy": 0.49301730142906314,
+   "wide": 0.49301730142906314,
+   "extreme": 0.49301730142906314
+  },
+  {
+   "path": "chin.mentolabial",
+   "legacy": 0.3830078068189323,
+   "wide": 0.3830078068189323,
+   "extreme": 0.3830078068189323
+  },
+  {
+   "path": "chin.pad",
+   "legacy": 0.3893418084830046,
+   "wide": 0.8200000000000001,
+   "extreme": 1
+  },
+  {
+   "path": "chin.form",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "chin.symphysisWidth",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "chin.symphysisDepth",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "chin.dimple",
+   "legacy": 0,
+   "wide": 0.95,
+   "extreme": 0.975
+  },
+  {
+   "path": "chin.groove",
+   "legacy": 0,
+   "wide": 0.96,
+   "extreme": 0.965
+  },
+  {
+   "path": "chin.upperBlend",
+   "legacy": 0,
+   "wide": 0.8081,
+   "extreme": 1
+  },
+  {
+   "path": "chin.lateralBlend",
+   "legacy": 0,
+   "wide": 0.95,
+   "extreme": 0.95
+  },
+  {
+   "path": "chin.lowerBlend",
+   "legacy": 0,
+   "wide": 1,
+   "extreme": 1
+  },
+  {
+   "path": "jaw.angle",
+   "legacy": 0.6767361719859765,
+   "wide": 0.879,
+   "extreme": 0.89
+  },
+  {
+   "path": "jaw.taper",
+   "legacy": 0.5297056305804291,
+   "wide": 0.7349,
+   "extreme": 0.9869
+  },
+  {
+   "path": "jaw.neckTransition",
+   "legacy": 0.5847974288742991,
+   "wide": 0.5847974288742991,
+   "extreme": 0.5847974288742991
+  },
+  {
+   "path": "jaw.submental",
+   "legacy": 0.3401069515501149,
+   "wide": 0.4127,
+   "extreme": 0.5394
+  },
+  {
+   "path": "jaw.mobility",
+   "legacy": 0.3937879557721316,
+   "wide": 0.4236,
+   "extreme": 0.5924
+  },
+  {
+   "path": "jaw.tissue",
+   "legacy": 0.3879374358803034,
+   "wide": 0.8008000000000001,
+   "extreme": 1
+  },
+  {
+   "path": "mouth.y",
+   "legacy": 0.48481537902262045,
+   "wide": 0.5254999999999996,
+   "extreme": 0.5400000000000003
+  },
+  {
+   "path": "mouth.width",
+   "legacy": 0.5655113039264347,
+   "wide": 0.6458823529411765,
+   "extreme": 0.8288235294117646
+  },
+  {
+   "path": "mouth.upperLip",
+   "legacy": 0.680453438241966,
+   "wide": 0.84303,
+   "extreme": 0.846
+  },
+  {
+   "path": "mouth.lowerLip",
+   "legacy": 0.6844725005095824,
+   "wide": 0.878,
+   "extreme": 0.878
+  },
+  {
+   "path": "mouth.curve",
+   "legacy": 0.7745369809679687,
+   "wide": 0.7745369809679687,
+   "extreme": 0.7745369809679687
+  },
+  {
+   "path": "mouth.open",
+   "legacy": 0.7637827786791603,
+   "wide": 0.7637827786791603,
+   "extreme": 0.7637827786791603
+  },
+  {
+   "path": "mouth.cupid.depth",
+   "legacy": 0,
+   "wide": 0.8464,
+   "extreme": 1
+  },
+  {
+   "path": "mouth.cupid.width",
+   "legacy": 0,
+   "wide": 0.8243,
+   "extreme": 1
+  },
+  {
+   "path": "mouth.cupid.tubercle",
+   "legacy": 0,
+   "wide": 0.792,
+   "extreme": 0.9684
+  },
+  {
+   "path": "mouth.cornerAsym",
+   "legacy": 0,
+   "wide": 0.27425,
+   "extreme": 0.3977
+  },
+  {
+   "path": "mouth.lineWave",
+   "legacy": 0,
+   "wide": 0.4209,
+   "extreme": 0.5563
+  },
+  {
+   "path": "mouth.teeth.upper",
+   "legacy": 0,
+   "wide": 0.5923,
+   "extreme": 0.8
+  },
+  {
+   "path": "mouth.teeth.lower",
+   "legacy": 0,
+   "wide": 0.6339,
+   "extreme": 0.7968000000000001
+  },
+  {
+   "path": "mouth.gums",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "mouth.tongue",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "mouth.cavity",
+   "legacy": 0,
+   "wide": 0.5197,
+   "extreme": 0.74
+  },
+  {
+   "path": "mouth.cornerFolds",
+   "legacy": 0,
+   "wide": 0.6649,
+   "extreme": 0.8659
+  },
+  {
+   "path": "mouth.fit",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "ears.size",
+   "legacy": 0.5750221568741837,
+   "wide": 0.4633333333333332,
+   "extreme": 0.5724999999999999
+  },
+  {
+   "path": "ears.aspect",
+   "legacy": 0.555901715400978,
+   "wide": 0.5346874999999999,
+   "extreme": 0.7363125
+  },
+  {
+   "path": "ears.tiltDeg",
+   "legacy": 0.3481237921211868,
+   "wide": 0.509834,
+   "extreme": 0.68
+  },
+  {
+   "path": "ears.seed",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "ears.anchors.eye",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "ears.anchors.mouth",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "ears.anchors.crusLevel",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "ears.attach.openingDeg",
+   "legacy": 0,
+   "wide": 0.5981690909090909,
+   "extreme": 0.7364363636363636
+  },
+  {
+   "path": "ears.attach.pitchDeg",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "ears.attach.rotationDeg",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "ears.attach.scale",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "ears.attach.insertion",
+   "legacy": 0,
+   "wide": 0.7789999999999999,
+   "extreme": 1
+  },
+  {
+   "path": "ears.morph.pole.height",
+   "legacy": 0,
+   "wide": 0.3735,
+   "extreme": 0.645
+  },
+  {
+   "path": "ears.morph.pole.round",
+   "legacy": 0,
+   "wide": 0.403,
+   "extreme": 0.696
+  },
+  {
+   "path": "ears.morph.pole.lean",
+   "legacy": 0,
+   "wide": 0.27949999999999997,
+   "extreme": 0.483
+  },
+  {
+   "path": "ears.morph.pole.tip",
+   "legacy": 0,
+   "wide": 0.124,
+   "extreme": 0.21350000000000002
+  },
+  {
+   "path": "ears.morph.posterior.convexity",
+   "legacy": 0,
+   "wide": 0.4015,
+   "extreme": 0.694
+  },
+  {
+   "path": "ears.morph.width",
+   "legacy": 0,
+   "wide": 0.3415,
+   "extreme": 0.5895
+  },
+  {
+   "path": "ears.morph.lobule.length",
+   "legacy": 0,
+   "wide": 0.408,
+   "extreme": 0.705
+  },
+  {
+   "path": "ears.morph.lobule.width",
+   "legacy": 0,
+   "wide": 0.3975,
+   "extreme": 0.6865
+  },
+  {
+   "path": "ears.morph.lobule.attach",
+   "legacy": 0,
+   "wide": 0.395,
+   "extreme": 0.6819999999999999
+  },
+  {
+   "path": "ears.morph.lobule.sag",
+   "legacy": 0,
+   "wide": 0.3115,
+   "extreme": 0.5375000000000001
+  },
+  {
+   "path": "ears.morph.lobule.cleft",
+   "legacy": 0,
+   "wide": 0.3235,
+   "extreme": 0.459
+  },
+  {
+   "path": "ears.morph.lobule.stretch",
+   "legacy": 0,
+   "wide": 0.3255,
+   "extreme": 0.4235
+  },
+  {
+   "path": "ears.morph.lobule.volume",
+   "legacy": 0,
+   "wide": 0.3115,
+   "extreme": 0.5385
+  },
+  {
+   "path": "ears.morph.tragus.size",
+   "legacy": 0,
+   "wide": 0.328,
+   "extreme": 0.5665
+  },
+  {
+   "path": "ears.morph.tragus.projection",
+   "legacy": 0,
+   "wide": 0.312,
+   "extreme": 0.539
+  },
+  {
+   "path": "ears.morph.tragus.tip",
+   "legacy": 0,
+   "wide": 0.329,
+   "extreme": 0.5674999999999999
+  },
+  {
+   "path": "ears.morph.tragus.thickness",
+   "legacy": 0,
+   "wide": 0.328,
+   "extreme": 0.567
+  },
+  {
+   "path": "ears.morph.antitragus.size",
+   "legacy": 0,
+   "wide": 0.279,
+   "extreme": 0.481
+  },
+  {
+   "path": "ears.morph.antitragus.orientation",
+   "legacy": 0,
+   "wide": 0.317,
+   "extreme": 0.5475000000000001
+  },
+  {
+   "path": "ears.morph.notch.depth",
+   "legacy": 0,
+   "wide": 0.3295,
+   "extreme": 0.57
+  },
+  {
+   "path": "ears.morph.helix.thickness",
+   "legacy": 0,
+   "wide": 0.384,
+   "extreme": 0.6635
+  },
+  {
+   "path": "ears.morph.helix.roll",
+   "legacy": 0,
+   "wide": 0.4115,
+   "extreme": 0.7110000000000001
+  },
+  {
+   "path": "ears.morph.helix.darwin",
+   "legacy": 0,
+   "wide": 0.422,
+   "extreme": 0.4445
+  },
+  {
+   "path": "ears.morph.helix.fold",
+   "legacy": 0,
+   "wide": 0.4285,
+   "extreme": 0.469
+  },
+  {
+   "path": "ears.morph.helix.torsion",
+   "legacy": 0,
+   "wide": 0.34299999999999997,
+   "extreme": 0.5925
+  },
+  {
+   "path": "ears.morph.helix.continuity",
+   "legacy": 0,
+   "wide": 0.4635,
+   "extreme": 0.5565
+  },
+  {
+   "path": "ears.morph.helix.darwinSite",
+   "legacy": 0,
+   "wide": 0.20950000000000002,
+   "extreme": 0.495
+  },
+  {
+   "path": "ears.morph.antihelix.relief",
+   "legacy": 0,
+   "wide": 0.34299999999999997,
+   "extreme": 0.5925
+  },
+  {
+   "path": "ears.morph.antihelix.branchAngle",
+   "legacy": 0,
+   "wide": 0.3205,
+   "extreme": 0.5529999999999999
+  },
+  {
+   "path": "ears.morph.antihelix.upperLength",
+   "legacy": 0,
+   "wide": 0.297,
+   "extreme": 0.513
+  },
+  {
+   "path": "ears.morph.antihelix.lowerLength",
+   "legacy": 0,
+   "wide": 0.3105,
+   "extreme": 0.536
+  },
+  {
+   "path": "ears.morph.antihelix.curvature",
+   "legacy": 0,
+   "wide": 0.3235,
+   "extreme": 0.5589999999999999
+  },
+  {
+   "path": "ears.morph.antihelix.upperBend",
+   "legacy": 0,
+   "wide": 0.355,
+   "extreme": 0.6125
+  },
+  {
+   "path": "ears.morph.antihelix.lowerBend",
+   "legacy": 0,
+   "wide": 0.33,
+   "extreme": 0.5705
+  },
+  {
+   "path": "ears.morph.concha.depth",
+   "legacy": 0,
+   "wide": 0.364,
+   "extreme": 0.629
+  },
+  {
+   "path": "ears.morph.concha.cymba",
+   "legacy": 0,
+   "wide": 0.314,
+   "extreme": 0.5425
+  },
+  {
+   "path": "ears.morph.concha.wall",
+   "legacy": 0,
+   "wide": 0.4215,
+   "extreme": 0.469
+  },
+  {
+   "path": "ears.morph.concha.volume",
+   "legacy": 0,
+   "wide": 0.33699999999999997,
+   "extreme": 0.5820000000000001
+  },
+  {
+   "path": "ears.morph.concha.tilt",
+   "legacy": 0,
+   "wide": 0.2475,
+   "extreme": 0.428
+  },
+  {
+   "path": "ears.morph.concha.transition",
+   "legacy": 0,
+   "wide": 0.3115,
+   "extreme": 0.538
+  },
+  {
+   "path": "ears.morph.concha.floor",
+   "legacy": 0,
+   "wide": 0.258,
+   "extreme": 0.446
+  },
+  {
+   "path": "ears.morph.scapha.width",
+   "legacy": 0,
+   "wide": 0.3255,
+   "extreme": 0.5625
+  },
+  {
+   "path": "ears.morph.scapha.depth",
+   "legacy": 0,
+   "wide": 0.3185,
+   "extreme": 0.5505
+  },
+  {
+   "path": "ears.morph.scapha.curvature",
+   "legacy": 0,
+   "wide": 0.314,
+   "extreme": 0.5425
+  },
+  {
+   "path": "ears.morph.scapha.gradient",
+   "legacy": 0,
+   "wide": 0.327,
+   "extreme": 0.565
+  },
+  {
+   "path": "ears.morph.crus.thickness",
+   "legacy": 0,
+   "wide": 0.3125,
+   "extreme": 0.54
+  },
+  {
+   "path": "ears.morph.crus.angle",
+   "legacy": 0,
+   "wide": 0.306,
+   "extreme": 0.5295000000000001
+  },
+  {
+   "path": "ears.morph.crus.length",
+   "legacy": 0,
+   "wide": 0.3065,
+   "extreme": 0.5295000000000001
+  },
+  {
+   "path": "ears.morph.fossa.depth",
+   "legacy": 0,
+   "wide": 0.332,
+   "extreme": 0.5735
+  },
+  {
+   "path": "ears.morph.fossa.width",
+   "legacy": 0,
+   "wide": 0.348,
+   "extreme": 0.6005
+  },
+  {
+   "path": "ears.morph.fossa.tilt",
+   "legacy": 0,
+   "wide": 0.34099999999999997,
+   "extreme": 0.589
+  },
+  {
+   "path": "ears.morph.fossa.curvature",
+   "legacy": 0,
+   "wide": 0.3185,
+   "extreme": 0.55
+  },
+  {
+   "path": "ears.style.exaggeration",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "ears.style.fidelity",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "ears.style.angularity",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "ears.style.softness",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "ears.style.asymmetry",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "ears.style.detail",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "ears.material.translucency",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "ears.material.roughness",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "ears.material.glow",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "ears.surface.pigmentation",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "ears.surface.folds",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "ears.surface.pores",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "ears.surface.vessels",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "ears.surface.hair",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "neck.width",
+   "legacy": 0.4891939368098974,
+   "wide": 0.4891939368098974,
+   "extreme": 0.4891939368098974
+  },
+  {
+   "path": "neck.length",
+   "legacy": 0.07441975267652373,
+   "wide": 0.07441975267652373,
+   "extreme": 0.07441975267652373
+  },
+  {
+   "path": "neck.flare",
+   "legacy": 0.49219555978197616,
+   "wide": 0.49219555978197616,
+   "extreme": 0.49219555978197616
+  },
+  {
+   "path": "neck.shade",
+   "legacy": 0.47877829114440834,
+   "wide": 0.47877829114440834,
+   "extreme": 0.47877829114440834
+  },
+  {
+   "path": "neck.cervicomentalDeg",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "neck.thickness",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "neck.muscles",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "neck.platysma",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "neck.chinCoupling",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "neck.system.dimensions.depthRatio",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "neck.system.dimensions.topWidth",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "neck.system.profile.taper",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "neck.system.profile.waist",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "neck.system.profile.curvature",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "neck.system.profile.sCurve",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "neck.system.profile.crossSection",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "neck.system.profile.segments",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "neck.system.orientation.pitchDeg",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "neck.system.orientation.rollDeg",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "neck.system.orientation.torsionDeg",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "neck.system.orientation.axisOffset",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "neck.system.asymmetry.leftRightBias",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "neck.system.asymmetry.frontBackBias",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "neck.system.asymmetry.localVariation",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "neck.system.asymmetry.seed",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "neck.system.musculature.trapezius",
+   "legacy": 0,
+   "wide": 0.44712325831991623,
+   "extreme": 0.6878819358767941
+  },
+  {
+   "path": "neck.system.musculature.separation",
+   "legacy": 0,
+   "wide": 0.31601962022832597,
+   "extreme": 0.4861840311205014
+  },
+  {
+   "path": "neck.system.musculature.tendonVisibility",
+   "legacy": 0,
+   "wide": 0.3515471505891765,
+   "extreme": 0.5408417701371946
+  },
+  {
+   "path": "neck.system.musculature.tension",
+   "legacy": 0,
+   "wide": 0.2544049295596778,
+   "extreme": 0.3913921993225813
+  },
+  {
+   "path": "neck.system.softTissue.foldDepth",
+   "legacy": 0,
+   "wide": 0.25264641134534027,
+   "extreme": 0.3886867866851389
+  },
+  {
+   "path": "neck.system.softTissue.foldDistribution",
+   "legacy": 0,
+   "wide": 0.3178381438425276,
+   "extreme": 0.4889817597577348
+  },
+  {
+   "path": "neck.system.softTissue.dewlap",
+   "legacy": 0,
+   "wide": 0.43943568689748647,
+   "extreme": 0.5090388701297343
+  },
+  {
+   "path": "neck.system.style.exaggeration",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "neck.system.style.simplification",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "neck.system.style.angularity",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "neck.system.style.silhouettePriority",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "neck.system.modifiers.age",
+   "legacy": 0,
+   "wide": 0.4390128210338299,
+   "extreme": 0.6754043400520459
+  },
+  {
+   "path": "neck.system.modifiers.mass",
+   "legacy": 0,
+   "wide": 0.4093626571277854,
+   "extreme": 0.6297887032735161
+  },
+  {
+   "path": "neck.system.pose.headTranslate",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "neck.system.pose.compression",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "neck.system.pose.stretch",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "neck.system.pose.twistShare",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "neck.system.pose.tissueLag",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "neck.system.pose.bodyLanguageAmount",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "neck.system.surface.size",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "neck.system.surface.density",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "neck.system.surface.overlap",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "neck.system.surface.variation",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "neck.system.surface.smoothThroat",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "neck.system.surface.skinTension",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "asymmetry.mouthTiltDeg",
+   "legacy": 0.6099400568054989,
+   "wide": 0.7571,
+   "extreme": 1
+  },
+  {
+   "path": "mandible.bodyCurve",
+   "legacy": 0,
+   "wide": 0.986,
+   "extreme": 1
+  },
+  {
+   "path": "mandible.depth",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "mandible.lowerBorder",
+   "legacy": 0,
+   "wide": 0.7046,
+   "extreme": 0.9782
+  },
+  {
+   "path": "mandible.preauricular",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "softTissue.masseter.volume",
+   "legacy": 0,
+   "wide": 0.578,
+   "extreme": 0.7453
+  },
+  {
+   "path": "softTissue.masseter.relief",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "softTissue.fat",
+   "legacy": 0,
+   "wide": 0.6575,
+   "extreme": 0.86
+  },
+  {
+   "path": "softTissue.perioral",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "cheek.volume",
+   "legacy": 0,
+   "wide": 0.9351999999999999,
+   "extreme": 1
+  },
+  {
+   "path": "cheek.boneProjection",
+   "legacy": 0,
+   "wide": 0.9035,
+   "extreme": 1
+  },
+  {
+   "path": "cheek.lateralWidth",
+   "legacy": 0,
+   "wide": 0.7261,
+   "extreme": 1
+  },
+  {
+   "path": "cheek.hollow",
+   "legacy": 0,
+   "wide": 0.8639,
+   "extreme": 1
+  },
+  {
+   "path": "cheek.masseterBlend",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "cheek.elasticity",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "cheek.perioralFold",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "deform.articulation.jawShift",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "deform.articulation.protrusion",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "deform.articulation.headPitchDeg",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "deform.articulation.clench",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "deform.expression.smile",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "deform.expression.grimace",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "deform.expression.anger",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "deform.expression.surprise",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "deform.expression.disgust",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "deform.expression.disdain",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "deform.expression.ooh",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "deform.expression.caricature",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  },
+  {
+   "path": "headPose.yawDeg",
+   "legacy": 0,
+   "wide": 0,
+   "extreme": 0
+  }
+ ]
+}

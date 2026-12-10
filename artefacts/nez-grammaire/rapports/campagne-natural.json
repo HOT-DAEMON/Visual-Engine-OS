@@ -1,0 +1,31 @@
+{
+ "amplitude": "natural",
+ "seconds": 71.3,
+ "nose": {
+  "run": 1000,
+  "errors": 0,
+  "failed": 0,
+  "byRule": {
+   "nose-morph-nostril-contrast": {
+    "count": 5,
+    "seeds": [
+     384,
+     539,
+     632
+    ]
+   }
+  }
+ },
+ "profile": {
+  "run": 300,
+  "errors": 0,
+  "failed": 0,
+  "byRule": {}
+ },
+ "full": {
+  "run": 80,
+  "errors": 0,
+  "failed": 0,
+  "byRule": {}
+ }
+}

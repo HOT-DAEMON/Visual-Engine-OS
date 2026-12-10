@@ -1,0 +1,30 @@
+{
+ "amplitude": "historique",
+ "seconds": 57.8,
+ "nose": null,
+ "profile": {
+  "run": 300,
+  "errors": 0,
+  "failed": 0,
+  "byRule": {}
+ },
+ "full": {
+  "run": 100,
+  "errors": 0,
+  "failed": 2,
+  "byRule": {
+   "ear-free-left": {
+    "count": 1,
+    "seeds": [
+     50
+    ]
+   },
+   "ear-free-right": {
+    "count": 1,
+    "seeds": [
+     81
+    ]
+   }
+  }
+ }
+}

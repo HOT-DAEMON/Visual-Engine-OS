@@ -77,3 +77,7 @@ Légende : ✅ fait et prouvé · 🟡 partiel · ⬜ non fait. Rien ici n'est p
 - ⬜ Dispersion inter-graines forte (graine 11 : `philtrum.width` 0 px, `groove.depth` 76 px contre ≈ 580 pour 77 et 1203) : cause non diagnostiquée
 - ⬜ Non mesuré : interactions entre axes, monotonie, autres éclairages, têtes avec cheveux/barbe ; « visible » n'est pas « convaincant » (jugement artistique non automatisé)
 - ⬜ Non traités cette session : plat-trapèze 60°–70°, teinte nez/joues, `round-dome-centered` de la pyramide, rougeurs de la réf. 05, vue de dessous dans `head_3d`, reste de `FACE-STRUCTURE-NOSE.md`
+
+## Suite du 8 déc. 2026
+
+Les plages de variation du nez (problème A de `TODO-RENFORCEMENT.md`) sont traitées par `docs/NOSE-GRAMMAR.md` (axes `nose.morph`, fini `sculpted`, 14 familles, vérification) ; les autres composants par `docs/FACE-VARIETY.md` ; les restes et défauts trouvés sont dans `docs/NOSE-GRAMMAR-REMAINING.md`.

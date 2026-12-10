@@ -135,7 +135,8 @@ export function faceParts(h: HostSpec, L: LightVector, rot: number, orbits?: Pub
   // cheveux → contour de la tête et du menton → cheveux.
   front.push(
     ...feat('eyeL', [shadow('orbitL')]), ...feat('eyeR', [shadow('orbitR')]), ...(st ? st.tissue : []),
-    ...feat('nose', [shadow('nose'), shadow('alaL'), shadow('alaR'), ...nose.markup, ...(st ? st.noseRegions : []), rim('nose'), rim('tip'), rim('alaL'), rim('alaR')]),
+    // Fini `sculpted` : le nez peint lui-même ses bords et ses reflets ; les liserés fermés de pointe et d'ailes (effet « plaques ») sont omis.
+    ...feat('nose', params.nose.finish === 'sculpted' ? [shadow('nose'), ...nose.markup] : [shadow('nose'), shadow('alaL'), shadow('alaR'), ...nose.markup, ...(st ? st.noseRegions : []), rim('nose'), rim('tip'), rim('alaL'), rim('alaR')]),
     ...feat('chin', chin.markup), ...chin.jaw,
     ...feat('mouth', [shadow('mouth'), tilt === 0 ? mouthGroup.join('') : el('g', { transform: `rotate(${tilt} 0 ${lm.mouthY})` }, mouthGroup), rim('mouth')]),
     ...(st ? st.after : []), ...fh.beard, shadow('hair'), rim('chin'), rim('head'), ...hair.front,
