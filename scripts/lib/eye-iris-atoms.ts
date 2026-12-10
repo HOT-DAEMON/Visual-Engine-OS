@@ -37,7 +37,7 @@ export function atomMetrics(input: Record<string, unknown>): AtomMetrics {
 }
 
 /** Passe 36 : UN détecteur de fibres (`sectors` = EYE-04O, `rings` = EYE-04N) sur un rendu du moteur, sous une lumière donnée — même code Python que pour les références (`extract_iris_atoms.py --png … <détecteur>`). */
-export function fibreMetric<T = unknown>(input: Record<string, unknown>, which: 'sectors' | 'rings', light?: { azimuthDeg: number; elevationDeg: number }): T {
+export function fibreMetric<T = unknown>(input: Record<string, unknown>, which: 'sectors' | 'rings' | 'coherence', light?: { azimuthDeg: number; elevationDeg: number }): T {
   const m = renderEyePng(input, K, light); const dir = mkdtempSync(join(tmpdir(), 'fib-')); const f = join(dir, 'e.png'); writeFileSync(f, m.png);
   return JSON.parse(execFileSync('python3', ['scripts/eye-refs/extract_iris_atoms.py', '--png', f, String(m.cx), String(m.cy), String(m.rx), String(m.ry), which], { encoding: 'utf8' })) as T;
 }

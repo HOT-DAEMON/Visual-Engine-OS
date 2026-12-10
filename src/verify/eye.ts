@@ -88,11 +88,17 @@ export function verifyEye(input: unknown, light: LightVector = lightVector(REFER
   if (eye.highlights.list.length) {
     const L = toLocal(rotateLightForHeadTurn(light, ht.yawDeg, ht.pitchDeg), eye.transform.rotationDeg);
     const placed = placeHighlights(eye.highlights.list, { c, irisRx, irisRy, half: halfVectorXY(L), bbox: g.bbox, keepOut: pupilKeepOut(eye, irisRx, irisRy), keepOutSecondary: pupilContoursAll(eye, irisRx, irisRy) });
+    // Passe 37 : le contenu du globe est découpé par l'ouverture au rendu (`eye.ts`, clipPath `-opening`) ; un reflet ANCRÉ À L'IRIS (`confine: 'iris'`) plus grand qu'une ouverture quasi fermée (identité 447, ouverture 0,19) déborde donc la boîte sans jamais être dessiné dehors.
+    // Ceux-là sont exemptés de la règle de boîte (leur confinement est celui de l'iris, garanti par `placeHighlights`) ; la part rognée ou cachée par les paupières est jugée par `highlights-clipped-share` (style, avertissement). Les autres reflets (globe) restent strictement dans la boîte, comme avant.
+    const frame = (p: (typeof placed)[number]) => { const m = toDrawn({ x: p.cx, y: p.cy }); const h = turnJac ? turnedHalfExtents(p.rx, p.ry, turnJac) : { rx: p.rx, ry: p.ry }; return { m, h }; };   // centre et demi-axes de l'ellipse comprimée, comme dessinée
     const bad = placed.filter((p) => {
-      const m = toDrawn({ x: p.cx, y: p.cy }); const h = turnJac ? turnedHalfExtents(p.rx, p.ry, turnJac) : { rx: p.rx, ry: p.ry }; // centre et demi-axes de l'ellipse comprimée, comme dessinée
+      const { m, h } = frame(p);
+      if (p.item.confine === 'iris') return false;
       return m.x - h.rx < g.bbox.x - 1e-6 || m.x + h.rx > g.bbox.x + g.bbox.w + 1e-6 || m.y - h.ry < g.bbox.y - 1e-6 || m.y + h.ry > g.bbox.y + g.bbox.h + 1e-6;
     }).length;
     out.push(check('geometry', 'highlights-confined', '==', bad, 0, 'un reflet sort de la boîte de l’ouverture'));
+    const clipped = Math.max(0, ...placed.filter((p) => p.item.confine === 'iris').map((p) => { const { m, h } = frame(p); const over = Math.max(0, g.bbox.y - (m.y - h.ry)) + Math.max(0, (m.y + h.ry) - (g.bbox.y + g.bbox.h)); return over / Math.max(1e-9, 2 * h.ry); }));
+    if (clipped > 0) out.push(check('style', 'highlights-clipped-share', '<=', clipped, 0.5, 'plus de la moitié de la hauteur d’un reflet d’iris est rognée par les paupières (reflet réduit à une tranche)', 'warn'));
     const sec = placed.find((p) => p.item.role === 'secondary' && p.item.anchor === 'light');   // passe 23 : reflet secondaire (liste) hors de la pupille, côté opposé à la source
     if (sec) out.push(...checkSecondaryHighlight(eye, { x: sec.cx - c.x, y: sec.cy - c.y }, Math.max(sec.rx, sec.ry), halfVectorXY(L), irisRx, irisRy, withAutoLod(eye, 1, apparentWidthRatio(g0, turned)).eyePx / eye.shape.width));
   }

@@ -115,4 +115,12 @@ Archives déplacées telles quelles ; leurs points ouverts encore valables sont 
 - 🟡 Irises « détail » du moteur : croissance de densité 1,9 pour ≤ 1,8 mesuré ; le détecteur de fibres lit 66 % d'énergie sans aucune fibre (à durcir) ; reste du biais de lumière (ombrage, ombre de paupière) non décomposé.
 - ✅ **Caroncule hors de l'ouverture** (galerie 4 n° 17, préexistant, passe 34) corrigée dans `caruncleOf`.
 - ✅ Rejeu : 86 fichiers yeux verts ; 138 hors yeux : 136 verts.
-- ⬜ Hors yeux : `body-12` / `body-13` (raccord cou / épaules, préexistants, piste : itérations 20–23 du corps) ; cheveux : reflet cel des mèches bouclées (`hair-lock.ts:114`) et paramètre `highlight` sans effet apparent.
+- ⬜ Hors yeux : `body-12` / `body-13` (raccord cou / épaules, préexistants, piste : itérations 20–23 du corps) ; cheveux : reflet cel des mèches bouclées (`hair-lock.ts:114`). ✅ (passe 37) `highlight` n'est pas orphelin (12 rendus différents sur 14 graines).
+
+## Passe 37 (détail : `EYES-PASS-37.md`) — `src/verify/eye.ts` seul, aucun changement de rendu
+- ✅ **Détecteur `fibre_coherence`** (amplitude des stries radiales) : références 2,55–38,3, moteur 4,9–16,5, iris plat sans fibres 0,2 ; `measures-iris-coherence.json`. 🟡 N'isole pas les fibres des autres stries radiales (yeux de galerie sans fibres : amplitude conservée sur #5, #11) : le cas des « 66 % » n'est amélioré que sur 4 yeux sur 6.
+- ✅ **Vérification de rendu des fibres** (`scripts/lib/verify-eye-fibres.ts`, G / A / S, 0,60 / 1,0 / 57,5, testée avec contrôles négatifs) ; outil de campagne, non branché à `verifyEye`.
+- ✅ **`highlights-confined`** : faux positif corrigé pour les reflets d'iris sur œil quasi fermé (identité 447) ; `highlights-clipped-share` (style, avertissement) ajouté. 🟡 un reflet d'iris entièrement caché n'est plus qu'un avertissement.
+- ✅ `hair.highlight` consommé (garde-fou) ; ⬜ 2 graines sur 14 sans effet, non diagnostiquées.
+- ⬜ Constat : écart de teinte ombre de la tête / encre de paupière 10,8° (médiane), 25° (max) ; aucune correction. ⬜ Croissance de densité 1,9 (détail) ; ⬜ isoler les fibres ; ⬜ `body-12` / `body-13` ; ⬜ ~140 fichiers hors yeux non rejoués cette passe.
+

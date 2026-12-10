@@ -239,6 +239,23 @@ def fibre_rings(bgr, cx, cy, rx, ry, rhos=(0.50, 0.65, 0.80, 0.90)):
     return {'rho': list(rhos), 'perDeg': dens, 'growth': round(ok_d[-1] / ok_d[0], 3) if len(ok_d) >= 2 else None, 'radiusPx': round(float(min(rx, ry)), 1)}
 
 
+def fibre_coherence(bgr, cx, cy, rx, ry, rho_lo=0.40, rho_hi=0.90):
+    """COHÉRENCE RADIALE DES FIBRES (passe 37, EYE-04 « détecteur durci ») : une fibre est une strie RADIALE (même signe du passe-haut angulaire sur toute sa longueur) ; un ombrage, un anneau ou un reste de reflet ne l'est pas.
+    Passe-haut angulaire (flou de 6 deg) du déroulé polaire (reflets et pupille exclus, `exclusion`), puis, sur des fenetres de 24 lignes (0,2 rho), moyenne SIGNEE le long du rayon : les stries radiales se renforcent, le reste s'annule.
+    coherence = sqrt(E[moyenne signee^2] / E[moyenne des |.|^2]) in [0,1] (1 = stries purement radiales) ; radialAmp = sqrt(E[moyenne signee^2]) en niveaux de luminance (amplitude des stries radiales).
+    Moitie BASSE de l'iris (15..165 deg). Meme detecteur sur les references et sur le rendu du moteur."""
+    P, ok = exclusion(bgr, cx, cy, rx, ry, rho_lo, rho_hi, nr=120, na=720)
+    hp = (P - cv2.GaussianBlur(P, (0, 0), sigmaX=12, sigmaY=0.1)) * ok
+    lo, hi = 15 * 2, 165 * 2; win = 24; co, to = [], []
+    for r0 in range(0, hp.shape[0] - win + 1, win // 2):
+        w = hp[r0:r0 + win, lo:hi]; m = ok[r0:r0 + win, lo:hi]; n = m.sum(axis=0); good = n >= 0.8 * win
+        if good.sum() < 20: continue
+        sg = w.sum(axis=0) / np.maximum(1, n); ab = np.abs(w).sum(axis=0) / np.maximum(1, n)
+        co.append(float((sg[good] ** 2).mean())); to.append(float((ab[good] ** 2).mean()))
+    if not co: return {'coherence': None, 'radialAmp': None, 'windows': 0}
+    return {'coherence': round(float(np.sqrt(np.mean(co) / max(1e-9, np.mean(to)))), 3), 'radialAmp': round(float(np.sqrt(np.mean(co))), 3), 'windows': len(co)}
+
+
 def panel(name, bgr, cx, cy, rx, ry, extra=None):
     x0, y0 = int(cx - rx * 1.15), int(cy - ry * 1.15); x1, y1 = int(cx + rx * 1.15), int(cy + ry * 1.15)
     crop = bgr[max(0, y0):y1, max(0, x0):x1].copy()
@@ -291,12 +308,25 @@ def fibres_refs():
     print(summary)
 
 
+def coherence_refs():
+    """Passe 37 : cohérence radiale des fibres sur les 10 références -> references/eyes/measures-iris-coherence.json."""
+    res = {}
+    for e in meas:
+        bgr = cv2.imread(f"{REF}/{e['file']}"); cx, cy, rx, ry = ellipse(e)
+        res[e['id']] = {**fibre_coherence(bgr, cx, cy, rx, ry), 'radiusPx': round(float(min(rx, ry)), 1)}
+    v = sorted(r['coherence'] for r in res.values() if r['coherence'] is not None)
+    json.dump({'method': 'fibre_coherence (passe-haut angulaire 6 deg, moyenne signee le long du rayon sur fenetres de 0,2 rho, reflets et pupille exclus, moitie basse)', 'summary': {'n': len(v), 'coherenceMedian': round(float(np.median(v)), 3), 'coherenceMin': v[0], 'coherenceMax': v[-1]}, 'eyes': res}, open(f'{REF}/measures-iris-coherence.json', 'w'), indent=1, ensure_ascii=False)
+    print({k: (r['coherence'], r['radialAmp']) for k, r in res.items()})
+
+
 if __name__ == '__main__':
-    if len(sys.argv) >= 2 and sys.argv[1] == '--fibres-refs':
+    if len(sys.argv) >= 2 and sys.argv[1] == '--coherence-refs':
+        coherence_refs()
+    elif len(sys.argv) >= 2 and sys.argv[1] == '--fibres-refs':
         fibres_refs()
     elif len(sys.argv) >= 7 and sys.argv[1] == '--png':
         bgr = cv2.imread(sys.argv[2]); a = [float(v) for v in sys.argv[3:7]]
-        which = sys.argv[7] if len(sys.argv) > 7 else 'all'   # passe 36 : 'sectors' | 'rings' = un seul détecteur (rapide) ; 'all' = historique
-        print(json.dumps(fibre_sectors(bgr, *a) if which == 'sectors' else fibre_rings(bgr, *a) if which == 'rings' else measure_png(sys.argv[2], *a)))
+        which = sys.argv[7] if len(sys.argv) > 7 else 'all'   # passe 36 : 'sectors' | 'rings' ; passe 37 : 'coherence' = un seul détecteur (rapide) ; 'all' = historique
+        print(json.dumps(fibre_sectors(bgr, *a) if which == 'sectors' else fibre_rings(bgr, *a) if which == 'rings' else fibre_coherence(bgr, *a) if which == 'coherence' else measure_png(sys.argv[2], *a)))
     else:
         main()
