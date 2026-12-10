@@ -8,7 +8,7 @@ import { issuesOf, measure, renderShot } from './lib-render-verify';
  * Sans dossier : métriques seules. Code de sortie 1 si un défaut. Un dégradé (`TIP=#hex`) assouplit l'accord de teinte.
  */
 const [famS = 'all', range = '1..24', faceS = '321', widthS = '700', out] = process.argv.slice(2);
-const [lo, hi] = range.split('..').map(Number) as [number, number]; const fams: GenFamily[] = famS === 'all' ? ['puff', 'twin', 'braid'] : [famS as GenFamily];
+const [lo, hi] = range.split('..').map(Number) as [number, number]; const fams: GenFamily[] = famS === 'all' ? ['puff', 'twin', 'braid', 'buns'] : [famS as GenFamily];
 const tip = process.env.TIP; const look = tip ? { tipColor: tip, tipReach: 0.9 } : undefined; if (out) mkdirSync(out, { recursive: true });
 let bad = 0; let n = 0; const lines: string[] = [];
 for (const fam of fams) for (let seed = lo; seed <= hi; seed++) {

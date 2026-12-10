@@ -17,3 +17,5 @@ Suite de `HAIR-PASS25-REMAINING.md` (mis à jour : couleur, vérification). Fait
 
 ## Hygiène
 - **Jeton GitHub collé en clair dans la demande : à révoquer / régénérer.** Jamais écrit dans un fichier, un commit ou un artefact.
+
+> **Suite : passe 27** — famille « chignons jumeaux » faite (`HAIR-BUNS-FAMILY.md`), reste dans `HAIR-PASS27-REMAINING.md`.

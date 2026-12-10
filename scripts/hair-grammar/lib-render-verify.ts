@@ -19,6 +19,7 @@ export const EXPECT: Readonly<Record<GenFamily, Expect>> = {
   puff: { maxComps: 3, hangs: false, maxAsym: 0.45, minCrown: 0.7, maxWidthRatio: 3.2, maxHueSd: 14, maxHoleShare: 0.002 },
   twin: { maxComps: 4, hangs: false, maxAsym: 0.4, minCrown: 0.0, maxWidthRatio: 3.2, maxHueSd: 14, maxHoleShare: 0.0003 },
   braid: { maxComps: 4, hangs: true, maxAsym: 1, minCrown: 0.7, maxWidthRatio: 3.2, maxHueSd: 14, maxHoleShare: 0.0003 },
+  buns: { maxComps: 6, hangs: false, maxAsym: 0.45, minCrown: 0.0, maxWidthRatio: 3.2, maxHueSd: 14, maxHoleShare: 0.0003 },
 };
 export interface Metrics { holes: number; comps: number; centerCover: number; crownCover: number; widthRatio: number; asym: number; lowestBelowChin: number; white: number; levels: number; sd: number; hueSd: number; hairPx: number; holeAt?: string }
 export interface Shot { rgba: Uint8Array; w: number; h: number; png: Buffer; chinPx: number }
