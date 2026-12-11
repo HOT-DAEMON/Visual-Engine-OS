@@ -375,3 +375,25 @@ La référence 14 ne justifie **aucune primitive capillaire autonome supplément
 **Ne pas créer** de générateur floral, perlé ou propre à cette coiffure. Les objets décoratifs doivent réutiliser un système d'accessoires et d'ancrages générique, tandis que les cheveux utilisent la grammaire commune.
 
 **Limite de preuve :** la vue est frontale et monochrome. Couleurs réelles, structure arrière, racines exactes, fixation précise des fleurs et propriétés physiques ne sont pas déductibles.
+
+
+## 18. Apport de la référence 15 — composition attachée par rassemblement, repli et maintien
+
+La référence 15 ne justifie pas un générateur spécialisé de double chignon. Elle renforce les capacités génériques P02–P03, P05–P07, P09–P12, P14–P17 et P29.
+
+**Exigence de composition à rendre explicite :** représenter le passage de mèches sources à une coiffure attachée au moyen de relations et contraintes explicites :
+- \`flowsToward\` : direction des nappes vers une zone de rassemblement ;
+- \`gathersAt\` : convergence de plusieurs groupes ;
+- \`wrapsAround\` : enroulement autour d'un noyau ;
+- \`foldsOver\` : repli avec continuité de la mèche ;
+- \`crossesOver\` / \`crossesUnder\` : ordre spatial des croisements ;
+- \`compressedBy\` : compression locale par une attache ;
+- \`anchoredAt\` : ancrage et maintien.
+
+La transformation libre → attaché doit préserver les identités, racines, propriétés de matière et formes de repos des mèches. La transformation inverse libère les contraintes et restaure progressivement une forme de repos plausible. La référence ne révèle pas la forme détachée exacte : elle ne doit pas être inventée comme fait observé.
+
+Les rubans textiles sont des accessoires indépendants (P29), avec géométrie, matériau, tension, plis, ancrages et collisions propres. Ils ne doivent pas être peints sur les cheveux.
+
+Ne pas créer \`DoubleBunGenerator\`, \`TwinBunGenerator\` ou une exception propre à cette référence. Les deux chignons doivent émerger de la composition commune.
+
+**Limite de preuve :** les volumes internes, les fixations cachées, la géométrie arrière et la réponse physique réelle ne sont pas visibles dans cette vue.
