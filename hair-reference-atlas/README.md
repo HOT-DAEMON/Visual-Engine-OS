@@ -20,6 +20,7 @@ Ce dossier contient une fiche Markdown autonome par image de \`references/hair/\
 
 - `13.md` analyse `references/hair/13.jpg`.
 - `14.md` analyse `references/hair/14.jpg`.
+- `15.md` analyse `references/hair/15.jpg`.
 
 ## Registre transversal
 
