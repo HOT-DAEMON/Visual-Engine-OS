@@ -9,7 +9,8 @@ import { coverageOf, numericAxes, sampleFaces } from '../scripts/diversity/cover
 
 /** Même construction de scène que celle qui a produit les empreintes ci-dessous (état du dépôt AVANT la grammaire et `variety`). */
 const hash = (seed: number, options: RandomFaceOptions): string => {
-  const F = generateRandomFace(seed, { id: 'f', transform: { x: 200, y: 270 }, ...options });
+  // Passe 39 : `eyeShade` est adopté par défaut ; ces empreintes datent d'AVANT (`eyeShade: null`) et prouvent que `variety` / la grammaire ne changent rien aux visages existants : on isole donc cette option.
+  const F = generateRandomFace(seed, { id: 'f', transform: { x: 200, y: 270 }, eyeShade: null, ...options });
   const objects: unknown[] = [...F.objects];
   if (seed % 10 === 0) objects.push({ kind: 'head_3d', id: 'h3', host: 'f', yaw: 45, resolution: 1, transform: { x: 200, y: 20 } });
   const r = compileScene({ width: 400, height: 520, background: '#ffffff', objects } as never);

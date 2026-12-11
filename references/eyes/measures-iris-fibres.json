@@ -1,27 +1,36 @@
 {
- "method": "fibre_rings (anneaux rho 0,50 / 0,65 / 0,80 / 0,90, moitie basse 15..165 deg, extrema locaux du passe-haut, reflets et pupille exclus) ; fibre_sectors (passe 35) ; aucune valeur interpretee",
+ "method": "fibre_rings (7 anneaux rho 0,50 a 0,90 [passe 39 ; 4 avant], croissance ajustee, moitie basse 15..165 deg, extrema locaux du passe-haut, reflets et pupille exclus) ; fibre_sectors (passe 35) ; aucune valeur interpretee",
  "summary": {
   "n": 8,
-  "growthMedian": 0.98,
-  "growthMax": 1.796,
-  "growthMin": 0.578
+  "growthMedian": 1.034,
+  "growthMax": 2.039,
+  "growthMin": 0.78,
+  "growthEndsMax": 1.796,
+  "growthEndsMedian": 0.98
  },
  "eyes": {
   "03": {
    "rings": {
     "rho": [
      0.5,
-     0.65,
-     0.8,
+     0.57,
+     0.63,
+     0.7,
+     0.77,
+     0.83,
      0.9
     ],
     "perDeg": [
      0.114,
-     0.095,
-     0.269,
+     0.208,
+     0.123,
+     0.206,
+     0.19,
+     0.234,
      0.161
     ],
-    "growth": 1.412,
+    "growth": 1.381,
+    "growthEnds": 1.412,
     "radiusPx": 99.5
    },
    "sectors": {
@@ -46,17 +55,24 @@
    "rings": {
     "rho": [
      0.5,
-     0.65,
-     0.8,
+     0.57,
+     0.63,
+     0.7,
+     0.77,
+     0.83,
      0.9
     ],
     "perDeg": [
      0.246,
-     0.237,
-     0.164,
+     0.232,
+     0.227,
+     0.19,
+     0.201,
+     0.156,
      0.231
     ],
-    "growth": 0.939,
+    "growth": 0.798,
+    "growthEnds": 0.939,
     "radiusPx": 83.7
    },
    "sectors": {
@@ -81,17 +97,24 @@
    "rings": {
     "rho": [
      0.5,
-     0.65,
-     0.8,
+     0.57,
+     0.63,
+     0.7,
+     0.77,
+     0.83,
      0.9
     ],
     "perDeg": [
      0.438,
-     0.369,
-     0.456,
+     0.331,
+     0.312,
+     0.492,
+     0.377,
+     0.407,
      0.253
     ],
-    "growth": 0.578,
+    "growth": 0.822,
+    "growthEnds": 0.578,
     "radiusPx": 158.5
    },
    "sectors": {
@@ -116,17 +139,24 @@
    "rings": {
     "rho": [
      0.5,
-     0.65,
-     0.8,
+     0.57,
+     0.63,
+     0.7,
+     0.77,
+     0.83,
      0.9
     ],
     "perDeg": [
      0.39,
-     0.298,
-     0.462,
+     0.414,
+     0.372,
+     0.354,
+     0.575,
+     0.364,
      0.37
     ],
-    "growth": 0.949,
+    "growth": 1.03,
+    "growthEnds": 0.949,
     "radiusPx": 167.0
    },
    "sectors": {
@@ -151,17 +181,24 @@
    "rings": {
     "rho": [
      0.5,
-     0.65,
-     0.8,
+     0.57,
+     0.63,
+     0.7,
+     0.77,
+     0.83,
      0.9
     ],
     "perDeg": [
      0.369,
-     0.382,
-     0.302,
+     0.354,
+     0.36,
+     0.424,
+     0.4,
+     0.279,
      0.27
     ],
-    "growth": 0.732,
+    "growth": 0.78,
+    "growthEnds": 0.732,
     "radiusPx": 171.9
    },
    "sectors": {
@@ -186,17 +223,24 @@
    "rings": {
     "rho": [
      0.5,
-     0.65,
-     0.8,
+     0.57,
+     0.63,
+     0.7,
+     0.77,
+     0.83,
      0.9
     ],
     "perDeg": [
      0.254,
-     0.172,
-     0.308,
+     0.193,
+     0.286,
+     0.343,
+     0.339,
+     0.271,
      0.257
     ],
-    "growth": 1.012,
+    "growth": 1.184,
+    "growthEnds": 1.012,
     "radiusPx": 130.5
    },
    "sectors": {
@@ -221,17 +265,24 @@
    "rings": {
     "rho": [
      0.5,
-     0.65,
-     0.8,
+     0.57,
+     0.63,
+     0.7,
+     0.77,
+     0.83,
      0.9
     ],
     "perDeg": [
      0.207,
-     0.187,
+     0.227,
+     0.173,
+     0.2,
      0.24,
+     0.278,
      0.241
     ],
-    "growth": 1.164,
+    "growth": 1.302,
+    "growthEnds": 1.164,
     "radiusPx": 46.8
    },
    "sectors": {
@@ -256,17 +307,24 @@
    "rings": {
     "rho": [
      0.5,
-     0.65,
-     0.8,
+     0.57,
+     0.63,
+     0.7,
+     0.77,
+     0.83,
      0.9
     ],
     "perDeg": [
      0.153,
-     0.173,
-     0.227,
+     0.18,
+     0.147,
+     0.14,
+     0.18,
+     0.213,
      0.26
     ],
-    "growth": 1.699,
+    "growth": 1.664,
+    "growthEnds": 1.699,
     "radiusPx": 39.4
    },
    "sectors": {
@@ -291,17 +349,24 @@
    "rings": {
     "rho": [
      0.5,
-     0.65,
-     0.8,
+     0.57,
+     0.63,
+     0.7,
+     0.77,
+     0.83,
      0.9
     ],
     "perDeg": [
      0.196,
-     0.243,
-     0.335,
+     0.194,
+     0.131,
+     0.27,
+     0.312,
+     0.253,
      0.352
     ],
-    "growth": 1.796,
+    "growth": 2.039,
+    "growthEnds": 1.796,
     "radiusPx": 108.0
    },
    "sectors": {
@@ -326,17 +391,24 @@
    "rings": {
     "rho": [
      0.5,
-     0.65,
-     0.8,
+     0.57,
+     0.63,
+     0.7,
+     0.77,
+     0.83,
      0.9
     ],
     "perDeg": [
      0.127,
-     0.256,
-     0.187,
+     0.2,
+     0.305,
+     0.306,
+     0.263,
+     0.18,
      0.167
     ],
-    "growth": 1.315,
+    "growth": 1.037,
+    "growthEnds": 1.315,
     "radiusPx": 117.8
    },
    "sectors": {

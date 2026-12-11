@@ -31,3 +31,8 @@ export function reliefControlEye(seed: number, detail: object): Record<string, u
     iris: { radius: 0.55, fibers: 0, limbalRing: 0, glow: null, material: { base: { type: 'solid', color: '#7a8f55' } }, detail: { density: 0.6, contrast: 1, collarette: null, crypts: 0, innerZone: null, bottomGlow: null, topShade: 0, pupilHalo: 0, sparkles: 0, limbal: { strength: 0 }, ...detail } },
     highlights: { primary: { size: 0.03, opacity: 0 }, secondary: null, list: [] }, lashes: { upper: { count: 0 }, lower: { count: 0 } } };
 }
+
+/** Passe 39 : œil de contrôle AVEC un reflet (la direction de la lumière devient lisible dans l'image, comme sur les références) ; `strength` 0 = sans relief. Sert au détecteur `relief_coherence`. */
+export function reliefLitEye(seed: number, strength: number, width = 0.7): Record<string, unknown> {
+  return { ...reliefControlEye(seed, strength > 0 ? { relief: { strength, width } } : {}), highlights: { primary: { size: 0.2, opacity: 1 }, secondary: null, list: [{ kind: 'reflection', size: 0.2 }] } };
+}

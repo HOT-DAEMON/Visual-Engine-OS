@@ -1,5 +1,5 @@
 import { check, type Check } from '../../src/verify/types';
-import { FIBRE_GROWTH_MAX } from '../../src/verify/eye-iris-fibres';
+import { FIBRE_GROWTH_FIT_MAX } from '../../src/verify/eye-iris-fibres';
 import { fibreMetric } from './eye-iris-atoms';
 
 /**
@@ -42,5 +42,5 @@ export interface GrowthEvidence { readonly growth: number | null; readonly radiu
 export const fibreGrowth = (eye: Record<string, unknown>): GrowthEvidence => fibreMetric<GrowthEvidence>(eye, 'rings');
 export function checkFibreGrowth(ev: GrowthEvidence): Check[] {
   if (ev.growth === null || ev.radiusPx < 60) return [];
-  return [check('anatomy', 'fibres-density-growth', '<=', ev.growth, FIBRE_GROWTH_MAX, 'la densité des fibres croît plus vite avec le rayon que le maximum mesuré sur les références (1,8) : voir `iris.detail.fibreFlatten`', 'warn')];
+  return [check('anatomy', 'fibres-density-growth', '<=', ev.growth, FIBRE_GROWTH_FIT_MAX, 'la densité des fibres croît plus vite avec le rayon que le maximum mesuré sur les références (2,04, croissance ajustée) : voir `iris.detail.fibreFlatten`', 'warn')];
 }

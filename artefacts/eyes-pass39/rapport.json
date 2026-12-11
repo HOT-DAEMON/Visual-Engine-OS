@@ -1,0 +1,431 @@
+{
+ "tetes": {
+  "cel-12-sans": {
+   "yeux": [
+    {
+     "ok": true,
+     "controles": 54,
+     "erreurs": [],
+     "avertissements": [
+      "style/lash-ink-dark",
+      "anatomy/lower-crease-between-canthi",
+      "anatomy/iris-visible-fraction"
+     ]
+    },
+    {
+     "ok": true,
+     "controles": 54,
+     "erreurs": [],
+     "avertissements": [
+      "style/lash-ink-dark",
+      "anatomy/lower-crease-between-canthi"
+     ]
+    }
+   ],
+   "paireEchecs": [
+    "style/eyes-finish-matches-head/warn"
+   ]
+  },
+  "cel-12-eyeShade": {
+   "yeux": [
+    {
+     "ok": true,
+     "controles": 54,
+     "erreurs": [],
+     "avertissements": [
+      "style/lash-ink-dark",
+      "anatomy/lower-crease-between-canthi",
+      "anatomy/iris-visible-fraction"
+     ]
+    },
+    {
+     "ok": true,
+     "controles": 54,
+     "erreurs": [],
+     "avertissements": [
+      "style/lash-ink-dark",
+      "anatomy/lower-crease-between-canthi"
+     ]
+    }
+   ],
+   "paireEchecs": [
+    "style/eyes-finish-matches-head/warn"
+   ]
+  },
+  "cel-23-sans": {
+   "yeux": [
+    {
+     "ok": true,
+     "controles": 47,
+     "erreurs": [],
+     "avertissements": [
+      "style/lash-ink-dark"
+     ]
+    },
+    {
+     "ok": true,
+     "controles": 58,
+     "erreurs": [],
+     "avertissements": [
+      "style/lash-ink-dark"
+     ]
+    }
+   ],
+   "paireEchecs": [
+    "style/eyes-finish-matches-head/warn"
+   ]
+  },
+  "cel-23-eyeShade": {
+   "yeux": [
+    {
+     "ok": true,
+     "controles": 47,
+     "erreurs": [],
+     "avertissements": [
+      "style/lash-ink-dark"
+     ]
+    },
+    {
+     "ok": true,
+     "controles": 58,
+     "erreurs": [],
+     "avertissements": [
+      "style/lash-ink-dark"
+     ]
+    }
+   ],
+   "paireEchecs": [
+    "style/eyes-finish-matches-head/warn"
+   ]
+  },
+  "cel-41-sans": {
+   "yeux": [
+    {
+     "ok": true,
+     "controles": 58,
+     "erreurs": [],
+     "avertissements": [
+      "style/highlights-clipped-share",
+      "anatomy/iris-visible-fraction"
+     ]
+    },
+    {
+     "ok": true,
+     "controles": 58,
+     "erreurs": [],
+     "avertissements": [
+      "style/highlights-clipped-share",
+      "anatomy/iris-visible-fraction"
+     ]
+    }
+   ],
+   "paireEchecs": [
+    "style/eyes-finish-matches-head/warn"
+   ]
+  },
+  "cel-41-eyeShade": {
+   "yeux": [
+    {
+     "ok": true,
+     "controles": 58,
+     "erreurs": [],
+     "avertissements": [
+      "style/highlights-clipped-share",
+      "anatomy/iris-visible-fraction"
+     ]
+    },
+    {
+     "ok": true,
+     "controles": 58,
+     "erreurs": [],
+     "avertissements": [
+      "style/highlights-clipped-share",
+      "anatomy/iris-visible-fraction"
+     ]
+    }
+   ],
+   "paireEchecs": [
+    "style/eyes-finish-matches-head/warn"
+   ]
+  },
+  "shaded-12-sans": {
+   "yeux": [
+    {
+     "ok": true,
+     "controles": 90,
+     "erreurs": [],
+     "avertissements": [
+      "style/lash-ink-dark",
+      "anatomy/lower-crease-between-canthi",
+      "anatomy/iris-visible-fraction"
+     ]
+    },
+    {
+     "ok": true,
+     "controles": 90,
+     "erreurs": [],
+     "avertissements": [
+      "style/lash-ink-dark",
+      "anatomy/lower-crease-between-canthi"
+     ]
+    }
+   ],
+   "paireEchecs": []
+  },
+  "shaded-12-eyeShade": {
+   "yeux": [
+    {
+     "ok": true,
+     "controles": 90,
+     "erreurs": [],
+     "avertissements": [
+      "style/lash-ink-dark",
+      "anatomy/lower-crease-between-canthi",
+      "anatomy/iris-visible-fraction"
+     ]
+    },
+    {
+     "ok": true,
+     "controles": 90,
+     "erreurs": [],
+     "avertissements": [
+      "style/lash-ink-dark",
+      "anatomy/lower-crease-between-canthi"
+     ]
+    }
+   ],
+   "paireEchecs": []
+  },
+  "shaded-23-sans": {
+   "yeux": [
+    {
+     "ok": true,
+     "controles": 70,
+     "erreurs": [],
+     "avertissements": [
+      "style/lash-ink-dark"
+     ]
+    },
+    {
+     "ok": true,
+     "controles": 94,
+     "erreurs": [],
+     "avertissements": [
+      "style/lash-ink-dark"
+     ]
+    }
+   ],
+   "paireEchecs": []
+  },
+  "shaded-23-eyeShade": {
+   "yeux": [
+    {
+     "ok": true,
+     "controles": 70,
+     "erreurs": [],
+     "avertissements": [
+      "style/lash-ink-dark"
+     ]
+    },
+    {
+     "ok": true,
+     "controles": 94,
+     "erreurs": [],
+     "avertissements": [
+      "style/lash-ink-dark"
+     ]
+    }
+   ],
+   "paireEchecs": []
+  },
+  "shaded-41-sans": {
+   "yeux": [
+    {
+     "ok": true,
+     "controles": 94,
+     "erreurs": [],
+     "avertissements": [
+      "style/highlights-clipped-share",
+      "anatomy/iris-visible-fraction"
+     ]
+    },
+    {
+     "ok": true,
+     "controles": 94,
+     "erreurs": [],
+     "avertissements": [
+      "style/highlights-clipped-share",
+      "anatomy/iris-visible-fraction"
+     ]
+    }
+   ],
+   "paireEchecs": []
+  },
+  "shaded-41-eyeShade": {
+   "yeux": [
+    {
+     "ok": true,
+     "controles": 94,
+     "erreurs": [],
+     "avertissements": [
+      "style/highlights-clipped-share",
+      "anatomy/iris-visible-fraction"
+     ]
+    },
+    {
+     "ok": true,
+     "controles": 94,
+     "erreurs": [],
+     "avertissements": [
+      "style/highlights-clipped-share",
+      "anatomy/iris-visible-fraction"
+     ]
+    }
+   ],
+   "paireEchecs": []
+  }
+ },
+ "teinte": {
+  "shaded": {
+   "graines": 12,
+   "echecs": [],
+   "ecartMedianDeg": 0.57,
+   "ecartMaxDeg": 2.13
+  },
+  "cel": {
+   "graines": 12,
+   "echecs": [],
+   "ecartMedianDeg": 0.57,
+   "ecartMaxDeg": 2.13
+  },
+  "flat": {
+   "identiqueOctetPourOctet": true
+  }
+ },
+ "croissance": {
+  "yeuxMesurables": 76,
+  "medianeAjustee": 1.214,
+  "maxAjuste": 1.757,
+  "auDessusDe2_04": [],
+  "medianeDeuxAnneaux": 1.119,
+  "auDessusDe1_8DeuxAnneaux": [
+   {
+    "i": 23,
+    "ends": 1.956
+   }
+  ]
+ },
+ "yeux23_71": {
+  "#23 fibreFlatten 0": {
+   "croissanceAjustee": 1.841,
+   "deuxAnneaux": 1.678,
+   "perDeg": [
+    0.286,
+    0.295,
+    0.309,
+    0.341,
+    0.446,
+    0.446,
+    0.48
+   ]
+  },
+  "#23 fibreFlatten 1": {
+   "croissanceAjustee": 1.705,
+   "deuxAnneaux": 1.956,
+   "perDeg": [
+    0.252,
+    0.341,
+    0.416,
+    0.38,
+    0.405,
+    0.463,
+    0.493
+   ]
+  },
+  "#71 fibreFlatten 0": {
+   "croissanceAjustee": 2.198,
+   "deuxAnneaux": 1.953,
+   "perDeg": [
+    0.232,
+    0.258,
+    0.342,
+    0.445,
+    0.492,
+    0.54,
+    0.453
+   ]
+  },
+  "#71 fibreFlatten 1": {
+   "croissanceAjustee": 1.186,
+   "deuxAnneaux": 1.106,
+   "perDeg": [
+    0.35,
+    0.378,
+    0.437,
+    0.494,
+    0.477,
+    0.473,
+    0.387
+   ]
+  }
+ },
+ "facettes": {
+  "#14": {
+   "partHorsFibres": 0.399,
+   "residuel": {
+    "layers": 0.444,
+    "facets": 0.117,
+    "bubbles": 0.386
+   },
+   "explique": {
+    "nom": "facets",
+    "avant": 0.399,
+    "apres": 0.117
+   }
+  },
+  "#31": {
+   "partHorsFibres": 0.231,
+   "residuel": {
+    "layers": 0.318,
+    "facets": 0.039,
+    "bubbles": 0.253
+   },
+   "explique": {
+    "nom": "facets",
+    "avant": 0.231,
+    "apres": 0.039
+   }
+  }
+ },
+ "relief": {
+  "moteur": {
+   "force 0": {
+    "r2": 0.028,
+    "delta": 247.3,
+    "detecte": false
+   },
+   "force 0.2": {
+    "r2": 0.436,
+    "delta": 77.7,
+    "detecte": true
+   },
+   "force 0.5": {
+    "r2": 0.689,
+    "delta": 77.8,
+    "detecte": true
+   },
+   "force 1": {
+    "r2": 0.686,
+    "delta": 79.2,
+    "detecte": true
+   }
+  },
+  "references": {
+   "n": 7,
+   "detected": 0,
+   "r2Max": 0.064,
+   "r2Median": 0.045
+  },
+  "plafondNaturel": 0.2
+ }
+}

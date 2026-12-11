@@ -1,6 +1,6 @@
 import { dominantColor, gradientDef, type CompiledSurface, type Surface } from '../../materials';
 import { urlRef } from '../../core/svg';
-import type { EyeSpec } from '../../schema';
+import { Appearance, type EyeSpec } from '../../schema';
 
 /**
  * FINI « FLAT » (`EyeSpec.finish === 'flat'`) : l'œil est dessiné en APLATS FRANCS, comme les références au trait (réfs 12, 13, 17 de references/eyes :
@@ -24,7 +24,9 @@ export function flattenEye(eye: EyeSpec): EyeSpec {
   const lids = eye.lids;
   return {
     ...eye,
-    appearance: null,
+    // Passe 39 : le fini `cel` redessine l'ombre portée et le pli en APLAT de teinte d'ombre (`look.skin.shadow`) : seule `light.shadow` survit (aucun effet, aucun étalonnage), pour que cet aplat prenne la teinte de l'ombre de la tête
+    // (`generateRandomFace` `eyeShade: 'head'`). `flat` (encre) n'a aucune ombre de peau à teinter : son trait garde l'encre de `lids.material`, noire dans les références au trait (12, 13 : #020202 / #000000 ; 17 : #3f363b).
+    appearance: hasCastShadow(eye) && eye.appearance?.light?.shadow ? Appearance.parse({ light: { shadow: eye.appearance.light.shadow, rimStrength: 0 } }) : null,
     // Aplats francs : aucun microdétail de matière (vaisseaux, teintes, film lacrymal, occlusion, bord irrégulier) ; SEULS les petits plis des canthi (EYE-07G) survivent,
     // car ils se dessinent au trait en encre pleine — comme les ridules des références au trait.
     microdetail: eye.microdetail?.canthusLines ? { ...eye.microdetail, vessels: null, chroma: null, tearFilm: null, occlusion: 0, imperfections: 0, edge: null } : null,

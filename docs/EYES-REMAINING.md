@@ -110,7 +110,7 @@ Archives déplacées telles quelles ; leurs points ouverts encore valables sont 
 
 ## Passe 36 (détail : `EYES-PASS-36.md`)
 - ✅ **04O** : biais angulaire = lumière de la scène (1,44 à 330°, 0,95 à 240°) ; les reflets en expliquent une part (1,21 sans eux). Aucun défaut de fibres, aucune correction du moteur.
-- ✅ **04N** `iris.detail.branching` et **04K** `iris.detail.relief` : feuilles opt-in, consommées et prouvées en pixels (croissance 1,90 → 2,67 ; corrélation de texture sous deux lumières 0,98 → ≈ 0,6 / ≈ 0,07), vérifiées G/A/S (`eye-iris-fibres.ts`), 0 orphelin à l'audit.
+- ✅ **04N** `iris.detail.branching` et **04K** `iris.detail.relief` : feuilles opt-in (relief : plafond mesuré 0,2 en passe 39, 0 référence sur 7 porte un biseau), consommées et prouvées en pixels (croissance 1,90 → 2,67 ; corrélation de texture sous deux lumières 0,98 → ≈ 0,6 / ≈ 0,07), vérifiées G/A/S (`eye-iris-fibres.ts`), 0 orphelin à l'audit.
 - 🟡 Références : aucune croissance de densité des fibres mesurable (médiane 0,98) ⇒ ramification dans aucune recette ; relief non mesurable sur photos (⬜ à mesurer sur références éclairées de direction connue) ⇒ valeurs réglées à l'œil.
 - 🟡 Irises « détail » du moteur : croissance de densité 1,9 pour ≤ 1,8 mesuré ; le détecteur de fibres lit 66 % d'énergie sans aucune fibre (à durcir) ; reste du biais de lumière (ombrage, ombre de paupière) non décomposé.
 - ✅ **Caroncule hors de l'ouverture** (galerie 4 n° 17, préexistant, passe 34) corrigée dans `caruncleOf`.
@@ -126,10 +126,17 @@ Archives déplacées telles quelles ; leurs points ouverts encore valables sont 
 
 ## Passe 38 (détail : `EYES-PASS-38.md`)
 - ✅ **Détecteur de fibres** : défaut trouvé (le flou angulaire mélangeait les pixels exclus à leurs voisins, ±9°) ; flou normalisé par le masque. « 66 % sans fibres » résolu : #5 71 % → 10 %, #11 18 % → 11 % ; références 0,569–0,936 / 2,54–22,9 ; constantes recalées (0,5 / 34,3).
-- ✅ **Isolation par ablation** (`fibre-ablation.ts`, `fibre-attribution.ts`) : exacte sur le moteur, par composant. 🟡 Sans objet sur les références (une image) ; couches au flux de tirage partagé non ablatées une à une ; #14 et #31 gardent 23–40 % d'énergie radiale hors fibres.
-- ✅ **04N `iris.detail.fibreFlatten`** (opt-in) : croissance 1,90 → 0,98 ; adopté dans 8 familles sur 9 ; galerie : médiane 1,64 → 1,17, 21 → 2 yeux au-dessus de 1,8 ; règle de rendu `fibres-density-growth`. 🟡 `fire-halo` exclue (cellules 92 > 88). ⬜ #23 (1,96, dégradé par l'aplatissement : cause non diagnostiquée) et #71 (1,95, hors familles photo).
-- ✅ **`eyeShade: 'head'`** (opt-in, `generateRandomFace`) : écart de teinte ombre tête / yeux 10,8° → 0,2° (médiane). ⬜ Non adopté par défaut ; yeux en aplats (`flat`) : encre de paupière inchangée.
+- ✅ **Isolation par ablation** (`fibre-ablation.ts`, `fibre-attribution.ts`) : exacte sur le moteur, par composant. 🟡 Sans objet sur les références (une image) ; couches au flux de tirage partagé non ablatées une à une. ✅ (passe 39) #14 et #31 : l'énergie radiale hors fibres est celle des **facettes** (résidu 0,40 → 0,12 et 0,23 → 0,04 sans elles), voulue, aucun correctif (`EYES-PASS-39.md` § 4).
+- ✅ **04N `iris.detail.fibreFlatten`** (opt-in) : croissance 1,90 → 0,98 ; adopté dans 8 familles sur 9 ; galerie : médiane 1,64 → 1,17, 21 → 2 yeux au-dessus de 1,8 ; règle de rendu `fibres-density-growth`. 🟡 `fire-halo` exclue (cellules 92 > 88). ✅ (passe 39) #23 : artefact d'estimateur (rapport de deux anneaux), croissance ajustée sur 7 anneaux 1,84 → 1,70 avec aplatissement ; #71 : `teal-gem` aplatie, 2,20 → 1,19 ; seuil de rendu 1,8 → 2,04 (`EYES-PASS-39.md` § 1-2).
+- ✅ **`eyeShade: 'head'`** (opt-in, `generateRandomFace`) : écart de teinte ombre tête / yeux 10,8° → 0,2° (médiane). ✅ (passe 39) **adopté par défaut** (`null` = ancien), pris en compte par le fini `cel` (0 → 8 visages sur 8 changés), liseré parasite supprimé, écart médian 0,57° ; `flat` garde l'encre de paupière (références au trait : encre neutre mesurée).
 - ✅ `hair.highlight` : les 2 graines sans effet (4, 13) sont chauves ; test.
 - ⬜ `body-12` / `body-13` diagnostiqués (seuils antérieurs aux itérations 20–23 du corps : onset 1,33 u > 1 ; marche 0,063 < 0,085 ; `baby` pincement) : à reprendre par l'auteur du corps. ⬜ Reflet cel des mèches (`hair-lock.ts:114`), à l'auteur des cheveux.
-- ⬜ ≈ 163 fichiers corps / cheveux / oreilles / nez / crâne / cou / figure non rejoués (158 autres verts) ; relief 04K non mesuré sur références ; reste du biais de lumière (ombrage, ombre de paupière) non décomposé.
+- ⬜ ≈ 163 fichiers corps / cheveux / oreilles / nez / crâne / cou / figure non rejoués (158 autres verts) ; reste du biais de lumière (ombrage, ombre de paupière) non décomposé.
+
+### Passe 39 (`EYES-PASS-39.md`)
+- ✅ Croissance de densité : estimateur ajusté (7 anneaux), références recalculées (médiane 1,03, max 2,04), galerie 2 : 0 œil au-dessus de 2,04. ⬜ Les cryptes / paillettes abaissent encore le comptage à ρ = 0,5.
+- ✅ Teinte d'ombre : défaut `head`, fini `cel`, `rimStrength: 0`, vérification G/A/S (`verify-eye-shade.ts`), références visuelles régénérées (34/34). ⬜ Les lumières (bombé de paupière) gardent la teinte de peau.
+- ✅ Relief 04K mesuré (`relief_coherence`, `measures-iris-relief.json`) : 0 / 7 références, plafond 0,2. ⬜ Détecteur calibré sur le biseau du moteur : un relief en dégradé doux ne serait pas vu ; 3 références sur 10 non mesurables (< 60 px ou sans reflet).
+- ⬜ Reflet cel des mèches (`hair-lock.ts:114`) : à l'auteur des cheveux (inchangé). ⬜ `body-12` / `body-13` (inchangés).
+- 🟡 Tests : 198 fichiers rejoués (196 verts, 2 échecs attendus) ; ⬜ 125 non rejoués (cheveux 53, corps 25, nez 16…), sans visage ni yeux, attendus inchangés (`EYES-PASS-39.md` § 6).
 

@@ -220,10 +220,10 @@ def fibre_sectors(bgr, cx, cy, rx, ry, rho_lo=0.30, rho_hi=0.92):
     return {'cv': round(float(sec.std() / max(1e-6, sec.mean())), 3), 'minOverMax': round(float(sec.min() / max(1e-6, sec.max())), 3), 'meanEnergy': round(float(sec.mean()), 2), 'sectors': [round(float(v), 2) for v in sec]}
 
 
-def fibre_rings(bgr, cx, cy, rx, ry, rhos=(0.50, 0.65, 0.80, 0.90)):
+def fibre_rings(bgr, cx, cy, rx, ry, rhos=(0.50, 0.57, 0.63, 0.70, 0.77, 0.83, 0.90)):
     """RAMIFICATION DES FIBRES (passe 36, EYE-04N) : densité angulaire de fibres (extrema locaux de la luminance passe-haut, par degré valide) sur des anneaux fins (rho +- 0,02), moitié BASSE de l'iris (15..165 deg),
     reflets et pupille exclus (`exclusion`). Des fibres radiales sans bifurcation ont la MÊME densité par degré à tous les rayons ; des fibres qui se divisent en ont davantage vers le bord.
-    growth = densité(rho externe) / densité(rho interne). Même détecteur sur les références et sur le rendu du moteur. Valeur sans unité ; peu fiable si le rayon d'iris est < ~60 px (`radiusPx`)."""
+    growth (passe 39) = densité AJUSTÉE à rho 0,90 / densité ajustée à rho 0,50 (droite par moindres carrés sur 7 anneaux) ; `growthEnds` = ancien rapport des deux anneaux extrêmes (passes 36-38, bruité). Même détecteur sur les références et sur le rendu du moteur. Valeur sans unité ; peu fiable si le rayon d'iris est < ~60 px (`radiusPx`)."""
     from scipy.signal import find_peaks
     dens = []
     for rho in rhos:
@@ -236,8 +236,15 @@ def fibre_rings(bgr, cx, cy, rx, ry, rhos=(0.50, 0.65, 0.80, 0.90)):
         pk = np.concatenate([find_peaks(seg, prominence=prom, distance=3)[0], find_peaks(-seg, prominence=prom, distance=3)[0]])
         n = int(np.sum(v[pk])) if pk.size else 0
         dens.append(round(n / (float(v.sum()) * 0.25), 3))
-    ok_d = [d for d in dens if d]
-    return {'rho': list(rhos), 'perDeg': dens, 'growth': round(ok_d[-1] / ok_d[0], 3) if len(ok_d) >= 2 else None, 'radiusPx': round(float(min(rx, ry)), 1)}
+    pts = [(r, d) for r, d in zip(rhos, dens) if d]
+    # Passe 39 : croissance = rapport des valeurs AJUSTÉES (droite densité = a·rho + b par moindres carrés sur les anneaux exploitables) à rho 0,90 et 0,50. Le rapport de DEUX anneaux (passes 36-38, `growthEnds`)
+    # portait tout le bruit de comptage de ses extrémités (œil #23 de la galerie : 1,84 sans aplatissement, 1,96 avec, alors que les fibres naissent plus près de la pupille).
+    growth = None
+    if len(pts) >= 4:
+        a, b = np.polyfit([p[0] for p in pts], [p[1] for p in pts], 1); lo, hi = a * rhos[0] + b, a * rhos[-1] + b
+        growth = round(float(hi / lo), 3) if lo > 0.02 else None
+    ends = [d for d in dens if d]
+    return {'rho': list(rhos), 'perDeg': dens, 'growth': growth, 'growthEnds': round(ends[-1] / ends[0], 3) if len(ends) >= 2 else None, 'radiusPx': round(float(min(rx, ry)), 1)}
 
 
 def _radial_stats(P, ok):
@@ -334,8 +341,56 @@ def fibres_refs():
         bgr = cv2.imread(f"{REF}/{e['file']}"); cx, cy, rx, ry = ellipse(e)
         res[e['id']] = {'rings': fibre_rings(bgr, cx, cy, rx, ry), 'sectors': fibre_sectors(bgr, cx, cy, rx, ry)}
     g = sorted(v['rings']['growth'] for v in res.values() if v['rings']['growth'] is not None and v['rings']['radiusPx'] >= 60)
-    summary = {'n': len(g), 'growthMedian': round(float(np.median(g)), 3), 'growthMax': max(g), 'growthMin': min(g)}
-    json.dump({'method': "fibre_rings (anneaux rho 0,50 / 0,65 / 0,80 / 0,90, moitie basse 15..165 deg, extrema locaux du passe-haut, reflets et pupille exclus) ; fibre_sectors (passe 35) ; aucune valeur interpretee", 'summary': summary, 'eyes': res}, open(f'{REF}/measures-iris-fibres.json', 'w'), indent=1, ensure_ascii=False)
+    ge = [v['rings']['growthEnds'] for v in res.values() if v['rings']['growthEnds'] is not None and v['rings']['radiusPx'] >= 60]
+    summary = {'n': len(g), 'growthMedian': round(float(np.median(g)), 3), 'growthMax': max(g), 'growthMin': min(g), 'growthEndsMax': max(ge), 'growthEndsMedian': round(float(np.median(ge)), 3)}
+    json.dump({'method': "fibre_rings (7 anneaux rho 0,50 a 0,90 [passe 39 ; 4 avant], croissance ajustee, moitie basse 15..165 deg, extrema locaux du passe-haut, reflets et pupille exclus) ; fibre_sectors (passe 35) ; aucune valeur interpretee", 'summary': summary, 'eyes': res}, open(f'{REF}/measures-iris-fibres.json', 'w'), indent=1, ensure_ascii=False)
+    print(summary)
+
+
+def highlight_angle(bgr, cx, cy, rx, ry):
+    """Passe 39 : azimut (degrés, repère de `polar`) du plus grand reflet clair peu saturé DANS l'iris, vu du centre de l'iris ; None s'il n'y en a pas. Donne la direction de la lumière quand elle est inconnue (références)."""
+    hsv = cv2.cvtColor(bgr, cv2.COLOR_BGR2HSV).astype(np.float32); m = ((hsv[..., 2] / 255 > 0.93) & (hsv[..., 1] / 255 < 0.35)).astype(np.uint8)
+    yy, xx = np.mgrid[0:m.shape[0], 0:m.shape[1]]; m = m * ((((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2) < 0.85)
+    n, _, st, cen = cv2.connectedComponentsWithStats(m)
+    if n < 2:
+        return None
+    k = 1 + int(np.argmax(st[1:, cv2.CC_STAT_AREA])); return float(np.degrees(np.arctan2((cen[k][1] - cy) / ry, (cen[k][0] - cx) / rx)) % 360)
+
+
+def relief_coherence(bgr, cx, cy, rx, ry, rlo=0.38, rhi=0.88):
+    """Passe 39 (EYE-04K) : le biseau d'un relief de fibres est plus clair d'un côté, plus sombre de l'autre, du côté de la lumière : l'ASYMÉTRIE (asymétrie statistique, `skew`) de la dérivée tangentielle du passe-haut, par secteurs de 15 deg, suit
+    A·cos(phi - psi) quand la lumière est cohérente. `r2` = part de variance expliquée par cet ajustement, `delta` = psi - azimut du reflet ; signature du relief = r2 >= 0,2 ET delta = 90 deg +- 40 (moteur, graines 11 à 44 :
+    relief 0 -> 0 détecté sur 4, 0,05 / 0,1 -> 0 / 4, 0,2 -> 2 / 4, 0,3 -> 3 / 4, >= 0,5 -> 4 / 4 ; largeur 0,7). Sans reflet : `detected` None (pas de lumière à comparer)."""
+    P, ok = exclusion(bgr, cx, cy, rx, ry, rlo, rhi, nr=64, na=1440); okf = ok.astype(np.float32)
+    blur = lambda sx: cv2.GaussianBlur(P * okf, (0, 0), sigmaX=sx, sigmaY=0.1) / np.maximum(1e-3, cv2.GaussianBlur(okf, (0, 0), sigmaX=sx, sigmaY=0.1))
+    t = blur(1.0) - blur(8.0); d = np.zeros_like(t); d[:, 1:-1] = (t[:, 2:] - t[:, :-2]) / 2
+    v = ok.copy(); v[:, 1:-1] &= ok[:, 2:] & ok[:, :-2]; v[:, 0] = False; v[:, -1] = False
+    ph, sk = [], []
+    for a0 in range(0, 360, 15):
+        c = slice(a0 * 4, (a0 + 15) * 4); dv = d[:, c][v[:, c]]
+        if dv.size < 0.4 * d[:, c].size:
+            continue
+        sd = float(np.sqrt((dv ** 2).mean()))
+        if sd < 1e-3:
+            continue
+        ph.append(np.radians(a0 + 7.5)); sk.append(float((dv ** 3).mean() / sd ** 3))
+    if len(ph) < 10:
+        return {'detected': None, 'n': len(ph), 'radiusPx': round(float(min(rx, ry)), 1)}
+    ph = np.array(ph); sk = np.array(sk); M = np.stack([np.cos(ph), np.sin(ph), np.ones_like(ph)], 1); co = np.linalg.lstsq(M, sk, rcond=None)[0]
+    r2 = round(1 - float((sk - M @ co).var() / max(sk.var(), 1e-9)), 3); psi = float(np.degrees(np.arctan2(co[1], co[0])) % 360); h = highlight_angle(bgr, cx, cy, rx, ry)
+    delta = None if h is None else round((psi - h) % 360, 1)
+    return {'amplitude': round(float(np.hypot(co[0], co[1])), 3), 'psi': round(psi, 1), 'r2': r2, 'highlight': None if h is None else round(h, 1), 'delta': delta,
+            'detected': None if delta is None else bool(r2 >= 0.2 and abs(((delta - 90 + 180) % 360) - 180) <= 40), 'n': len(ph), 'radiusPx': round(float(min(rx, ry)), 1)}
+
+
+def relief_refs():
+    """Passe 39 : signature du relief (EYE-04K) sur les références -> references/eyes/measures-iris-relief.json."""
+    res = {}
+    for e in meas:
+        bgr = cv2.imread(f"{REF}/{e['file']}"); res[e['id']] = relief_coherence(bgr, *ellipse(e))
+    ok = [v for v in res.values() if v['detected'] is not None and v['radiusPx'] >= 60]
+    summary = {'n': len(ok), 'detected': sum(1 for v in ok if v['detected']), 'r2Max': max(v['r2'] for v in ok), 'r2Median': round(float(np.median([v['r2'] for v in ok])), 3)}
+    json.dump({'method': 'relief_coherence (asymetrie de la derivee tangentielle du passe-haut par secteurs de 15 deg, ajustement A cos(phi-psi), signature r2 >= 0,2 et delta 90 +- 40 deg par rapport au reflet ; irises de rayon >= 60 px)', 'summary': summary, 'refs': res}, open(f'{REF}/measures-iris-relief.json', 'w'), indent=1)
     print(summary)
 
 
@@ -355,9 +410,11 @@ if __name__ == '__main__':
         coherence_refs()
     elif len(sys.argv) >= 2 and sys.argv[1] == '--fibres-refs':
         fibres_refs()
+    elif len(sys.argv) >= 2 and sys.argv[1] == '--relief-refs':
+        relief_refs()
     elif len(sys.argv) >= 7 and sys.argv[1] == '--png':
         bgr = cv2.imread(sys.argv[2]); a = [float(v) for v in sys.argv[3:7]]
         which = sys.argv[7] if len(sys.argv) > 7 else 'all'   # passe 36 : 'sectors' | 'rings' ; passe 37 : 'coherence' = un seul détecteur (rapide) ; passe 38 : 'attribution' (+ chemin du rendu SANS fibres en argv[8]) ; 'all' = historique
-        print(json.dumps(fibre_sectors(bgr, *a) if which == 'sectors' else fibre_rings(bgr, *a) if which == 'rings' else fibre_coherence(bgr, *a) if which == 'coherence' else fibre_attribution(bgr, cv2.imread(sys.argv[8]), *a) if which == 'attribution' else measure_png(sys.argv[2], *a)))
+        print(json.dumps(fibre_sectors(bgr, *a) if which == 'sectors' else fibre_rings(bgr, *a) if which == 'rings' else fibre_coherence(bgr, *a) if which == 'coherence' else relief_coherence(bgr, *a) if which == 'relief' else fibre_attribution(bgr, cv2.imread(sys.argv[8]), *a) if which == 'attribution' else measure_png(sys.argv[2], *a)))
     else:
         main()

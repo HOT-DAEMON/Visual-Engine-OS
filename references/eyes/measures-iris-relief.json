@@ -1,0 +1,106 @@
+{
+ "method": "relief_coherence (asymetrie de la derivee tangentielle du passe-haut par secteurs de 15 deg, ajustement A cos(phi-psi), signature r2 >= 0,2 et delta 90 +- 40 deg par rapport au reflet ; irises de rayon >= 60 px)",
+ "summary": {
+  "n": 7,
+  "detected": 0,
+  "r2Max": 0.064,
+  "r2Median": 0.045
+ },
+ "refs": {
+  "03": {
+   "amplitude": 0.452,
+   "psi": 259.2,
+   "r2": 0.061,
+   "highlight": 89.6,
+   "delta": 169.6,
+   "detected": false,
+   "n": 11,
+   "radiusPx": 99.5
+  },
+  "05": {
+   "amplitude": 0.194,
+   "psi": 248.0,
+   "r2": 0.045,
+   "highlight": 112.2,
+   "delta": 135.8,
+   "detected": false,
+   "n": 23,
+   "radiusPx": 83.7
+  },
+  "06": {
+   "amplitude": 0.012,
+   "psi": 234.2,
+   "r2": 0.002,
+   "highlight": 87.7,
+   "delta": 146.4,
+   "detected": false,
+   "n": 24,
+   "radiusPx": 158.5
+  },
+  "09": {
+   "amplitude": 0.053,
+   "psi": 54.7,
+   "r2": 0.044,
+   "highlight": 80.5,
+   "delta": 334.2,
+   "detected": false,
+   "n": 21,
+   "radiusPx": 167.0
+  },
+  "04": {
+   "detected": null,
+   "n": 7,
+   "radiusPx": 171.9
+  },
+  "07": {
+   "amplitude": 0.127,
+   "psi": 215.9,
+   "r2": 0.055,
+   "highlight": 85.5,
+   "delta": 130.4,
+   "detected": false,
+   "n": 19,
+   "radiusPx": 130.5
+  },
+  "08a": {
+   "amplitude": 0.306,
+   "psi": 66.2,
+   "r2": 0.124,
+   "highlight": 182.4,
+   "delta": 243.9,
+   "detected": false,
+   "n": 24,
+   "radiusPx": 46.8
+  },
+  "08b": {
+   "amplitude": 0.294,
+   "psi": 222.1,
+   "r2": 0.042,
+   "highlight": 136.8,
+   "delta": 85.4,
+   "detected": false,
+   "n": 24,
+   "radiusPx": 39.4
+  },
+  "10a": {
+   "amplitude": 0.133,
+   "psi": 40.8,
+   "r2": 0.012,
+   "highlight": 78.9,
+   "delta": 321.8,
+   "detected": false,
+   "n": 23,
+   "radiusPx": 108.0
+  },
+  "10b": {
+   "amplitude": 0.402,
+   "psi": 285.7,
+   "r2": 0.064,
+   "highlight": 102.8,
+   "delta": 182.9,
+   "detected": false,
+   "n": 20,
+   "radiusPx": 117.8
+  }
+ }
+}

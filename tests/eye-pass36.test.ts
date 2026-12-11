@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { compileScene } from '../src';
 import { extra2Recipes, generateExtra2Eye } from '../src/generation/eye-gallery-ext2';
-import { FIBRE_GROWTH_MAX, RELIEF_STRENGTH_NATURAL_MAX, checkIrisFibres } from '../src/verify/eye-iris-fibres';
+import { FIBRE_GROWTH_FIT_MAX, FIBRE_GROWTH_MAX, RELIEF_STRENGTH_NATURAL_MAX, checkIrisFibres } from '../src/verify/eye-iris-fibres';
 import { verifyEye } from '../src/verify/eye';
 import { resolveEye } from '../src/render/eye/eye';
 import { EyeSpec } from '../src/schema';
@@ -39,8 +39,8 @@ describe('EYE-04O : le biais angulaire des fibres suit la lumière et les reflet
 describe('EYE-04N : ramifications des fibres', () => {
   const growth = (d: object, seed: number): number => fibreMetric<{ growth: number }>(reliefControlEye(seed, d), 'rings').growth;
   it('références : la densité de fibres par degré ne croît pas avec le rayon (médiane ≈ 1) ; maximum = FIBRE_GROWTH_MAX', () => {
-    const s = JSON.parse(readFileSync('references/eyes/measures-iris-fibres.json', 'utf8')).summary as { n: number; growthMedian: number; growthMax: number };
-    expect(s.n).toBe(8); expect(s.growthMedian).toBeGreaterThan(0.8); expect(s.growthMedian).toBeLessThan(1.2); expect(Math.abs(s.growthMax - FIBRE_GROWTH_MAX)).toBeLessThan(0.05);
+    const s = JSON.parse(readFileSync('references/eyes/measures-iris-fibres.json', 'utf8')).summary as { n: number; growthMedian: number; growthMax: number; growthEndsMax: number };
+    expect(s.n).toBe(8); expect(s.growthMedian).toBeGreaterThan(0.8); expect(s.growthMedian).toBeLessThan(1.2); expect(Math.abs(s.growthEndsMax - FIBRE_GROWTH_MAX)).toBeLessThan(0.05); expect(Math.abs(s.growthMax - FIBRE_GROWTH_FIT_MAX)).toBeLessThan(0.05);
   });
   it('rendu : `rate` 1 augmente la croissance mesurée ; `rate` 0 est neutre octet pour octet', () => {
     const seeds = [11, 22, 33, 44, 55]; const off = median(seeds.map((s) => growth({}, s))); const on = median(seeds.map((s) => growth({ branching: { rate: 1, reach: 0.4, spreadDeg: 10 } }, s)));

@@ -227,7 +227,8 @@ export function renderGlobeInner(
   }
 
   // Lumière de contour (appearance.light.rim) : liseré fin le long du bord inférieur, du côté opposé à l'ombre des paupières.
-  if (look && look.spec.light.rimStrength > 0) {
+  // Passe 39 : jamais sur un fini plat / cel (liseré translucide) ; le fini `cel` ne conserve de l'apparence que la teinte d'ombre (`flattenEye`).
+  if (look && look.spec.light.rimStrength > 0 && !isFlat(eye)) {
     inner.push(el('path', { d: edges ? `M${P(edges.lower[0]!)}${smoothThrough(edges.lower)}` : `M${P(g.po)}C${P(g.l1)} ${P(g.l2)} ${P(g.pi)}`, fill: 'none', stroke: look.skin.rim, 'stroke-opacity': look.spec.light.rimStrength * 0.55, 'stroke-width': g.h * 0.01, 'stroke-linecap': 'round' }));
   }
 

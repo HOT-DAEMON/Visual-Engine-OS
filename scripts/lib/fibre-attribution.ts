@@ -20,6 +20,13 @@ export interface Attribution {
   readonly composants: Record<string, number | null>;
   /** Plus grand contributeur hors fibres, et sa part. */
   readonly premierHorsFibres: { readonly nom: string; readonly part: number } | null;
+  /**
+   * Passe 39 — RÉSIDU après retrait de chaque composant : `withoutShare` (part de l'énergie radiale qui subsiste sans fibres) de l'œil SANS ce composant. `removedShare` est trompeur quand le composant MASQUE les fibres
+   * (valeur négative : retirer les facettes de #14 / #31 augmente l'énergie des fibres) ; le résidu ne l'est pas. Calculé seulement sur demande (`withResidual`, 2 rendus de plus par composant).
+   */
+  readonly residuel?: Record<string, number | null>;
+  /** Composant dont le retrait ramène la part hors fibres sous la moitié de sa valeur : il EXPLIQUE ce que le détecteur lit comme stries radiales non fibreuses. */
+  readonly explique?: { readonly nom: string; readonly avant: number; readonly apres: number } | null;
 }
 type Eye = Record<string, any>;
 const COMPONENTS: Record<string, (e: Eye) => Eye | null> = {
@@ -39,12 +46,18 @@ function shareOf(full: ReturnType<typeof renderEyePng>, other: Buffer, light?: {
 }
 
 /** Attribution des stries radiales d'un œil : fibres isolées (crochet) puis chaque composant ablatable. `light` : lumière de la scène (comme `fibreEvidence`). */
-export function fibreAttribution(eye: Eye, light?: { azimuthDeg: number; elevationDeg: number }, withComponents = true): Attribution {
+export function fibreAttribution(eye: Eye, light?: { azimuthDeg: number; elevationDeg: number }, withComponents = true, withResidual = false): Attribution {
   const full = renderEyePng(eye, undefined, light);
   const without = withFibresAblated(() => renderEyePng(eye, undefined, light));
   const fibres = shareOf(full, without.png);
   const composants: Record<string, number | null> = {};
   if (withComponents) for (const [name, ablate] of Object.entries(COMPONENTS)) { const e2 = ablate(eye); if (e2) composants[name] = shareOf(full, renderEyePng(e2, undefined, light).png).removedShare; }
   const best = Object.entries(composants).filter(([, v]) => v !== null).sort((x, y) => (y[1] as number) - (x[1] as number))[0];
-  return { fibres, composants, premierHorsFibres: best ? { nom: best[0], part: best[1] as number } : null };
+  const out: Attribution = { fibres, composants, premierHorsFibres: best ? { nom: best[0], part: best[1] as number } : null };
+  if (!withResidual) return out;
+  const residuel: Record<string, number | null> = {};
+  for (const [name, ablate] of Object.entries(COMPONENTS)) { const e2 = ablate(eye); if (e2) residuel[name] = fibreAttribution(e2, light, false).fibres.withoutShare; }
+  const base = fibres.withoutShare; const low = Object.entries(residuel).filter(([, v]) => v !== null).sort((x, y) => (x[1] as number) - (y[1] as number))[0];
+  const explique = base !== null && low && (low[1] as number) < 0.5 * base ? { nom: low[0], avant: base, apres: low[1] as number } : null;
+  return { ...out, residuel, explique };
 }

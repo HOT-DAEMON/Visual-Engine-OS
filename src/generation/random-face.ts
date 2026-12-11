@@ -74,10 +74,10 @@ export interface RandomFaceOptions extends ExtrasOverride {
    */
   readonly eyeLidDetail?: LidDetailMode;
   /**
-   * Teinte d'ombre des yeux accordée à celle de la tête (passe 38, OPT-IN). `'head'` : chaque œil reçoit `appearance.light.shadow` = l'ombre résolue de la peau de l'hôte (`skinAppearance`, la même que lisent le nez, la peau et les cheveux), ramenée à la TEINTE de l'aplat d'ombre de la tête (`cel().shade`) ; luminosité et saturation de l'ombre inchangées.
+   * Teinte d'ombre des yeux accordée à celle de la tête (passe 38 ; ADOPTÉE PAR DÉFAUT en passe 39). `'head'` (défaut, absent) : chaque œil reçoit `appearance.light.shadow` = l'ombre résolue de la peau de l'hôte (`skinAppearance`, la même que lisent le nez, la peau et les cheveux), ramenée à la TEINTE de l'aplat d'ombre de la tête (`cel().shade`) ; luminosité et saturation de l'ombre inchangées.
    * Sans cela, un œil sans `appearance` teinte ses ombres (paupières, pli, canthus, ombre portée) par `darken(peau, 0,5)` : écart de teinte avec l'ombre de la tête 10,8° en médiane, 25° au maximum (60 graines, passe 37).
-   * Seule la teinte d'ombre est transmise (aucun étalonnage, aucun effet : l'iris et la sclère ne changent pas). Les yeux déjà dotés d'une `appearance` sont laissés tels quels. Les yeux en aplats (`flat`) gardent l'encre de leur paupière
-   * (`lids.material`) : choix d'encre du dessinateur. Absent ou `null` : visages identiques, octet pour octet.
+   * Seule la teinte d'ombre est transmise (aucun étalonnage, aucun effet : l'iris et la sclère ne changent pas). Les yeux déjà dotés d'une `appearance` sont laissés tels quels. Fini `cel` : l'aplat d'ombre portée et de pli prend cette teinte (passe 39, `flattenEye`).
+   * Fini `flat` (encre) : aucune ombre de peau à teinter, le trait garde l'encre de `lids.material` (noire dans les références au trait). `null` : désactivé, visages identiques à ceux d'avant la passe 39, octet pour octet.
    */
   readonly eyeShade?: 'head' | null;
   /** Identité de galerie imposée (0–47, 0–147 si eyeSource = 'extended', 0–247 si 'extended2', 0–347 si 'extended3', 0–447 si 'extended4') ; sinon tirée. Ignoré si eyeSource = 'random'. */
@@ -208,10 +208,10 @@ export function generateRandomFace(seed: number, options: RandomFaceOptions = {}
     fits[side] = { ...fits[side], eye: pruneLidDetail({ ...e, ...lidDetailPatch(seed, fin, e as never, px, sq) } as EyeInput, { transform: fits[side].transform }).eye };
   }
   // Teinte d'ombre des yeux accordée à celle de la tête (passe 38, opt-in) : seule `light.shadow` est transmise (aucun étalonnage ni effet).
-  if (options.eyeShade === 'head') {
+  if (options.eyeShade !== null) {   // passe 39 : adopté par défaut (absent = 'head') ; `null` = ancien comportement, octet pour octet
     const ra = skinAppearance(skin, params);
     const shadow = fromHsl(pullHue(toHsl(ra.shadow), toHsl(ra.cel().shade).h, 1));   // luminosité et saturation de l'ombre, TEINTE de l'ombre visible de la tête (aplat cel)
-    for (const side of sides) { const e = fits[side].eye; if (e.kind !== 'eye' || (e as { appearance?: unknown }).appearance) continue; fits[side] = { ...fits[side], eye: { ...e, appearance: { light: { shadow } } } as EyeInput }; }
+    for (const side of sides) { const e = fits[side].eye; if (e.kind !== 'eye' || (e as { appearance?: unknown }).appearance) continue; fits[side] = { ...fits[side], eye: { ...e, appearance: { light: { shadow, rimStrength: 0 } } } as EyeInput }; }
   }
   const eyes = sides.map((side): SceneInput['objects'][number] => {
     const fit = fits[side];

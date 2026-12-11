@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Resvg } from '@resvg/resvg-js';
 import { compileScene, generateRandomFace } from '../src';
-import { fromHsl, hueDelta, pullHue, toHsl } from '../src/appearance/hsl';
+import { hueDelta, toHsl } from '../src/appearance/hsl';
 import { darken } from '../src/core/color';
 import { skinAppearance } from '../src/render/face/face';
 import { generateExtra2Eye } from '../src/generation/eye-gallery-ext2';
@@ -70,10 +70,10 @@ describe('EYE-04N fibreFlatten : aplatissement de la densité des fibres (passe 
     const g0 = g(0), g5 = g(0.5), g1 = g(1);
     expect(g0).toBeGreaterThan(1.7); expect(g5).toBeLessThan(g0); expect(g5).toBeGreaterThan(g1); expect(g1).toBeLessThan(1.2);
   });
-  it('règle de rendu `fibres-density-growth` (anatomie, avertissement) : l’œil historique (croissance ≈ 1,9) est signalé, l’œil aplati (≈ 1,0) passe, un iris trop petit est sans objet', () => {
+  it('règle de rendu `fibres-density-growth` (anatomie, avertissement) : l’œil historique (croissance ajustée 2,4 pour la graine 11, borne 2,04) est signalé, l’œil aplati (≈ 1,0) passe, un iris trop petit est sans objet', () => {
     const fails = (g: ReturnType<typeof fibreGrowth>) => checkFibreGrowth(g).filter((c) => !c.ok).map((c) => c.id);
-    expect(fails(fibreGrowth(reliefControlEye(33, {})))).toEqual(['fibres-density-growth']);
-    expect(fails(fibreGrowth(reliefControlEye(33, { fibreFlatten: 1 })))).toEqual([]);
+    expect(fails(fibreGrowth(reliefControlEye(11, {})))).toEqual(['fibres-density-growth']);
+    expect(fails(fibreGrowth(reliefControlEye(11, { fibreFlatten: 1 })))).toEqual([]);
     expect(checkFibreGrowth({ growth: 2.5, radiusPx: 40 })).toEqual([]);
   });
   it('vérification : la géométrie des fibres filles reste valide avec l’aplatissement', () => {
@@ -91,11 +91,12 @@ describe('EYE-04N fibreFlatten : aplatissement de la densité des fibres (passe 
 describe('eyeShade : teinte d’ombre des yeux accordée à celle de la tête (passe 38)', () => {
   const faceSvg = (seed: number, o: Record<string, unknown>): string => { const f: any = generateRandomFace(seed, o as never); const r: any = compileScene({ width: 520, height: 620, background: '#ffffff', objects: f.objects } as never); if (!r.ok) throw new Error(r.issues.join()); return r.svg as string; };
   const px = (svg: string): Uint8Array => new Uint8Array(new Resvg(svg, { fitTo: { mode: 'width', value: 520 } }).render().pixels as unknown as ArrayBufferLike);
-  it('absent ou null : visages identiques octet pour octet ; seule `light.shadow` est transmise (aucun étalonnage ni effet)', () => {
+  it('`null` : visages d\'avant la passe 39, octet pour octet ; absent = `head` (défaut, passe 39) ; seule `light.shadow` est transmise (aucun étalonnage ni effet)', () => {
     for (const seed of [3, 9, 21]) {
-      const base = generateRandomFace(seed, { eyeFinish: 'shaded' }); expect(JSON.stringify(generateRandomFace(seed, { eyeFinish: 'shaded', eyeShade: null }))).toBe(JSON.stringify(base));
+      const base = generateRandomFace(seed, { eyeFinish: 'shaded', eyeShade: null }); expect(JSON.stringify(generateRandomFace(seed, { eyeFinish: 'shaded' }))).toBe(JSON.stringify(generateRandomFace(seed, { eyeFinish: 'shaded', eyeShade: 'head' })));   // défaut = 'head'
+      for (const e of [base.objects[1], base.objects[2]] as any[]) expect(e.appearance).toBeUndefined();
       const f: any = generateRandomFace(seed, { eyeFinish: 'shaded', eyeShade: 'head' });
-      for (const e of [f.objects[1], f.objects[2]]) expect(Object.keys(e.appearance)).toEqual(['light']), expect(Object.keys(e.appearance.light)).toEqual(['shadow']);
+      for (const e of [f.objects[1], f.objects[2]]) expect(Object.keys(e.appearance)).toEqual(['light']), expect(Object.keys(e.appearance.light)).toEqual(['shadow', 'rimStrength']), expect(e.appearance.light.rimStrength).toBe(0);   // passe 39 : rimStrength 0 = aucun liseré de contour (le défaut 0,35 en dessinait un)
       const strip = (o: any): string => JSON.stringify({ ...o, appearance: undefined });
       expect(f.objects.map(strip)).toEqual(base.objects.map(strip));   // hors `appearance` des yeux, rien ne bouge
     }
@@ -111,7 +112,7 @@ describe('eyeShade : teinte d’ombre des yeux accordée à celle de la tête (p
   });
   it('rendu : l’option change les pixels des yeux (ombres de paupière, pli, canthus) sur des yeux ombrés', () => {
     let changed = 0;
-    for (const seed of [3, 9, 21]) { const a = px(faceSvg(seed, { eyeFinish: 'shaded' })), b = px(faceSvg(seed, { eyeFinish: 'shaded', eyeShade: 'head' })); let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i]! - b[i]!) + Math.abs(a[i + 1]! - b[i + 1]!) + Math.abs(a[i + 2]! - b[i + 2]!) > 12) n++; changed += n; }
+    for (const seed of [3, 9, 21]) { const a = px(faceSvg(seed, { eyeFinish: 'shaded', eyeShade: null })), b = px(faceSvg(seed, { eyeFinish: 'shaded' })); let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i]! - b[i]!) + Math.abs(a[i + 1]! - b[i + 1]!) + Math.abs(a[i + 2]! - b[i + 2]!) > 12) n++; changed += n; }
     expect(changed).toBeGreaterThan(300);
   });
 }, 120000);
