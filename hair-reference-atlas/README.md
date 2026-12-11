@@ -1,15 +1,26 @@
 # Hair Reference Atlas
 
-Ce dossier contient une fiche Markdown autonome par image de `references/hair/`.
+Ce dossier contient une fiche Markdown autonome par image de \`references/hair/\` ainsi qu'un registre transversal des primitives communes.
+
+## Fiches de référence
+
+- \`01.md\` analyse \`references/hair/01.jpg\`.
+- \`02.md\` analyse \`references/hair/02.jpg\`.
+- \`03.md\` analyse \`references/hair/03.jpg\`.
+- \`04.md\` analyse \`references/hair/04.jpg\`.
+
+## Registre transversal
+
+- \`PRIMITIVES.md\` maintient le vocabulaire commun, les primitives candidates, les relations et les règles anti-duplication découvertes à travers les références.
 
 ## Convention
 
-- `01.md` analyse `references/hair/01.jpg`, `02.md` analyse `02.jpg`, etc.
 - Une fiche décrit la référence observée, pas une coiffure idéalisée ni une implémentation déjà existante.
 - Chaque affirmation est séparée en **observé**, **déduit avec prudence** ou **inconnu**.
 - Les paramètres proposés sont des exigences de conception, pas des valeurs mesurées si aucune mesure n'a été effectuée.
 - Chaque fiche couvre la silhouette, l'anatomie, la hiérarchie des masses et mèches, les attaches, la géométrie, la matière, la couleur, les gradients, les reflets, les ombres, les relations, les états dynamiques et les preuves de validation.
-- La comparaison au moteur cite les fichiers effectivement examinés et distingue les capacités démontrées des capacités restant à vérifier.
+- La comparaison au moteur distingue les capacités documentées des capacités effectivement vérifiées par code, tests et rendus.
+- Le registre commun n'est pas une spécification d'implémentation et ne constitue pas une preuve que les primitives existent déjà dans le moteur.
 
 ## Objectif commun
 
