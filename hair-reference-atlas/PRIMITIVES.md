@@ -1,4 +1,4 @@
-# Registre commun des primitives capillaires — références 01 à 11
+# Registre commun des primitives capillaires — références documentées 01–13 (12 non documentée ici)
 
 Ce document maintient le vocabulaire transversal de l'atlas. Il ne décrit pas l'état d'implémentation du moteur. **Présence dans le registre ≠ fonctionnalité implémentée.** Toute implémentation doit être confirmée par code, tests et rendus.
 
@@ -323,3 +323,32 @@ La référence 11 ne justifie **aucune primitive autonome supplémentaire**. Ell
 
 Ne pas créer \`SculpturalCurlGenerator\`, \`HaloHairGenerator\`, \`FlyawayHaloGenerator\`, \`RibbonCurlGenerator\` ou \`DollHairGenerator\`. Ces résultats doivent être composés à partir des primitives génériques.
 
+
+
+## 16. Apport de la référence 13 — volumes lobés compacts et régimes de forme mixtes
+
+La référence 13 ne justifie **aucune primitive autonome supplémentaire**. Elle renforce des responsabilités génériques :
+
+- P02 \`RegionMap\` : distribution régionale de densité et séparation des régimes front / côtés ;
+- P03 \`MassHierarchy\` : enveloppe, groupes volumétriques, amas et unités de surface ;
+- P05–P07 : trajectoires et sections de la nappe frontale et des mèches échappées ;
+- P08 \`StrandRole\` : volume compact, unité lobée, panneau lisse et mèche échappée ;
+- P09–P11 : voisinage, recouvrement, occlusion et espaces négatifs ;
+- P12–P13 : apparence stylisée et détails surfaciques ;
+- P14–P17 : forme de repos, cohésion dynamique, collisions et géométrie multi-caméra ;
+- P19–P20 : courbure et mémoire de forme si une représentation détaillée des unités bouclées est nécessaire ;
+- P29 \`AccessoryAnchor\` : accessoire externe séparé du graphe capillaire.
+
+**Exigences transversales révélées / renforcées :**
+
+1. Volume lobé multi-échelle : enveloppe, groupes compacts, unités de surface et mèches échappées.
+2. Distribution corrélée des unités : tailles, orientation, compacité et chevauchement gouvernés par les groupes, non par du bruit indépendant.
+3. Topologie microscopique non présumée : une apparence bouclée stylisée ne prouve pas une hélice complète pour chaque lobe.
+4. Régimes de forme mixtes : volume compact, panneau lisse et mèches fines libres dans une même coiffure.
+5. Cohésion dynamique hiérarchique : masses collectives et déformations locales, sans simulation indépendante de chaque unité.
+6. Espaces négatifs structurés : creux irréguliers produits par les volumes et leurs occlusions.
+7. Accessoire externe ancré : géométrie, matériau, profondeur et ancrage séparés du graphe de mèches.
+
+Ne pas créer \`AfroGenerator\`, \`CloudHairGenerator\`, \`CoilClusterGenerator\`, \`PuffHairGenerator\` ou un générateur propre à cette image. Ces résultats doivent provenir de la composition des primitives génériques et de profils de paramètres.
+
+**Limite de preuve :** les formes lobées sont observées, mais leur topologie microscopique réelle reste indéterminée. Ne pas transformer une hypothèse de représentation en fait anatomique.
