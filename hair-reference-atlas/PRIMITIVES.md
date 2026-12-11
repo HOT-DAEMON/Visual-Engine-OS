@@ -352,3 +352,26 @@ La référence 13 ne justifie **aucune primitive autonome supplémentaire**. Ell
 Ne pas créer \`AfroGenerator\`, \`CloudHairGenerator\`, \`CoilClusterGenerator\`, \`PuffHairGenerator\` ou un générateur propre à cette image. Ces résultats doivent provenir de la composition des primitives génériques et de profils de paramètres.
 
 **Limite de preuve :** les formes lobées sont observées, mais leur topologie microscopique réelle reste indéterminée. Ne pas transformer une hypothèse de représentation en fait anatomique.
+
+
+## 17. Apport de la référence 14 — boucles serrées et accessoires dynamiques indépendants
+
+La référence 14 ne justifie **aucune primitive capillaire autonome supplémentaire**. Elle constitue un cas de validation renforcé pour :
+
+- P03, P05–P07 : hiérarchie, trajectoires enroulées et sections des boucles serrées ;
+- P09–P11 : relations, occlusions et cavités entre boucles ;
+- P12–P13 : reflets localisés, ombres profondes et détails surfaciques ;
+- P14–P17 : forme de repos, cohésion des groupes, collisions et géométrie multi-caméra ;
+- P29 \`AccessoryAnchor\` : ancrages d'accessoires externes.
+
+**Exigence architecturale à expliciter : séparer les systèmes attachés.**
+
+1. Le graphe capillaire contient les régions, masses, groupes et boucles.
+2. Les assemblages d'accessoires capillaires (fleurs, feuillages, épingles, chaînes perlées) sont des objets indépendants, ancrés à la tête ou à des éléments capillaires.
+3. Les bijoux du cou et les ornements de vêtement appartiennent au graphe du corps / vêtement, pas au graphe capillaire.
+4. Chaque système conserve son matériau, ses collisions et sa dynamique. Une chaîne perlée pend comme une chaîne ; elle ne doit pas hériter du comportement d'une mèche.
+5. Les boucles doivent être individuellement lisibles sans répétition mécanique, avec densité et variations corrélées par groupe.
+
+**Ne pas créer** de générateur floral, perlé ou propre à cette coiffure. Les objets décoratifs doivent réutiliser un système d'accessoires et d'ancrages générique, tandis que les cheveux utilisent la grammaire commune.
+
+**Limite de preuve :** la vue est frontale et monochrome. Couleurs réelles, structure arrière, racines exactes, fixation précise des fleurs et propriétés physiques ne sont pas déductibles.
