@@ -1,4 +1,4 @@
-# Registre commun des primitives capillaires — références 01 à 04
+# Registre commun des primitives capillaires — références 01 à 05
 
 Ce document maintient le vocabulaire transversal de l'atlas. Il ne décrit pas l'état d'implémentation du moteur. **Présence dans le registre ≠ fonctionnalité implémentée.** Toute implémentation doit être confirmée par code, tests et rendus.
 
@@ -23,23 +23,23 @@ Ce document maintient le vocabulaire transversal de l'atlas. Il ne décrit pas l
 
 | ID | Primitive / responsabilité | Définition canonique | Références |
 |---|---|---|---|
-| P01 | HairGraph | Graphe persistant de coiffure et identité des éléments | 01–04 |
-| P02 | RegionMap | Régions anatomiques et zones de composition | 01–04 |
-| P03 | MassHierarchy | Hiérarchie coiffure → masse → groupe → sous-groupe → mèche | 01–04 |
-| P04 | RootAnchor | Ancrage racinaire, tangent et région de sortie | 01–04 |
-| P05 | StrandPath | Trajectoire 3D persistante d'une mèche | 01–04 |
-| P06 | CurveProgram | Composition d'arcs, inflexions, vagues, torsions et transformations | 01–04 |
-| P07 | WidthSection | Largeur, épaisseur, section, aplatissement et effilement | 01–04 |
-| P08 | StrandRole | Rôle compositionnel : porteur, panneau, bordure, détail, échappée | 01–04 |
-| P09 | RelationGraph | Parenté, voisinage, convergence, croisement, contact et occlusion | 01–04 |
-| P10 | OcclusionIntervals | Relations avant / arrière locales le long des trajectoires | 01–04 |
+| P01 | HairGraph | Graphe persistant de coiffure et identité des éléments | 01–05 |
+| P02 | RegionMap | Régions anatomiques et zones de composition | 01–05 |
+| P03 | MassHierarchy | Hiérarchie coiffure → masse → groupe → sous-groupe → mèche | 01–05 |
+| P04 | RootAnchor | Ancrage racinaire, tangent et région de sortie | 01–05 |
+| P05 | StrandPath | Trajectoire 3D persistante d'une mèche | 01–05 |
+| P06 | CurveProgram | Composition d'arcs, inflexions, vagues, torsions et transformations | 01–05 |
+| P07 | WidthSection | Largeur, épaisseur, section, aplatissement et effilement | 01–05 |
+| P08 | StrandRole | Rôle compositionnel : porteur, panneau, bordure, détail, échappée | 01–05 |
+| P09 | RelationGraph | Parenté, voisinage, convergence, croisement, contact et occlusion | 01–05 |
+| P10 | OcclusionIntervals | Relations avant / arrière locales le long des trajectoires | 01–05 |
 | P11 | NegativeSpaceField | Espaces vides, cavités, porosité et équilibre des masses | 01–03 |
-| P12 | AppearanceStack | Pigment, valeurs, gradients, reflets, ombres, fibres et contours | 01–04 |
-| P13 | FiberField | Orientation, densité et distribution des fibres / stries sur la surface | 01–04 |
-| P14 | RestShape | Forme de repos persistante, distincte de la pose dynamique | 01–04 |
-| P15 | DynamicState | Vitesse, inertie, gravité, vent, amortissement et retour | 01–04 |
-| P16 | CollisionField | Contacts avec mèches, tête, visage, oreilles, cou, épaules et vêtements | 01–04 |
-| P17 | CameraInvariantGeometry | Géométrie indépendante de la projection et vues multiples | 01–04 |
+| P12 | AppearanceStack | Pigment, valeurs, gradients, reflets, ombres, fibres et contours | 01–05 |
+| P13 | FiberField | Orientation, densité et distribution des fibres / stries sur la surface | 01–05 |
+| P14 | RestShape | Forme de repos persistante, distincte de la pose dynamique | 01–05 |
+| P15 | DynamicState | Vitesse, inertie, gravité, vent, amortissement et retour | 01–05 |
+| P16 | CollisionField | Contacts avec mèches, tête, visage, oreilles, cou, épaules et vêtements | 01–05 |
+| P17 | CameraInvariantGeometry | Géométrie indépendante de la projection et vues multiples | 01–05 |
 | P18 | BraidTopology | Entrelacement, ordre de passage, tension et continuité d'une tresse | 01 |
 | P19 | CurlProgram | Enroulement avec rayon, pas, phase, tours, orientation et sens | 03 |
 | P20 | CurlMemory | Conservation / restauration de la forme de boucle | 03 |
@@ -49,7 +49,7 @@ Ce document maintient le vocabulaire transversal de l'atlas. Il ne décrit pas l
 | P24 | WrapLayer | Enroulement de mèches / panneaux autour d'un noyau ou faisceau | 04 |
 | P25 | SelectiveRelease | Libération d'un sous-graphe sans changer l'identité des mèches | 04 |
 | P26 | EscapeStrand | Mèche qui émerge d'une région collectée et retrouve une liberté locale | 04 |
-| P27 | PanelizedRegion | Région composée de panneaux / nappes avec subdivisions et recouvrement | 02, 04 |
+| P27 | PanelizedRegion | Région composée de panneaux / nappes avec subdivisions et recouvrement | 02, 04, 05 |
 | P28 | PartOpening | Séparation topologique de nappes et exposition locale du cuir chevelu | 04 |
 | P29 | AccessoryAnchor | Objet externe attaché au graphe capillaire, avec matériau et dynamique | 04 |
 
@@ -98,7 +98,7 @@ Ces propriétés ne doivent être ajoutées aux schémas qu'après recherche des
 
 ## 5. Vocabulaire de matière et d'apparence partagé
 
-Les références 01–04 exigent un modèle d'apparence multi-échelle, non une simple couleur de mèche :
+Les références 01–05 exigent un modèle d'apparence multi-échelle, non une simple couleur de mèche :
 
 - **Pigment** : couleur intrinsèque, sous-ton, saturation, variation longitudinale.
 - **Valeurs** : ombre, demi-teinte, diffuse, reflet, accent.
@@ -128,7 +128,7 @@ Réutiliser un vocabulaire relationnel commun :
 
 Une relation doit pouvoir préciser portée / intervalle, direction, priorité, confiance, temporalité et source de l'observation.
 
-## 7. Apports distinctifs des références 01–04
+## 7. Apports distinctifs des références 01–05
 
 | Référence | Apport distinctif | Réutilisation |
 |---|---|---|
@@ -137,7 +137,20 @@ Une relation doit pouvoir préciser portée / intervalle, direction, priorité, 
 | 03 | Boucles, spirales, anneaux, porosité et mémoire de forme | Programme de boucle 3D et espaces négatifs |
 | 04 | Double collecte, chignon enroulé, attache distribuée, libération sélective, accessoires | Opérations de transformation d'un sous-graphe |
 
-## 8. Anti-patterns à interdire
+## 8. Apport de la référence 05 — consolidation sans nouvelle primitive
+
+La référence 05 (longue chevelure cuivrée à raie latérale et grande nappe balayée) ne justifie **aucune primitive autonome supplémentaire**. Elle met à l'épreuve et précise les primitives existantes :
+
+- P02 `RegionMap` : raie comme frontière entre distributions racinaires et champs de direction ;
+- P03 `MassHierarchy` et P27 `PanelizedRegion` : grande nappe continue subdivisée en panneaux sans perdre sa continuité ;
+- P05 `StrandPath` et P07 `WidthSection` : trajectoires longues, courbure et largeur variable ;
+- P10 `OcclusionIntervals` : profondeur locale autour de l'oreille, de la nuque et du corps ;
+- P12 `AppearanceStack` et P13 `FiberField` : gradients, bandes de reflets et accents spéculaires en repère surfacique ;
+- P14–P17 : forme de repos, dynamique, collisions corporelles et géométrie indépendante de la caméra.
+
+Précisions transversales à conserver : continuité de nappe malgré la subdivision, raie topologique plutôt que trait peint, apparence liée aux coordonnées locales de surface, détail adaptatif selon la distance et collisions avec le corps. La couleur cuivre reste un preset d'apparence, pas une primitive.
+
+## 9. Anti-patterns à interdire
 
 - Un générateur séparé par nom de coiffure.
 - Un booléen global \`isTied\` pour une coiffure pouvant être partiellement attachée.
@@ -151,7 +164,7 @@ Une relation doit pouvoir préciser portée / intervalle, direction, priorité, 
 - Une transformation attaché / détaché qui remplace les mèches au lieu de contraindre les mêmes.
 - L'ajout de champs redondants sans audit du schéma canonique.
 
-## 9. Prochaine tâche d'architecture recommandée
+## 10. Prochaine tâche d'architecture recommandée
 
 Après quelques références supplémentaires, effectuer un audit ciblé du graphe réel de composition :
 1. inventorier les types et schémas existants ;
