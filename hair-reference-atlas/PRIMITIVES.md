@@ -1,4 +1,4 @@
-# Registre commun des primitives capillaires — références 01 à 06
+# Registre commun des primitives capillaires — références 01 à 07
 
 Ce document maintient le vocabulaire transversal de l'atlas. Il ne décrit pas l'état d'implémentation du moteur. **Présence dans le registre ≠ fonctionnalité implémentée.** Toute implémentation doit être confirmée par code, tests et rendus.
 
@@ -23,7 +23,7 @@ Ce document maintient le vocabulaire transversal de l'atlas. Il ne décrit pas l
 
 | ID | Primitive / responsabilité | Définition canonique | Références |
 |---|---|---|---|
-| P01 | HairGraph | Graphe persistant de coiffure et identité des éléments | 01–06 |
+| P01 | HairGraph | Graphe persistant de coiffure et identité des éléments | 01–07 |
 | P02 | RegionMap | Régions anatomiques et zones de composition | 01–06 |
 | P03 | MassHierarchy | Hiérarchie coiffure → masse → groupe → sous-groupe → mèche | 01–06 |
 | P04 | RootAnchor | Ancrage racinaire, tangent et région de sortie | 01–06 |
@@ -33,7 +33,7 @@ Ce document maintient le vocabulaire transversal de l'atlas. Il ne décrit pas l
 | P08 | StrandRole | Rôle compositionnel : porteur, panneau, bordure, détail, échappée | 01–06 |
 | P09 | RelationGraph | Parenté, voisinage, convergence, croisement, contact et occlusion | 01–06 |
 | P10 | OcclusionIntervals | Relations avant / arrière locales le long des trajectoires | 01–06 |
-| P11 | NegativeSpaceField | Espaces vides, cavités, porosité et équilibre des masses | 01–03, 06 |
+| P11 | NegativeSpaceField | Espaces vides, cavités, porosité et équilibre des masses | 01–03, 06–07 |
 | P12 | AppearanceStack | Pigment, valeurs, gradients, reflets, ombres, fibres et contours | 01–06 |
 | P13 | FiberField | Orientation, densité et distribution des fibres / stries sur la surface | 01–06 |
 | P14 | RestShape | Forme de repos persistante, distincte de la pose dynamique | 01–06 |
@@ -41,8 +41,8 @@ Ce document maintient le vocabulaire transversal de l'atlas. Il ne décrit pas l
 | P16 | CollisionField | Contacts avec mèches, tête, visage, oreilles, cou, épaules et vêtements | 01–06 |
 | P17 | CameraInvariantGeometry | Géométrie indépendante de la projection et vues multiples | 01–06 |
 | P18 | BraidTopology | Entrelacement, ordre de passage, tension et continuité d'une tresse | 01 |
-| P19 | CurlProgram | Enroulement avec rayon, pas, phase, tours, orientation et sens | 03 |
-| P20 | CurlMemory | Conservation / restauration de la forme de boucle | 03 |
+| P19 | CurlProgram | Enroulement avec rayon, pas, phase, tours, orientation et sens | 03, 07 |
+| P20 | CurlMemory | Conservation / restauration de la forme de boucle | 03, 07 |
 | P21 | GatherOperation | Convergence de mèches vers une région cible distribuée | 04 |
 | P22 | AttachmentConstraint | Maintien de sous-graphes par point, courbe, surface ou volume | 04 |
 | P23 | TensionField | Distribution spatiale de tension et compression | 04 |
@@ -128,7 +128,7 @@ Réutiliser un vocabulaire relationnel commun :
 
 Une relation doit pouvoir préciser portée / intervalle, direction, priorité, confiance, temporalité et source de l'observation.
 
-## 7. Apports distinctifs des références 01–06
+## 7. Apports distinctifs des références 01–07
 
 | Référence | Apport distinctif | Réutilisation |
 |---|---|---|
@@ -138,6 +138,7 @@ Une relation doit pouvoir préciser portée / intervalle, direction, priorité, 
 | 04 | Double collecte, chignon enroulé, attache distribuée, libération sélective, accessoires | Opérations de transformation d'un sous-graphe |
 | 05 | Longue nappe continue, panneaux superposés, raie comme frontière de flux, apparence surfacique | Continuité de surface, gradients et reflets en repère local |
 | 06 | Carré dégradé, franges rideau divergentes, couches latérales et courbures terminales retournées | Profils de longueur par région et courbure localisée des pointes |
+| 07 | Chevelure volumineuse à boucles multi-échelles, spirales ouvertes, groupes denses et frisottis | Distribution corrélée des boucles, mémoire de forme et densité / espaces négatifs |
 
 ## 8. Apport de la référence 05 — consolidation sans nouvelle primitive
 
@@ -174,7 +175,31 @@ Précisions transversales à examiner avant tout changement de schéma :
 
 Ne pas créer `BobGenerator`, `CurtainBangGenerator` ou `OutwardFlipGenerator`. Ce sont des assemblages de primitives et de paramètres locaux.
 
-## 10. Anti-patterns à interdire
+## 10. Apport de la référence 07 — boucles volumineuses multi-échelles
+
+La référence 07 ne justifie **aucune primitive autonome**. Elle met à l'épreuve des primitives déjà présentes :
+
+- P01–P05 : identité persistante, régions, hiérarchie et trajectoires racinaires ;
+- P06 `CurveProgram` et P19 `CurlProgram` : spirales, boucles ouvertes, arcs, S et variations locales de rayon / pas ;
+- P20 `CurlMemory` et P14 `RestShape` : forme de repos et restauration après contrainte ;
+- P03 `MassHierarchy`, P08 `StrandRole` et P09 `RelationGraph` : groupes de boucles, mèches principales, mèches fines et frisottis ;
+- P10 `OcclusionIntervals` et P11 `NegativeSpaceField` : croisements, cavités et porosité ;
+- P12 `AppearanceStack` et P13 `FiberField` : pigment cuivré, gradients, reflets courbes, ombres et stries ;
+- P15–P17 : dynamique, collisions et cohérence multi-caméra.
+
+Précisions transversales à examiner avant tout changement de schéma :
+
+1. Distribution multi-échelle de rayon, pas, phase et ouverture par région.
+2. Corrélation directionnelle des boucles voisines sans répétition mécanique.
+3. Paramètres de boucle variables le long d'une même trajectoire.
+4. Mémoire de forme distincte de la géométrie dynamique.
+5. Densité volumique et espaces négatifs contrôlés à plusieurs échelles.
+6. Frisottis fins hiérarchisés et rattachés à leurs groupes parents.
+7. Reflets et fibres attachés aux surfaces 3D, non aux coordonnées écran.
+
+Ne pas créer `CurlyHairGenerator`, `RingletGenerator` ou `FrizzGenerator`. Les boucles et frisottis sont des configurations et rôles de trajectoires génériques.
+
+## 11. Anti-patterns à interdire
 
 - Un générateur séparé par nom de coiffure.
 - Un booléen global \`isTied\` pour une coiffure pouvant être partiellement attachée.
@@ -188,7 +213,7 @@ Ne pas créer `BobGenerator`, `CurtainBangGenerator` ou `OutwardFlipGenerator`. 
 - Une transformation attaché / détaché qui remplace les mèches au lieu de contraindre les mêmes.
 - L'ajout de champs redondants sans audit du schéma canonique.
 
-## 11. Prochaine tâche d'architecture recommandée
+## 12. Prochaine tâche d'architecture recommandée
 
 Après quelques références supplémentaires, effectuer un audit ciblé du graphe réel de composition :
 1. inventorier les types et schémas existants ;
