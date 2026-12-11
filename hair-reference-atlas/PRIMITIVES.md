@@ -1,4 +1,4 @@
-# Registre commun des primitives capillaires — références 01 à 09
+# Registre commun des primitives capillaires — références 01 à 10
 
 Ce document maintient le vocabulaire transversal de l'atlas. Il ne décrit pas l'état d'implémentation du moteur. **Présence dans le registre ≠ fonctionnalité implémentée.** Toute implémentation doit être confirmée par code, tests et rendus.
 
@@ -23,26 +23,26 @@ Ce document maintient le vocabulaire transversal de l'atlas. Il ne décrit pas l
 
 | ID | Primitive / responsabilité | Définition canonique | Références |
 |---|---|---|---|
-| P01 | HairGraph | Graphe persistant de coiffure et identité des éléments | 01–09 |
-| P02 | RegionMap | Régions anatomiques et zones de composition | 01–06 |
-| P03 | MassHierarchy | Hiérarchie coiffure → masse → groupe → sous-groupe → mèche | 01–06 |
+| P01 | HairGraph | Graphe persistant de coiffure et identité des éléments | 01–10 |
+| P02 | RegionMap | Régions anatomiques et zones de composition | 01–06, 10 |
+| P03 | MassHierarchy | Hiérarchie coiffure → masse → groupe → sous-groupe → mèche | 01–06, 10 |
 | P04 | RootAnchor | Ancrage racinaire, tangent et région de sortie | 01–06 |
-| P05 | StrandPath | Trajectoire 3D persistante d'une mèche | 01–06 |
-| P06 | CurveProgram | Composition d'arcs, inflexions, vagues, torsions et transformations | 01–06 |
-| P07 | WidthSection | Largeur, épaisseur, section, aplatissement et effilement | 01–06 |
-| P08 | StrandRole | Rôle compositionnel : porteur, panneau, bordure, détail, échappée | 01–06 |
-| P09 | RelationGraph | Parenté, voisinage, convergence, croisement, contact et occlusion | 01–06 |
-| P10 | OcclusionIntervals | Relations avant / arrière locales le long des trajectoires | 01–06 |
-| P11 | NegativeSpaceField | Espaces vides, cavités, porosité et équilibre des masses | 01–03, 06–07 |
-| P12 | AppearanceStack | Pigment, valeurs, gradients, reflets, ombres, fibres et contours | 01–06 |
-| P13 | FiberField | Orientation, densité et distribution des fibres / stries sur la surface | 01–06 |
-| P14 | RestShape | Forme de repos persistante, distincte de la pose dynamique | 01–06 |
-| P15 | DynamicState | Vitesse, inertie, gravité, vent, amortissement et retour | 01–06 |
-| P16 | CollisionField | Contacts avec mèches, tête, visage, oreilles, cou, épaules et vêtements | 01–06 |
-| P17 | CameraInvariantGeometry | Géométrie indépendante de la projection et vues multiples | 01–06 |
+| P05 | StrandPath | Trajectoire 3D persistante d'une mèche | 01–06, 10 |
+| P06 | CurveProgram | Composition d'arcs, inflexions, vagues, torsions et transformations | 01–06, 10 |
+| P07 | WidthSection | Largeur, épaisseur, section, aplatissement et effilement | 01–06, 10 |
+| P08 | StrandRole | Rôle compositionnel : porteur, panneau, bordure, détail, échappée | 01–06, 10 |
+| P09 | RelationGraph | Parenté, voisinage, convergence, croisement, contact et occlusion | 01–06, 10 |
+| P10 | OcclusionIntervals | Relations avant / arrière locales le long des trajectoires | 01–06, 10 |
+| P11 | NegativeSpaceField | Espaces vides, cavités, porosité et équilibre des masses | 01–03, 06–07, 10 |
+| P12 | AppearanceStack | Pigment, valeurs, gradients, reflets, ombres, fibres et contours | 01–06, 10 |
+| P13 | FiberField | Orientation, densité et distribution des fibres / stries sur la surface | 01–06, 10 |
+| P14 | RestShape | Forme de repos persistante, distincte de la pose dynamique | 01–06, 10 |
+| P15 | DynamicState | Vitesse, inertie, gravité, vent, amortissement et retour | 01–06, 10 |
+| P16 | CollisionField | Contacts avec mèches, tête, visage, oreilles, cou, épaules et vêtements | 01–06, 10 |
+| P17 | CameraInvariantGeometry | Géométrie indépendante de la projection et vues multiples | 01–06, 10 |
 | P18 | BraidTopology | Entrelacement, ordre de passage, tension et continuité d'une tresse | 01, 09 |
-| P19 | CurlProgram | Enroulement avec rayon, pas, phase, tours, orientation et sens | 03, 07 |
-| P20 | CurlMemory | Conservation / restauration de la forme de boucle | 03, 07 |
+| P19 | CurlProgram | Enroulement avec rayon, pas, phase, tours, orientation et sens | 03, 07, 10 |
+| P20 | CurlMemory | Conservation / restauration de la forme de boucle | 03, 07, 10 |
 | P21 | GatherOperation | Convergence de mèches vers une région cible distribuée | 04 |
 | P22 | AttachmentConstraint | Maintien de sous-graphes par point, courbe, surface ou volume | 04 |
 | P23 | TensionField | Distribution spatiale de tension et compression | 04 |
@@ -246,7 +246,33 @@ La référence 09 ne justifie **aucune primitive autonome supplémentaire**. Ell
 
 Ces exigences doivent être confrontées au modèle et au rendu réels avant d'ajouter des champs. Ne pas créer CornrowGenerator, BoxBraidGenerator, BraidedBunGenerator, FeedInBraidGenerator ou un générateur dédié à cette référence. Ce sont des configurations et assemblages de BraidTopology, de trajectoires et de contraintes.
 
-## 13. Anti-patterns à interdire
+## 13. Apport de la référence 10 — chevelure libre volumineuse et boucles composites
+
+La référence 10 ne justifie **aucune primitive autonome supplémentaire**. Elle renforce et combine les capacités existantes :
+
+- P01–P05 : identité persistante, régions, hiérarchie, ancrages et trajectoires ;
+- P06–P08 : courbes composites, sections variables et rôles des mèches ;
+- P09–P11 : relations, occlusions et espaces négatifs multi-échelles ;
+- P12–P13 : apparence et fibres attachées aux surfaces locales ;
+- P14–P17 : forme de repos, dynamique, collisions et géométrie indépendante de la caméra ;
+- P19–P20 : boucles et mémoire de forme.
+
+**Exigences transversales révélées ou renforcées :**
+
+1. Courbes composites mélangeant vagues, S, C et boucles ouvertes sur une même mèche.
+2. Paramètres de courbure variables par intervalle de trajectoire.
+3. Distribution multi-échelle des rayons, amplitudes, phases et ouvertures.
+4. Corrélation directionnelle des mèches voisines avec asymétrie contrôlée.
+5. Hiérarchie entre mèches porteuses, secondaires et filaments périphériques.
+6. Espaces négatifs contrôlés à l'échelle des boucles, groupes et masses.
+7. Sections rubanées / aplaties avec torsion locale.
+8. Distinction entre mèches de contour, fibres et accents graphiques.
+9. Séparation du pigment, de l'éclairage coloré et du color grading.
+10. Forme de repos et dynamique séparées pour rotation, gravité et vent.
+
+Ne pas créer WildHairGenerator, MessyHairGenerator, VoluminousHairGenerator ou FlyawayGenerator. Ces apparences sont des assemblages de courbes, rôles, relations, sections, espaces et paramètres d'apparence / dynamique.
+
+## 14. Anti-patterns à interdire
 
 - Un générateur séparé par nom de coiffure.
 - Un booléen global \`isTied\` pour une coiffure pouvant être partiellement attachée.
@@ -260,7 +286,7 @@ Ces exigences doivent être confrontées au modèle et au rendu réels avant d'a
 - Une transformation attaché / détaché qui remplace les mèches au lieu de contraindre les mêmes.
 - L'ajout de champs redondants sans audit du schéma canonique.
 
-## 14. Prochaine tâche d'architecture recommandée
+## 15. Prochaine tâche d'architecture recommandée
 
 Après quelques références supplémentaires, effectuer un audit ciblé du graphe réel de composition :
 1. inventorier les types et schémas existants ;
