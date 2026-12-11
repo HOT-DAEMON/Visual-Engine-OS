@@ -1,4 +1,4 @@
-# Registre commun des primitives capillaires — références 01 à 07
+# Registre commun des primitives capillaires — références 01 à 08
 
 Ce document maintient le vocabulaire transversal de l'atlas. Il ne décrit pas l'état d'implémentation du moteur. **Présence dans le registre ≠ fonctionnalité implémentée.** Toute implémentation doit être confirmée par code, tests et rendus.
 
@@ -23,7 +23,7 @@ Ce document maintient le vocabulaire transversal de l'atlas. Il ne décrit pas l
 
 | ID | Primitive / responsabilité | Définition canonique | Références |
 |---|---|---|---|
-| P01 | HairGraph | Graphe persistant de coiffure et identité des éléments | 01–07 |
+| P01 | HairGraph | Graphe persistant de coiffure et identité des éléments | 01–08 |
 | P02 | RegionMap | Régions anatomiques et zones de composition | 01–06 |
 | P03 | MassHierarchy | Hiérarchie coiffure → masse → groupe → sous-groupe → mèche | 01–06 |
 | P04 | RootAnchor | Ancrage racinaire, tangent et région de sortie | 01–06 |
@@ -139,6 +139,7 @@ Une relation doit pouvoir préciser portée / intervalle, direction, priorité, 
 | 05 | Longue nappe continue, panneaux superposés, raie comme frontière de flux, apparence surfacique | Continuité de surface, gradients et reflets en repère local |
 | 06 | Carré dégradé, franges rideau divergentes, couches latérales et courbures terminales retournées | Profils de longueur par région et courbure localisée des pointes |
 | 07 | Chevelure volumineuse à boucles multi-échelles, spirales ouvertes, groupes denses et frisottis | Distribution corrélée des boucles, mémoire de forme et densité / espaces négatifs |
+| 08 | Coiffure relevée, collecte supérieure, surface frontale dirigée et boucles périphériques | Flux de collecte continu, mèches à états mixtes et boucles liées à des sous-graphes collectés |
 
 ## 8. Apport de la référence 05 — consolidation sans nouvelle primitive
 
@@ -199,7 +200,30 @@ Précisions transversales à examiner avant tout changement de schéma :
 
 Ne pas créer `CurlyHairGenerator`, `RingletGenerator` ou `FrizzGenerator`. Les boucles et frisottis sont des configurations et rôles de trajectoires génériques.
 
-## 11. Anti-patterns à interdire
+## 11. Apport de la référence 08 — collecte supérieure et boucles périphériques
+
+La référence 08 ne justifie **aucune primitive autonome**. Elle combine des responsabilités déjà présentes :
+
+- P01–P05 : identité persistante, régions, hiérarchie, ancrages racinaires et trajectoires ;
+- P06–P10 : courbes, sections, rôles, relations et occlusions ;
+- P14–P17 : forme de repos, dynamique, collisions et géométrie indépendante de la caméra ;
+- P19–P20 : boucles et mémoire de forme ;
+- P21–P23 : collecte, attache distribuée et tension ;
+- P25–P26 : libération sélective et mèches échappées.
+
+Précisions transversales à examiner avant toute modification de schéma :
+
+1. Champ de flux continu depuis plusieurs régions racinaires vers une zone de collecte.
+2. Mèche à états mixtes : portion collectée, transition courbe et portion bouclée libre.
+3. Boucles périphériques dépendantes d'un groupe collecté, mais conservant une mobilité locale.
+4. Contraintes d'attache applicables à des intervalles de trajectoire et à plusieurs points.
+5. Conservation de RestShape et des identifiants pendant la collecte et la libération.
+6. Distribution corrélée des tailles / orientations de boucles avec asymétrie contrôlée.
+7. Continuité de l'apparence entre surface lissée, transition et boucle.
+
+Ne pas créer `UpdoGenerator`, `CurlyUpdoGenerator`, `PuffGenerator` ou `GatheredCurlGenerator`. La coiffure est un assemblage générique de collecte, boucles, contraintes et apparence.
+
+## 12. Anti-patterns à interdire
 
 - Un générateur séparé par nom de coiffure.
 - Un booléen global \`isTied\` pour une coiffure pouvant être partiellement attachée.
@@ -213,7 +237,7 @@ Ne pas créer `CurlyHairGenerator`, `RingletGenerator` ou `FrizzGenerator`. Les 
 - Une transformation attaché / détaché qui remplace les mèches au lieu de contraindre les mêmes.
 - L'ajout de champs redondants sans audit du schéma canonique.
 
-## 12. Prochaine tâche d'architecture recommandée
+## 13. Prochaine tâche d'architecture recommandée
 
 Après quelques références supplémentaires, effectuer un audit ciblé du graphe réel de composition :
 1. inventorier les types et schémas existants ;
