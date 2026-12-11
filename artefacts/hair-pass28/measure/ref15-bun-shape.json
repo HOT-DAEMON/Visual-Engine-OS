@@ -1,0 +1,66 @@
+[
+ {
+  "side": "L",
+  "verdict": "observed",
+  "partial": false,
+  "free_arc_deg": 171,
+  "r_px": 119.8,
+  "roughness": 0.0746,
+  "rho_max": 1.03,
+  "rho_min": 0.767,
+  "lobes": {
+   "state": "observed",
+   "count": 3,
+   "amp": 0.154,
+   "valleys": 2,
+   "span_deg": 170.0,
+   "width_deg": 59.0,
+   "peaks_deg": [
+    7.0,
+    72.0,
+    125.0
+   ]
+  },
+  "solidity": 0.938,
+  "defects": {
+   "state": "observed",
+   "n": 1,
+   "depth": [
+    0.083
+   ],
+   "convexity": 0.94
+  }
+ },
+ {
+  "side": "R",
+  "verdict": "observed",
+  "partial": false,
+  "free_arc_deg": 160,
+  "r_px": 100.0,
+  "roughness": 0.0807,
+  "rho_max": 1.265,
+  "rho_min": 0.915,
+  "lobes": {
+   "state": "observed",
+   "count": 2,
+   "amp": 0.2,
+   "valleys": 1,
+   "span_deg": 170.0,
+   "width_deg": 91.0,
+   "peaks_deg": [
+    4.0,
+    95.0
+   ]
+  },
+  "solidity": 0.954,
+  "defects": {
+   "state": "observed",
+   "n": 2,
+   "depth": [
+    0.069,
+    0.101
+   ],
+   "convexity": 0.948
+  }
+ }
+]

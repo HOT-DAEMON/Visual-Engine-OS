@@ -48,3 +48,6 @@ Contraintes jointes tirées des observés : `TOP_H` (sommet r − cy) et `OUTER_
 - Jupe de tempe amincie à 0 par ma propre retouche (effilage 0,06) → 0,045 + rD ≥ 0,42.
 - Coins r / cy et c / r hors observé → bornes conjointes. Mèches de frange dégénérées (< 0,03 H) sous un chignon → supprimées.
 - Fonds enclos entre joue, oreille et mèche latérale (8 / 24 graines) → mèche prolongée sous le visage ; encoche de fond au coin de tempe → liseré de fond 0,05 H.
+
+## Passe 28
+Liens (couche d'accessoires à couleur propre), touffes / nœud et reflets rejoués : `HAIR-PASS28.md` ; reste à faire : `HAIR-PASS28-REMAINING.md`.

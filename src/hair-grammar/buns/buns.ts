@@ -1,10 +1,13 @@
 import afro from '../profiles/curly_afro_crown.ribbons.json';
 import type { Ribbon, RibbonProfile, SolidMass, ToneMass } from '../ribbon';
 import { prng } from '../vec';
-import { clamp, crossings, lerp, toUVOf, type P2 } from '../puff/kit';
+import { clamp, crossings, inside, lerp, toUVOf, type P2 } from '../puff/kit';
 import { AXIS_U, CROWN_V, faceHalfAt, openingRing } from '../puff/puff';
 import type { JointModel } from '../puff/verify';
 import { FACE_W_H, OBSERVED, SAMPLES, span } from './refs';
+import { LOBE_AMP, LOBE_COUNTS, knotPaths, lobeEdges, lobeScale } from './knot';
+import { highlightPieces, sampleHl, type HlSpec } from './highlights';
+import { sampleTie, tieAccessories, type TieSpec } from './ties';
 
 /**
  * FAMILLE « CHIGNONS JUMEAUX » (passe 27, références 04, 15, 47 ; docs/HAIR-BUNS-FAMILY.md) : une calotte lisse à raie centrale, deux chignons ronds posés AU NIVEAU DU SOMMET du crâne, éventuellement une frange franche et de longues mèches latérales.
@@ -19,7 +22,8 @@ export interface BunsSpec {
   readonly jawT: number; readonly hairlineT: number;                       // bas de la jupe de tempe ; lisière sans frange
   readonly fringe: 0 | 1; readonly fringeT: number;                        // 0 aucune (15), 1 franche à bord droit (04, 47) ; ordonnée du bas de la frange
   readonly arms: number; readonly turns: number; readonly twist: number; readonly strands: number; readonly lump: number;   // bras de spirale, tours, torsion de corde, brins par bras, irrégularité du contour
-  readonly tie: boolean; readonly locks: readonly [number, number]; readonly lockLen: number; readonly lockW: number; readonly flyaways: number; readonly partOff: number; readonly seed: number;
+  readonly tie: boolean; readonly tieSpec: TieSpec; readonly lobes: number; readonly lobeAmp: number; readonly hl: HlSpec | null;   // lien (forme, couleur propre : `ties.ts`) ; touffes du contour (0 = lisse) et creux entre elles (`knot.ts`)
+  readonly locks: readonly [number, number]; readonly lockLen: number; readonly lockW: number; readonly flyaways: number; readonly partOff: number; readonly seed: number;
 }
 type K = 'r' | 'c' | 'cy' | 'domeTop' | 'rD' | 'tSide' | 'jawT' | 'hairlineT' | 'fringeT' | 'arms' | 'turns' | 'twist' | 'lockLen' | 'lockW' | 'flyaways' | 'partOff' | 'skew' | 'lean' | 'lump';
 /** r, c, cy : MESURÉS (3 chignons observés, `widenBounds` non biaisée ; r : borne HAUTE = maximum observé + 0,005, l'extrapolation vers de plus gros chignons a donné des « oreilles de souris » au contrôle visuel, passe 27). Les autres : DÉDUITS (lecture à l'œil ou contrainte du moteur) — `READ`/`UNKNOWN` de `refs.ts` disent lesquels. */
@@ -40,8 +44,8 @@ export const MIN_VALLEY = 0.03;   // H : écart minimal entre les deux chignons 
 const toUV = toUVOf({ axisU: AXIS_U, crownV: CROWN_V });
 const r4 = (x: number): number => Math.round(x * 1e4) / 1e4;
 
-const xcOf = (S: BunsSpec, sg: 1 | -1): number => S.c + sg * S.lean;
-const rrOf = (S: BunsSpec, sg: 1 | -1): number => S.r * (1 + sg * S.skew);
+export const xcOf = (S: BunsSpec, sg: 1 | -1): number => S.c + sg * S.lean;
+export const rrOf = (S: BunsSpec, sg: 1 | -1): number => S.r * (1 + sg * S.skew);
 /** Hauteur t du dôme à l'abscisse x (demi-ellipse : sommet en domeTop, flanc vertical à tSide). */
 const domeH = (S: BunsSpec, x: number): number => { const u = Math.abs(x) / S.rD; return u >= 1 ? S.tSide : S.tSide - (S.tSide - S.domeTop) * Math.sqrt(1 - u * u); };
 
@@ -49,8 +53,10 @@ export function sampleBuns(seed: number): BunsSpec {
   const g = prng(seed * 7907 + 31); const R = BUNS_RANGES; const r = (k: K): number => lerp(R[k][0], R[k][1], g()); const side: 1 | -1 = g() < 0.5 ? -1 : 1;
   const rad = r('r'); const cy = clamp(r('cy'), rad - TOP_H[1], rad - TOP_H[0]); const cMin = rad + MIN_VALLEY + 0.005; const c = clamp(r('c'), cMin, Math.max(cMin, OUTER_H[1] - 1.08 * rad - 0.045)); const rD = Math.min(r('rD'), c + rad - 0.05);
   const fringe: 0 | 1 = g() < 0.34 ? 0 : 1; const lk = (): number => (g() < 0.4 ? 0 : 1);
+  // passe 28 : tirages SÉPARÉS (générateur propre) — les graines de la passe 27 donnent le même chignon qu'avant, seuls le lien et les touffes s'ajoutent
+  const g2 = prng(seed * 977 + 13); const tieOf = sampleTie(g2); const lobesOf = g2() < 0.34 ? (LOBE_COUNTS[Math.floor(g2() * LOBE_COUNTS.length)] as number) : 0; const lobeAmpOf = lobesOf ? lerp(LOBE_AMP[0], LOBE_AMP[1], g2()) : 0; const hlOf = sampleHl(g2);
   let S: BunsSpec = { r: rad, c, cy, skew: side * r('skew'), lean: side * r('lean'), domeTop: r('domeTop'), rD, tSide: r('tSide'), jawT: r('jawT'), hairlineT: r('hairlineT'), fringe, fringeT: r('fringeT'), arms: Math.round(r('arms')), turns: r('turns'), twist: r('twist'),
-    strands: g() < 0.5 ? 2 : 3, lump: r('lump'), tie: g() < 0.9, locks: [lk(), lk()], lockLen: r('lockLen'), lockW: r('lockW'), flyaways: Math.round(r('flyaways')), partOff: r('partOff'), seed };
+    strands: g() < 0.5 ? 2 : 3, lump: lobesOf ? Math.min(r('lump'), 0.15 * lobeAmpOf) : r('lump'), tie: g() < 0.9, tieSpec: tieOf, lobes: lobesOf, lobeAmp: lobeAmpOf, hl: hlOf, locks: [lk(), lk()], lockLen: r('lockLen'), lockW: r('lockW'), flyaways: Math.round(r('flyaways')), partOff: r('partOff'), seed };
   // la jupe de tempe finit SOUS la jonction chignon / flanc (sinon le chignon tombe en dehors de la masse) ; le chignon dépasse le dôme d'au moins 0,05 H
   for (let k = 0; k < 6; k++) { const need = Math.max(joinOf(S, 1).tJoin, joinOf(S, -1).tJoin) + 0.03; if (S.jawT >= need) break; S = { ...S, jawT: need }; }
   return S;
@@ -68,10 +74,10 @@ export function joinOf(S: BunsSpec, sg: 1 | -1): { readonly xStar: number; reado
 
 /** Demi-contour extérieur du côté `sg`, du creux central (s = 0) vers l'extérieur puis le bas de la jupe (sg·rD, jawT). */
 function half(S: BunsSpec, sg: 1 | -1): P2[] {
-  const { xStar, aStart, aJoin, tJoin } = joinOf(S, sg); const c = xcOf(S, sg); const r = rrOf(S, sg); const g = prng(S.seed * 41 + (sg > 0 ? 3 : 9)); const ph = g() * Math.PI * 2; const lumps = 3 + Math.floor(g() * 3);
+  const { xStar, aStart, aJoin, tJoin } = joinOf(S, sg); const c = xcOf(S, sg); const r = rrOf(S, sg); const g = prng(S.seed * 41 + (sg > 0 ? 3 : 9)); const ph = g() * Math.PI * 2; const lumps = 3 + Math.floor(g() * 3); const edges = lobeEdges(S.lobes, S.seed + (sg > 0 ? 0 : 1000));
   const out: P2[] = []; const N1 = 22; for (let i = 0; i <= N1; i++) { const x = lerp(0, xStar, i / N1); out.push([sg * x, domeH(S, x)]); }
   const NA = 56; for (let i = 1; i <= NA; i++) {
-    const f = i / NA; const a = lerp(aStart, aJoin, f); const m = 1 + S.lump * Math.sin(lumps * a + ph) * Math.sin(Math.PI * f);   // contour dessiné à la main : l'écart s'annule aux deux bouts de l'arc (la jonction reste exacte)
+    const f = i / NA; const a = lerp(aStart, aJoin, f); const m = (1 + S.lump * Math.sin(lumps * a + ph) * Math.sin(Math.PI * f)) * lobeScale(f, edges, S.lobeAmp);   // contour dessiné à la main : l'écart s'annule aux deux bouts de l'arc (la jonction reste exacte)
     out.push([sg * (c + r * m * Math.cos(a)), S.cy + r * m * Math.sin(a)]);
   }
   const N2 = 8; for (let i = 1; i <= N2; i++) out.push([sg * (S.rD - 0.045 * (i / N2) ** 2), lerp(tJoin, S.jawT, i / N2)]);   // le flanc se resserre vers l'oreille : pas de bloc à fond plat
@@ -104,7 +110,9 @@ const bez = (a: P2, c: P2, b: P2, u: number): P2 => [(1 - u) ** 2 * a[0] + 2 * u
 
 /** Bras de spirale d'un chignon : `arms` bras (chacun `strands` brins parallèles) qui s'enroulent depuis l'attache ; rayon croissant, largeur en fuseau, corde torsadée si `twist` > 0. Gris : lumière du haut. */
 export function bunStrands(S: BunsSpec, sg: 1 | -1, first: number): Ribbon[] {
-  const g = prng(S.seed * 19 + (sg > 0 ? 7 : 11)); const c = xcOf(S, sg); const r = rrOf(S, sg); const dir: 1 | -1 = sg > 0 ? 1 : -1; const out: Ribbon[] = []; const base = Math.PI - 0.4 * sg + g() * 0.5;
+  const g = prng(S.seed * 19 + (sg > 0 ? 7 : 11)); const c = xcOf(S, sg); const r = rrOf(S, sg); const dir: 1 | -1 = sg > 0 ? 1 : -1; const out: Ribbon[] = [];
+  if (S.lobes > 0) { const j = joinOf(S, sg); for (const k of knotPaths(c, r, S.cy, sg, j.aStart, j.aJoin, lobeEdges(S.lobes, S.seed + (sg > 0 ? 0 : 1000)), S.seed)) out.push(rib(first + out.length, k.pts, k.gray)); return out; }   // chignon noué : spirales par touffe + cordes
+  const base = Math.PI - 0.4 * sg + g() * 0.5;
   for (let a = 0; a < S.arms; a++) for (let b = 0; b < S.strands; b++) {
     const a0 = base + (2 * Math.PI * a) / S.arms + (b - (S.strands - 1) / 2) * 0.1; const ph = g() * 6.28; const pts: W3[] = []; const gr: number[] = []; const N = 26;
     for (let i = 0; i <= N; i++) {
@@ -114,11 +122,6 @@ export function bunStrands(S: BunsSpec, sg: 1 | -1, first: number): Ribbon[] {
     out.push(rib(first + out.length, pts, gr));
   }
   return out;
-}
-/** Attache (chouchou, perles, pince) : un arc épais sombre + un liseré clair sur le côté intérieur-bas du chignon. */
-export function bunTie(S: BunsSpec, sg: 1 | -1, first: number): Ribbon[] {
-  const c = xcOf(S, sg); const r = rrOf(S, sg); const pts: W3[] = []; const lt: W3[] = []; const a0 = Math.PI - 0.55; const arc = (rho: number, w: number, out: W3[]): void => { for (let i = 0; i <= 14; i++) { const a = a0 - 0.5 + (i / 14) * 1.0; out.push([sg * (c + rho * Math.cos(a)), S.cy + rho * Math.sin(a), w * (0.6 + 0.4 * Math.sin(Math.PI * (0.1 + 0.8 * (i / 14))))]); } };
-  arc(0.5 * r, 0.04, pts); arc(0.5 * r - 0.026, 0.012, lt); return [rib(first, pts, pts.map(() => 40)), rib(first + 1, lt, lt.map(() => 175))];
 }
 /** Raie centrale : zigzag fin de la lisière vers le sommet. */
 export function bunPart(S: BunsSpec, id: number): Ribbon {
@@ -195,11 +198,15 @@ const area2 = (r: readonly (readonly [number, number])[]): number => { let a = 0
 export function bunsProfile(S: BunsSpec): RibbonProfile {
   const A = afro as unknown as RibbonProfile; const uv = (ring: readonly P2[]): (readonly [number, number])[] => ring.map((p) => toUV(p[0], p[1]));
   const ring = bunsRing(S); const locks = lockPaths(S); const ribbons: Ribbon[] = [bunPart(S, 0)];
-  for (const sg of [1, -1] as const) { ribbons.push(...bunStrands(S, sg, ribbons.length)); if (S.tie) ribbons.push(...bunTie(S, sg, ribbons.length)); }
+  for (const sg of [1, -1] as const) ribbons.push(...bunStrands(S, sg, ribbons.length));
+  const tones0 = [1, 0.95, 0.9, 0.85].map((k, i) => ({ gray: [224, 190, 154, 122][i] as number, ring: i === 0 ? ring : bunsRing(S, k, [0, 0.012, 0.026, 0.04][i] as number) }));
+  const hl = S.hl ? highlightPieces(S.hl, { discs: ([1, -1] as const).map((sg) => ({ c: xcOf(S, sg), r: rrOf(S, sg), cy: S.cy, sg })), mass: ring, area: Math.abs(area2(ring)) / 2, grayAt: (p) => { let gr = 224; for (const t of tones0) if (inside(t.ring, p)) gr = t.gray; return gr; }, domeR: S.rD, seed: S.seed, low: [S.cy + 0.3 * S.r, 1] }, toUV) : [];
+  const ties0 = S.tie ? ([1, -1] as const).flatMap((sg) => tieAccessories(S.tieSpec, xcOf(S, sg), rrOf(S, sg), S.cy, sg, toUV)) : [];
+  const accessories = [...hl, ...ties0];   // reflets d'abord, liens par-dessus
   ribbons.push(...domeStrands(S, ribbons.length), ...fringeStrands(S, ribbons.length), ...flyaways(S, ribbons.length), ...lockRibbons(S, ribbons.length));
   // bandes de ton emboîtées (lumière du haut) ; les mèches latérales commencent SOUS la jupe (évenodd : un recouvrement ferait un trou), leurs masses pleines (non nul) remontent sous elle
   const lv = [{ level: 1, gray: 224, k: 1, dy: 0, kb: 1 }, { level: 2, gray: 190, k: 0.95, dy: 0.012, kb: 0.9 }, { level: 3, gray: 154, k: 0.9, dy: 0.026, kb: 0.74 }, { level: 4, gray: 122, k: 0.85, dy: 0.04, kb: 0.55 }];
   const tones: ToneMass[] = lv.map((l) => ({ level: l.level, gray: l.gray, rings: [uv(l.level === 1 ? ring : bunsRing(S, l.k, l.dy)), ...locks.map((L) => uv(lockRing(L, l.kb, S.jawT + 0.05))).filter((r) => r.length)] }));
   const solids: SolidMass[] = [{ role: 'hair' as const, ring: uv(ring) }, ...locks.map((L) => ({ role: 'hair' as const, ring: uv(lockSolid(S, L)) }))].map((m) => ({ ...m, ring: area2(m.ring) > 0 ? [...m.ring].reverse() : m.ring }));
-  return { frame: A.frame, landmarks: A.landmarks, protect: A.protect, limits: BUNS_LIMITS as never, styleLimits: A.styleLimits, countLimits: [40, 900], isoLimits: A.isoLimits, ribbons, solids, tones } as RibbonProfile;
+  return { frame: A.frame, landmarks: A.landmarks, protect: A.protect, limits: BUNS_LIMITS as never, styleLimits: A.styleLimits, countLimits: [40, 900], isoLimits: A.isoLimits, ribbons, solids, tones, ...(accessories.length ? { accessories } : {}) } as RibbonProfile;
 }

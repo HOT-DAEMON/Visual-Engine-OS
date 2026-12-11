@@ -13,7 +13,7 @@ const tip = process.env.TIP; const look = tip ? { tipColor: tip, tipReach: 0.9 }
 let bad = 0; let n = 0; const lines: string[] = [];
 for (const fam of fams) for (let seed = lo; seed <= hi; seed++) {
   const A = renderShot(fam, seed, false, { faceSeed: Number(faceS), width: Number(widthS), look }); const B = renderShot(fam, seed, true, { faceSeed: Number(faceS), width: Number(widthS) });
-  const { mask: _m, ...m } = measure(A, B); void _m; const iss = issuesOf(m, fam, { gradient: !!look }); n++; if (iss.length) bad++;
+  const C = fam === 'buns' ? renderShot(fam, seed, false, { faceSeed: Number(faceS), width: Number(widthS), look, plain: true }) : undefined; const { mask: _m, ...m } = measure(A, B, C); void _m; const iss = issuesOf(m, fam, { gradient: !!look }); n++; if (iss.length) bad++;
   if (out) writeFileSync(join(out, `${fam}-${seed}.png`), A.png);
   lines.push(`${fam} ${seed}: ${iss.length ? 'DÉFAUT — ' + iss.join(' ; ') : 'ok'}  ${JSON.stringify(Object.fromEntries(Object.entries(m).filter(([k]) => k !== 'holeAt').map(([k, v]) => [k, +(v as number).toFixed(3)])))}`);
 }

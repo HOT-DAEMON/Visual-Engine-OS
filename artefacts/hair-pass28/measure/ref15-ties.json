@@ -1,0 +1,28 @@
+[
+ {
+  "side": "L",
+  "verdict": "observed",
+  "state": "observed",
+  "color": "#d07489",
+  "centroid_angle_deg": -148.3,
+  "centroid_radius_r": 0.431,
+  "area_r2": 0.274,
+  "spread_deg": 346.2,
+  "parts": 2,
+  "elongation": 1.88,
+  "thickness_r": 0.222
+ },
+ {
+  "side": "R",
+  "verdict": "observed",
+  "state": "observed",
+  "color": "#c27087",
+  "centroid_angle_deg": -132.8,
+  "centroid_radius_r": 0.748,
+  "area_r2": 0.293,
+  "spread_deg": 48.9,
+  "parts": 1,
+  "elongation": 1.73,
+  "thickness_r": 0.362
+ }
+]

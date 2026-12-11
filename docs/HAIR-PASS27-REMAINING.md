@@ -1,6 +1,6 @@
 # Ce qui n'est pas fait — passe 27 (par composant)
 
-Suite de `HAIR-PASS26-REMAINING.md`. Fait cette passe : famille `buns` (`HAIR-BUNS-FAMILY.md`), mesure de 3 chignons, couche de vérification à 4 niveaux + rendu, 13 tests, artefacts. Tout ce qui suit est **non fait**, avec la raison.
+Suite de `HAIR-PASS26-REMAINING.md`. **Mise à jour passe 28 : touffes, liens et reflets traités — voir `HAIR-PASS28.md` et `HAIR-PASS28-REMAINING.md`.** Fait cette passe : famille `buns` (`HAIR-BUNS-FAMILY.md`), mesure de 3 chignons, couche de vérification à 4 niveaux + rendu, 13 tests, artefacts. Tout ce qui suit est **non fait**, avec la raison.
 
 | Composant | État réel | Reste |
 |---|---|---|

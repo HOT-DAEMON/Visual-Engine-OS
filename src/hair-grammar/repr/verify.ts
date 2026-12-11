@@ -74,7 +74,7 @@ export function verifyRepresentation(rep0: HairRepresentation, o: ReprVerifyOpts
     const Pc: RibbonProfile = { ...P, eyeSlot: undefined }; const repC: HairRepresentation = { ...rep0, faithful: Pc };
     const body = (layers: 'bands' | 'ribbons'): string => restituteGroup(repC, { k: 1, tx: 0, ty: 0 }, GRAY_PALETTE(RIBBON_STYLE.ink), 'v', { scope: 'all', layers }).markup;
     const gradients = Pc.ribbons.filter(hasOwnGradient(Pc.frame.unit)).length; const structure = body('ribbons');
-    const expectStructure = inv.tones + 1 + gradients; const gotStructure = (structure.match(/<path /g) ?? []).length;
+    const expectStructure = inv.tones + 1 + gradients + (Pc.accessories?.length ?? 0); const gotStructure = (structure.match(/<path /g) ?? []).length;
     fid.push(chk('chemins de la structure : tons + 1 encre + dégradés (attendu − obtenu)', expectStructure - gotStructure, 0, 0));
     if (P.bands) fid.push(chk('bandes iso-ton rendues (attendu − obtenu)', inv.bands - (body('bands').match(/<path /g) ?? []).length, 0, 0));
     const inkRibbons = Pc.ribbons.filter((r) => r.p.length >= 2).length - gradients; const sub = structure.match(/<path d="([^"]*)" fill="#111111" fill-rule="nonzero"/);

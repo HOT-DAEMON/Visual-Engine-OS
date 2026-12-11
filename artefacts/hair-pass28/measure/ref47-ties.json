@@ -1,0 +1,15 @@
+[
+ {
+  "side": "R",
+  "verdict": "refused",
+  "state": "observed",
+  "color": "#f5d380",
+  "centroid_angle_deg": -137.8,
+  "centroid_radius_r": 0.464,
+  "area_r2": 0.579,
+  "spread_deg": 287.1,
+  "parts": 6,
+  "elongation": 2.02,
+  "thickness_r": 0.167
+ }
+]

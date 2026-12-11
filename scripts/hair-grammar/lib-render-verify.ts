@@ -3,6 +3,7 @@ import { compileScene, generateRandomFace, type SceneInput } from '../../src';
 import { faceLandmarks } from '../../src/face';
 import { FaceParams } from '../../src/schema';
 import { ensureGenerated, type GenFamily } from '../../src/hair-grammar/puff/generated';
+import { getRepresentation, registerRepresentation } from '../../src/hair-grammar/repr/registry';
 import { fitYaw } from '../../src/hair-grammar/repr';
 import type { RibbonProfile } from '../../src/hair-grammar/ribbon';
 
@@ -14,21 +15,23 @@ import type { RibbonProfile } from '../../src/hair-grammar/ribbon';
  *  STYLE     : pas de blanc (reflet > 215 ≤ 0,5 % : max mesuré 0,33 % sur 4 visages × 24 graines) ; ≥ 6 niveaux de luminance ; contraste σ ≥ 8 ; ACCORD DE TEINTE : écart-type circulaire des teintes des pixels chromatiques ≤ `maxHueSd` (couleur unie) — un dégradé racine → pointe l'assouplit (`gradient: true`).
  * Les seuils par famille (`EXPECT`) sont fixés APRÈS mesure sur les graines 1-24 (docs/HAIR-RENDER-VERIFY-GEN.md), pas devinés.
  */
-export interface Expect { readonly maxComps: number; readonly hangs: boolean; readonly maxAsym: number; readonly minCrown: number; readonly maxWidthRatio: number; readonly maxHueSd: number; readonly maxHoleShare: number }
+export interface Expect { readonly maxComps: number; readonly hangs: boolean; readonly maxAsym: number; readonly minCrown: number; readonly maxWidthRatio: number; readonly maxHueSd: number; readonly maxHoleShare: number; readonly maxAcc?: number }
 export const EXPECT: Readonly<Record<GenFamily, Expect>> = {
   puff: { maxComps: 3, hangs: false, maxAsym: 0.45, minCrown: 0.7, maxWidthRatio: 3.2, maxHueSd: 14, maxHoleShare: 0.002 },
   twin: { maxComps: 4, hangs: false, maxAsym: 0.4, minCrown: 0.0, maxWidthRatio: 3.2, maxHueSd: 14, maxHoleShare: 0.0003 },
   braid: { maxComps: 4, hangs: true, maxAsym: 1, minCrown: 0.7, maxWidthRatio: 3.2, maxHueSd: 14, maxHoleShare: 0.0003 },
-  buns: { maxComps: 6, hangs: false, maxAsym: 0.45, minCrown: 0.0, maxWidthRatio: 3.2, maxHueSd: 14, maxHoleShare: 0.0003 },
+  buns: { maxComps: 6, hangs: false, maxAsym: 0.45, minCrown: 0.0, maxWidthRatio: 3.2, maxHueSd: 14, maxHoleShare: 0.0003, maxAcc: 0.2 },
 };
-export interface Metrics { holes: number; comps: number; centerCover: number; crownCover: number; widthRatio: number; asym: number; lowestBelowChin: number; white: number; levels: number; sd: number; hueSd: number; hairPx: number; holeAt?: string }
+export interface Metrics { holes: number; comps: number; centerCover: number; crownCover: number; widthRatio: number; asym: number; lowestBelowChin: number; white: number; levels: number; sd: number; hueSd: number; hairPx: number; accShare: number; holeAt?: string }
 export interface Shot { rgba: Uint8Array; w: number; h: number; png: Buffer; chinPx: number }
-export interface RenderOpts { faceSeed?: number; width?: number; color?: string; look?: { tipColor: string; tipReach: number } }
+export interface RenderOpts { /** Rend la coiffure SANS ses accessoires (liens, reflets) : sert à isoler leur contribution (passe 28). */ plain?: boolean; faceSeed?: number; width?: number; color?: string; look?: { tipColor: string; tipReach: number } }
 const BG = [0xef, 0xec, 0xe6] as const;
 /** Les visages aléatoires tirent AUSSI un `look` (pointes/mi-longueur colorées), une `appearance`, une couleur de racine et des reflets : pour juger la GÉOMÉTRIE d'une famille on les neutralise (couleur unie `color`, sans reflet), sinon l'accord de teinte jugerait le tirage du visage (visage 900 : pointes vertes) et non la coiffure. */
 const NEUTRAL = (h: Record<string, unknown>): Record<string, unknown> => { const { look: _l, appearance: _a, rootColor: _r, ...rest } = h; void _l; void _a; void _r; return { ...rest, highlight: 0 }; };
 export function renderShot(family: GenFamily, seed: number, bald: boolean, o: RenderOpts = {}): Shot {
-  const rep = ensureGenerated(family, seed); const P = rep.faithful as RibbonProfile; const color = o.color ?? '#2a1d18';
+  const rep0 = ensureGenerated(family, seed); let rep = rep0;
+  if (o.plain && (rep0.faithful as RibbonProfile).accessories) { const pid = `${rep0.id}:plain`; rep = getRepresentation(pid) ?? ((): typeof rep0 => { const { accessories: _a, ...rest } = rep0.faithful as RibbonProfile; void _a; const r = { ...rep0, id: pid, faithful: rest as RibbonProfile } as typeof rep0; registerRepresentation(r); return r; })(); }
+  const P = rep.faithful as RibbonProfile; const color = o.color ?? '#2a1d18';
   const f = generateRandomFace(o.faceSeed ?? 321, { id: 'h', transform: { x: 430, y: 470, scale: 0.62 }, hair: { style: 'bald', color, seed: 4 } } as never);
   const host = f.objects[0] as unknown as { face: Record<string, unknown>; width: number; height: number };
   if (!bald) { const lm = faceLandmarks(FaceParams.parse(host.face), host.width, host.height); const fit = fitYaw(P, rep.anchor, lm); host.face = { ...host.face, headPose: { yawDeg: fit.yawDeg }, hair: { ...NEUTRAL(host.face.hair as Record<string, unknown>), ...(o.look ? { look: o.look } : {}), reference: { id: rep.id, layers: 'ribbons' } } }; }
@@ -53,9 +56,11 @@ function enclosed(R: Shot): Uint8Array {
   while (st.length) { const q = st.pop() as number; const x = q % w; const y = (q - x) / w; if (x > 0) push(x - 1, y); if (x < w - 1) push(x + 1, y); if (y > 0) push(x, y - 1); if (y < h - 1) push(x, y + 1); }
   const o = new Uint8Array(w * h); for (let k = 0; k < w * h; k++) if (isBg(R.rgba, 4 * k) && !reach[k]) o[k] = 1; return o;
 }
-export function measure(A: Shot, B: Shot): Metrics & { mask: Uint8Array } {
-  const { w, h } = A; const hair = new Uint8Array(w * h); const lum: number[] = []; const hues: number[] = [];
-  for (let k = 0; k < w * h; k++) { const i = 4 * k; const a = px(A.rgba, i); const b = px(B.rgba, i); if (Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) > 24) { hair[k] = 1; lum.push(lumOf(A.rgba, i));
+/** `C` (facultatif) : la même coiffure SANS accessoires ; les pixels qu'ils changent (liens colorés, reflets) sont exclus de l'accord de teinte (ils ont leur couleur propre, par construction) et comptés dans `accShare`. */
+export function measure(A: Shot, B: Shot, C?: Shot): Metrics & { mask: Uint8Array } {
+  const { w, h } = A; const hair = new Uint8Array(w * h); const lum: number[] = []; const hues: number[] = []; let acc = 0; let total = 0;   // `lum`, `hues` : pixels de CHEVEUX seuls (hors accessoires : leur couleur et leur clarté leur sont propres)
+  
+  for (let k = 0; k < w * h; k++) { const i = 4 * k; const a = px(A.rgba, i); const b = px(B.rgba, i); if (Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) > 24) { hair[k] = 1; total++; const own = C ? px(C.rgba, i) : a; if (C && Math.abs(a[0] - own[0]) + Math.abs(a[1] - own[1]) + Math.abs(a[2] - own[2]) > 24) { acc++; continue; } lum.push(lumOf(A.rgba, i));
     const mx = Math.max(...a); const mn = Math.min(...a); if (mx - mn > 24 && mx > 40) { const d = mx - mn; const hh = mx === a[0] ? ((a[1] - a[2]) / d) % 6 : mx === a[1] ? (a[2] - a[0]) / d + 2 : (a[0] - a[1]) / d + 4; hues.push((((hh * 60) % 360) + 360) % 360); } } }
   const eA = enclosed(A); const eB = enclosed(B); let holes = 0; let holeAt = ''; for (let k = 0; k < w * h; k++) if (eA[k] && !eB[k]) { if (!holes) holeAt = `${k % w},${Math.floor(k / w)}`; holes++; }
   // tête nue : pixels non-fond du rendu crâne nu AU-DESSUS du menton (repère du moteur : indépendant de la couleur de peau) ; y1 = menton
@@ -70,7 +75,7 @@ export function measure(A: Shot, B: Shot): Metrics & { mask: Uint8Array } {
   // écart-type circulaire des teintes (°) : R = |moyenne des vecteurs unitaires|, sd = √(−2 ln R)
   const cs = hues.reduce((s, t) => s + Math.cos((t * Math.PI) / 180), 0) / Math.max(1, hues.length); const sn = hues.reduce((s, t) => s + Math.sin((t * Math.PI) / 180), 0) / Math.max(1, hues.length); const R = Math.min(1, Math.hypot(cs, sn));
   return { holes, comps: components(hair, w, h), centerCover: cov / tot, crownCover: crownHit / Math.max(1, crownCols), widthRatio: (hx1 - hx0) / Math.max(1, x1 - x0), asym: Math.abs(left - right) / Math.max(1, left + right), lowestBelowChin: (lowest - y1) / Math.max(1, y1 - y0),
-    white: lum.filter((l) => l > 215).length / Math.max(1, lum.length), levels: new Set(lum.map((l) => Math.floor(l / 16))).size, sd, hueSd: hues.length < 200 ? 0 : (Math.sqrt(-2 * Math.log(Math.max(R, 1e-9))) * 180) / Math.PI, hairPx: lum.length, holeAt, mask: hair };
+    white: lum.filter((l) => l > 215).length / Math.max(1, lum.length), levels: new Set(lum.map((l) => Math.floor(l / 16))).size, sd, hueSd: hues.length < 200 ? 0 : (Math.sqrt(-2 * Math.log(Math.max(R, 1e-9))) * 180) / Math.PI, hairPx: total, accShare: acc / Math.max(1, total), holeAt, mask: hair };
 }
 export function issuesOf(m: Metrics, family: GenFamily, opts: { gradient?: boolean } = {}): string[] {
   const e = EXPECT[family]; const out: string[] = [];
@@ -78,6 +83,7 @@ export function issuesOf(m: Metrics, family: GenFamily, opts: { gradient?: boole
   if (m.centerCover > 0.01) out.push(`anatomie: coiffure sur ${(100 * m.centerCover).toFixed(1)} % du centre du visage`); if (m.crownCover < e.minCrown) out.push(`anatomie: sommet couvert à ${(100 * m.crownCover).toFixed(0)} % (< ${100 * e.minCrown} %)`);
   if (e.hangs && m.lowestBelowChin < 0.15) out.push('anatomie: les tresses ne descendent pas sous le menton'); if (m.asym > e.maxAsym) out.push(`anatomie: masse asymétrique ${m.asym.toFixed(2)} (> ${e.maxAsym})`);
   if (m.white > 0.005) out.push(`style: ${(100 * m.white).toFixed(2)} % de pixels blancs`); if (m.levels < 6) out.push(`style: ${m.levels} niveaux de luminance < 6`); if (m.sd < 8) out.push(`style: écart-type ${m.sd.toFixed(1)} < 8`);
+  if (e.maxAcc !== undefined && m.accShare > e.maxAcc) out.push(`style: accessoires (liens, reflets) sur ${(100 * m.accShare).toFixed(1)} % de la coiffure (> ${100 * e.maxAcc} %)`);
   if (!opts.gradient && m.hueSd > e.maxHueSd) out.push(`style: teintes dispersées (σ ${m.hueSd.toFixed(0)}° > ${e.maxHueSd}°) sur couleur unie`);
   return out;
 }

@@ -1,0 +1,33 @@
+[
+ {
+  "side": "R",
+  "verdict": "refused",
+  "partial": true,
+  "free_arc_deg": 133,
+  "r_px": 58.3,
+  "roughness": 0.2099,
+  "rho_max": 1.434,
+  "rho_min": 0.611,
+  "lobes": {
+   "state": "observed",
+   "count": 2,
+   "amp": 0.099,
+   "valleys": 2,
+   "span_deg": 132.0,
+   "width_deg": 46.0,
+   "peaks_deg": [
+    58.0,
+    104.0
+   ]
+  },
+  "solidity": 0.917,
+  "defects": {
+   "state": "observed",
+   "n": 1,
+   "depth": [
+    0.153
+   ],
+   "convexity": 0.922
+  }
+ }
+]

@@ -5,6 +5,7 @@ import { crossings, inside, type P2 } from '../puff/kit';
 import { verifyJointModel } from '../puff/verify';
 import { MIN_TEMPLE, MIN_VALLEY, OUTER_H, TOP_H, bunOpening, bunsJoint, bunsOuter, bunsProfile, bunsRing, lockPaths, BUNS_RANGES, type BunsSpec } from './buns';
 import { FACE_W_H } from './refs';
+import { verifyExtras } from './verify-extras';
 
 /**
  * COUCHE DE VÉRIFICATION DES CHIGNONS JUMEAUX (passe 27). Quatre couches, toutes sur la SORTIE du générateur (anneau, rubans), jamais sur la spécification seule :
@@ -72,7 +73,7 @@ export function verifyBuns(S: BunsSpec, P: RibbonProfile = bunsProfile(S)): Buns
   // — ANATOMIE —
   const D = bunsDescriptors(S);
   if (Math.min(D.temple[0], D.temple[1]) < MIN_TEMPLE - 1e-9) add('anatomy', `jupe de tempe ${Math.min(D.temple[0], D.temple[1]).toFixed(3)} < ${MIN_TEMPLE}`);
-  if (D.peaks < 2 || D.peaks > 3) add('anatomy', `${D.peaks} sommets (attendu : 2 chignons, + la calotte entre eux)`);
+  if (D.peaks < 2 || D.peaks > 3 + 2 * S.lobes) add('anatomy', `${D.peaks} sommets (attendu : 2 chignons, + la calotte entre eux)`);
   if (D.left && D.right) { const gap = D.left.cx - D.left.r + (D.right.cx - D.right.r); if (gap < MIN_VALLEY) add('anatomy', `intervalle entre les deux chignons ${gap.toFixed(3)} H < ${MIN_VALLEY} (ils se touchent ou fusionnent)`); }   // mesuré sur les cercles AJUSTÉS au contour
   for (const i of verifyJointModel(bunsJoint(S), faceHalfAt, 0.03)) if (i.check !== 'lobes' && !(i.check === 'backing')) add('anatomy', `jonction ${i.check} : ${i.detail}`);
   const op = bunOpening(S); if (Math.max(...op.map((p) => p[1])) > 0.62) add('anatomy', 'ouverture descend sous les yeux');   // flancs jusqu'à la mâchoire : seul le HAUT compte
@@ -86,10 +87,10 @@ export function verifyBuns(S: BunsSpec, P: RibbonProfile = bunsProfile(S)): Buns
   for (const [name, f, sg] of [['gauche', D.left, -1], ['droit', D.right, 1]] as const) {
     if (!f) { add('family', `chignon ${name} : aucun cercle ajusté sur le contour`); continue; }
     const rS = S.r * (1 + sg * S.skew); const cS = S.c + sg * S.lean;
-    if (Math.abs(f.r - rS) > 0.03 * Math.max(1, S.lump * 20) + 0.012) add('family', `chignon ${name} : rayon mesuré ${f.r.toFixed(3)} ≠ demandé ${rS.toFixed(3)}`);
+    if (Math.abs(f.r - rS) > 0.03 * Math.max(1, S.lump * 20) + 0.012 + S.lobeAmp * rS) add('family', `chignon ${name} : rayon mesuré ${f.r.toFixed(3)} ≠ demandé ${rS.toFixed(3)}`);
     if (Math.abs(f.cx - cS) > 0.02 || Math.abs(f.cy - S.cy) > 0.02) add('family', `chignon ${name} : centre mesuré (${f.cx.toFixed(3)}, ${f.cy.toFixed(3)}) ≠ demandé (${cS.toFixed(3)}, ${S.cy.toFixed(3)})`);
     bad(`rayon ${name}`, f.r, B.r); bad(`écart ${name}`, f.cx, B.c); bad(`hauteur du centre ${name}`, f.cy, B.cy);
   }
   bad('largeur hors tout (W)', D.outerW, [B.outerW[0], B.outerW[1]]); bad('hauteur au-dessus du crâne (W)', D.topW, [B.topW[0], B.topW[1]]);
-  void outer; return out;
+  void outer; out.push(...verifyExtras(S, P, D)); return out;
 }
