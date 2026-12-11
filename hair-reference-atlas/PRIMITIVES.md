@@ -1,4 +1,4 @@
-# Registre commun des primitives capillaires — références 01 à 08
+# Registre commun des primitives capillaires — références 01 à 09
 
 Ce document maintient le vocabulaire transversal de l'atlas. Il ne décrit pas l'état d'implémentation du moteur. **Présence dans le registre ≠ fonctionnalité implémentée.** Toute implémentation doit être confirmée par code, tests et rendus.
 
@@ -23,7 +23,7 @@ Ce document maintient le vocabulaire transversal de l'atlas. Il ne décrit pas l
 
 | ID | Primitive / responsabilité | Définition canonique | Références |
 |---|---|---|---|
-| P01 | HairGraph | Graphe persistant de coiffure et identité des éléments | 01–08 |
+| P01 | HairGraph | Graphe persistant de coiffure et identité des éléments | 01–09 |
 | P02 | RegionMap | Régions anatomiques et zones de composition | 01–06 |
 | P03 | MassHierarchy | Hiérarchie coiffure → masse → groupe → sous-groupe → mèche | 01–06 |
 | P04 | RootAnchor | Ancrage racinaire, tangent et région de sortie | 01–06 |
@@ -40,7 +40,7 @@ Ce document maintient le vocabulaire transversal de l'atlas. Il ne décrit pas l
 | P15 | DynamicState | Vitesse, inertie, gravité, vent, amortissement et retour | 01–06 |
 | P16 | CollisionField | Contacts avec mèches, tête, visage, oreilles, cou, épaules et vêtements | 01–06 |
 | P17 | CameraInvariantGeometry | Géométrie indépendante de la projection et vues multiples | 01–06 |
-| P18 | BraidTopology | Entrelacement, ordre de passage, tension et continuité d'une tresse | 01 |
+| P18 | BraidTopology | Entrelacement, ordre de passage, tension et continuité d'une tresse | 01, 09 |
 | P19 | CurlProgram | Enroulement avec rayon, pas, phase, tours, orientation et sens | 03, 07 |
 | P20 | CurlMemory | Conservation / restauration de la forme de boucle | 03, 07 |
 | P21 | GatherOperation | Convergence de mèches vers une région cible distribuée | 04 |
@@ -223,7 +223,30 @@ Précisions transversales à examiner avant toute modification de schéma :
 
 Ne pas créer `UpdoGenerator`, `CurlyUpdoGenerator`, `PuffGenerator` ou `GatheredCurlGenerator`. La coiffure est un assemblage générique de collecte, boucles, contraintes et apparence.
 
-## 12. Anti-patterns à interdire
+## 12. Apport de la référence 09 — tresses plaquées, couronne tressée et longues tresses
+
+La référence 09 ne justifie **aucune primitive autonome supplémentaire**. Elle met fortement à l'épreuve P18 BraidTopology, en combinaison avec les primitives génériques déjà listées :
+
+- P01–P05 : identité persistante, régions, hiérarchie, ancrages et trajectoires ;
+- P06–P10 : courbes, sections, rôles, relations et occlusions ;
+- P12–P17 : apparence, fibres, forme de repos, dynamique, collisions et géométrie multi-caméra ;
+- P18 : brins constitutifs, ordre de passage, croisements, tension et continuité ;
+- P21–P29 : collecte, attache, tension, enroulement, libération, panneaux et accessoires.
+
+**Exigences transversales révélées :**
+
+1. Tresse plaquée dont la trajectoire est définie sur une surface anatomique.
+2. Transition continue entre portion plaquée et portion libre, sans perte de topologie.
+3. Assemblage de plusieurs tresses enroulées / superposées autour d'une région de composition.
+4. Jonction progressive de mèches ou brins dans une tresse, avec conservation de leurs identifiants.
+5. Dynamique couplée des brins et de la tresse assemblée.
+6. Distinction stricte entre libération d'une attache et dé-tressage topologique.
+7. Relations de profondeur et collisions avec oreilles, cou, épaules, torse et vêtements.
+8. Apparence attachée aux surfaces de chaque brin et aux contacts de croisement.
+
+Ces exigences doivent être confrontées au modèle et au rendu réels avant d'ajouter des champs. Ne pas créer CornrowGenerator, BoxBraidGenerator, BraidedBunGenerator, FeedInBraidGenerator ou un générateur dédié à cette référence. Ce sont des configurations et assemblages de BraidTopology, de trajectoires et de contraintes.
+
+## 13. Anti-patterns à interdire
 
 - Un générateur séparé par nom de coiffure.
 - Un booléen global \`isTied\` pour une coiffure pouvant être partiellement attachée.
@@ -237,7 +260,7 @@ Ne pas créer `UpdoGenerator`, `CurlyUpdoGenerator`, `PuffGenerator` ou `Gathere
 - Une transformation attaché / détaché qui remplace les mèches au lieu de contraindre les mêmes.
 - L'ajout de champs redondants sans audit du schéma canonique.
 
-## 13. Prochaine tâche d'architecture recommandée
+## 14. Prochaine tâche d'architecture recommandée
 
 Après quelques références supplémentaires, effectuer un audit ciblé du graphe réel de composition :
 1. inventorier les types et schémas existants ;
