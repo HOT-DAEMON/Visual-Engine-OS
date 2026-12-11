@@ -1,4 +1,4 @@
-# Registre commun des primitives capillaires — références 01 à 10
+# Registre commun des primitives capillaires — références 01 à 11
 
 Ce document maintient le vocabulaire transversal de l'atlas. Il ne décrit pas l'état d'implémentation du moteur. **Présence dans le registre ≠ fonctionnalité implémentée.** Toute implémentation doit être confirmée par code, tests et rendus.
 
@@ -23,26 +23,26 @@ Ce document maintient le vocabulaire transversal de l'atlas. Il ne décrit pas l
 
 | ID | Primitive / responsabilité | Définition canonique | Références |
 |---|---|---|---|
-| P01 | HairGraph | Graphe persistant de coiffure et identité des éléments | 01–10 |
+| P01 | HairGraph | Graphe persistant de coiffure et identité des éléments | 01–11 |
 | P02 | RegionMap | Régions anatomiques et zones de composition | 01–06, 10 |
-| P03 | MassHierarchy | Hiérarchie coiffure → masse → groupe → sous-groupe → mèche | 01–06, 10 |
+| P03 | MassHierarchy | Hiérarchie coiffure → masse → groupe → sous-groupe → mèche | 01–06, 10–11 |
 | P04 | RootAnchor | Ancrage racinaire, tangent et région de sortie | 01–06 |
-| P05 | StrandPath | Trajectoire 3D persistante d'une mèche | 01–06, 10 |
-| P06 | CurveProgram | Composition d'arcs, inflexions, vagues, torsions et transformations | 01–06, 10 |
-| P07 | WidthSection | Largeur, épaisseur, section, aplatissement et effilement | 01–06, 10 |
-| P08 | StrandRole | Rôle compositionnel : porteur, panneau, bordure, détail, échappée | 01–06, 10 |
-| P09 | RelationGraph | Parenté, voisinage, convergence, croisement, contact et occlusion | 01–06, 10 |
-| P10 | OcclusionIntervals | Relations avant / arrière locales le long des trajectoires | 01–06, 10 |
-| P11 | NegativeSpaceField | Espaces vides, cavités, porosité et équilibre des masses | 01–03, 06–07, 10 |
-| P12 | AppearanceStack | Pigment, valeurs, gradients, reflets, ombres, fibres et contours | 01–06, 10 |
-| P13 | FiberField | Orientation, densité et distribution des fibres / stries sur la surface | 01–06, 10 |
-| P14 | RestShape | Forme de repos persistante, distincte de la pose dynamique | 01–06, 10 |
-| P15 | DynamicState | Vitesse, inertie, gravité, vent, amortissement et retour | 01–06, 10 |
-| P16 | CollisionField | Contacts avec mèches, tête, visage, oreilles, cou, épaules et vêtements | 01–06, 10 |
-| P17 | CameraInvariantGeometry | Géométrie indépendante de la projection et vues multiples | 01–06, 10 |
+| P05 | StrandPath | Trajectoire 3D persistante d'une mèche | 01–06, 10–11 |
+| P06 | CurveProgram | Composition d'arcs, inflexions, vagues, torsions et transformations | 01–06, 10–11 |
+| P07 | WidthSection | Largeur, épaisseur, section, aplatissement et effilement | 01–06, 10–11 |
+| P08 | StrandRole | Rôle compositionnel : porteur, panneau, bordure, détail, échappée | 01–06, 10–11 |
+| P09 | RelationGraph | Parenté, voisinage, convergence, croisement, contact et occlusion | 01–06, 10–11 |
+| P10 | OcclusionIntervals | Relations avant / arrière locales le long des trajectoires | 01–06, 10–11 |
+| P11 | NegativeSpaceField | Espaces vides, cavités, porosité et équilibre des masses | 01–03, 06–07, 10–11 |
+| P12 | AppearanceStack | Pigment, valeurs, gradients, reflets, ombres, fibres et contours | 01–06, 10–11 |
+| P13 | FiberField | Orientation, densité et distribution des fibres / stries sur la surface | 01–06, 10–11 |
+| P14 | RestShape | Forme de repos persistante, distincte de la pose dynamique | 01–06, 10–11 |
+| P15 | DynamicState | Vitesse, inertie, gravité, vent, amortissement et retour | 01–06, 10–11 |
+| P16 | CollisionField | Contacts avec mèches, tête, visage, oreilles, cou, épaules et vêtements | 01–06, 10–11 |
+| P17 | CameraInvariantGeometry | Géométrie indépendante de la projection et vues multiples | 01–06, 10–11 |
 | P18 | BraidTopology | Entrelacement, ordre de passage, tension et continuité d'une tresse | 01, 09 |
-| P19 | CurlProgram | Enroulement avec rayon, pas, phase, tours, orientation et sens | 03, 07, 10 |
-| P20 | CurlMemory | Conservation / restauration de la forme de boucle | 03, 07, 10 |
+| P19 | CurlProgram | Enroulement avec rayon, pas, phase, tours, orientation et sens | 03, 07, 10–11 |
+| P20 | CurlMemory | Conservation / restauration de la forme de boucle | 03, 07, 10–11 |
 | P21 | GatherOperation | Convergence de mèches vers une région cible distribuée | 04 |
 | P22 | AttachmentConstraint | Maintien de sous-graphes par point, courbe, surface ou volume | 04 |
 | P23 | TensionField | Distribution spatiale de tension et compression | 04 |
@@ -297,3 +297,29 @@ Après quelques références supplémentaires, effectuer un audit ciblé du grap
 6. proposer uniquement les extensions minimales nécessaires.
 
 **Aucune primitive de ce registre ne doit être déclarée implémentée sur la seule base de sa présence dans ce document.**
+
+
+## 15. Apport de la référence 11 — rubans sculpturaux et halo de filaments
+
+La référence 11 ne justifie **aucune primitive autonome supplémentaire**. Elle renforce plusieurs responsabilités génériques déjà présentes :
+
+- P03 \`MassHierarchy\` et P08 \`StrandRole\` : distinguer rubans porteurs, mèches secondaires, mèches fines autonomes, fibres surfaciques et accents de rendu ;
+- P05 \`StrandPath\`, P06 \`CurveProgram\` et P07 \`WidthSection\` : trajectoires composites, sections rubanées, largeur / épaisseur indépendantes et torsion locale ;
+- P09 \`RelationGraph\`, P10 \`OcclusionIntervals\` et P11 \`NegativeSpaceField\` : croisements, profondeurs locales, cavités de boucles et ouvertures du halo ;
+- P12 \`AppearanceStack\` et P13 \`FiberField\` : reflets larges sur les rubans, détails fins sur les surfaces, ombres de contact et séparation pigment / éclairage ;
+- P14–P17 : forme de repos, dynamique différenciée, collisions anatomiques et géométrie spatiale indépendante de la caméra ;
+- P19–P20 : boucles ouvertes, retours, spirales partielles et mémoire de forme.
+
+**Exigences transversales révélées / renforcées :**
+
+1. Double contour : enveloppe des masses principales et halo de filaments, avec densités et budgets séparés.
+2. Taxonomie des détails fins : mèche autonome avec trajectoire, fibre attachée à une surface, ou accent graphique de rendu.
+3. Sections rubanées non circulaires avec largeur, épaisseur, orientation et torsion indépendantes.
+4. Courbes composites sculpturales mélangeant arcs, C, S, boucles ouvertes et retours sur une même trajectoire.
+5. Variations corrélées entre boucles d'un groupe sans répétition mécanique.
+6. Dynamique différenciée entre rubans porteurs, boucles secondaires et filaments fins.
+7. Apparence attachée aux surfaces locales : reflets larges, traits fins, ombres de contact et pigment distinct de l'éclairage.
+8. Halo réellement 3D, dont les trajectoires restent cohérentes en rotation et multi-caméra.
+
+Ne pas créer \`SculpturalCurlGenerator\`, \`HaloHairGenerator\`, \`FlyawayHaloGenerator\`, \`RibbonCurlGenerator\` ou \`DollHairGenerator\`. Ces résultats doivent être composés à partir des primitives génériques.
+
