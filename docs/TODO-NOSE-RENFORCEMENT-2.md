@@ -102,5 +102,26 @@ Je classerais les travaux en six lots.
 ## Lot 5 — Rotation et intégration (Priorité 2)
 - Campagne complète lacet/tangage/roulis;- Vues inférieures et supérieures;- Occultation des régions;- Intégration sur plusieurs morphologies de crâne;- Tests de continuité des angles intermédiaires.
 ## Lot 6 — Validation artistique (Indispensable)
-- Planches de toutes les familles;- Plusieurs identités de tête;- Petites, moyennes et grandes morphologies;- Rendus complets, pas seulement des gros plans;- Comparaisons avec les références.
-- Tests visuels de non-régression.
+- Planches de toutes les familles;- Plusieurs identités de tête;- Petites, moyennes et grandes morphologies;- Rendus complets, pas seulement des gros plans;- Comparaisons avec les références;- Tests visuels de non-régression.
+# 7. La campagne de validation que je veux voir
+Il ne faut pas répéter l'erreur consistant à considérer qu'un test unitaire réussi signifie que le moteur est terminé.
+Je propose une campagne structurée :
+Campagne	Volume cible
+Campagne : Familles morphologiques - Volume cible (14)
+Campagne : Graines par amplitude - Volume cible:	1 000
+Campagne : Amplitudes - Volume cible :	3
+Campagne : Combinaisons asymétriques - Volume cible :	300
+Campagne : Identités de tête - Volume cible :	48
+Campagne : Vues principales - Volume cible :	7
+Campagne : Angles intermédiaires - Volume cible :	Balayage continu
+Campagne : Tests de régression - Volume cible :	Tous les nez existants
+Chaque tête doit être générée entièrement, avec ses yeux, sa bouche, son crâne et son nez.
+On doit pouvoir voir si le nez est beau dans le visage, et pas uniquement s'il est géométriquement valide.
+Il faudra également séparer trois catégories de preuves :
+- Preuve géométrique : les volumes et les relations sont corrects.
+- Preuve perceptuelle : la différence est réellement visible.
+- Preuve artistique : le résultat est esthétiquement convaincant et ressemble aux familles de références visées.
+Les tests existants couvrent déjà plusieurs de ces dimensions, mais pas encore toutes ensemble.
+La grammaire morphologique est déjà une base sérieuse. Le prochain grand chantier doit être la profondeur anatomique réelle : cavités, cartilages, septum, columelle et transitions tissulaires. Ensuite, il faut renforcer les variations visuelles et la validation artistique.
+
+L'objectif n'est pas d'avoir 150 paramètres supplémentaires. C'est d'avoir un moteur dans lequel chaque paramètre possède une fonction réelle, produit un effet visible lorsqu'il le doit, respecte les autres régions et continue de fonctionner sous toutes les orientations.Je te recommande de ne pas lancer immédiatement une nouvelle campagne de fonctionnalités. Il faut d'abord fermer les défauts connus, puis construire les cavités et l'anatomie 3D sur la structure régionale existante.
