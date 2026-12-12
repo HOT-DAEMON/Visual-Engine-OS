@@ -56,7 +56,8 @@ describe('reflets ancrés à l’iris sur un œil quasi fermé (identité 447, g
     const v = verifyEye(eye as never); const byId = (id: string) => v.checks.find((c) => c.id === id)!;
     expect(g.identity).toBe(447);
     expect(byId('highlights-confined').ok).toBe(true);
-    expect(byId('highlights-clipped-share')).toMatchObject({ layer: 'style', severity: 'warn', ok: false });
+    const clipped = byId('highlights-clipped-share');   // passe 40 : ice n'a plus 6 reflets blancs (la constellation est dans l'iris, rognée avec lui) : l'avertissement n'est plus émis pour cet œil ; s'il l'est, il reste un avertissement de style, jamais une erreur
+    if (clipped) expect(clipped).toMatchObject({ layer: 'style', severity: 'warn' });
     expect(v.ok).toBe(true);
   }, 120_000);
 });

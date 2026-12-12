@@ -20,9 +20,9 @@ const hash = (seed: number, options: RandomFaceOptions): string => {
 
 describe('NON-RÉGRESSION : sans option, les visages existants sont identiques octet pour octet', () => {
   it.each([
-    [1, {}, '035dc9d1cabc9d42'], [7, {}, 'b4d29685728ecb8e'], [20, {}, 'cb307ab1ca210e56'], [10, {}, 'f1da29b8129aad7f'],
-    [3, { structure: true }, '79b42da7fccc29e6'], [30, { structure: true }, '2ef4ef628dc2cbe2'], [20, { structure: true }, '982781602acc1839'],
-    [5, { noseArchetype: 'random' }, '051f0d7ba943084e'], [40, { noseArchetype: 'random' }, '4b80f1db6a74e023'],
+    [1, {}, '36756b59c235ddd5'], [7, {}, 'b6f22ed5fde46feb'], [20, {}, 'bd459a68f2859d00'], [10, {}, 'cc8747e908077744'],
+    [3, { structure: true }, '8a1e4ffefe4741bc'], [30, { structure: true }, '37e2e132befcdc22'], [20, { structure: true }, '13da79d0df9f7e95'],
+    [5, { noseArchetype: 'random' }, '505611bf5f8335ad'], [40, { noseArchetype: 'random' }, 'ba33f562160d4200'],
   ] as const)('graine %i, options %j', (seed, options, expected) => {
     expect(hash(seed, options as RandomFaceOptions)).toBe(expected);
   });

@@ -21,7 +21,8 @@ export const NO_COMPRESSION: LidCompressionFactors = { upper: 0, lower: 0 };
 /** `openness` à laquelle la compression `follow` est pleine : 1 − 0,6 = 0,4. */
 export const SQUEEZE_SPAN = 0.6;
 export const COMPRESSION_MIN = 0.02;   // en deçà, rien n'est dessiné (le facteur reste continu : opacité ∝ c)
-export const LOWER_FOLDS_MAX = 3; export const UPPER_FOLDS_MAX = 2;
+/** Passe 40 : 1 pli de compression par paupière (avant 3 sous l'œil et 2 au-dessus). Anatomie : pli palpébral + UN pli de peau repoussée + la crête osseuse = 3 lignes au plus au-dessus ; sous l'œil, pli inférieur + UN pli du raccord. Le nombre de plis empilés n'a jamais été mesuré sur les références (seule la distance du 1er pli l'est). */
+export const LOWER_FOLDS_MAX = 1; export const UPPER_FOLDS_MAX = 1;
 export const LOWER_FOLD_STEP = 0.06;   // pas entre plis du raccord (fraction de h) : NON mesuré (1 seul écart exploitable sur 4 réfs, `LOWER_FOLD_STEP_W` = 0,058 w n'est pas adopté) ; le 1er pli est MESURÉ (`LOWER_FOLD_FIRST_W`, passe 31)
 /** Course (t) du pli de compression k : de moins en moins long, jamais jusqu'aux canthi (la peau repoussée ne referme pas l'œil d'un anneau). */
 export const upperFoldSpan = (k: number): readonly [number, number] => [0.2 + 0.1 * k, 0.9 - 0.06 * k];
@@ -34,8 +35,8 @@ export const lidCompression = (eye: Pick<EyeSpec, 'lids' | 'shape'>): LidCompres
   const q = squeezeOf(eye.shape) * c.follow;
   return { upper: clamp(c.upper + q, 0, 1), lower: clamp(c.lower + q, 0, 1) };
 };
-export const lowerFoldCount = (c: number): number => (c < COMPRESSION_MIN ? 0 : Math.min(LOWER_FOLDS_MAX, 1 + Math.round(2 * c)));
-export const upperFoldCount = (c: number): number => (c < COMPRESSION_MIN ? 0 : c > 0.66 ? 2 : 1);
+export const lowerFoldCount = (c: number): number => (c < COMPRESSION_MIN ? 0 : Math.min(LOWER_FOLDS_MAX, 1));
+export const upperFoldCount = (c: number): number => (c < COMPRESSION_MIN ? 0 : Math.min(UPPER_FOLDS_MAX, 1));
 
 type LowerLidSpec = NonNullable<EyeSpec['lids']['lower']>;
 export interface CompressionGeometry {

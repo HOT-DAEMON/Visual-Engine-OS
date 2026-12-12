@@ -1,3 +1,4 @@
+import { caruncleBodyOf } from '../src/geometry/eye/caruncle-body';
 import { readFileSync } from 'node:fs';
 import { Resvg } from '@resvg/resvg-js';
 import { describe, expect, it } from 'vitest';
@@ -128,8 +129,8 @@ describe('emerald — croissant d’ombre de paupière (facets.shadeSide) et gra
     const a = render(emerald((e) => { delete e.iris.detail.bubbles.cluster; })).svg; const b = render(emerald((e) => { e.iris.detail.bubbles.cluster = 0; })).svg; expect(a).toBe(b);
   });
   it('cluster > 0 regroupe les bulles : la distance moyenne au plus proche voisin baisse (les bulles se touchent) sans changer leur nombre maximal', () => {
-    // Une bulle nette = 3 cercles concentriques au même centre (même centre) : on retrouve ses centres comme les points portant ≥ 3 cercles (fond, paroi, liseré).
-    const centres = (cl: number): { x: number; y: number }[] => { const svg = render(emerald((e) => { e.iris.detail.bubbles.cluster = cl; e.iris.detail.bubbles.count = 26; })).svg; const by = new Map<string, number>(); for (const m of svg.matchAll(/<circle cx="([-\d.]+)" cy="([-\d.]+)" r="[\d.]+"/g)) by.set(`${m[1]},${m[2]}`, (by.get(`${m[1]},${m[2]}`) ?? 0) + 1); return [...by].filter(([, n]) => n >= 3).map(([k]) => ({ x: +k.split(',')[0]!, y: +k.split(',')[1]! })); };
+    // Une bulle nette = 2 cercles concentriques au même centre (fond, liseré clair ; passe 40 : le contour sombre est devenu un arc) : on retrouve ses centres comme les points portant ≥ 2 cercles.
+    const centres = (cl: number): { x: number; y: number }[] => { const svg = render(emerald((e) => { e.iris.detail.bubbles.cluster = cl; e.iris.detail.bubbles.count = 26; })).svg; const by = new Map<string, number>(); for (const m of svg.matchAll(/<circle cx="([-\d.]+)" cy="([-\d.]+)" r="[\d.]+"/g)) by.set(`${m[1]},${m[2]}`, (by.get(`${m[1]},${m[2]}`) ?? 0) + 1); return [...by].filter(([, n]) => n >= 2).map(([k]) => ({ x: +k.split(',')[0]!, y: +k.split(',')[1]! })); };
     const nn = (cs: { x: number; y: number }[]): number => cs.reduce((s, a) => s + Math.min(...cs.filter((b) => b !== a).map((b) => Math.hypot(a.x - b.x, a.y - b.y))), 0) / cs.length;
     const a = centres(0); const b = centres(1); expect(a.length).toBeGreaterThan(6); expect(nn(b)).toBeLessThan(nn(a));
   });
@@ -190,12 +191,12 @@ describe('EYE-02C relief de la caroncule (canthi.inner.relief)', () => {
   it('relief = 0 (ou absent) : SVG identique au dégradé radial historique', () => { expect(car(0).svg).toBe(car().svg); });
   it('relief = 1 : des pixels changent, tous à l’intérieur de la caroncule (liseré, ombre de modelé, reflet humide)', () => {
     const d = changed(car(0).px, car(1).px); expect(d.length).toBeGreaterThan(40);
-    const p = EyeSpec.parse({ kind: 'eye', ...plain((e) => { e.canthi = { ...(e.canthi ?? {}), inner: { ...((e.canthi ?? {}).inner ?? {}), caruncle: 0.9 } }; }), id: 'e' }); const c = caruncleOf(openingGeometry(p.shape, p.canthi), 0.9);
-    expect(c).not.toBeNull(); const out = d.filter(([x, y]) => Math.hypot((x - CX - c!.cx) / (c!.rx * 1.25), (y - CY - c!.cy) / (c!.ry * 1.25)) > 1).length; expect(out / d.length).toBeLessThan(0.02);
+    const p = EyeSpec.parse({ kind: 'eye', ...plain((e) => { e.canthi = { ...(e.canthi ?? {}), inner: { ...((e.canthi ?? {}).inner ?? {}), caruncle: 0.9 } }; }), id: 'e' }); const g = openingGeometry(p.shape, p.canthi); const c = caruncleOf(g, 0.9); const b = c ? caruncleBodyOf(g, c, openingPolygon(g)) : null;   // passe 40 : corps adossé au canthus (demi-ellipse centrée sur le canthus)
+    expect(b).not.toBeNull(); const out = d.filter(([x, y]) => Math.hypot((x - CX - b!.x0) / (b!.length * 1.15), (y - CY - b!.cy) / (b!.ry * 1.15)) > 1).length; expect(out / d.length).toBeLessThan(0.02);
   });
   it('le reflet humide est BLANC et plus clair que la caroncule seule ; sans caroncule (0), le relief n’a aucun effet', () => {
-    const on = car(1); const offc = car(0); const p = EyeSpec.parse({ kind: 'eye', ...plain(), id: 'e' }); const c = caruncleOf(openingGeometry(p.shape, p.canthi), 0.9)!;
-    let best = 0; for (let y = Math.round(CY + c.cy - c.ry); y <= Math.round(CY + c.cy + c.ry); y++) for (let x = Math.round(CX + c.cx - c.rx); x <= Math.round(CX + c.cx + c.rx); x++) best = Math.max(best, lum(on.px, x, y) - lum(offc.px, x, y));
+    const on = car(1); const offc = car(0); const p = EyeSpec.parse({ kind: 'eye', ...plain(), id: 'e' }); const g = openingGeometry(p.shape, p.canthi); const b = caruncleBodyOf(g, caruncleOf(g, 0.9)!, openingPolygon(g));
+    let best = 0; for (let y = Math.round(CY + b.cy - b.ry); y <= Math.round(CY + b.cy + b.ry); y++) for (let x = Math.round(CX + b.x0 - b.length); x <= Math.round(CX + b.x0 + b.length); x++) best = Math.max(best, lum(on.px, x, y) - lum(offc.px, x, y));
     expect(best).toBeGreaterThan(20); expect(car(1, 0).svg).toBe(car(0, 0).svg);
   });
 });

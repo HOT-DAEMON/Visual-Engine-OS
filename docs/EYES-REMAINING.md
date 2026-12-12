@@ -140,3 +140,8 @@ Archives déplacées telles quelles ; leurs points ouverts encore valables sont 
 - ⬜ Reflet cel des mèches (`hair-lock.ts:114`) : à l'auteur des cheveux (inchangé). ⬜ `body-12` / `body-13` (inchangés).
 - 🟡 Tests : 198 fichiers rejoués (196 verts, 2 échecs attendus) ; ⬜ 125 non rejoués (cheveux 53, corps 25, nez 16…), sans visage ni yeux, attendus inchangés (`EYES-PASS-39.md` § 6).
 
+### Passe 40 (`EYES-PASS-40.md`)
+- ✅ Bulles réf. 07 : bord **plus clair** que l'intérieur et l'extérieur (6 bulles mesurées), contour sombre supprimé. ✅ Caroncule : demi-ellipse adossée au canthus, largeur mesurée 2·rx, 12 enveloppes. ✅ Pli inférieur de canthus à canthus (t 0,01 → 0,99, convergence). ✅ Plis empilés plafonnés (1 pli de peau par paupière ; la passe 30 n'avait mesuré que la distance du 1er).
+- ✅ `iris.detail.constellation` (opt-in) : 8 étoiles, 8 pétales, bras, points, halo ; recette `ice-star` ; vérification G/A/S `eye-anatomy40.ts` (0 échec sur 96 yeux).
+- ⬜ **Étoiles ice-star ≈ 2× trop grandes à l'œil**, nébuleuse moins noire (calées sur le Feret du détecteur) ; ⬜ `fire-halo` (10a), texture de la sclère / iris, croissance de la pupille et de l'iris non traités ; ⬜ plica à son ancrage historique ; ⬜ convergence des bords libres au canthus non mesurée.
+- 🟡 Tests : `eye-pass40` 58 verts, anciens tests recalés (28, 32, 33, 37, 11–13, photo2) ; 9 empreintes `face-variety` mises à jour ; `regress` 34 « close ». ⬜ Fichiers hors yeux / visage non rejoués.

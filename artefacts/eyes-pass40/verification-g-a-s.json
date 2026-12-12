@@ -1,0 +1,374 @@
+{
+ "tete-12": [
+  [
+   {
+    "id": "lower-crease-segments",
+    "layer": "geometry",
+    "ok": true,
+    "value": 1
+   },
+   {
+    "id": "lower-crease-depth",
+    "layer": "anatomy",
+    "ok": true,
+    "value": 0.17159999999999997
+   },
+   {
+    "id": "lower-crease-between-canthi",
+    "layer": "anatomy",
+    "ok": true,
+    "value": 1
+   },
+   {
+    "id": "lower-crease-visible",
+    "layer": "style",
+    "ok": true,
+    "value": 0.22469342170015377
+   },
+   {
+    "id": "caruncle-inside-opening",
+    "layer": "geometry",
+    "ok": true,
+    "value": 1
+   },
+   {
+    "id": "caruncle-width-human",
+    "layer": "anatomy",
+    "ok": true,
+    "value": 0.10600000000000001
+   },
+   {
+    "id": "caruncle-within-schema",
+    "layer": "geometry",
+    "ok": true,
+    "value": 1.5
+   },
+   {
+    "id": "caruncle-body-finite",
+    "layer": "geometry",
+    "ok": true,
+    "value": 1
+   },
+   {
+    "id": "caruncle-free-end-inside-opening",
+    "layer": "geometry",
+    "ok": true,
+    "value": 1
+   },
+   {
+    "id": "caruncle-length-within-canthus",
+    "layer": "anatomy",
+    "ok": true,
+    "value": 0.10600000000000001
+   },
+   {
+    "id": "caruncle-touches-lids",
+    "layer": "anatomy",
+    "ok": true,
+    "value": 1.12
+   },
+   {
+    "id": "caruncle-hue-flesh",
+    "layer": "style",
+    "ok": true,
+    "value": 1
+   },
+   {
+    "id": "lower-crease-reaches-canthi",
+    "layer": "anatomy",
+    "ok": true,
+    "value": 0.017850689383493473
+   },
+   {
+    "id": "fold-stack-upper",
+    "layer": "anatomy",
+    "ok": true,
+    "value": 2
+   },
+   {
+    "id": "fold-stack-lower",
+    "layer": "anatomy",
+    "ok": true,
+    "value": 1
+   }
+  ],
+  [
+   {
+    "id": "lower-crease-segments",
+    "layer": "geometry",
+    "ok": true,
+    "value": 1
+   },
+   {
+    "id": "lower-crease-depth",
+    "layer": "anatomy",
+    "ok": true,
+    "value": 0.17159999999999997
+   },
+   {
+    "id": "lower-crease-between-canthi",
+    "layer": "anatomy",
+    "ok": true,
+    "value": 1
+   },
+   {
+    "id": "lower-crease-visible",
+    "layer": "style",
+    "ok": true,
+    "value": 0.22429957144605067
+   },
+   {
+    "id": "caruncle-inside-opening",
+    "layer": "geometry",
+    "ok": true,
+    "value": 1
+   },
+   {
+    "id": "caruncle-width-human",
+    "layer": "anatomy",
+    "ok": true,
+    "value": 0.10600000000000001
+   },
+   {
+    "id": "caruncle-within-schema",
+    "layer": "geometry",
+    "ok": true,
+    "value": 1.5
+   },
+   {
+    "id": "caruncle-body-finite",
+    "layer": "geometry",
+    "ok": true,
+    "value": 1
+   },
+   {
+    "id": "caruncle-free-end-inside-opening",
+    "layer": "geometry",
+    "ok": true,
+    "value": 1
+   },
+   {
+    "id": "caruncle-length-within-canthus",
+    "layer": "anatomy",
+    "ok": true,
+    "value": 0.10600000000000001
+   },
+   {
+    "id": "caruncle-touches-lids",
+    "layer": "anatomy",
+    "ok": true,
+    "value": 1.12
+   },
+   {
+    "id": "caruncle-hue-flesh",
+    "layer": "style",
+    "ok": true,
+    "value": 1
+   },
+   {
+    "id": "lower-crease-reaches-canthi",
+    "layer": "anatomy",
+    "ok": true,
+    "value": 0.018502305802299408
+   },
+   {
+    "id": "fold-stack-upper",
+    "layer": "anatomy",
+    "ok": true,
+    "value": 2
+   },
+   {
+    "id": "fold-stack-lower",
+    "layer": "anatomy",
+    "ok": true,
+    "value": 1
+   }
+  ]
+ ],
+ "tete-41": [
+  [
+   {
+    "id": "lower-crease-segments",
+    "layer": "geometry",
+    "ok": true,
+    "value": 1
+   },
+   {
+    "id": "lower-crease-depth",
+    "layer": "anatomy",
+    "ok": true,
+    "value": 0.14999999999999997
+   },
+   {
+    "id": "lower-crease-between-canthi",
+    "layer": "anatomy",
+    "ok": true,
+    "value": 1
+   },
+   {
+    "id": "lower-crease-visible",
+    "layer": "style",
+    "ok": true,
+    "value": 0.09089773425875375
+   },
+   {
+    "id": "caruncle-inside-opening",
+    "layer": "geometry",
+    "ok": true,
+    "value": 1
+   },
+   {
+    "id": "caruncle-width-human",
+    "layer": "anatomy",
+    "ok": true,
+    "value": 0.06102
+   },
+   {
+    "id": "caruncle-within-schema",
+    "layer": "geometry",
+    "ok": true,
+    "value": 0.635
+   },
+   {
+    "id": "caruncle-body-finite",
+    "layer": "geometry",
+    "ok": true,
+    "value": 1
+   },
+   {
+    "id": "caruncle-free-end-inside-opening",
+    "layer": "geometry",
+    "ok": true,
+    "value": 1
+   },
+   {
+    "id": "caruncle-length-within-canthus",
+    "layer": "anatomy",
+    "ok": true,
+    "value": 0.06102
+   },
+   {
+    "id": "caruncle-touches-lids",
+    "layer": "anatomy",
+    "ok": true,
+    "value": 1.820367434513805
+   },
+   {
+    "id": "caruncle-hue-flesh",
+    "layer": "style",
+    "ok": true,
+    "value": 1
+   },
+   {
+    "id": "lower-crease-reaches-canthi",
+    "layer": "anatomy",
+    "ok": true,
+    "value": 0.023486849804017128
+   },
+   {
+    "id": "fold-stack-upper",
+    "layer": "anatomy",
+    "ok": true,
+    "value": 3
+   },
+   {
+    "id": "fold-stack-lower",
+    "layer": "anatomy",
+    "ok": true,
+    "value": 2
+   }
+  ],
+  [
+   {
+    "id": "lower-crease-segments",
+    "layer": "geometry",
+    "ok": true,
+    "value": 1
+   },
+   {
+    "id": "lower-crease-depth",
+    "layer": "anatomy",
+    "ok": true,
+    "value": 0.14999999999999997
+   },
+   {
+    "id": "lower-crease-between-canthi",
+    "layer": "anatomy",
+    "ok": true,
+    "value": 1
+   },
+   {
+    "id": "lower-crease-visible",
+    "layer": "style",
+    "ok": true,
+    "value": 0.09385955605246353
+   },
+   {
+    "id": "caruncle-inside-opening",
+    "layer": "geometry",
+    "ok": true,
+    "value": 1
+   },
+   {
+    "id": "caruncle-width-human",
+    "layer": "anatomy",
+    "ok": true,
+    "value": 0.06102
+   },
+   {
+    "id": "caruncle-within-schema",
+    "layer": "geometry",
+    "ok": true,
+    "value": 0.635
+   },
+   {
+    "id": "caruncle-body-finite",
+    "layer": "geometry",
+    "ok": true,
+    "value": 1
+   },
+   {
+    "id": "caruncle-free-end-inside-opening",
+    "layer": "geometry",
+    "ok": true,
+    "value": 1
+   },
+   {
+    "id": "caruncle-length-within-canthus",
+    "layer": "anatomy",
+    "ok": true,
+    "value": 0.06102
+   },
+   {
+    "id": "caruncle-touches-lids",
+    "layer": "anatomy",
+    "ok": true,
+    "value": 2.077376539291048
+   },
+   {
+    "id": "caruncle-hue-flesh",
+    "layer": "style",
+    "ok": true,
+    "value": 1
+   },
+   {
+    "id": "lower-crease-reaches-canthi",
+    "layer": "anatomy",
+    "ok": true,
+    "value": 0.02333940003957776
+   },
+   {
+    "id": "fold-stack-upper",
+    "layer": "anatomy",
+    "ok": true,
+    "value": 3
+   },
+   {
+    "id": "fold-stack-lower",
+    "layer": "anatomy",
+    "ok": true,
+    "value": 2
+   }
+  ]
+ ]
+}

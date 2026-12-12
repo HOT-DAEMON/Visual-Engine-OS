@@ -17,6 +17,8 @@ type IrisDetail = z.infer<typeof IrisDetailSchema>;
 type Facets = NonNullable<IrisDetail['facets']>;
 type Bubbles = NonNullable<IrisDetail['bubbles']>;
 const TAU = Math.PI * 2;
+/** Hachage entier de deux entiers -> [0, 1) : tirage indépendant du PRNG partagé (une bulle « lentille » ne décale aucun autre tirage). */
+const hash01 = (i: number, k: number): number => { let x = Math.imul(i + 1, 374761393) + Math.imul(k + 1, 668265263) | 0; x = Math.imul(x ^ (x >>> 13), 1274126177); return ((x ^ (x >>> 16)) >>> 0) / 4294967296; };
 
 /**
  * FACETTES : `rings` couronnes de `count` quadrilatères entre `rhoFrom` (bord de la pupille) et le limbe. Les sommets sont perturbés (angle et rayon, graine de
@@ -97,17 +99,22 @@ export function lightRays(f: IrisFrame, pal: IrisPalette, rnd: Rnd, count: numbe
 }
 
 /**
- * BULLE NETTE (réf. 07, `bubbles.crisp` > 0) : sphère de verre lue comme dans la référence — contour extérieur SOMBRE franc, liseré interne clair (épaisseur de la
- * paroi), remplissage très léger plus clair vers le bas, CROISSANT CAUSTIQUE lumineux du côté opposé à la lumière (la sphère focalise la lumière : bas-droite), reflet
- * spéculaire ponctuel et reflet secondaire minuscule. `k` (0–1) pilote la franchise du contour et l'intensité de la caustique.
+ * BULLE NETTE (réf. 07, `bubbles.crisp` > 0) : sphère de verre lue comme dans la référence. PASSE 40 — le contour extérieur n'est PLUS sombre : mesuré au pixel sur 6 bulles de la
+ * réf. 07 (profil radial moyen sur 72 directions), le bord (0,98 à 1,06 du rayon) est TOUJOURS plus clair que l'intérieur (0,5 à 0,7) et que l'extérieur (1,2 à 1,4) :
+ * +23 à +53 de luminance sur le fond, blanc froid verdâtre translucide, jamais noir. La paroi est donc un liseré clair translucide (`rim` = épaisseur), une fine ombre de réfraction
+ * (teinte sombre de l'iris, PAS de l'encre) reste à l'intérieur du côté opposé à la lumière, la caustique lumineuse est conservée. `k` (0–1) pilote la franchise du liseré et la caustique ;
+ * une bulle sur trois (hachage de la position) a un intérieur assombri : les bulles de la réf. sont tantôt lentilles sombres (103 pour 133 autour), tantôt claires.
  */
-function crispBubble(c: { x: number; y: number }, r: number, pal: IrisPalette, g: number, k: number, rim = 1): string {
+export const BUBBLE_RIM_COLD = '#e8fbf6';
+export function crispBubble(c: { x: number; y: number }, r: number, pal: IrisPalette, g: number, k: number, rim = 1): string {
   const at = (a: number, rr: number): string => P({ x: c.x + Math.cos(a) * rr, y: c.y + Math.sin(a) * rr });
   const a0 = Math.PI * 0.12, a1 = Math.PI * 0.62; const rc = r * 0.74;
+  const lens = hash01(Math.round(c.x * 7), Math.round(c.y * 7)) < 0.34;
+  const wall = mix(lighten(pal.light, 0.55), BUBBLE_RIM_COLD, 0.6);
   return el('g', {}, [
-    el('circle', { cx: c.x, cy: c.y, r, fill: lighten(pal.light, 0.55), 'fill-opacity': 0.12 * g * (0.5 + k) }),
-    el('circle', { cx: c.x, cy: c.y, r, fill: 'none', stroke: darken(pal.edge, 0.9), 'stroke-width': r * (0.16 + 0.16 * k) * rim, 'stroke-opacity': Math.min(1, 0.7 + 0.3 * k) * g * (1 - 0.7 * (1 - rim)) }),
-    el('circle', { cx: c.x, cy: c.y, r: r * 0.86, fill: 'none', stroke: lighten(pal.light, 0.7), 'stroke-width': r * 0.08, 'stroke-opacity': 0.75 * g }),
+    el('circle', { cx: c.x, cy: c.y, r, fill: lens ? darken(pal.light, 0.4) : lighten(pal.light, 0.55), 'fill-opacity': (lens ? 0.3 : 0.12) * g * (0.5 + k) }),
+    el('path', { d: `M${at(Math.PI * 1.02, r * 0.88)}A${r * 0.88} ${r * 0.88} 0 0 1 ${at(Math.PI * 1.58, r * 0.88)}`, fill: 'none', stroke: darken(pal.edge, 0.35), 'stroke-width': r * 0.12, 'stroke-linecap': 'round', 'stroke-opacity': 0.22 * g * k }),
+    el('circle', { cx: c.x, cy: c.y, r: r * 0.97, fill: 'none', stroke: wall, 'stroke-width': r * (0.1 + 0.12 * k) * rim, 'stroke-opacity': Math.min(0.95, 0.55 + 0.4 * k) * g * (1 - 0.6 * (1 - rim)) }),
     el('path', { d: `M${at(a0, rc)}A${rc} ${rc} 0 0 1 ${at(a1, rc)}`, fill: 'none', stroke: '#ffffff', 'stroke-width': r * (0.16 + 0.14 * k), 'stroke-linecap': 'round', 'stroke-opacity': (0.35 + 0.5 * k) * g }),
     el('circle', { cx: c.x - r * 0.36, cy: c.y - r * 0.38, r: r * 0.17, fill: '#ffffff', 'fill-opacity': 0.95 * g }),
     el('circle', { cx: c.x + r * 0.42, cy: c.y + r * 0.36, r: r * 0.07, fill: '#ffffff', 'fill-opacity': 0.8 * g }),

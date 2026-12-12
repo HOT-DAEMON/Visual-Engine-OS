@@ -232,6 +232,31 @@ export const IrisDetail = z
       .strict()
       .optional(),
     /**
+     * CONSTELLATION (passe 40, opt-in ; réf. 10b mesurée au pixel : 8 étoiles à ≈ 45° sur un anneau r ≈ 0,74 (0,65–0,83), longues sur l'axe radial, crème à liseré cyan ; 8 pétales de nébuleuse sombre
+     * tachetés de points colorés entre les bras ; un cœur étoilé à 8 rayons ; bras fins du cœur aux étoiles). `count` = nombre d'étoiles = de bras = de pétales ; `ringRho` / `jitter` (degrés) /
+     * `size` (demi-longueur d'un bras, fraction du rayon) / `radial` (allongement radial, 1 = étoile régulière) / `points` règlent les étoiles ; `tint` : cœur des étoiles (null = blanc crème),
+     * `bloom` : couleur du halo d'émission (null = palette éclaircie) et `glow` son intensité ; `spokes` : opacité des bras (0 = aucun) ; `petals` : opacité des pétales sombres (0 = aucun) ;
+     * `specks` : points colorés dans les pétales ; `centre` : taille de l'étoile centrale (0 = aucune).
+     */
+    constellation: z
+      .object({
+        count: z.number().int().min(3).max(12).default(8),
+        ringRho: z.number().min(0.3).max(0.95).default(0.74),
+        jitter: z.number().min(0).max(25).default(8),
+        size: z.number().min(0.04).max(0.4).default(0.16),
+        radial: z.number().min(1).max(4).default(1.6),
+        points: z.number().int().min(4).max(8).default(4),
+        tint: Hex.nullable().default(null),
+        bloom: Hex.nullable().default(null),
+        glow: Unit.default(0.6),
+        spokes: Unit.default(0.6),
+        petals: Unit.default(0.8),
+        specks: z.number().int().min(0).max(80).default(24),
+        centre: Unit.default(0.25),
+      })
+      .strict()
+      .optional(),
+    /**
      * BRAISES (passe 12, opt-in ; réf. 10a, 04) : étincelles brillantes tirées autour de `ringRho` (écart `spread`), allongées dans le sens radial (`streak`), avec halo.
      * `color` null : version éclaircie de la palette.
      */

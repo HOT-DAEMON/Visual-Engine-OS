@@ -4,6 +4,8 @@ import { direction2D, halfVectorXY, type LightVector } from '../../lighting/ligh
 import { foreshortenTransform, gazeOf } from '../../lighting/gaze3d';
 import { compileSurface, gradientStop as stop, type Surface } from '../../materials';
 import { renderPupil } from './pupil';
+import { caruncleBodyOf } from '../../geometry/eye/caruncle-body';
+import { renderCaruncle } from './caruncle-render';
 import { renderIrisDetail } from './iris-detail';
 import { renderHighlights } from './highlights-render';
 import { renderIrisLayers } from './iris-layers-render';
@@ -175,28 +177,12 @@ export function renderGlobeInner(
     if (!flat) inner.push(el('path', { d: `M${P(plica.outline[0]!)}${smoothThrough(plica.outline.slice(0, 11))}`, fill: 'none', stroke: darken(eye.canthi.inner.color, 0.3), 'stroke-opacity': +(0.3 * eye.canthi.inner.plica!.amount).toFixed(3), 'stroke-width': g.h * 0.008, 'stroke-linecap': 'round' }));
   }
 
-  // Caroncule lacrymale (canthus interne)
+  // Caroncule lacrymale (canthus interne) — passe 40 : corps adossé au canthus (caruncle-render.ts), plus un disque posé dans le coin.
   const car = caruncleOf(g, eye.canthi.inner.caruncle, edges ? edgeFrames(g, edges) : undefined, anchorPos);
   if (car) {
-    const col = eye.canthi.inner.color;
-    defs.push(
-      el('radialGradient', { id: `${id}-caruncle`, cx: 0.5, cy: 0.5, r: 0.5 }, [
-        stop(0, lighten(col, 0.35)),
-        stop(0.6, col),
-        stop(1, darken(col, 0.35)),
-      ]),
-    );
-    inner.push(el('ellipse', { cx: car.cx, cy: car.cy, rx: car.rx, ry: car.ry, fill: urlRef(`${id}-caruncle`) }));
-    // EYE-02C (passe 28) : relief de la caroncule (0 = aucun octet de plus) — liseré sombre à la base, ombre de modelé côté opposé à la source, reflet humide côté source.
-    const rl = eye.canthi.inner.relief;
-    if (rl > 0 && !flat) {
-      const half = halfVectorXY(L);
-      inner.push(
-        el('ellipse', { cx: car.cx, cy: car.cy, rx: car.rx, ry: car.ry, fill: 'none', stroke: darken(col, 0.45), 'stroke-width': car.ry * 0.14, 'stroke-opacity': +(0.45 * rl).toFixed(3) }),
-        el('ellipse', { cx: car.cx - half.x * car.rx * 0.38, cy: car.cy - half.y * car.ry * 0.38, rx: car.rx * 0.62, ry: car.ry * 0.62, fill: darken(col, 0.4), 'fill-opacity': +(0.3 * rl).toFixed(3) }),
-        el('ellipse', { cx: car.cx + half.x * car.rx * 0.32, cy: car.cy + half.y * car.ry * 0.32 - car.ry * 0.05, rx: car.rx * 0.3, ry: car.ry * 0.22, fill: '#ffffff', 'fill-opacity': +(0.7 * rl).toFixed(3) }),
-      );
-    }
+    const poly = edges ? edgePolygon(edges) : openingPolygon(g);
+    const cr = renderCaruncle({ id, body: caruncleBodyOf(g, car, poly), color: eye.canthi.inner.color, relief: eye.canthi.inner.relief, flat, half: halfVectorXY(L) });
+    defs.push(...cr.defs); inner.push(...cr.nodes);
   }
   // EYE-02A (passe 30) : visibilité propre du canthus interne (caroncule + plica), couplée au pli épicanthique ; `null` = aucun octet de plus.
   const innerVis = innerVisibility(eye);

@@ -86,17 +86,17 @@ describe('caroncule d\'ice (10b) : le plafond de 1 est levé', () => {
   const drawnRx = (e: any): { rx: number; R: number; w: number } => {
     const p: any = EyeSpec.parse({ kind: 'eye', ...e, id: 'e' });
     const r: any = compileScene({ width: W, height: H, background: '#eec9ad', objects: [{ kind: 'eye', ...e, id: 'e', transform: { x: 150, y: 90, scale: 1 } }] } as never);
-    const m = (r.svg as string).match(/<ellipse[^>]*\brx="([\d.]+)"[^>]*fill="url\(#e-caruncle\)"/); expect(m).not.toBeNull();
+    const m = (r.svg as string).match(/<ellipse id="e-caruncle"[^>]*\brx="([\d.]+)"/);   // passe 40 : demi-ellipse centrée sur le canthus, `rx` = longueur visible = largeur mesurée expect(m).not.toBeNull();
     return { rx: Number(m![1]), R: p.iris.radius * p.shape.height, w: p.shape.width };
   };
   it('œil à iris standard : la taille posée dépasse 1 et la largeur DESSINÉE (ellipse du SVG) est la largeur mesurée 0,365 R à ± 3 % (avant : plafonnée à 0,08 w)', () => {
     const e: any = applyCanthusMeasure({ kind: 'eye', id: 'x' } as never, PHOTO2_IRIS_MEASURES['ice-star'].canthus) as any;
     expect(e.canthi.inner.caruncle).toBeGreaterThan(1.2); expect(e.canthi.inner.caruncle).toBeLessThan(CARUNCLE_MAX);
-    const d = drawnRx(e); expect(Math.abs((2 * d.rx) / d.R / cj['10b'].inner.caruncle.widthR - 1)).toBeLessThan(0.03); expect(2 * d.rx / d.w).toBeGreaterThan(0.08);
+    const d = drawnRx(e); expect(Math.abs(d.rx / d.R / cj['10b'].inner.caruncle.widthR - 1)).toBeLessThan(0.03); expect(d.rx / d.w).toBeGreaterThan(0.08);
   });
   it('œil de galerie à très grand iris (R = 0,375 w) : la taille demandée (≈ 2,1) dépasse la plage humaine, le plafond CARUNCLE_MAX est tenu (0,106 w, soit 77 % de la mesure au lieu de 58 %)', () => {
     const e = ice(); expect(e.canthi.inner.caruncle).toBe(CARUNCLE_MAX);
-    const d = drawnRx(e); expect((2 * d.rx) / d.w).toBeCloseTo(2 * caruncleRadiusX(1, CARUNCLE_MAX), 3); expect((2 * d.rx) / d.R / cj['10b'].inner.caruncle.widthR).toBeGreaterThan(0.7);
+    const d = drawnRx(e); expect(d.rx / d.w).toBeCloseTo(2 * caruncleRadiusX(1, CARUNCLE_MAX), 3); expect(d.rx / d.R / cj['10b'].inner.caruncle.widthR).toBeGreaterThan(0.7);
   });
   it('les yeux de 0 à 1 sont inchangés : le rayon de caroncule 0,5 est celui d\'avant (0,04 w × 0,675)', () => { expect(caruncleRadiusX(100, 0.5)).toBeCloseTo(100 * 0.04 * 0.675, 12); expect(caruncleRadiusX(100, 1)).toBeCloseTo(4, 12); });
 });

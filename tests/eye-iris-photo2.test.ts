@@ -69,7 +69,7 @@ describe('familles « photo 2 » : le matériau de base et les teintes vives son
 });
 
 describe('règles de pupille (passe 10) : exemption bornée', () => {
-  const withPupil = (fill: string, star: boolean): Record<string, any> => { const e = eyeWith('ice-star', 7); e.pupil = { ...e.pupil, fill: { type: 'solid', color: fill } }; e.highlights = { list: star ? e.highlights.list : [] }; return e; };
+  const withPupil = (fill: string, star: boolean): Record<string, any> => { const e = eyeWith('ice-star', 7); e.pupil = { ...e.pupil, fill: { type: 'solid', color: fill } }; e.highlights = { list: star ? e.highlights.list : [] }; if (!star) delete e.iris.detail.constellation; return e; };   // passe 40 : sans éclat central, la constellation (étoiles claires autour de la pupille) est retirée aussi
   const failIds = (e: Record<string, any>): string[] => verifyEyeRender(e as never).filter((c) => !c.ok).map((c) => c.id);
   it('une pupille CLAIRE sans éclat central échoue toujours `pupil-darker-than-iris-pixels` (l’exemption ne couvre pas ce cas)', () => {
     expect(failIds(withPupil('#f0f0f0', false))).toContain('pupil-darker-than-iris-pixels');

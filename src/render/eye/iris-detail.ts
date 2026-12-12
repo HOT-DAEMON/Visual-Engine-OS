@@ -6,6 +6,7 @@ import { gradientStop as stop } from '../../materials';
 import type { EyeSpec } from '../../schema';
 import { irisLod } from '../../geometry/eye';
 import { arcs, embers, slits } from './iris-atoms';
+import { constellation } from './iris-constellation';
 import { bubbles, facets, lightRays, rainbow } from './iris-crystal';
 import { collarette, crypts, fineFibreFrom, flames, irisFrame, irisPalette, sparkles, stromaFibers, type FiberExtra } from './iris-strands';
 
@@ -118,6 +119,8 @@ export function renderIrisDetail(eye: EyeSpec, c: Vec, rx: number, ry: number, i
   if (d.sparkles > 0) layers.push(sparkles(f, rnd, d.sparkles));
   // 11b. Braises (passe 12, opt-in).
   if (d.embers) layers.push(embers(f, pal, mulberry32((eye.seed ^ 0x3c6ef372) >>> 0), d.embers));
+  // 11c. Constellation (passe 40, opt-in) : pétales, bras, étoiles, étoile centrale.
+  if (d.constellation) layers.push(constellation(f, pal, mulberry32((eye.seed ^ 0x6a09e667) >>> 0), d.constellation));
   // 12. Bulles (cristal, eau, givre) : au-dessus de tout le détail, sous la pupille.
   if (d.bubbles) layers.push(bubbles(f, pal, mulberry32((eye.seed ^ 0x2c1b3c6d) >>> 0), d.bubbles, rhoP));
 

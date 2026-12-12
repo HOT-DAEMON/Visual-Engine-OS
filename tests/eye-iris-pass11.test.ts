@@ -7,6 +7,7 @@ import { placeHighlights } from '../src/geometry/eye';
 import { applyIrisPreset, extra2Recipes, generateExtra2Eye } from '../src/generation/eye-gallery-ext2';
 import { PHOTO2_IRIS_FAMILIES, PHOTO2_IRIS_MEASURES, photoIrisFamily2 } from '../src/generation/eye-iris-families-photo2';
 import { HighlightItem } from '../src/schema/eye-highlights';
+import { EyeSpec } from '../src/schema';
 import { irisTone } from '../scripts/lib/eye-iris-tone';
 import { IRIS_PEAK_SAT_MIN, verifyEyeRender } from '../scripts/lib/verify-eye-render';
 
@@ -30,7 +31,7 @@ describe('vibrance : saturation des pics d’iris (réfs 04 / 07 / 08 / 10)', ()
   });
   it('règle pixel `iris-peak-saturation` : passe pour les 5 familles ; ÉCHOUE si on coupe la vibrance d’un iris qui en demande (contre-exemple : ice-star délavé ; fire-halo tire désormais sa saturation de l’anneau, passe 13)', () => {
     for (const f of PHOTO2_IRIS_FAMILIES) expect(verifyEyeRender(eyeOf(f)).filter((c) => !c.ok).map((c) => c.id), f).toEqual([]);
-    const washed = eyeOf('ice-star', (e) => { e.iris.vibrance = 0.02; }); const r = verifyEyeRender(washed).find((c) => c.id === 'iris-peak-saturation'); expect(r?.ok).toBe(false); expect(r!.value).toBeLessThan(IRIS_PEAK_SAT_MIN);
+    const washed = eyeOf('ice-star', (e) => { e.iris.vibrance = 0.02; e.iris.detail.constellation.bloom = '#b0b0b0'; e.iris.detail.constellation.specks = 0; e.iris.detail.arcs.color = '#c8c8c8'; e.iris.layers = e.iris.layers.map((l: any) => ({ ...l, color: '#9a9a9a' })); }); const r = verifyEyeRender(washed).find((c) => c.id === 'iris-peak-saturation'); expect(r?.ok).toBe(false); expect(r!.value).toBeLessThan(IRIS_PEAK_SAT_MIN);
   }, 60000);
 });
 
@@ -51,9 +52,10 @@ describe('bubbles.crisp (réf. 07) : contour sombre net, zone basse seulement', 
     for (let y = 150; y < 310; y++) for (let x = 280; x < 420; x++) { const i = (y * 700 + x) * 4; const d = Math.abs(on[i]! - off[i]!) + Math.abs(on[i + 1]! - off[i + 1]!) + Math.abs(on[i + 2]! - off[i + 2]!); if (y < 215) up += d; else low += d; }
     expect(low).toBeGreaterThan(5000); expect(up).toBeLessThan(low * 0.15);
   });
-  it('le contour est plus SOMBRE que le fond de l’iris : part de pixels sombres de la moitié basse plus haute avec crisp', () => {
-    const dark = (px: Uint8Array): number => { let n = 0; for (let y = 225; y < 300; y++) for (let x = 290; x < 410; x++) { const i = (y * 700 + x) * 4; if (0.2126 * px[i]! + 0.7152 * px[i + 1]! + 0.0722 * px[i + 2]! < 85) n++; } return n; };
-    expect(dark(render(eyeOf('emerald-facets')).px)).toBeGreaterThan(dark(render(eyeOf('emerald-facets', (e) => { e.iris.detail.bubbles.crisp = 0; })).px));
+  it('passe 40 — le contour n’est PLUS sombre (mesuré sur 6 bulles de la réf. 07 : bord plus clair que l’intérieur et l’extérieur) : pas plus de pixels sombres avec crisp, davantage de pixels clairs', () => {
+    const count = (px: Uint8Array, dark: boolean): number => { let n = 0; for (let y = 225; y < 300; y++) for (let x = 290; x < 410; x++) { const i = (y * 700 + x) * 4; const L = 0.2126 * px[i]! + 0.7152 * px[i + 1]! + 0.0722 * px[i + 2]!; if (dark ? L < 85 : L > 200) n++; } return n; };
+    const on = render(eyeOf('emerald-facets')).px; const off = render(eyeOf('emerald-facets', (e) => { e.iris.detail.bubbles.crisp = 0; })).px;
+    expect(count(on, true)).toBeLessThanOrEqual(count(off, true)); expect(count(on, false)).toBeGreaterThan(count(off, false));
   });
 });
 
@@ -64,16 +66,13 @@ describe('points (reflets star / sparkle) et étoile à six pointes (réf. 10b)'
     expect(n('sparkle')).toBe(8); expect(n('sparkle', 6)).toBe(12); expect(n('sparkle', 3)).toBe(6); expect(n('star')).toBeGreaterThan(0);
     expect(() => HighlightItem.parse({ points: 2 })).toThrow(); expect(() => HighlightItem.parse({ points: 13 })).toThrow();
   });
-  it('ice-star : six étoiles à six pointes en hexagone autour de la pupille, chacune VISIBLE sur l’image (la retirer seule change les pixels)', () => {
-    const e = eyeOf('ice-star'); const stars = e.highlights.list.filter((h: any) => h.points === 6); expect(stars).toHaveLength(6);
-    const angs = stars.map((h: any) => Math.round((Math.atan2(h.y / 0.8, h.x) * 180) / Math.PI)).sort((a: number, b: number) => a - b); expect(angs).toEqual([-150, -90, -30, 30, 90, 150]);
-    for (const h of stars) expect(Math.hypot(h.x, h.y / 0.8)).toBeCloseTo(0.7, 2);   // passe 12 : 0,56 -> 0,70 (les étoiles de la réf. 10b sont sur l'anneau, rayon polaire mesuré 0,57–0,82, anneau 0,707)
-    const on = render(e).px;   // chaque étoile, retirée seule, change l'image : aucune n'est cachée ni rognée à néant
-    stars.forEach((_h: unknown, k: number) => {
-      const off = render(eyeOf('ice-star', (x) => { let n = -1; x.highlights.list = x.highlights.list.filter((h: any) => h.points !== 6 || ++n !== k); })).px; let d = 0;
-      for (let y = 150; y < 310; y++) for (let x = 280; x < 420; x++) { const i = (y * 700 + x) * 4; d += Math.abs(on[i]! - off[i]!) + Math.abs(on[i + 1]! - off[i + 1]!) + Math.abs(on[i + 2]! - off[i + 2]!); }
-      expect(d, `étoile ${k}`).toBeGreaterThan(300);
-    });
+  it('passe 40 — ice-star : la constellation remplace les six reflets blancs : 8 étoiles sur l’anneau 0,74 (mesuré 0,65–0,83), et chaque composante est visible (la retirer change les pixels)', () => {
+    const e = eyeOf('ice-star'); const c = e.iris.detail.constellation; expect(c.count).toBe(8); expect(c.ringRho).toBeGreaterThan(0.65); expect(c.ringRho).toBeLessThan(0.83);
+    expect(e.highlights.list.filter((h: any) => h.points === 6)).toHaveLength(0);
+    const on = render(e).px; const dif = (b: Uint8Array): number => { let d = 0; for (let y = 150; y < 310; y++) for (let x = 280; x < 420; x++) { const i = (y * 700 + x) * 4; d += Math.abs(on[i]! - b[i]!) + Math.abs(on[i + 1]! - b[i + 1]!) + Math.abs(on[i + 2]! - b[i + 2]!); } return d; };
+    for (const k of ['petals', 'spokes', 'specks'] as const) expect(dif(render(eyeOf('ice-star', (x) => { x.iris.detail.constellation[k] = 0; })).px), k).toBeGreaterThan(300);
+    expect(dif(render(eyeOf('ice-star', (x) => { x.iris.detail.constellation.centre = 0.3; })).px), 'centre').toBeGreaterThan(300);
+    expect(dif(render(eyeOf('ice-star', (x) => { x.iris.detail.constellation.count = 7; })).px), 'count').toBeGreaterThan(500);
   });
-  it('la liste de reflets accepte jusqu’à 12 entrées (6 avant)', () => { const e = eyeOf('ice-star'); expect(e.highlights.list.length).toBeGreaterThan(6); expect(e.highlights.list.length).toBeLessThanOrEqual(12); });
+  it('la liste de reflets accepte jusqu’à 12 entrées (6 avant)', () => { const item = { shape: 'sparkle', anchor: 'iris' }; expect(() => EyeSpec.parse({ kind: 'eye', id: 'e', highlights: { list: Array(12).fill(item) } })).not.toThrow(); expect(() => EyeSpec.parse({ kind: 'eye', id: 'e', highlights: { list: Array(13).fill(item) } })).toThrow(); });
 });

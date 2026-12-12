@@ -91,7 +91,7 @@ describe('calibrage contre les références (mesures-iris-atoms.json / measures-
     expect(s.widthDeg).toBeGreaterThanOrEqual(m.meanWidthDeg); expect(s.widthDeg).toBeLessThanOrEqual(m.meanWidthDeg * 1.6);   // largeur au PIED : la mesure est la largeur à mi-hauteur d'un fuseau effilé
   });
   it('étoiles de 10b : sur l’anneau mesuré (r ≈ 0,7), six, et plus grandes qu’en passe 11 (0,1 -> 0,2)', () => {
-    const e = eyeOf('ice-star'); const stars = e.highlights.list.filter((h: any) => h.points === 6); expect(stars).toHaveLength(6); expect(stars[0].size).toBeGreaterThanOrEqual(0.2); expect(A['10b'].ring.ringRho).toBeGreaterThan(0.65);
+    const e = eyeOf('ice-star'); const c = e.iris.detail.constellation; expect(c.count).toBe(8); expect(c.size * c.radial).toBeGreaterThanOrEqual(0.4); expect(c.ringRho).toBeGreaterThan(0.65); expect(A['10b'].ring.ringRho).toBeGreaterThan(0.65);   // passe 40 : 8 étoiles (6 avant), allongées sur l’axe radial
     expect(e.iris.detail.arcs.ringRho).toBeCloseTo(A['10b'].ring.ringRho, 1);
   });
 });
@@ -108,7 +108,7 @@ describe('couche de vérification du rendu (géométrie · anatomie · style)', 
   }, 60000);
   // passe 13 : on ne garde que les 2 reflets principaux, car les étoiles d'anneau claires couvrent assez d'iris pour garder la part sombre à 0,4
   it('contre-exemple anatomie : des vides qui noircissent presque tout l’iris échouent `iris-dark-share-plausible`', () => {
-    const r = verifyEyeRender(eyeOf('ice-star', (e) => { e.iris.detail.voids = [{ inner: 0.1, outer: 1, strength: 1 }, { inner: 0.1, outer: 1, strength: 1 }, { inner: 0.1, outer: 1, strength: 1 }]; e.highlights.list = e.highlights.list.slice(0, 2); })).find((c) => c.id === 'iris-dark-share-plausible')!;
+    const r = verifyEyeRender(eyeOf('ice-star', (e) => { delete e.iris.detail.constellation; e.iris.detail.voids = [{ inner: 0.1, outer: 1, strength: 1 }, { inner: 0.1, outer: 1, strength: 1 }, { inner: 0.1, outer: 1, strength: 1 }]; e.highlights.list = e.highlights.list.slice(0, 2); })).find((c) => c.id === 'iris-dark-share-plausible')!;
     expect(r.ok).toBe(false); expect(r.value).toBeGreaterThan(ATOM_DARK_MAX);
   }, 60000);
   it('contre-exemple style : un détail atomique demandé mais invisible (profondeur 0, sans facettes ni reflets : gradient ≈ 6,6) échoue `atomic-edge-density`', () => {

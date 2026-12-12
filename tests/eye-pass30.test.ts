@@ -49,14 +49,14 @@ describe('feuilles éteintes : SVG identique octet pour octet', () => {
 
 describe('compression des paupières (lids.compression)', () => {
   const comp = (u: number, l: number, f = 0, extra?: (e: any) => void) => plain((e) => { e.lids.compression = { upper: u, lower: l, follow: f }; extra?.(e); });
-  it('plis du raccord paupière-joue : nombre 1 + round(2c), HORS de l’ouverture, de plus en plus loin ; les pixels changent sous la ligne médiane seulement', () => {
-    expect([0.01, 0.2, 0.5, 0.75, 1].map(lowerFoldCount)).toEqual([0, 1, 2, 3, 3]);
+  it('plis du raccord paupière-joue : 1 seul (passe 40 : plafonné, avant 1 + round(2c) jusqu’à 3), HORS de l’ouverture ; les pixels changent sous la ligne médiane seulement', () => {
+    expect([0.01, 0.2, 0.5, 0.75, 1].map(lowerFoldCount)).toEqual([0, 1, 1, 1, 1]);
     const p = parsed(comp(0, 1)); const g = geoOf(comp(0, 1)); const cs = lidCompression(p);
     const geo = compressionFolds(g, cs, { lower: p.lids.lower, creaseHeight: p.lids.crease.height });
-    expect(geo.lowerFolds).toHaveLength(3);
+    expect(geo.lowerFolds).toHaveLength(1);
     const poly = openingPolygon(g, 48, CX, CY);
     for (const line of geo.lowerFolds) for (const q of line) expect(pointInPolygon({ x: CX + q.x, y: CY + q.y }, poly)).toBe(false);
-    const depth = (l: Vec[]) => l.reduce((s, q) => s + q.y, 0) / l.length; expect(depth(geo.lowerFolds[1]!)).toBeGreaterThan(depth(geo.lowerFolds[0]!)); expect(depth(geo.lowerFolds[2]!)).toBeGreaterThan(depth(geo.lowerFolds[1]!));
+   
     const d = changed(render(comp(0, 0)).px, render(comp(0, 1)).px); expect(d.length).toBeGreaterThan(150);
     expect(share(d, (_x, y) => y > CY)).toBeGreaterThan(0.95);
   });
@@ -64,8 +64,8 @@ describe('compression des paupières (lids.compression)', () => {
     const h = (c: number) => { const p = parsed(comp(0, c)); return effectiveLowerLid(p, geoOf(comp(0, c)))!.bulgeHeight; };
     expect(h(1) / h(0)).toBeCloseTo(1.5, 6); expect(h(0.5)).toBeGreaterThan(h(0)); expect(h(1)).toBeGreaterThan(h(0.5));
   });
-  it('plis de peau repoussée : 1 pli (2 au-delà de 0,66) AU-DESSUS du pli palpébral ; les pixels changent au-dessus de l’ouverture', () => {
-    expect([0.01, 0.4, 0.66, 0.7, 1].map(upperFoldCount)).toEqual([0, 1, 1, 2, 2]);
+  it('plis de peau repoussée : 1 pli (passe 40 : plafonné, avant 2 au-delà de 0,66) AU-DESSUS du pli palpébral ; les pixels changent au-dessus de l’ouverture', () => {
+    expect([0.01, 0.4, 0.66, 0.7, 1].map(upperFoldCount)).toEqual([0, 1, 1, 1, 1]);
     const d = changed(render(comp(0, 0)).px, render(comp(1, 0)).px); expect(d.length).toBeGreaterThan(80);
     expect(share(d, (_x, y) => y < CY)).toBeGreaterThan(0.95);
   });

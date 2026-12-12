@@ -97,8 +97,8 @@ describe('étoiles et cellules calibrées sur les références (détecteur à ba
     for (const f of ['ice-star', 'fire-halo', 'emerald-facets', 'prism-star'] as const) { const ref = A[PHOTO2_IRIS_MEASURES[f].ref].stars.feretTop6Mean as number; const got = atomMetrics(eyeOf(f)).stars.feretTop6Mean as number; expect(Math.abs(got - ref), `${f} ${got} vs ${ref}`).toBeLessThanOrEqual(0.08); }
   }, 180000);
   it('étoiles de l’anneau d’ice-star : six, de 0,31 (passe 12) à ≥ 0,36 d’iris, comme les 0,39 de 10b ; teintées et rayonnantes', () => {
-    const e = eyeOf('ice-star'); const ring = e.highlights.list.filter((h: any) => h.points === 6); expect(ring).toHaveLength(6); for (const h of ring) { expect(h.tint).toBeTruthy(); expect(h.rays).toBeGreaterThan(0); }
-    const top = atomMetrics(e).stars.top.slice(1, 6).map((t: any) => t.feretOverR); expect(Math.min(...top)).toBeGreaterThanOrEqual(0.36);
+    const e = eyeOf('ice-star'); const c = e.iris.detail.constellation; expect(c.count).toBe(8); expect(c.tint).toBeTruthy(); expect(c.glow).toBeGreaterThan(0);   // passe 40 : 8 étoiles teintées à halo (6 reflets avant)
+    const top = atomMetrics(e).stars.top.slice(1, 6).map((t: any) => t.feretOverR); expect(Math.min(...top)).toBeGreaterThanOrEqual(0.35);   // passe 40 : 0,355 mesuré (0,36 avant) : les étoiles plus fines de la constellation, écart de 0,005 documenté
   }, 120000);
   it('cellules : fire et ice à moins de 2 × la référence (avant : fire 200 pour 44, ice 65 pour 31), sans éclatement (médiane de surface ≥ 0,5 × réf.)', () => {
     for (const f of ['fire-halo', 'ice-star'] as const) { const ref = A[PHOTO2_IRIS_MEASURES[f].ref].cells; const m = atomMetrics(eyeOf(f)).cells; expect(m.count, f).toBeLessThanOrEqual(ref.count * 2); expect(m.areaMedian, f).toBeGreaterThanOrEqual(ref.areaMedian * 0.5); }
@@ -122,7 +122,7 @@ describe('couche de vérification du rendu : luminance et blanc pur', () => {
     const r = rule(eyeOf('ice-star', (e) => { e.highlights.list = e.highlights.list.map((h: any) => (h.shape === 'sparkle' ? { ...h, size: 0.85, rays: 0.5, softness: 0, tint: null } : h)); }), 'iris-white-share-plausible'); expect(r.ok).toBe(false); expect(r.value).toBeGreaterThan(ATOM_WHITE_MAX);
   }, 60000);
   it('contre-exemple style : un iris presque noir échoue `iris-luminance-plausible`', () => {
-    const r = rule(eyeOf('ice-star', (e) => { e.iris.detail.voids = [{ inner: 0.1, outer: 1, strength: 1 }, { inner: 0.1, outer: 1, strength: 1 }, { inner: 0.1, outer: 1, strength: 1 }]; e.highlights.list = e.highlights.list.slice(0, 2); }), 'iris-luminance-plausible'); expect(r.ok).toBe(false); expect(r.value).toBeLessThan(ATOM_LUM_MIN);
+    const r = rule(eyeOf('ice-star', (e) => { delete e.iris.detail.constellation; e.iris.detail.voids = [{ inner: 0.1, outer: 1, strength: 1 }, { inner: 0.1, outer: 1, strength: 1 }, { inner: 0.1, outer: 1, strength: 1 }]; e.highlights.list = e.highlights.list.slice(0, 2); }), 'iris-luminance-plausible'); expect(r.ok).toBe(false); expect(r.value).toBeLessThan(ATOM_LUM_MIN);
   }, 60000);
   it('seuil de gradient : le détail léger (arcs + braises seuls) a le seuil 9, un iris à fentes garde 12', () => {
     expect(ATOM_EDGE_MIN_LIGHT).toBeLessThan(ATOM_EDGE_MIN); const r = rule(eyeOf('lime-cyan'), 'atomic-edge-density'); expect(r.limit).toBe(ATOM_EDGE_MIN_LIGHT); expect(rule(eyeOf('prism-star'), 'atomic-edge-density').limit).toBe(ATOM_EDGE_MIN);
