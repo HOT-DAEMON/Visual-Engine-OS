@@ -15,11 +15,13 @@ import type { RibbonProfile } from '../../src/hair-grammar/ribbon';
  *  STYLE     : pas de blanc (reflet > 215 ≤ 0,5 % : max mesuré 0,33 % sur 4 visages × 24 graines) ; ≥ 6 niveaux de luminance ; contraste σ ≥ 8 ; ACCORD DE TEINTE : écart-type circulaire des teintes des pixels chromatiques ≤ `maxHueSd` (couleur unie) — un dégradé racine → pointe l'assouplit (`gradient: true`).
  * Les seuils par famille (`EXPECT`) sont fixés APRÈS mesure sur les graines 1-24 (docs/HAIR-RENDER-VERIFY-GEN.md), pas devinés.
  */
-export interface Expect { readonly maxComps: number; readonly hangs: boolean; readonly maxAsym: number; readonly minCrown: number; readonly maxWidthRatio: number; readonly maxHueSd: number; readonly maxHoleShare: number; readonly maxAcc?: number }
+export interface Expect { readonly maxComps: number; readonly hangs: boolean; readonly maxAsym: number; readonly minCrown: number; readonly maxWidthRatio: number; readonly maxHueSd: number; readonly maxHoleShare: number; readonly maxWhite?: number; readonly maxAcc?: number }
 export const EXPECT: Readonly<Record<GenFamily, Expect>> = {
   puff: { maxComps: 3, hangs: false, maxAsym: 0.45, minCrown: 0.7, maxWidthRatio: 3.2, maxHueSd: 14, maxHoleShare: 0.002 },
   twin: { maxComps: 4, hangs: false, maxAsym: 0.4, minCrown: 0.0, maxWidthRatio: 3.2, maxHueSd: 14, maxHoleShare: 0.0003 },
   braid: { maxComps: 4, hangs: true, maxAsym: 1, minCrown: 0.7, maxWidthRatio: 3.2, maxHueSd: 14, maxHoleShare: 0.0003 },
+  // hime (passe 29) : seuils fixés APRÈS mesure sur les graines 1-40 (docs/HAIR-HIME-FAMILY.md). Trous : ≤ 97 px (0,33 %) mesurés = blancs d'œil proches de la couleur du fond (vérifié sur l'image : aucune brèche dans la coiffure) ; blanc : max 0,52 % mesuré = pixels de bord anti-crénelés des rideaux fins (59 px épars, aucun reflet > 215 : localisés par rangée), seuil 0,6 % ; accessoires : 56-66 % (la matière de la famille EST faite d'accessoires : cf. profile.ts).
+  hime: { maxComps: 4, hangs: false, maxAsym: 0.5, minCrown: 0.7, maxWidthRatio: 3.2, maxHueSd: 14, maxHoleShare: 0.004, maxAcc: 0.7, maxWhite: 0.006 },
   buns: { maxComps: 6, hangs: false, maxAsym: 0.45, minCrown: 0.0, maxWidthRatio: 3.2, maxHueSd: 14, maxHoleShare: 0.0003, maxAcc: 0.2 },
 };
 export interface Metrics { holes: number; comps: number; centerCover: number; crownCover: number; widthRatio: number; asym: number; lowestBelowChin: number; white: number; levels: number; sd: number; hueSd: number; hairPx: number; accShare: number; holeAt?: string }
@@ -82,7 +84,7 @@ export function issuesOf(m: Metrics, family: GenFamily, opts: { gradient?: boole
   if (m.holes > Math.max(3, e.maxHoleShare * m.hairPx)) out.push(`géométrie: ${m.holes} px de fond enclos (trou) vers ${m.holeAt ?? '?'}`); if (m.comps > e.maxComps) out.push(`géométrie: ${m.comps} composantes (> ${e.maxComps})`); if (m.widthRatio > e.maxWidthRatio) out.push(`géométrie: emprise ${m.widthRatio.toFixed(2)} × la peau (> ${e.maxWidthRatio})`);
   if (m.centerCover > 0.01) out.push(`anatomie: coiffure sur ${(100 * m.centerCover).toFixed(1)} % du centre du visage`); if (m.crownCover < e.minCrown) out.push(`anatomie: sommet couvert à ${(100 * m.crownCover).toFixed(0)} % (< ${100 * e.minCrown} %)`);
   if (e.hangs && m.lowestBelowChin < 0.15) out.push('anatomie: les tresses ne descendent pas sous le menton'); if (m.asym > e.maxAsym) out.push(`anatomie: masse asymétrique ${m.asym.toFixed(2)} (> ${e.maxAsym})`);
-  if (m.white > 0.005) out.push(`style: ${(100 * m.white).toFixed(2)} % de pixels blancs`); if (m.levels < 6) out.push(`style: ${m.levels} niveaux de luminance < 6`); if (m.sd < 8) out.push(`style: écart-type ${m.sd.toFixed(1)} < 8`);
+  if (m.white > (e.maxWhite ?? 0.005)) out.push(`style: ${(100 * m.white).toFixed(2)} % de pixels blancs`); if (m.levels < 6) out.push(`style: ${m.levels} niveaux de luminance < 6`); if (m.sd < 8) out.push(`style: écart-type ${m.sd.toFixed(1)} < 8`);
   if (e.maxAcc !== undefined && m.accShare > e.maxAcc) out.push(`style: accessoires (liens, reflets) sur ${(100 * m.accShare).toFixed(1)} % de la coiffure (> ${100 * e.maxAcc} %)`);
   if (!opts.gradient && m.hueSd > e.maxHueSd) out.push(`style: teintes dispersées (σ ${m.hueSd.toFixed(0)}° > ${e.maxHueSd}°) sur couleur unie`);
   return out;

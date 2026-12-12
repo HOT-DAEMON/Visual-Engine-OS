@@ -8,12 +8,12 @@ import { issuesOf, measure, renderShot } from './lib-render-verify';
  * Sans dossier : métriques seules. Code de sortie 1 si un défaut. Un dégradé (`TIP=#hex`) assouplit l'accord de teinte.
  */
 const [famS = 'all', range = '1..24', faceS = '321', widthS = '700', out] = process.argv.slice(2);
-const [lo, hi] = range.split('..').map(Number) as [number, number]; const fams: GenFamily[] = famS === 'all' ? ['puff', 'twin', 'braid', 'buns'] : [famS as GenFamily];
+const [lo, hi] = range.split('..').map(Number) as [number, number]; const fams: GenFamily[] = famS === 'all' ? ['puff', 'twin', 'braid', 'buns', 'hime'] : [famS as GenFamily];
 const tip = process.env.TIP; const look = tip ? { tipColor: tip, tipReach: 0.9 } : undefined; if (out) mkdirSync(out, { recursive: true });
 let bad = 0; let n = 0; const lines: string[] = [];
 for (const fam of fams) for (let seed = lo; seed <= hi; seed++) {
   const A = renderShot(fam, seed, false, { faceSeed: Number(faceS), width: Number(widthS), look }); const B = renderShot(fam, seed, true, { faceSeed: Number(faceS), width: Number(widthS) });
-  const C = fam === 'buns' ? renderShot(fam, seed, false, { faceSeed: Number(faceS), width: Number(widthS), look, plain: true }) : undefined; const { mask: _m, ...m } = measure(A, B, C); void _m; const iss = issuesOf(m, fam, { gradient: !!look }); n++; if (iss.length) bad++;
+  const C = fam === 'buns' || fam === 'hime' ? renderShot(fam, seed, false, { faceSeed: Number(faceS), width: Number(widthS), look, plain: true }) : undefined; const { mask: _m, ...m } = measure(A, B, C); void _m; const iss = issuesOf(m, fam, { gradient: !!look }); n++; if (iss.length) bad++;
   if (out) writeFileSync(join(out, `${fam}-${seed}.png`), A.png);
   lines.push(`${fam} ${seed}: ${iss.length ? 'DÉFAUT — ' + iss.join(' ; ') : 'ok'}  ${JSON.stringify(Object.fromEntries(Object.entries(m).filter(([k]) => k !== 'holeAt').map(([k, v]) => [k, +(v as number).toFixed(3)])))}`);
 }
