@@ -1,0 +1,140 @@
+import { prng } from '../vec';
+import { AXIS_U, CROWN_V, faceHalfAt, openingRing } from '../puff/puff';
+import { clamp, crossings, lerp, toUVOf, type P2 } from '../puff/kit';
+import type { JointModel } from '../puff/verify';
+import { at, slice, widthAt, type Clump } from '../hime/clump';
+import { FAN_TIP, FAN_TOP } from '../hime/refs';
+import { makeLock } from '../strand/geometry';
+import { selfCrossings } from '../buns/verify';
+import type { SleekSpec } from './spec';
+
+/**
+ * GÉOMÉTRIE DE LA FAMILLE « LONGS LISSES À MÈCHES FUSELÉES » (passe 30), repère (s, t) de la tête. Ce qui change par rapport à la hime (passe 29) :
+ *  - l'OUVERTURE du visage n'est plus découpée par des fentes posées : son bord haut est l'ENVELOPPE BASSE des mèches de frange (deux plans : avant et arrière) ; les espaces négatifs entre pointes sont ce que les mèches laissent ;
+ *  - toutes les mèches sont FUSELÉES (`makeLock` : tête étroite, corps, queue effilée en pointe franche) ;
+ *  - la calotte est portée par des mèches de couronne qui partent de la raie et épousent le dôme (plus de casque plat) ;
+ *  - les rideaux naissent SOUS la calotte à hauteur de tempe, la pointe seule est repoussée hors du visage (la racine reste attachée : plus de « saucisse détachée »).
+ */
+export const toUV = toUVOf({ axisU: AXIS_U, crownV: CROWN_V });
+const EDGE_MAX = 0.415;   // H : la frange touche les cils au plus (vérifié sur le rendu en passe 29)
+const SIDE_FREE = 0.27;   // H : au-delà (coin externe de l'œil) le bord peut descendre vers la tempe
+const sm = (x: number): number => { const k = clamp(x, 0, 1); return k * k * (3 - 2 * k); };
+const NECK_CLEAR = 0.24;
+
+export const domeAt = (S: SleekSpec, x: number): number => S.tSide - (S.tSide - S.domeTop) * Math.sqrt(Math.max(0, 1 - (x / S.rD) ** 2));
+/** Bord bas de la frange SANS pointes : plat au centre (mesuré : ± 0,05 W), descend vers les tempes (mesuré : 0,15-0,25 W au-delà de 0,36 W), incliné de `bevel`. */
+export function baseEdge(S: SleekSpec, s: number): number { const a = Math.abs(s); return Math.min(EDGE_MAX, S.fringeT + S.bevel * clamp(s, -0.3, 0.3)) + S.edgeDrop * sm((a - SIDE_FREE) / 0.07); }
+
+export interface Lock { readonly clump: Clump; readonly layer: 0 | 1; readonly s: number; readonly sg: 1 | -1 }
+/** Mèches de frange, deux plans : `layer` 1 = arrière (plus larges, pointes plus HAUTES de `backUp`), 0 = avant (pointes dentées de `edgeJit`, une mèche longue de temps en temps). Racine près de la raie, éventail mesuré (hime/refs). */
+export function bangLocks(S: SleekSpec): Lock[] {
+  const g = prng(S.seed * 211 + 5); const out: Lock[] = [];
+  for (const layer of [1, 0] as const) {
+    const sp = S.tipSp * (layer ? 1.2 : 1); let s = -S.bangHalf + g() * sp * 0.5;
+    // GROUPES (déduit : sur la réf. 60 les pointes sont plus nombreuses que les mèches larges ; une frange réelle se sépare en paquets de 2-4 pointes) : écart serré dans un paquet, large entre paquets, longueur de queue et hauteur de pointe communes au paquet + petit écart propre
+    let inGroup = 0; let gTail = 1; let gDrop = 0;
+    while (s < S.bangHalf) {
+      if (inGroup <= 0) { inGroup = 2 + Math.floor(g() * 3); gTail = 0.7 + 0.7 * g(); gDrop = (g() - 0.4) * S.edgeJit * 1.6; }
+      inGroup--;
+      const sg: 1 | -1 = Math.sign(s - S.partOff) < 0 ? -1 : 1; const k = clamp(Math.abs(s - S.partOff) / S.bangHalf, 0.2, 1);
+      const rootS = S.partOff + (s - S.partOff) * 0.35; const rootT = domeAt(S, rootS) + 0.03 + 0.02 * g(); const tipS = s + S.asym * 0.012;
+      const tooth = layer ? -S.backUp * (0.7 + 0.6 * g()) : g() < 0.08 ? 0.03 + 0.025 * g() : gDrop + S.edgeJit * 0.5 * g();
+      const tipT = clamp(baseEdge(S, tipS) + tooth, S.domeTop + 0.1, Math.abs(tipS) < SIDE_FREE ? EDGE_MAX + 0.012 : 0.5);
+      const peakW = S.tipSp * S.bangPeak * (layer ? 1.25 : 1) * (0.85 + 0.3 * g()); const tail = S.bangTail * (layer ? 1.1 : 1) * gTail * (0.85 + 0.3 * g());
+      out.push({ layer, s, sg, clump: makeLock({ root: [rootS, rootT], tip: [tipS, tipT], fanTop: sg * FAN_TOP * k, fanTip: -sg * FAN_TIP * k * (0.6 + 0.4 * g()), peakW, tail, uPeak: 0.28, rootK: 0.62, wave: 0.004 * (g() - 0.5), wavePhase: g() * 6.28, hook: layer ? 0 : (g() - 0.5) * 0.014 }) });
+      s += sp * (inGroup > 0 ? 0.62 + 0.3 * g() : 1.5 + 0.6 * g());
+    }
+  }
+  return out;
+}
+
+/** Mèches de COURONNE : partent de la raie, longent le dôme (départ presque horizontal) puis tombent le long du flanc ; ce qui donne la structure de la calotte (elles sont en grande partie sous la frange). */
+export function crownLocks(S: SleekSpec): Lock[] {
+  const g = prng(S.seed * 307 + 9); const out: Lock[] = [];
+  for (const sg of [-1, 1] as const) for (let i = 0; i < S.crownN; i++) {
+    const f = (i + 0.5) / S.crownN; const rootS = S.partOff + sg * (0.01 + 0.02 * f); const rootT = S.domeTop + 0.012 + 0.02 * g();
+    const tipS = sg * S.rD * (0.9 + 0.1 * f + 0.03 * (g() - 0.5)); const tipT = lerp(S.tSide - 0.05, S.jawT - 0.06, f ** 1.1) + 0.03 * (g() - 0.5);
+    out.push({ layer: 1, s: rootS, sg, clump: makeLock({ root: [rootS, rootT], tip: [tipS, tipT], fanTop: sg * (62 + 16 * g()), fanTip: sg * (-4 + 8 * g()), peakW: 0.085 + 0.04 * g(), tail: 0.1 + 0.07 * g(), uPeak: 0.2, rootK: 0.7, wave: 0.004 * (g() - 0.5), wavePhase: g() * 6.28 }) });
+  }
+  return out;
+}
+
+/** Rideaux : mèches fuselées qui naissent à hauteur de tempe, longent le visage puis le cou. Seule la POINTE est repoussée hors du visage (bord intérieur ≥ 0,8 de la demi-largeur du visage ; sous le menton, hors du cou) : la racine reste accrochée à la calotte. */
+export function curtainLocks(S: SleekSpec): (Lock & { k: number })[] {
+  const g = prng(S.seed * 317 + 11); const out: (Lock & { k: number })[] = [];
+  ([-1, 1] as const).forEach((sg, side) => {
+    const C = S.curtains[side] as SleekSpec['curtains'][number];
+    for (let k = C.n - 1; k >= 0; k--) {
+      const w = C.w * (1 - 0.12 * k); const rootS = S.rD - 0.045 - k * 0.05; const rootT = S.tSide - 0.1 + k * 0.025; const tipT = Math.min(1.62, S.jawT + C.len * (1 + 0.1 * k));
+      let tipS = Math.max(faceHalfAt(Math.min(1, tipT)) + 0.05 + w * 0.35, rootS + C.drift * (1 + 0.5 * k) + (g() - 0.5) * 0.03); const fanTop = sg * (4 + 6 * g()); const fanTip = -sg * (3 + 6 * g()); const wave = sg * C.wave * (0.7 + 0.6 * g()); const phase = g() * 6.28; const tail = lerp(0.2, 0.42, g()); const hook = sg * (g() - 0.3) * 0.03;
+      const mk = (ts: number): Clump => makeLock({ root: [sg * rootS, rootT], tip: [sg * ts, tipT], fanTop, fanTip, peakW: w, tail, uPeak: 0.3, rootK: 0.7, wave, wavePhase: phase, hook, n: 28 });
+      let clump = mk(tipS);
+      for (let it = 0; it < 6; it++) {
+        let need = 0; for (let i = 8; i <= 28; i++) { const u = i / 28; const q = at(clump, u); if (q[1] < S.jawT) continue; const inner = Math.abs(q[0]) - widthAt(clump, u) / 2; need = Math.max(need, q[1] <= 1 ? 0.8 * faceHalfAt(q[1]) - inner : NECK_CLEAR - inner); }
+        if (need <= 0) break; tipS += need; clump = mk(tipS);
+      }
+      out.push({ layer: 0, s: sg * rootS, sg, k, clump });
+    }
+  });
+  return out;
+}
+
+const ringOf = (cl: Clump): P2[] => slice(cl, 0, 1, 1, 0, 0);
+/** Ordonnée la plus basse du polygone à l'abscisse s (null : la verticale ne le coupe pas). */
+const bottomAt = (poly: readonly P2[], s: number): number | null => { const xs = crossings(poly.map((p) => [p[1], p[0]] as P2), s); return xs.length ? (xs[xs.length - 1] as number) : null; };
+
+/** Ouverture du visage : flancs de `openingRing`, bord haut = ENVELOPPE BASSE des mèches de frange (avant et arrière), échantillonné aussi à chaque pointe. Là où aucune mèche ne passe : bord de base remonté de 0,1 H (espace négatif franc). */
+export function sleekOpening(S: SleekSpec, bang: readonly Lock[] = bangLocks(S)): P2[] {
+  const base = openingRing({ jawT: S.jawT, hairlineT: S.fringeT }); const nL = 9; const th = Math.abs((base[nL - 1] as P2)[0]); const polys = bang.map((b) => ringOf(b.clump));
+  const xs = new Set<number>(); const N = 120; for (let i = 0; i <= N; i++) xs.add(Math.round((-th + (2 * th * i) / N) * 1e4) / 1e4);
+  for (const b of bang) { const tip = at(b.clump, 1); if (Math.abs(tip[0]) < th - 0.004) xs.add(Math.round(tip[0] * 1e4) / 1e4); }
+  const top: P2[] = [...xs].sort((a, b) => a - b).map((s) => {
+    let e = -Infinity; for (const p of polys) { const b = bottomAt(p, s); if (b !== null && b > e) e = b; }
+    return [s, clamp(Number.isFinite(e) ? e : baseEdge(S, s) - 0.1, S.domeTop + 0.06, 0.5)] as P2;
+  });
+  // raccord des flancs : le flanc de base reprend au premier point plus HAUT que la dernière arête (sinon l'enveloppe, qui peut dépasser le départ du flanc, le recoupe : graine 37 de la passe 30) ; si le fer à cheval se recoupe encore
+  // (graine 72, ~1 %), on retire une arête extrême de chaque côté (la pointe la plus latérale, sous le flanc) jusqu'à ce qu'il soit simple
+  const tail = base.slice(nL + 41); const first = base.slice(0, nL);
+  const assemble = (trim: number): P2[] => {
+    const tp = top.slice(trim, top.length - trim); const last = tp[tp.length - 1] as P2; let a = first.length; while (a > 0 && (first[a - 1] as P2)[1] < (tp[0] as P2)[1]) a--;
+    let b = 0; while (b < tail.length - 1 && ((tail[b] as P2)[1] < last[1] + 0.004 || Math.abs((tail[b] as P2)[0]) < Math.abs(last[0]) - 1e-6)) b++;
+    return [...first.slice(0, a), ...tp, ...tail.slice(b)];
+  };
+  let op = assemble(0); for (let trim = 1; trim <= 8 && selfCrossings(sleekRing(S, 1, 0, op)) > 0; trim++) op = assemble(trim);
+  return op;
+}
+
+function half(S: SleekSpec, sg: 1 | -1): P2[] {
+  const out: P2[] = []; const N = 24;
+  for (let i = 0; i <= N; i++) { const a = (i / N) * (Math.PI / 2); out.push([sg * S.rD * Math.sin(a), S.tSide - (S.tSide - S.domeTop) * Math.cos(a)]); }
+  for (let i = 1; i <= 8; i++) { const f = i / 8; out.push([sg * (S.rD + 0.025 * f), lerp(S.tSide, S.jawT, f)]); }
+  return out;
+}
+export const sleekOuter = (S: SleekSpec): P2[] => { const R = half(S, 1).reverse(); const L = half(S, -1).slice(1); return [...R, ...L]; };
+const corner = (a: P2, b: P2, k = 0.4): P2[] => { const h = clamp(0.35 * Math.hypot(b[0] - a[0], b[1] - a[1]), 0.02, 0.08); return [[lerp(a[0], b[0], 0.5), Math.max(a[1], b[1]) + h * k]]; };
+/** Fer à cheval (contour extérieur + ouverture). `k`, `dy` : variante réduite du contour extérieur seul (bandes de ton) ; l'ouverture ne bouge JAMAIS. */
+export function sleekRing(S: SleekSpec, k = 1, dy = 0, op: readonly P2[] = sleekOpening(S)): P2[] {
+  let outer = sleekOuter(S); if (k !== 1 || dy !== 0) { const cy = S.domeTop + 0.25; outer = outer.map((p) => [p[0] * k, cy + (p[1] - cy) * k + dy] as P2); }
+  const mk = (k: number): P2[] => [...outer, ...corner(outer[outer.length - 1] as P2, op[0] as P2, k), ...op, ...corner(op[op.length - 1] as P2, outer[0] as P2, k)];
+  let ring = mk(0.4); for (const k of [0, 1, 1.8, -0.5]) { if (selfCrossings(ring) === 0) break; ring = mk(k); }   // raccords : si le premier coin recoupe l'anneau (graine 72 de la passe 30, ~1 %), on essaie d'autres hauteurs de coin
+  return ring;
+}
+/** Fond sous le visage : l'ouverture élargie de 0,015 H, plafonnée au bord extérieur de la masse (même règle que les autres familles). */
+export function sleekBackingOf(S: SleekSpec, op: readonly P2[] = sleekOpening(S)): (readonly [number, number])[] {
+  const ring = sleekRing(S, 1, 0, op);
+  return op.map((p) => { const sg = p[0] < 0 ? -1 : 1; const xs = crossings(ring, p[1]); const w = xs.length ? (sg < 0 ? -(xs[0] as number) : (xs[xs.length - 1] as number)) : null; const s = Math.abs(p[0]) + 0.015; return toUV(sg * (w === null || w <= 0 ? s : Math.min(s, Math.max(Math.abs(p[0]), w - 0.03))), p[1]); });
+}
+export const sleekJoint = (S: SleekSpec, op: readonly P2[] = sleekOpening(S)): JointModel => ({ ring: sleekRing(S, 1, 0, op), jawT: S.jawT, opening: op, backing: sleekBackingOf(S, op) });
+
+/** Masse pleine DERRIÈRE le visage, par côté : du bord du visage au milieu de la première mèche du rideau, de sa naissance au menton (sans elle : trou de fond entre la joue et le rideau, trouvé en passe 29 sur 8 graines sur 24). */
+export function sideBacking(S: SleekSpec, curt: readonly (Lock & { k: number })[] = curtainLocks(S)): { sg: 1 | -1; ring: P2[] }[] {
+  const out: { sg: 1 | -1; ring: P2[] }[] = [];
+  for (const sg of [-1, 1] as const) {
+    const c = curt.filter((x) => x.sg === sg).sort((a, b) => a.k - b.k)[0]; if (!c) continue;
+    const t0 = S.jawT - 0.12; const t1 = Math.min(1, (at(c.clump, 1) as P2)[1]); const inner: P2[] = []; const outer: P2[] = [];
+    for (let i = 0; i <= 12; i++) { const t = lerp(t0, t1, i / 12); inner.push([sg * (faceHalfAt(Math.min(1, t)) - 0.012), t]); }
+    for (let i = 24; i >= 0; i--) { const q = at(c.clump, i / 24); if (q[1] >= t0 && q[1] <= t1 + 1e-9) outer.push([q[0], q[1]]); }
+    const ring = [...inner, ...outer]; if (ring.length >= 4) out.push({ sg, ring });
+  }
+  return out;
+}

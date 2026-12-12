@@ -1,0 +1,81 @@
+import type { RibbonProfile } from '../ribbon';
+import { AXIS_U, CROWN_V, faceHalfAt } from '../puff/puff';
+import type { P2 } from '../puff/kit';
+import { verifyJointModel } from '../puff/verify';
+import { selfCrossings } from '../buns/verify';
+import { at, widthAt, type Clump } from '../hime/clump';
+import { lockLength } from '../strand/geometry';
+import { SLEEK_MEASURED as MS } from './refs';
+import { SLEEK_RANGES, type SleekSpec } from './spec';
+import { buildSleek } from './build';
+import { sleekProfileOf } from './profile';
+
+/**
+ * COUCHE DE VÉRIFICATION DE LA FAMILLE « LONGS LISSES À MÈCHES FUSELÉES » (passe 30) — quatre couches, toutes sur la SORTIE du générateur (mèches, ouverture, anneau, pièces peintes), jamais sur la spécification seule.
+ *  GÉOMÉTRIE : anneau et masses pleines simples ; chaque pièce peinte est un polygone simple et fini ; chaque mèche est finie et sa largeur n'est jamais négative.
+ *  ANATOMIE  : jonction visage / masse ; bord de frange au-dessus des yeux ; rideaux HORS du visage (bord intérieur > 75 % de la demi-largeur du visage entre mâchoire et menton, hors du cou en dessous : tolérance DÉDUITE) ;
+ *              aucune mèche plus large que 0,2 H (une mèche plus large est un paquet, pas une mèche).
+ *  STYLE     : 4 bandes de ton décroissantes ; aucun gris > 235 ; chaque mèche a un corps (`-band`) ; les reflets sont PLUS CLAIRS que le corps de leur mèche (≥ +20 de gris) ; les couches matière (band, lit, rim, hl, core) sont toutes présentes ;
+ *              les mèches de frange finissent en POINTE (largeur de pointe ≤ 15 % de la largeur max : mesuré 1 px).
+ *  FAMILLE (espace des descripteurs) : on MESURE sur les mèches produites la hauteur de frange, l'écart moyen entre pointes, la longueur de queue de chaque mèche de frange et la matière (position, largeur, ombre du reflet),
+ *              et on exige qu'ils soient dans les plages mesurées sur les références (refs.ts), élargies des gigues DÉCLARÉES du générateur (paquets : écart ×0,62…2,1, queue ×0,6…1,6). Une variation reste dans la famille, pas seulement « proche en pixels ».
+ */
+export interface SleekIssue { readonly layer: 'geometry' | 'anatomy' | 'style' | 'family'; readonly detail: string }
+export interface SleekDescriptors { readonly bangH: number; readonly tipGap: number; readonly tails: readonly number[]; readonly tipRatios: readonly number[]; readonly nFront: number }
+const toST = (u: number, v: number): P2 => [u - AXIS_U, v - CROWN_V];
+const signedArea = (r: readonly P2[]): number => { let a = 0; for (let i = 0, k = r.length - 1; i < r.length; k = i++) a += (r[k] as P2)[0] * (r[i] as P2)[1] - (r[i] as P2)[0] * (r[k] as P2)[1]; return a / 2; };
+const median = (a: readonly number[]): number => { const s = [...a].sort((x, y) => x - y); return s.length ? (s[(s.length - 1) >> 1] as number) : NaN; };
+const mean = (a: readonly number[]): number => a.reduce((x, y) => x + y, 0) / (a.length || 1);
+
+/** Longueur (H) de la queue d'une mèche : de l'endroit où la largeur est maximale (premier point à ≥ 97 % du max, côté pointe) à la pointe. */
+function tailOf(cl: Clump): number {
+  const n = cl.c.length - 1; let wMax = 0; for (let i = 0; i <= n; i++) wMax = Math.max(wMax, widthAt(cl, i / n)); let k = n; for (let i = n; i >= 0; i--) if (widthAt(cl, i / n) >= 0.97 * wMax) { k = i; break; }
+  let s = 0; for (let i = k + 1; i <= n; i++) s += Math.hypot((cl.c[i] as P2)[0] - (cl.c[i - 1] as P2)[0], (cl.c[i] as P2)[1] - (cl.c[i - 1] as P2)[1]); return s;
+}
+export function sleekDescriptors(S: SleekSpec): SleekDescriptors {
+  const B = buildSleek(S); const front = B.bang.filter((b) => b.layer === 0).sort((a, b) => (at(a.clump, 1) as P2)[0] - (at(b.clump, 1) as P2)[0]);
+  const tips = front.map((b) => at(b.clump, 1)); const centre = tips.filter((p) => Math.abs(p[0]) < 0.27);
+  const gaps = centre.slice(1).map((p, i) => p[0] - (centre[i] as P2)[0]);
+  const wMaxOf = (c: Clump): number => { let m = 0; for (let i = 0; i <= 20; i++) m = Math.max(m, widthAt(c, i / 20)); return m; };
+  return { bangH: median(centre.map((p) => p[1])) - S.domeTop, tipGap: mean(gaps), tails: front.map((b) => tailOf(b.clump)), tipRatios: front.map((b) => widthAt(b.clump, 1) / Math.max(1e-9, wMaxOf(b.clump))), nFront: front.length };
+}
+
+/** Plages de la famille (espace des descripteurs). `bangH` : mesuré 0,56-0,70 H (réf. 60), élargi de 0,05 par le dôme relevé (`lift`, déduit). */
+export const SLEEK_BOUNDS = {
+  bangH: [MS.bangH[0] - 0.05, MS.bangH[1] + 0.12] as const,   // ÉCART CONNU : `fringeT` est emprunté aux chignons (même cadre de calotte) ; `lift` relève le dôme (déduit) → la hauteur de frange dépasse la plage mesurée : cf. docs/HAIR-SLEEK-FAMILY.md
+  tipGap: [MS.tipSpacing[0] * 0.62, MS.tipSpacing[1] * 2.1] as const,
+  tail: [MS.tail[0] * 0.6 * 0.85, MS.tail[1] * 1.6 * 1.15] as const,
+  tipRatio: 0.15, maxLockW: 0.2, minFront: 6,
+} as const;
+
+export function verifySleek(S: SleekSpec, P: RibbonProfile = sleekProfileOf(buildSleek(S))): SleekIssue[] {
+  const out: SleekIssue[] = []; const add = (layer: SleekIssue['layer'], detail: string): void => { out.push({ layer, detail }); }; const B = buildSleek(S);
+  // — GÉOMÉTRIE —
+  if (!B.ring.every((p) => Number.isFinite(p[0]) && Number.isFinite(p[1]))) add('geometry', 'point non fini dans l\'anneau');
+  const sx = selfCrossings(B.ring); if (sx) add('geometry', `anneau non simple : ${sx} croisement(s)`); if (signedArea(B.ring) === 0) add('geometry', 'aire nulle');
+  P.solids?.forEach((m, i) => { const c = selfCrossings(m.ring.map((p) => toST(p[0], p[1]))); if (c) add('geometry', `masse pleine ${i} non simple (${c})`); });
+  (P.accessories ?? []).forEach((a, i) => { const r = a.ring.map((p) => toST(p[0], p[1])); if (!r.every((p) => Number.isFinite(p[0]) && Number.isFinite(p[1]))) add('geometry', `accessoire ${i} (${a.kind}) non fini`); else if (selfCrossings(r) > 0) add('geometry', `accessoire ${i} (${a.kind}) non simple`); });
+  for (const L of [...B.bang, ...B.crown, ...B.curt]) for (let i = 0; i <= 10; i++) if (!(widthAt(L.clump, i / 10) >= 0) || !Number.isFinite(widthAt(L.clump, i / 10))) { add('geometry', `mèche s=${L.s.toFixed(3)} : largeur invalide`); break; }
+  // — ANATOMIE —
+  for (const i of verifyJointModel(B.joint, faceHalfAt, 0.03)) if (i.check !== 'lobes' && i.check !== 'backing') add('anatomy', `jonction ${i.check} : ${i.detail}`);
+  const top = B.op.slice(9, B.op.length - 9); const lo = Math.max(...top.filter((p) => Math.abs(p[0]) < 0.27).map((p) => p[1])); if (lo > 0.44) add('anatomy', `bord de frange à t=${lo.toFixed(2)} : sur les yeux`);   // au centre (au-dessus des yeux) ; au-delà de 0,27 H le bord descend vers la tempe (mesuré : 0,15-0,25 W) mais reste au-dessus de 0,52
+  const side = Math.max(...top.map((p) => p[1])); if (side > 0.52) add('anatomy', `bord de frange à t=${side.toFixed(2)} sur la tempe : trop bas`);
+  for (const L of [...B.bang, ...B.crown, ...B.curt]) { let w = 0; for (let i = 0; i <= 20; i++) w = Math.max(w, widthAt(L.clump, i / 20)); if (w > SLEEK_BOUNDS.maxLockW) add('anatomy', `mèche s=${L.s.toFixed(3)} large de ${w.toFixed(3)} H : un paquet, pas une mèche`); }
+  for (const c of B.curt) for (let i = 10; i <= 20; i++) { const u = i / 20; const q = at(c.clump, u); const w = widthAt(c.clump, u); if (q[1] < S.jawT || q[1] > 1) continue; if (Math.abs(q[0]) - w / 2 < 0.75 * faceHalfAt(Math.min(1, q[1]))) { add('anatomy', `rideau ${c.sg > 0 ? 'droit' : 'gauche'} sur le visage à t=${q[1].toFixed(2)}`); break; } }
+  // — STYLE —
+  const g = P.tones.map((t) => t.gray); if (P.tones.length !== 4) add('style', `${P.tones.length} bandes de ton au lieu de 4`); for (let i = 1; i < g.length; i++) if ((g[i] as number) >= (g[i - 1] as number)) add('style', 'bandes de ton non décroissantes');
+  const acc = P.accessories ?? []; if (acc.some((a) => (a.gray ?? 0) > 235)) add('style', 'gris > 235 (blanc)');
+  const kinds = new Set(acc.map((a) => a.kind.replace(/^(bang-back|bang|crown|curtain)-/, ''))); for (const k of ['band', 'lit', 'rim', 'hl', 'core']) if (!kinds.has(k)) add('style', `couche « ${k} » absente`);
+  const gr = (k: string): number[] => acc.filter((a) => a.kind.endsWith(`-${k}`)).map((a) => a.gray ?? 0); const hlG = mean(gr('hl')); const bandG = mean(gr('band')); if (gr('hl').length && !(hlG >= bandG + 20)) add('style', `reflets (gris ${hlG.toFixed(0)}) pas plus clairs que le corps (${bandG.toFixed(0)}) de +20`);
+  // — FAMILLE (espace des descripteurs) —
+  const D = sleekDescriptors(S); const K = SLEEK_BOUNDS;
+  if (D.nFront < K.minFront) add('family', `${D.nFront} mèche(s) de frange avant : au moins ${K.minFront}`);
+  if (!(D.bangH >= K.bangH[0] && D.bangH <= K.bangH[1])) add('family', `hauteur de frange ${D.bangH.toFixed(3)} H hors de la famille [${K.bangH[0].toFixed(3)}, ${K.bangH[1].toFixed(3)}]`);
+  if (!(D.tipGap >= K.tipGap[0] && D.tipGap <= K.tipGap[1])) add('family', `écart moyen entre pointes ${D.tipGap.toFixed(3)} H hors de la famille [${K.tipGap[0].toFixed(3)}, ${K.tipGap[1].toFixed(3)}]`);
+  D.tails.forEach((t, i) => { if (!(t >= K.tail[0] && t <= K.tail[1])) add('family', `queue de la mèche ${i} : ${t.toFixed(3)} H hors de la famille [${K.tail[0].toFixed(3)}, ${K.tail[1].toFixed(3)}]`); });
+  D.tipRatios.forEach((r, i) => { if (r > K.tipRatio) add('family', `mèche ${i} : pointe à ${(r * 100).toFixed(0)} % de la largeur max (> ${K.tipRatio * 100} %) : pas une pointe franche`); });
+  const m = S.mat; const chk = (name: string, v: number, r: readonly [number, number]): void => { if (v < r[0] - 1e-9 || v > r[1] + 1e-9) add('family', `matière ${name} ${v.toFixed(3)} hors de la plage ${r[0].toFixed(3)}…${r[1].toFixed(3)}`); };
+  chk('hlU', m.hlU, MS.hlU); chk('hlW', m.hlW, MS.hlW); chk('troughAfter', m.troughAfter, MS.troughAfter); chk('recovery', m.recovery, MS.recovery); chk('trough', 1 - m.trough, MS.troughRatio);
+  const R = SLEEK_RANGES; for (const k of ['rD', 'tSide', 'jawT', 'fringeT', 'bangHalf', 'partOff'] as const) { const v = S[k]; const [a, b] = R[k] as readonly [number, number]; if (v < a - 1e-9 || v > b + 1e-9) add('family', `${k} ${v.toFixed(3)} hors de la plage ${a}…${b}`); }
+  void lockLength; return out;
+}

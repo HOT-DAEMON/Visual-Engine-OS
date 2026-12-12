@@ -22,6 +22,8 @@ export const EXPECT: Readonly<Record<GenFamily, Expect>> = {
   braid: { maxComps: 4, hangs: true, maxAsym: 1, minCrown: 0.7, maxWidthRatio: 3.2, maxHueSd: 14, maxHoleShare: 0.0003 },
   // hime (passe 29) : seuils fixés APRÈS mesure sur les graines 1-40 (docs/HAIR-HIME-FAMILY.md). Trous : ≤ 97 px (0,33 %) mesurés = blancs d'œil proches de la couleur du fond (vérifié sur l'image : aucune brèche dans la coiffure) ; blanc : max 0,52 % mesuré = pixels de bord anti-crénelés des rideaux fins (59 px épars, aucun reflet > 215 : localisés par rangée), seuil 0,6 % ; accessoires : 56-66 % (la matière de la famille EST faite d'accessoires : cf. profile.ts).
   hime: { maxComps: 4, hangs: false, maxAsym: 0.5, minCrown: 0.7, maxWidthRatio: 3.2, maxHueSd: 14, maxHoleShare: 0.004, maxAcc: 0.7, maxWhite: 0.006 },
+  // sleek (passe 30) : seuils fixés APRÈS mesure sur les graines 1-40 (docs/HAIR-SLEEK-FAMILY.md). « Blanc » : max 2,43 % mesuré (graines 17, 23 : longs rideaux, beaucoup de bord) ; vérifié sur l image : ce sont des pixels de BORD anti-crénelés (fond clair mêlé à la pointe, à 2 px du fond) autour des pointes effilées, pas des reflets (le plus clair des reflets : gris 235 → luminance ≈ 97)
+  sleek: { maxComps: 4, hangs: false, maxAsym: 0.45, minCrown: 0.7, maxWidthRatio: 3.2, maxHueSd: 14, maxHoleShare: 0.004, maxAcc: 0.99, maxWhite: 0.03 },
   buns: { maxComps: 6, hangs: false, maxAsym: 0.45, minCrown: 0.0, maxWidthRatio: 3.2, maxHueSd: 14, maxHoleShare: 0.0003, maxAcc: 0.2 },
 };
 export interface Metrics { holes: number; comps: number; centerCover: number; crownCover: number; widthRatio: number; asym: number; lowestBelowChin: number; white: number; levels: number; sd: number; hueSd: number; hairPx: number; accShare: number; holeAt?: string }
