@@ -69,6 +69,8 @@ export function mouthTex(spec: HeadTurnSpec, p: V3, k: number, pal: Pal): Tex | 
 
 /** Narines : deux petites marques sombres sous le bout du nez. */
 export function nostrilTex(spec: HeadTurnSpec, p: V3, pal: Pal): Tex | null {
+  const r = spec.nose.regions;   // nez par régions : narine gauche ET droite du moteur (asymétrie, déport de la pointe), pas le miroir de la droite
+  if (r) return inPoly(p.x >= 0 ? r.nostrils.right : r.nostrils.left, p.x, p.y) ? { c: mix(pal.shade, pal.ink, 0.45), region: REGION.skin } : null;
   if (spec.engine) { const q = { x: Math.abs(p.x), y: p.y }; return inPoly(facePartsU(spec.engine).nostril, q.x, q.y) ? { c: mix(pal.shade, pal.ink, 0.45), region: REGION.skin } : null; }
   const dx = (Math.abs(p.x) - 0.03) / 0.011, dy = (p.y - (spec.nose.baseY - 0.008)) / 0.007;
   return dx * dx + dy * dy < 1 ? { c: mix(pal.shade, pal.ink, 0.45), region: REGION.skin } : null;

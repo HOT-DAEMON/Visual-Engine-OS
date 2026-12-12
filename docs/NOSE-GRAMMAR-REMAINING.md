@@ -33,7 +33,7 @@ Les campagnes de la section « autres composants » du document n'existaient pas
 | **cou** | **37 axes sur 50 figés en `wide`** : seule `neckVariety` est activée ; non traité |
 | **`deform`**, `headPose` | **non traités** (12/12 et 1/1 figés) |
 | cheveux, peau, lumière | hors périmètre |
-| tête 3D | de face et à 30° elle ne dessine que des traits de narines : les familles se distinguent à partir de 60° (planche `06`) ; le relief 3D de la sous-face ne lit pas `cleft` (non vérifié visuellement en vue du dessous) |
+| tête 3D | **fini `sculpted` : traité** (`docs/NOSE-3D-REGIONS.md`, planches `artefacts/nez-3d/`) : lobule, parois, ailes par côté, narines gauche / droite lus sur la géométrie 2D. Restes : fini `veil` inchangé (non migré) ; narines peintes et non creusées ; `tip.point` / `tip.cleft` prouvés seulement sur lobule moyen à grand ; relief 3D de la sous-face ne lit toujours pas `cleft` ; 9 cas extrêmes / 1 000 échouent encore des règles du nez 3D (liste dans `NOSE-3D-REGIONS.md` § 6-7) |
 | fini `sculpted` | pas d'activation par défaut ; contraste des narines < 1,5 sur 5 peaux très sombres sur 1 000 (avertissement `nose-morph-nostril-contrast`) ; lueur bleutée du matériau de peau sur la graine 118, déjà présente avant |
 | `variety` | retire des zones sans éliminer tous les cas : `extreme` 7 / 100 hors `verifyFace` (`ear-vertical-order` ×2, `structure-groove-outside-nostril`, `nose-lit-single-mass`, `neck-between-chin-and-jaw`, `nose-lit-cavity-deeper`, `nose-relief-slope` ×2, `boundary-clears-ear`) ; `wide` 1 / 100 (`boundary-clears-ear` : la lisière traverse une oreille ; cause non élucidée, elle persiste après relèvement de la taille minimale d'oreille) |
 
@@ -45,6 +45,8 @@ Les campagnes de la section « autres composants » du document n'existaient pas
 4. **Arc de Cupidon** : ≈ 3 px d'amplitude en proportions `canon`.
 5. **Barbe** : bord supérieur rectiligne qui accentue les reflets sur peau sombre (graine 118).
 6. **Générateur historique** : 2 visages sur 100 échouent `ear-free-*`.
+7. **Projection du nez 3D** (`eng.nose.proj`, canon 0,02–0,12 U) : échoue sur 8 / 30 têtes du générateur historique, 21 / 30 en `variety` natural et en wide, **590 / 1 000** têtes de la campagne `nez-3d` (jusqu'à 0,20). Les ranges de projection de la grammaire dépassent le canon du moteur de crâne : à arbitrer (borner la grammaire ou élargir le canon). Non traité.
+8. **`eng.nose.front-width`** (ancienne règle) : lit 14 nœuds qui peuvent manquer la crête de l'aile et sous-estime l'emprise 2D ; remplacée pour le nez par régions par `nose3d.front-width-2d` (contour réel). L'ancienne règle échoue 7 / 1 000.
 
 ## 4. Limites d'honnêteté
 

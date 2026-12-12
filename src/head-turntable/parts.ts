@@ -8,6 +8,7 @@ import { engineHead } from './engines/face-model';
 import { noseLandmarks } from './engines/nose-mouth';
 import { hairShellMesh } from './hair-shell';
 import { hairPartMeshes } from './hair-parts';
+import { dorsalBump, lobuleMeshes, skirtBump } from './nose-mesh3d';
 
 /** Largeur d'ailes (U) et décalage hauteur ↔ base du nez de la planche : les ailes des autres têtes sont posées et dimensionnées par rapport à ces valeurs. */
 const REF_ALA = ((): number => noseLandmarks(engineHead()).crestX)();
@@ -34,12 +35,26 @@ function bumpOf(spec: HeadTurnSpec, k: BumpKnots): Mesh {
 }
 
 /**
+ * Dimensions d'une aile, côté `sg` : abscisse de la crête et facteurs d'échelle (x, y, z) de l'ellipsoïde calibré de la planche. Historique (fini `veil`) : un seul facteur `alaX / REF_ALA`
+ * sur les trois axes, les deux côtés égaux ; nez par régions (fini `sculpted`, `nose-regions3d.ts`) : crête, hauteur et épaisseur de l'aile 2D DE CE CÔTÉ (asymétrie conservée).
+ */
+export function alaDims(spec: HeadTurnSpec, sg: 1 | -1): { alaX: number; kx: number; ky: number; kz: number } {
+  const r = spec.nose.regions;
+  if (r) return sg === 1 ? r.alae.right : r.alae.left;
+  const ka = spec.engine ? spec.nose.alaX / REF_ALA : 1;
+  return { alaX: spec.nose.alaX, kx: ka, ky: ka, kz: ka };
+}
+
+/**
  * Aile posée sur la joue : centre décalé de `pull` (U) vers l'axe et enfoncé de `embed` (fraction de `ALA_Z_LIFT`, 0 = posée, 1 = centre sur la surface) ; centre et demi-axes. z = surface de la joue À L'ABSCISSE de l'aile (comme la bosse centrale, `bumpMesh`),
  * pas l'avant de l'axe `zf` : la joue recule vers les côtés, une aile large posée sur `zf` flottait devant elle. L'enfoncement ne change pas x : la silhouette de face est celle de `pull` seul.
  */
 export function alaSeated(spec: HeadTurnSpec, sg: 1 | -1, pull: number, embed = 0): AlaEllipsoid {
-  const ys = spec.nose.baseY - ALA_ABOVE_BASE, sa = sectionAt(spec, ys), ka = spec.engine ? spec.nose.alaX / REF_ALA : 1, ex = ALA_EX * ka, x = sg * (spec.nose.alaX - ex * ALA_OUTER_ANCHOR - pull);
-  return { c: v3(x, ys, surfaceZ(sa, x, true) + ALA_Z_LIFT * ka * (1 - embed)), ex, ey: 0.024 * ka, ez: 0.026 * ka };
+  const d = alaDims(spec, sg), ey = 0.024 * d.ky, ex = ALA_EX * d.kx;
+  // Nez par régions : le bas de l'aile ne descend pas plus bas que celui de l'aile de la planche (base + 0,0093 U) ; une aile plus haute grandit vers le HAUT (sinon une excroissance sous la base en profil, mesurée : 0,5 % du cadre à 90°).
+  const ys = spec.nose.regions ? Math.min(spec.nose.baseY - ALA_ABOVE_BASE, spec.nose.baseY + (0.024 - ALA_ABOVE_BASE) - ey) : spec.nose.baseY - ALA_ABOVE_BASE;
+  const sa = sectionAt(spec, ys), x = sg * (d.alaX - ex * ALA_OUTER_ANCHOR - pull);
+  return { c: v3(x, ys, surfaceZ(sa, x, true) + ALA_Z_LIFT * d.kz * (1 - embed)), ex, ey, ez: 0.026 * d.kz };
 }
 
 /**
@@ -47,12 +62,13 @@ export function alaSeated(spec: HeadTurnSpec, sg: 1 | -1, pull: number, embed = 
  * Retourne `{ pull, embed }` : rappel vers l'axe (U) et enfoncement (fraction de `ALA_Z_LIFT`). (0, 0) pour tout nez qui ne déborde pas (nez de la planche et nez libres étroits : inchangés).
  * Pour chaque borne en excès : ENFONCER d'abord (abaisser z de Δ lève x' de Δ·sin(lacet), sans toucher la silhouette de face), puis RAPPELER pour le reste (excès / cos du lacet), chacun plafonné à SA limite par borne ; on retient pour chaque levier le plus grand demandé, jamais moins que l'acquis.
  * Point fixe en 8 itérations : rapprocher ou enfoncer l'aile relève la surface de la joue sous elle, donc le recalcul.
+ * `sg` : côté résolu (défaut −1, historique : les deux ailes sont égales). Une aile du côté +1 est résolue sur son MIROIR (x < 0) : `alaOverflow` ne regarde que le côté lointain.
  */
-export function alaSeat(spec: HeadTurnSpec): { pull: number; embed: number } {
-  const alaX = spec.nose.alaX, ka = spec.engine ? alaX / REF_ALA : 1, lift = ALA_Z_LIFT * ka;
+export function alaSeat(spec: HeadTurnSpec, sg: 1 | -1 = -1): { pull: number; embed: number } {
+  const d = alaDims(spec, sg), alaX = d.alaX, lift = ALA_Z_LIFT * d.kz;
   let pull = 0, embed = 0;
   for (let it = 0; it < 8; it++) {
-    const a = alaSeated(spec, -1, pull, embed);
+    const a0 = alaSeated(spec, sg, pull, embed), a = sg === 1 ? { ...a0, c: v3(-a0.c.x, a0.c.y, a0.c.z) } : a0;
     let np = pull, ne = embed;
     for (const b of ALA_CONTOUR_BOUNDS) {
       const ex = alaOverflow(spec, a, b.yaw) - b.tol;
@@ -72,7 +88,7 @@ export function alaPull(spec: HeadTurnSpec): number { return alaSeat(spec).pull;
 export function alaEmbed(spec: HeadTurnSpec): number { return alaSeat(spec).embed; }
 
 /** Aile du nez (ellipsoïde posé sur la face, côté `sg`) : centre et demi-axes. Source UNIQUE : le maillage (`buildParts`) et l'adoucissement des normales à l'éclairage (`nose-light.ts`) la lisent. */
-export function alaOf(spec: HeadTurnSpec, sg: 1 | -1): AlaEllipsoid { const { pull, embed } = alaSeat(spec); return alaSeated(spec, sg, pull, embed); }
+export function alaOf(spec: HeadTurnSpec, sg: 1 | -1): AlaEllipsoid { const { pull, embed } = alaSeat(spec, spec.nose.regions ? sg : -1); return alaSeated(spec, sg, pull, embed); }
 
 /** Toutes les pièces du modèle, dans le repère de la tête. Les oreilles viennent du moteur d'oreille (`src/face/ear`) : modèle, relief, placement. */
 /**
@@ -88,7 +104,8 @@ export function buildParts(spec: HeadTurnSpec): Mesh[] {
   return parts;
 }
 function buildPartsRaw(spec: HeadTurnSpec): Mesh[] {
-  const meshes: Mesh[] = [headMesh(spec), ...neckMeshes(spec), bumpOf(spec, spec.nose.knots), bumpOf(spec, spec.mouth.knots)];
+  const r = spec.nose.regions;   // fini `sculpted` : nez par régions (bosse dorsale + lobule) ; sinon bosse historique sur la silhouette 2D entière
+  const meshes: Mesh[] = [headMesh(spec), ...neckMeshes(spec), ...(r ? [skirtBump(spec, r), dorsalBump(spec, r), ...lobuleMeshes(r)] : [bumpOf(spec, spec.nose.knots)]), bumpOf(spec, spec.mouth.knots)];
   const ax = v3(1, 0, 0), ay = v3(0, 1, 0), az = v3(0, 0, 1);
   for (const sg of [1, -1] as const) {
     const a = alaOf(spec, sg);

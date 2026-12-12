@@ -39,7 +39,8 @@ export interface EyeSpec { readonly x: number; readonly y: number; readonly z: n
 export interface BrowSpec { readonly xIn: number; readonly xOut: number; readonly yIn: number; readonly yMid: number; readonly yOut: number; readonly thick: number }
 /** Profil de face d'une bosse (nez, lèvres) : nœuds (y, z avant du profil à x = 0, demi-largeur). */
 export type BumpKnots = readonly (readonly [number, number, number])[];
-export interface NoseSpec { readonly rootY: number; readonly rootZ: number; readonly tipY: number; readonly tipZ: number; readonly baseY: number; readonly alaX: number; readonly rBridge: number; readonly rTip: number; readonly knots: BumpKnots }
+/** `regions` : nez 3D par régions (fini `sculpted`, `nose-regions3d.ts`) ; absent = bosse + ailes historiques. `knots` reste la silhouette 2D entière (mesures `frontWidthRatio`). */
+export interface NoseSpec { readonly rootY: number; readonly rootZ: number; readonly tipY: number; readonly tipZ: number; readonly baseY: number; readonly alaX: number; readonly rBridge: number; readonly rTip: number; readonly knots: BumpKnots; readonly regions?: NoseRegions3d }
 export interface MouthSpec { readonly y: number; readonly z: number; readonly halfW: number; readonly open: number; readonly lipR: number; readonly knots: BumpKnots }
 export interface EarSpec { readonly x: number; readonly y0: number; readonly y1: number; readonly z: number; readonly depth: number; readonly thick: number; readonly openDeg: number; readonly tiltDeg: number }
 export interface NeckSpec { readonly a: number; readonly b: number; readonly zc: number; readonly y0: number; readonly y1: number }
@@ -52,6 +53,7 @@ export interface HairlineSpec {
 export interface PaletteSpec { readonly skin: string; readonly skinShade: string; readonly hair: string; readonly hairShade: string; readonly ink: string; readonly iris: string; readonly irisDeep: string; readonly lip: string; readonly mouthIn: string; readonly blush: string }
 
 import type { EngineHead } from './engines/face-model';
+import type { NoseRegions3d } from './nose-regions3d';
 import type { HairVolume } from './hair-volume-types';
 
 export interface HeadTurnSpec {

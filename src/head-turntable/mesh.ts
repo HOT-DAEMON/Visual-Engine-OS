@@ -100,14 +100,18 @@ export function neckMeshes(spec: HeadTurnSpec, K = 64): Mesh[] {
   return [body, { id: PART.neckCut, P, N, T }];
 }
 
-/** Bosse (nez, lèvres) : sections demi-elliptiques posées sur la surface de la tête, de hauteur h(y) et de demi-largeur w(y). */
-export function bumpMesh(spec: HeadTurnSpec, y0: number, y1: number, h: (y: number) => number, w: (y: number) => number, K = 17, steps = 40): Mesh {
+/**
+ * Bosse (nez, lèvres) : sections posées sur la surface de la tête, de hauteur h(y) et de demi-largeur w(y).
+ * Options du nez par régions (`nose-regions3d.ts`) : `cx(y)` centre latéral (arête déviée), `ex(y)` exposant de section (2 = demi-ellipse, comportement d'origine, calcul identique ; > 2 = dos aplati).
+ */
+export function bumpMesh(spec: HeadTurnSpec, y0: number, y1: number, h: (y: number) => number, w: (y: number) => number, K = 17, steps = 40, cx?: (y: number) => number, ex?: (y: number) => number): Mesh {
   const rows: V3[][] = [];
   for (let i = 0; i <= steps; i++) {
-    const y = y0 + ((y1 - y0) * i) / steps, s = sectionAt(spec, y), hh = Math.max(1e-4, h(y)), ww = Math.max(1e-3, w(y));
+    const y = y0 + ((y1 - y0) * i) / steps, s = sectionAt(spec, y), hh = Math.max(1e-4, h(y)), ww = Math.max(1e-3, w(y)), c = cx ? cx(y) : 0, n = ex ? ex(y) : 2;
     rows.push(Array.from({ length: K }, (_, j) => {
-      const u = -1 + (2 * j) / (K - 1), x = u * ww, zs = surfaceZ(s, x, true);
-      return v3(x, y, zs + hh * Math.sqrt(Math.max(0, 1 - u * u)) - 0.004);
+      const u = -1 + (2 * j) / (K - 1), x = c + u * ww, zs = surfaceZ(s, x, true);
+      const prof = n === 2 ? Math.sqrt(Math.max(0, 1 - u * u)) : Math.pow(Math.max(0, 1 - Math.pow(Math.abs(u), n)), 1 / n);
+      return v3(x, y, zs + hh * prof - 0.004);
     }));
   }
   return gridMesh(PART.bump, rows, false, (i) => { const y = y0 + ((y1 - y0) * i) / steps; return v3(0, y, sectionAt(spec, y).zc); });

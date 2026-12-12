@@ -23,7 +23,7 @@ for (const a of [undefined, 'pyramide', 'cloche-ailes', 'plat-trapeze'] as const
   const sp = Array.from({ length: N }, (_, k) => head3dSubject(hostOf(500 + k * 37, a), {} as never).spec) as HeadTurnSpec[], row: Record<string, unknown> = {};
   for (const [nom, st] of Object.entries(STATES)) {
     bounds.length = 0; bounds.push(...st);
-    const seats = sp.map(alaSeat), arr = sp.map((s, i) => alaSeated(s, -1, seats[i]!.pull, seats[i]!.embed)), arr1 = sp.map((s, i) => alaSeated(s, 1, seats[i]!.pull, seats[i]!.embed));
+    const seats = sp.map((s) => alaSeat(s)), arr = sp.map((s, i) => alaSeated(s, -1, seats[i]!.pull, seats[i]!.embed)), arr1 = sp.map((s, i) => alaSeated(s, 1, seats[i]!.pull, seats[i]!.embed));
     const ov = (yaw: number): number[] => sp.map((s, i) => alaOverflow(s, arr[i]!, yaw)), rel = seats.map((s, i) => s.pull / sp[i]!.nose.alaX), fw = sp.map((s, i) => frontWidthRatio(s, arr1[i]!));
     const stat = (yaw: number) => { const o = ov(yaw), t = TOL[yaw] ?? 0; return { max: r(Math.max(...o)), med: r(q(o, 0.5)), part_sup_tol: r(o.filter((x) => x > t + 1e-6).length / N) }; };
     row[nom] = { d30: stat(30), d45: stat(45), d60: stat(60), d70: stat(70),

@@ -1,0 +1,190 @@
+{
+ "amplitude": "natural",
+ "seeds": [
+  200,
+  299
+ ],
+ "regions": 100,
+ "ms": 77944,
+ "checks": {
+  "nose3d.knots": {
+   "n": 100,
+   "fail": 0,
+   "min": 1,
+   "max": 1,
+   "kind": "hard",
+   "failSeeds": []
+  },
+  "nose3d.lobule-in-profile": {
+   "n": 100,
+   "fail": 0,
+   "min": -0.0001,
+   "max": 0,
+   "kind": "hard",
+   "failSeeds": []
+  },
+  "nose3d.profile-above-tip": {
+   "n": 100,
+   "fail": 0,
+   "min": 0,
+   "max": 0,
+   "kind": "hard",
+   "failSeeds": []
+  },
+  "nose3d.alar-contour-sides": {
+   "n": 100,
+   "fail": 0,
+   "min": 0,
+   "max": 0,
+   "kind": "hard",
+   "failSeeds": []
+  },
+  "nose3d.tip-inside-alae": {
+   "n": 100,
+   "fail": 0,
+   "min": 0.2582,
+   "max": 0.6989,
+   "kind": "hard",
+   "failSeeds": []
+  },
+  "nose3d.front-width-2d": {
+   "n": 100,
+   "fail": 0,
+   "min": 0.9943,
+   "max": 1,
+   "kind": "hard",
+   "failSeeds": []
+  },
+  "nose3d.alae-side": {
+   "n": 100,
+   "fail": 0,
+   "min": 0,
+   "max": 1,
+   "kind": "info",
+   "failSeeds": []
+  },
+  "eng.nose.knots": {
+   "n": 100,
+   "fail": 0,
+   "min": 1,
+   "max": 1,
+   "kind": "hard",
+   "failSeeds": []
+  },
+  "eng.nose.alar-contour": {
+   "n": 100,
+   "fail": 0,
+   "min": 0,
+   "max": 0,
+   "kind": "hard",
+   "failSeeds": []
+  },
+  "eng.nose.alar-contour-45": {
+   "n": 100,
+   "fail": 0,
+   "min": 0,
+   "max": 0.0023,
+   "kind": "info",
+   "failSeeds": []
+  },
+  "eng.nose.alar-pull": {
+   "n": 100,
+   "fail": 0,
+   "min": 0,
+   "max": 0,
+   "kind": "info",
+   "failSeeds": []
+  },
+  "eng.nose.alar-contour-60-70": {
+   "n": 100,
+   "fail": 6,
+   "min": 0,
+   "max": 0.0085,
+   "kind": "info",
+   "failSeeds": [
+    204,
+    215,
+    257,
+    269,
+    281,
+    294
+   ]
+  },
+  "eng.nose.alar-embed": {
+   "n": 100,
+   "fail": 6,
+   "min": 0,
+   "max": 1,
+   "kind": "info",
+   "failSeeds": [
+    215,
+    257,
+    262,
+    269,
+    281,
+    294
+   ]
+  },
+  "eng.nose.front-width": {
+   "n": 100,
+   "fail": 0,
+   "min": 1,
+   "max": 1.0594,
+   "kind": "hard",
+   "failSeeds": []
+  },
+  "eng.nose.proj": {
+   "n": 100,
+   "fail": 61,
+   "min": 0.0908,
+   "max": 0.1638,
+   "kind": "hard",
+   "failSeeds": [
+    201,
+    204,
+    205,
+    206,
+    207,
+    208,
+    209,
+    210,
+    212,
+    213,
+    214,
+    215
+   ]
+  },
+  "nose3d.front-read": {
+   "n": 100,
+   "fail": 0,
+   "min": 0.0925,
+   "max": 0.266,
+   "kind": "hard",
+   "failSeeds": []
+  },
+  "nose3d.front-noise": {
+   "n": 100,
+   "fail": 0,
+   "min": 1,
+   "max": 7,
+   "kind": "hard",
+   "failSeeds": []
+  },
+  "nose3d.nostril-side": {
+   "n": 100,
+   "fail": 0,
+   "min": 0,
+   "max": 1,
+   "kind": "hard",
+   "failSeeds": []
+  },
+  "measure.overflow45": {
+   "n": 100,
+   "fail": 0,
+   "min": 0,
+   "max": 0.0023,
+   "kind": "info",
+   "failSeeds": []
+  }
+ }
+}
