@@ -40,14 +40,19 @@ export const CARUNCLE_RY_OVER_OPEN = 1.12;
 export const CARUNCLE_MAX_LENGTH_W = 0.15;
 
 /** `poly` : contour RÉELLEMENT dessiné de l'ouverture (bords irréguliers compris), même que celui du clip. */
-export function caruncleBodyOf(g: OpeningGeometry, car: Caruncle, poly: readonly Vec[]): CaruncleBody {
+/** Glissement maximal du centre (× longueur) : vers le globe (`inner.position` > 0) et vers le nez (< 0) ; au-delà le coin ne serait plus rempli. */
+export const CARUNCLE_SLIDE_MAX = 0.5; export const CARUNCLE_SLIDE_NOSE_MAX = 0.3;
+
+/** `mid` : la caroncule à la position par défaut (0). `inner.position` fait glisser le centre de la demi-ellipse le long de l'axe de la distance dont l'ancrage a glissé depuis `mid` (vers le globe ≤ 0,5 × longueur, vers le nez ≤ 0,3). Sans `mid` : collée au canthus. À la position 0 le rendu est celui d'avant le glissement. */
+export function caruncleBodyOf(g: OpeningGeometry, car: Caruncle, poly: readonly Vec[], mid?: Caruncle | null): CaruncleBody {
   // Longueur = largeur MESURÉE de la caroncule (2·rx, passe 33 : 0,365 R sur 10b), comptée depuis le canthus : le coin cache la moitié nasale de l'ellipse, donc la largeur visible est `length`.
   // L'ancrage historique (cx) est trop variable pour la porter : |cx − canthus| vaut de 0,26 à 4,1 rx selon l'enveloppe.
   const length = Math.min(2 * car.rx, CARUNCLE_MAX_LENGTH_W * 0.95 * g.w);
-  const span = verticalSpan(poly, g.pi.x + g.s * length * 0.5);
+  const slide = mid ? Math.min(CARUNCLE_SLIDE_MAX * length, Math.max(-CARUNCLE_SLIDE_NOSE_MAX * length, (car.cx - mid.cx) * g.s)) : 0;
+  const span = verticalSpan(poly, g.pi.x + g.s * (slide + length * 0.5));
   const cy = span ? (span.top + span.bottom) / 2 : car.cy;
   const ry = Math.max(car.ry, span ? ((span.bottom - span.top) / 2) * CARUNCLE_RY_OVER_OPEN : 0);
-  return { x0: g.pi.x, cy, length, ry, dir: g.s };
+  return { x0: g.pi.x + g.s * slide, cy, length, ry, dir: g.s };
 }
 
 /** Contour du bout LATÉRAL (arc libre) : `n + 1` points de −`halfDeg` à +`halfDeg` autour de l'axe horizontal ; sert à la ligne de séparation avec la plica et à la vérification. */

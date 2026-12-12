@@ -1,7 +1,8 @@
 import { Resvg } from '@resvg/resvg-js';
 import { describe, expect, it } from 'vitest';
 import { compileScene } from '../src';
-import { compressionFolds, effectiveLowerLid, innerVisibility, lidCompression, lowerFoldCount, openingGeometry, openingPolygon, orbitOf, pointInPolygon, ringOf, cheekJoinOf, squeezeOf, upperFoldCount, outerCornerOf, type Vec } from '../src/geometry/eye';
+import { caruncleBodyOf } from '../src/geometry/eye/caruncle-body';
+import { caruncleOf, compressionFolds, effectiveLowerLid, innerVisibility, lidCompression, lowerFoldCount, openingGeometry, openingPolygon, orbitOf, pointInPolygon, ringOf, cheekJoinOf, squeezeOf, upperFoldCount, outerCornerOf, type Vec } from '../src/geometry/eye';
 import { extra2Recipes, generateExtra2Eye } from '../src/generation/eye-gallery-ext2';
 import { lidDetailPatch, LID_DETAIL_FINE_PX } from '../src/generation/eye-lid-detail';
 import { pruneLidDetail } from '../src/generation/eye-lid-prune';
@@ -119,7 +120,7 @@ describe('visibilité propre du canthus interne (canthi.inner.visibility)', () =
     expect(innerVisibility(parsed(vis(null)))).toBeNull(); expect(innerVisibility(parsed(vis(0.8)))).toBeCloseTo(0.8, 9); expect(innerVisibility(parsed(vis(0.8, 1)))).toBeCloseTo(0.4, 9);
   });
   it('pixels : la caroncule disparaît avec la visibilité et le pli épicanthique l’atténue', () => {
-    const g = geoOf(vis(1)); const p = parsed(vis(1)); const car = { x: g.pi.x + g.s * g.w * 0.07, y: (g.pi.y + g.po.y) / 2 };
+    const g = geoOf(vis(1)); const p = parsed(vis(1)); const cb = caruncleBodyOf(g, caruncleOf(g, p.canthi.inner.caruncle)!, openingPolygon(g)); const car = { x: cb.x0 + cb.dir * cb.length * 0.45, y: cb.cy };   // passe 40 : au milieu du corps adossé au canthus (avant : à 0,07 w du coin)
     const dPix = (a: any, b: any) => changed(render(a).px, render(b).px).length;
     expect(dPix(vis(1), vis(0))).toBeGreaterThan(40);
     expect(Math.abs(meanLum(render(vis(0.5)).px, car, 3) - meanLum(render(vis(1)).px, car, 3))).toBeGreaterThan(0.5);

@@ -181,7 +181,7 @@ export function renderGlobeInner(
   const car = caruncleOf(g, eye.canthi.inner.caruncle, edges ? edgeFrames(g, edges) : undefined, anchorPos);
   if (car) {
     const poly = edges ? edgePolygon(edges) : openingPolygon(g);
-    const cr = renderCaruncle({ id, body: caruncleBodyOf(g, car, poly), color: eye.canthi.inner.color, relief: eye.canthi.inner.relief, flat, half: halfVectorXY(L) });
+    const cr = renderCaruncle({ id, body: caruncleBodyOf(g, car, poly, caruncleOf(g, eye.canthi.inner.caruncle, edges ? edgeFrames(g, edges) : undefined, 0)), color: eye.canthi.inner.color, relief: eye.canthi.inner.relief, flat, half: halfVectorXY(L) });
     defs.push(...cr.defs); inner.push(...cr.nodes);
   }
   // EYE-02A (passe 30) : visibilité propre du canthus interne (caroncule + plica), couplée au pli épicanthique ; `null` = aucun octet de plus.

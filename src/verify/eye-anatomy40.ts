@@ -35,7 +35,7 @@ export function checkAnatomy40(eye: EyeSpec, g: OpeningGeometry, poly: readonly 
   const out: Check[] = [];
   const car = caruncleOf(g, eye.canthi.inner.caruncle, frames, eye.canthi.inner.position);
   if (car) {
-    const b = caruncleBodyOf(g, car, poly); const vals = [b.x0, b.cy, b.length, b.ry];
+    const b = caruncleBodyOf(g, car, poly, caruncleOf(g, eye.canthi.inner.caruncle, frames, 0)); const vals = [b.x0, b.cy, b.length, b.ry];
     out.push(check('geometry', 'caruncle-body-finite', '==', Number(vals.every(Number.isFinite)), 1, 'le corps de la caroncule a une coordonnée non finie'));
     out.push(check('geometry', 'caruncle-free-end-inside-opening', '==', Number(pointInPolygon({ x: b.x0 + b.dir * b.length * 0.96, y: b.cy }, poly as Vec[])), 1, 'le bout libre de la caroncule sort de l’ouverture : elle est invisible', 'warn'));
     out.push(check('anatomy', 'caruncle-length-within-canthus', '<=', b.length / g.w, CARUNCLE_MAX_LENGTH_W, 'la caroncule s’étend trop loin du canthus (elle gagne l’iris)'));
