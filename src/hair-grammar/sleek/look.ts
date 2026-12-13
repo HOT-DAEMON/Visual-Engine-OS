@@ -1,8 +1,10 @@
 import { prng } from '../vec';
 import type { Accessory, Ribbon } from '../ribbon';
 import { clamp, lerp, type P2 } from '../puff/kit';
+import type { StrandMaterial } from '../strand/material';
+import { celLayers, type CelSpec } from '../strand/cel';
 import { at, type Clump } from '../hime/clump';
-import { lockLayers, type StrandMaterial } from '../strand/material';
+import { shadeProfile, skullOf } from '../strand/shade3d';
 import { toUV, domeAt, type Lock } from './outline';
 import type { SleekBuild } from './build';
 import type { SleekSpec } from './spec';
@@ -17,7 +19,7 @@ const r4 = (x: number): number => Math.round(x * 1e4) / 1e4;
 const ctx = { toUV };
 /** Arc de l'anneau (t en fonction de s) : plus HAUT sur les côtés, jamais sous le dôme + 0,05 (même règle que la hime). */
 export const ringT = (S: SleekSpec, x: number): number => Math.max(domeAt(S, x) + 0.05, S.domeTop + (S.fringeT - S.domeTop) * (S.arcT - S.arcAmp * (x / S.bangHalf) ** 2));
-/** Fraction u de la mèche où elle coupe l'arc ; null si elle ne le coupe pas. */
+/** Fraction u de la mèche où elle coupe l'arc de l'anneau ; null si elle ne le coupe pas. L'arc donne la position A PRIORI commune à toutes les mèches de la calotte (une bande continue) ; Kajiya-Kay l'affine et la valide (`strand/shade3d.ts`). */
 function uOnArc(S: SleekSpec, cl: Clump): number | null {
   let prev = 0; let pu = 0;
   for (let i = 0; i <= 60; i++) { const u = i / 60; const p = at(cl, u); const d = p[1] - ringT(S, p[0]); if (i > 0 && prev < 0 && d >= 0) return lerp(pu, u, -prev / (d - prev)); prev = d; pu = u; }
@@ -29,8 +31,10 @@ function materialFor(S: SleekSpec, g: () => number, hlU: number | null, side: 1 
     teeth: Math.max(1, m.teeth + Math.round((g() - 0.5) * 2)), amp: m.amp, trough: m.trough, troughAfter: m.troughAfter, recovery: m.recovery, cyl: m.cyl, fibres: m.fibres, fibreContrast: m.fibreContrast * (side || 1) ** 2 };
 }
 function lockAcc(S: SleekSpec, L: Lock, g: () => number, kind: string, onArc: boolean): Accessory[] {
-  const hlU = onArc ? uOnArc(S, L.clump) : clamp(S.mat.hlU + (g() - 0.5) * 2 * S.mat.spread, 0.2, 0.62);
-  return lockLayers(L.clump, materialFor(S, g, hlU, L.sg), g, ctx, kind, 0.006, onArc ? 0.9 : 0.55);
+  // passe 31 : la position du reflet n'est plus posée (arc ou tirage) mais DÉDUITE de la géométrie (Kajiya-Kay sur la coque du crâne, `strand/shade3d.ts`) ; `hlU` ne sert plus que d'a priori mesuré (60 : 0,19-0,57)
+  const arc = onArc ? uOnArc(S, L.clump) : null; const prior = arc ?? clamp(S.mat.hlU + (g() - 0.5) * 2 * S.mat.spread, 0.2, 0.6); const M = materialFor(S, g, prior, L.sg);
+  const C: CelSpec = { M, P: shadeProfile(skullOf(S), L.clump), diff: S.mat.diff, step: 8, hlSpan: onArc ? 0.86 : 0.8, streaks: S.mat.streaks, shadow: S.mat.shadow, minTooth: 0.006, hlSpread: arc === null ? 0.3 : 0.12 };
+  return celLayers(L.clump, C, g, ctx, kind, 0.006);
 }
 
 /** Mèches folles : courtes, effilées jusqu'à une pointe, qui quittent le contour en tangente (jamais d'antenne dressée). Largeur 0,0085 → 0,0015 H. */

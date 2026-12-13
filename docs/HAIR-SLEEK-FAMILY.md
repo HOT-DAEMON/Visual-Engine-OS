@@ -49,3 +49,9 @@ La palette `hairPalette` n'est pas linéaire en gris et dépend de la couleur. M
 
 ## 6. Artefacts (`artefacts/hair-pass30/`)
 `planche-12-graines.png`, `planche-4-visages.png`, `planche-couleurs.png`, `avant-apres.png`, `detail-frange.png` (pointes, reflet en peigne, ombre derrière le reflet, pointe sombre), `detail-calotte-reflet.png`, `detail-rideau-gauche.png`, `heads/` (PNG source), `measure/ref60.json`. Régénération : `artefacts-pass30.ts` puis `.py`.
+
+## 7. Passe 31 : ombrage piloté par la géométrie (`strand/shade3d.ts`, `strand/cel.ts`)
+- Le reflet n'est plus « posé » : calotte en ellipsoïde, éclairement Lambert (N·L) + reflet de fibre Kajiya-Kay (tangente 3D, puissance 14) ; lentille perpendiculaire à la mèche, dents du peigne ≥ `minTooth`, halo / cœur / filets ; tons postérisés (pas de 8) alignés d'une couche à l'autre.
+- Plages de matière : `cyl 14-22`, `fibres 1-4`, `fibreContrast 8-14`, `diff 30-44`, `streaks 1-3`, `shadow 8-14` ; les nouveaux tirages sont sur un flux **séparé** (`seed × 6007 + 991`) : la géométrie des anciennes graines est inchangée (test : 14/14 ; empreinte des calottes, masses et tons figée dans `tests/hair-bob.test.ts`).
+- Les pointes de couronne sont rentrées (0,8 au lieu de 0,9) pour supprimer les dents de scie des tempes : les **rubans** changent, pas les masses ni les tons. Rendu : 40/40 ; seule régression trouvée (graine 39, bande d'ombre hors contour) corrigée en supprimant la bande.
+- Limites : reflet = une lentille par mèche (chapelet au sommet). Cf. `HAIR-PASS31-REMAINING.md` § 3.

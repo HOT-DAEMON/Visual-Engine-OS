@@ -48,25 +48,25 @@ export function bangLocks(S: SleekSpec): Lock[] {
   return out;
 }
 
-/** Mèches de COURONNE : partent de la raie, longent le dôme (départ presque horizontal) puis tombent le long du flanc ; ce qui donne la structure de la calotte (elles sont en grande partie sous la frange). */
+/** Mèches de COURONNE : partent de la raie, longent le dôme (départ presque horizontal) puis tombent le long du flanc ; ce qui donne la structure de la calotte (elles sont en grande partie sous la frange). Passe 31 : leur POINTE reste dans l'anneau (0,8-0,93 rD ; avant 0,9-1,03 : une pointe qui dépassait par mèche faisait les dents de scie des tempes, constaté à 2000 px). */
 export function crownLocks(S: SleekSpec): Lock[] {
   const g = prng(S.seed * 307 + 9); const out: Lock[] = [];
   for (const sg of [-1, 1] as const) for (let i = 0; i < S.crownN; i++) {
     const f = (i + 0.5) / S.crownN; const rootS = S.partOff + sg * (0.01 + 0.02 * f); const rootT = S.domeTop + 0.012 + 0.02 * g();
-    const tipS = sg * S.rD * (0.9 + 0.1 * f + 0.03 * (g() - 0.5)); const tipT = lerp(S.tSide - 0.05, S.jawT - 0.06, f ** 1.1) + 0.03 * (g() - 0.5);
+    const tipS = sg * S.rD * (0.8 + 0.13 * f + 0.03 * (g() - 0.5)); const tipT = lerp(S.tSide - 0.05, S.jawT - 0.06, f ** 1.1) + 0.03 * (g() - 0.5);
     out.push({ layer: 1, s: rootS, sg, clump: makeLock({ root: [rootS, rootT], tip: [tipS, tipT], fanTop: sg * (62 + 16 * g()), fanTip: sg * (-4 + 8 * g()), peakW: 0.085 + 0.04 * g(), tail: 0.1 + 0.07 * g(), uPeak: 0.2, rootK: 0.7, wave: 0.004 * (g() - 0.5), wavePhase: g() * 6.28 }) });
   }
   return out;
 }
 
-/** Rideaux : mèches fuselées qui naissent à hauteur de tempe, longent le visage puis le cou. Seule la POINTE est repoussée hors du visage (bord intérieur ≥ 0,8 de la demi-largeur du visage ; sous le menton, hors du cou) : la racine reste accrochée à la calotte. */
+/** Rideaux : mèches fuselées qui naissent à hauteur de tempe, longent le visage puis le cou. Seule la POINTE est repoussée hors du visage (bord intérieur ≥ 0,8 de la demi-largeur du visage ; sous le menton, hors du cou) : la racine reste accrochée à la calotte. Angles optionnels (`fanTop`, `fanTip`, `rootStep`, `lenStep` : famille `bob`) : les tirages sont TOUJOURS consommés (même flux qu'avant, graines `sleek` inchangées) ; un angle imposé garde un petit écart propre à la mèche. */
 export function curtainLocks(S: SleekSpec): (Lock & { k: number })[] {
   const g = prng(S.seed * 317 + 11); const out: (Lock & { k: number })[] = [];
   ([-1, 1] as const).forEach((sg, side) => {
     const C = S.curtains[side] as SleekSpec['curtains'][number];
     for (let k = C.n - 1; k >= 0; k--) {
-      const w = C.w * (1 - 0.12 * k); const rootS = S.rD - 0.045 - k * 0.05; const rootT = S.tSide - 0.1 + k * 0.025; const tipT = Math.min(1.62, S.jawT + C.len * (1 + 0.1 * k));
-      let tipS = Math.max(faceHalfAt(Math.min(1, tipT)) + 0.05 + w * 0.35, rootS + C.drift * (1 + 0.5 * k) + (g() - 0.5) * 0.03); const fanTop = sg * (4 + 6 * g()); const fanTip = -sg * (3 + 6 * g()); const wave = sg * C.wave * (0.7 + 0.6 * g()); const phase = g() * 6.28; const tail = lerp(0.2, 0.42, g()); const hook = sg * (g() - 0.3) * 0.03;
+      const w = C.w * (1 - 0.12 * k); const rootS = S.rD - 0.045 - k * (C.rootStep ?? 0.05); const rootT = S.tSide - 0.1 + k * 0.025; const tipT = Math.min(1.62, S.jawT + C.len * (1 + (C.lenStep ?? 0.1) * k));
+      let tipS = Math.max(faceHalfAt(Math.min(1, tipT)) + 0.05 + w * 0.35, rootS + C.drift * (1 + 0.5 * k) + (g() - 0.5) * 0.03); const dTop = 4 + 6 * g(); const dTip = 3 + 6 * g(); const fanTop = sg * (C.fanTop === undefined ? dTop : C.fanTop + (dTop - 7) * 0.5); const fanTip = sg * (C.fanTip === undefined ? -dTip : C.fanTip + (dTip - 6) * 0.5); const wave = sg * C.wave * (0.7 + 0.6 * g()); const phase = g() * 6.28; const tail0 = lerp(0.2, 0.42, g()); const tail = C.tail ?? tail0; const hook = sg * (g() - 0.3) * 0.03;
       const mk = (ts: number): Clump => makeLock({ root: [sg * rootS, rootT], tip: [sg * ts, tipT], fanTop, fanTip, peakW: w, tail, uPeak: 0.3, rootK: 0.7, wave, wavePhase: phase, hook, n: 28 });
       let clump = mk(tipS);
       for (let it = 0; it < 6; it++) {
@@ -107,7 +107,7 @@ export function sleekOpening(S: SleekSpec, bang: readonly Lock[] = bangLocks(S))
 function half(S: SleekSpec, sg: 1 | -1): P2[] {
   const out: P2[] = []; const N = 24;
   for (let i = 0; i <= N; i++) { const a = (i / N) * (Math.PI / 2); out.push([sg * S.rD * Math.sin(a), S.tSide - (S.tSide - S.domeTop) * Math.cos(a)]); }
-  for (let i = 1; i <= 8; i++) { const f = i / 8; out.push([sg * (S.rD + 0.025 * f), lerp(S.tSide, S.jawT, f)]); }
+  for (let i = 1; i <= 8; i++) { const f = i / 8; out.push([sg * (S.rD + 0.025 * f + (S.sideFlare ?? 0) * sm(f)), lerp(S.tSide, S.jawT, f)]); }
   return out;
 }
 export const sleekOuter = (S: SleekSpec): P2[] => { const R = half(S, 1).reverse(); const L = half(S, -1).slice(1); return [...R, ...L]; };

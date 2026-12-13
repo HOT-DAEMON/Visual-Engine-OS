@@ -7,10 +7,16 @@ import { SLEEK_MEASURED as MS } from './refs';
  * la forme de chaque mèche en est DÉDUITE (`outline.ts`), sa matière aussi (`look.ts`). Unités : H = hauteur de tête ; t = 0 au sommet du crâne, 1 au menton ; s = écart à l'axe du visage.
  * Ce qui est DÉDUIT (jamais mesuré : une seule image) : volume au-dessus du crâne (`lift`), nombre et longueur des mèches latérales, mèches de la calotte, arrière de la tête — tirés dans des plages LARGES, marqués tels dans docs/HAIR-SLEEK-FAMILY.md.
  */
-export interface CurtainSpec { readonly n: number; readonly len: number; readonly w: number; readonly drift: number; readonly wave: number }   // nombre de mèches, longueur sous la mâchoire, largeur max d'une mèche, dérive vers l'extérieur, ondulation
+export interface CurtainSpec { readonly n: number; readonly len: number; readonly w: number; readonly drift: number; readonly wave: number;
+  // Degrés de liberté OPTIONNELS (passe 31, famille `bob`) : absents = comportement de la passe 30 inchangé (mêmes tirages, mêmes octets). Angles en ° à la verticale, POSITIFS vers l'extérieur de la tête.
+  readonly fanTop?: number; readonly fanTip?: number;   // angle de la mèche à la racine (défaut 4-10) et à la pointe (défaut −3…−9 : pointe rentrée) ; > 0 en pointe = pointe relevée vers l'extérieur (« flip »)
+  readonly rootStep?: number; readonly lenStep?: number; readonly tail?: number;   // tail : longueur de queue effilée imposée (H ; défaut 0,2-0,42) — un ourlet net a une queue courte   // décalage de racine entre couches (défaut 0,05 H) ; allongement relatif par couche (défaut 0,10 : coupe dégradée)
+}   // nombre de mèches, longueur sous la mâchoire, largeur max d'une mèche, dérive vers l'extérieur, ondulation
 export interface MatSpec { readonly base: number; readonly drift: number; readonly rootAO: number; readonly tipShade: number; readonly cyl: number; readonly fibres: number; readonly fibreContrast: number;
-  readonly hlU: number; readonly hlW: number; readonly hlGain: number; readonly hlOff: number; readonly teeth: number; readonly amp: number; readonly trough: number; readonly troughAfter: number; readonly recovery: number; readonly hlCover: number; readonly spread: number }
+  readonly hlU: number; readonly hlW: number; readonly hlGain: number; readonly hlOff: number; readonly teeth: number; readonly amp: number; readonly trough: number; readonly troughAfter: number; readonly recovery: number; readonly hlCover: number; readonly spread: number;
+  readonly diff: number; readonly streaks: number; readonly shadow: number }   // passe 31 : amplitude du modelé de la coque (gris / unité de N·L), filets lumineux max., profondeur de l'ombre de contact (gris)
 export interface SleekSpec {
+  readonly sideFlare?: number;   // passe 31 (carré) : évasement du contour du crâne entre la tempe et la mâchoire (H) ; absent = 0 = comportement de la passe 30
   readonly domeTop: number; readonly rD: number; readonly tSide: number; readonly jawT: number; readonly fringeT: number;   // calotte (même repère que les chignons et la hime)
   readonly bangHalf: number; readonly partOff: number; readonly edgeDrop: number; readonly edgeJit: number; readonly bevel: number;   // frange : demi-largeur, raie, descente du bord vers les tempes, irrégularité des pointes, biseau
   readonly tipSp: number; readonly bangTail: number; readonly bangPeak: number; readonly backUp: number;   // écart entre pointes, longueur de queue, largeur max, retrait des mèches de l'arrière-plan (H)
@@ -24,14 +30,16 @@ export const SLEEK_RANGES = {
   tipSp: MS.tipSpacing, bangTail: MS.tail, bangPeak: [1.45, 1.95], backUp: [0.035, 0.085], asym: [-1, 1],
   curtainN: [2, 4], curtainLen: [0.06, 0.95], curtainW: [0.11, 0.17], curtainDrift: [-0.05, 0.09], curtainWave: [0.008, 0.03], crownN: [6, 9], wisps: [3, 7], arcT: [0.2, 0.4], arcAmp: [0.1, 0.22],
   // matière : étalonnée sur le rendu (docs/HAIR-SLEEK-FAMILY.md) ; `base` plus bas que les autres familles (la palette de l'hôte écrase les reflets : 40 → 86 de luminance pour 74 → 200)
-  base: [54, 68], drift: [-10, 16], rootAO: [0.12, 0.3], tipShade: [-14, -6], cyl: [8, 14], fibres: [0, 3], fibreContrast: [6, 12], hlGain: [122, 146], hlOff: [0.05, 0.3], hlCover: [0.72, 0.95], spread: [0.04, 0.09],
+  base: [54, 68], drift: [-10, 16], rootAO: [0.12, 0.3], tipShade: [-14, -6], cyl: [14, 22], fibres: [1, 4], fibreContrast: [8, 14], diff: [30, 44], streaks: [1, 3], shadow: [8, 14], hlGain: [122, 146], hlOff: [0.05, 0.3], hlCover: [0.72, 0.95], spread: [0.04, 0.09],
 } as const;
 type R = readonly [number, number] | readonly number[];
 export function sampleSleek(seed: number): SleekSpec {
   const g = prng(seed * 6007 + 17); const u = (r: R): number => (r[0] as number) + g() * ((r[1] as number) - (r[0] as number)); const sgn = (): 1 | -1 => (g() < 0.5 ? -1 : 1); const R = SLEEK_RANGES;
   const asym = sgn() * (0.15 + 0.85 * g()); const cur = (side: 0 | 1): CurtainSpec => { const sw = 1 + 0.55 * (side === 0 ? -asym : asym); return { n: Math.max(2, Math.min(4, Math.round(u(R.curtainN) + (sw - 1) * 1.5))), len: u(R.curtainLen) * sw, w: Math.min(0.19, u(R.curtainW) * (0.9 + 0.2 * sw)), drift: u(R.curtainDrift) + 0.06 * Math.max(0, side === 0 ? -asym : asym), wave: u(R.curtainWave) }; };
+  // passe 31 : flux aléatoire SÉPARÉ pour les paramètres ajoutés, afin que les graines des passes précédentes gardent exactement la même géométrie (rejeu fidèle)
+  const g2 = prng(seed * 6007 + 991); const u2 = (r: R): number => (r[0] as number) + g2() * ((r[1] as number) - (r[0] as number)); const cel = { diff: u2(R.diff), streaks: Math.round(u2(R.streaks)), shadow: u2(R.shadow) };
   const mat: MatSpec = { base: u(R.base), drift: u(R.drift), rootAO: u(R.rootAO), tipShade: u(R.tipShade), cyl: u(R.cyl), fibres: Math.round(u(R.fibres)), fibreContrast: u(R.fibreContrast), hlU: u(MS.hlU), hlW: u(MS.hlW), hlGain: u(R.hlGain), hlOff: u(R.hlOff), teeth: Math.round(u(MS.teeth)),
-    amp: u(MS.combAmp), trough: 1 - u(MS.troughRatio), troughAfter: u(MS.troughAfter), recovery: u(MS.recovery), hlCover: u(R.hlCover), spread: u(R.spread) };
+    amp: u(MS.combAmp), trough: 1 - u(MS.troughRatio), troughAfter: u(MS.troughAfter), recovery: u(MS.recovery), hlCover: u(R.hlCover), spread: u(R.spread), ...cel };
   return { domeTop: u(D.domeTop) - u(R.lift), rD: u(R.rD), tSide: u(R.tSide), jawT: u(R.jawT), fringeT: u(R.fringeT), bangHalf: u(R.bangHalf), partOff: u(R.partOff), edgeDrop: u(R.edgeDrop), edgeJit: u(R.edgeJit), bevel: u(R.bevel),
     tipSp: u(R.tipSp), bangTail: u(R.bangTail), bangPeak: u(R.bangPeak), backUp: u(R.backUp), asym, curtains: [cur(0), cur(1)], crownN: Math.round(u(R.crownN)), wisps: Math.round(u(R.wisps)), mat, arcT: u(R.arcT), arcAmp: u(R.arcAmp), seed };
 }

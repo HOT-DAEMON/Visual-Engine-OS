@@ -21,11 +21,11 @@ export interface StrandMaterial {
 }
 export interface PaintCtx { readonly toUV: (s: number, t: number) => readonly [number, number] }
 const r4 = (x: number): number => Math.round(x * 1e4) / 1e4;
-const sm = (x: number): number => { const k = clamp(x, 0, 1); return k * k * (3 - 2 * k); };
+export const sm = (x: number): number => { const k = clamp(x, 0, 1); return k * k * (3 - 2 * k); };
 const STEP = 6;   // niveaux de gris par marche de la postérisation
 export const quant = (g: number): number => Math.round(g / STEP) * STEP;
 /** Une pièce dont le contour se recoupe (courbure forte d'une mèche : ~1 pièce sur 10⁵, graine 85 de la passe 30) est ÉCARTÉE : un polygone non simple se remplit de travers (règle pair-impair), pire qu'un trou de 0,012 de mèche (les bandes se recouvrent et les masses pleines sont dessous). */
-const acc = (ctx: PaintCtx, kind: string, ring: readonly P2[], gray: number): Accessory[] => { if (ring.length < 3) return []; const uv = ring.map((p) => ctx.toUV(p[0], p[1])).map(([u, v]) => [r4(u), r4(v)] as const); return selfCrossings(uv as unknown as P2[]) > 0 ? [] : [{ kind, ring: uv, gray: Math.round(clamp(gray, 25, 235)) }]; };
+export const acc = (ctx: PaintCtx, kind: string, ring: readonly P2[], gray: number): Accessory[] => { if (ring.length < 3) return []; const uv = ring.map((p) => ctx.toUV(p[0], p[1])).map(([u, v]) => [r4(u), r4(v)] as const); return selfCrossings(uv as unknown as P2[]) > 0 ? [] : [{ kind, ring: uv, gray: Math.round(clamp(gray, 25, 235)) }]; };
 
 /**
  * BOUCLE FERMÉE gris → luminance (passe 30). Les rapports mesurés sur la référence 60 (creux derrière le reflet = 0,62-0,70 de la LUMINANCE du corps) sont des rapports de luminance ; la palette de l'hôte (`hairPalette`) n'est pas linéaire en gris. Sur les cheveux foncés (#2a1d18 : 50 → 30, 74 → 40, 120 → 58, 200 → 86, 235 → 97) elle est
@@ -33,9 +33,9 @@ const acc = (ctx: PaintCtx, kind: string, ring: readonly P2[], gray: number): Ac
  * le même gris y donne un creux et un reflet moins contrastés ; la mesure de 60 (cheveux rouges, contraste 3,08) n'y est pas atteignable : docs/HAIR-PASS30-REMAINING.md.
  */
 export const PAL_FIT = { a: 12, b: 0.362 } as const;
-const GRAY_MIN = 25;
-const lumOf = (g: number): number => PAL_FIT.a + PAL_FIT.b * g;
-const grayOf = (l: number): number => (l - PAL_FIT.a) / PAL_FIT.b;
+export const GRAY_MIN = 25;
+export const lumOf = (g: number): number => PAL_FIT.a + PAL_FIT.b * g;
+export const grayOf = (l: number): number => (l - PAL_FIT.a) / PAL_FIT.b;
 
 /** Gris du CORPS à la fraction u (sans le reflet) : dérive, ombre de racine, creux derrière le reflet, ombre de pointe. */
 export function tonal(M: StrandMaterial, u: number): number {

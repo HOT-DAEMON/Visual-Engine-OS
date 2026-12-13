@@ -1,0 +1,206 @@
+{
+ "face.hauteur_px": {
+  "v": 264.0,
+  "tag": "observé",
+  "unite": "px",
+  "note": "racine du front (peau lisse la plus haute) → menton ; ±8 px"
+ },
+ "coupe.haut_crane_au_dessus_du_front": {
+  "v": 0.6553,
+  "tag": "observé",
+  "unite": "Fh",
+  "note": "volume de cheveux au-dessus de la racine du front"
+ },
+ "coupe.ourlet_sous_menton": {
+  "v": 0.0341,
+  "tag": "observé",
+  "unite": "Fh",
+  "note": "97e centile des rangées de cheveux latéraux (ignore les mèches volantes isolées), moyenne des deux côtés : longueur du carré"
+ },
+ "coupe.ourlet_asymetrie": {
+  "v": 0.125,
+  "tag": "observé",
+  "unite": "Fh",
+  "note": "ourlet gauche − droit"
+ },
+ "coupe.largeur_max": {
+  "v": 2.0909,
+  "tag": "observé",
+  "unite": "Fh",
+  "note": "silhouette cheveux + tête, plus large rangée"
+ },
+ "coupe.hauteur_largeur_max": {
+  "v": 1.178,
+  "tag": "observé",
+  "unite": "Fh",
+  "note": "profondeur (depuis le sommet) de la plus large rangée"
+ },
+ "coupe.largeur_a_l_ourlet": {
+  "v": 0.1667,
+  "tag": "observé",
+  "unite": "largeur max",
+  "note": "dernière rangée, 6 px au-dessus"
+ },
+ "coupe.largeur_a_25pc": {
+  "v": 0.6286,
+  "tag": "observé",
+  "unite": "largeur max",
+  "note": "rangée à 25 % du sommet à l'ourlet"
+ },
+ "coupe.largeur_a_50pc": {
+  "v": 0.8859,
+  "tag": "observé",
+  "unite": "largeur max",
+  "note": "rangée à 50 % du sommet à l'ourlet"
+ },
+ "coupe.largeur_a_75pc": {
+  "v": 0.9855,
+  "tag": "observé",
+  "unite": "largeur max",
+  "note": "rangée à 75 % du sommet à l'ourlet"
+ },
+ "coupe.asymetrie_gauche_droite": {
+  "v": 0.2138,
+  "tag": "observé",
+  "unite": "largeur max",
+  "note": "décalage du centre de la plus large rangée vs axe du visage (+ : plus de masse à gauche)"
+ },
+ "coupe.relevee_pointes": {
+  "v": 0.5468,
+  "tag": "observé",
+  "unite": "demi-largeur max",
+  "note": "demi-largeur moyenne de la bande d'ourlet / demi-largeur max : 1 = pointes aussi écartées que le plus large ; < 1 : rentrées"
+ },
+ "contour.rugosite": {
+  "v": 1.4427,
+  "tag": "observé",
+  "unite": "périmètre / enveloppe",
+  "note": "1 = lisse ; mèches volantes et pointes font monter"
+ },
+ "contour.solidite": {
+  "v": 0.9318,
+  "tag": "observé",
+  "unite": "aire / enveloppe",
+  "note": ""
+ },
+ "couleur.racine.L_creux": {
+  "v": 23.8842,
+  "tag": "observé",
+  "unite": "L*",
+  "note": "p10 sur 34115 px"
+ },
+ "couleur.racine.L_base": {
+  "v": 42.8887,
+  "tag": "observé",
+  "unite": "L*",
+  "note": "p50 sur 34115 px"
+ },
+ "couleur.racine.L_reflet": {
+  "v": 68.5009,
+  "tag": "observé",
+  "unite": "L*",
+  "note": "p90 sur 34115 px"
+ },
+ "couleur.racine.a": {
+  "v": 12.1879,
+  "tag": "observé",
+  "unite": "a*",
+  "note": "médiane"
+ },
+ "couleur.racine.b": {
+  "v": 16.698,
+  "tag": "observé",
+  "unite": "b*",
+  "note": "médiane"
+ },
+ "couleur.milieu.L_creux": {
+  "v": 8.639,
+  "tag": "observé",
+  "unite": "L*",
+  "note": "p10 sur 23202 px"
+ },
+ "couleur.milieu.L_base": {
+  "v": 30.658,
+  "tag": "observé",
+  "unite": "L*",
+  "note": "p50 sur 23202 px"
+ },
+ "couleur.milieu.L_reflet": {
+  "v": 73.2116,
+  "tag": "observé",
+  "unite": "L*",
+  "note": "p90 sur 23202 px"
+ },
+ "couleur.milieu.a": {
+  "v": 12.014,
+  "tag": "observé",
+  "unite": "a*",
+  "note": "médiane"
+ },
+ "couleur.milieu.b": {
+  "v": 15.0725,
+  "tag": "observé",
+  "unite": "b*",
+  "note": "médiane"
+ },
+ "couleur.pointe.L_creux": {
+  "v": 5.0073,
+  "tag": "observé",
+  "unite": "L*",
+  "note": "p10 sur 25198 px"
+ },
+ "couleur.pointe.L_base": {
+  "v": 32.6862,
+  "tag": "observé",
+  "unite": "L*",
+  "note": "p50 sur 25198 px"
+ },
+ "couleur.pointe.L_reflet": {
+  "v": 79.9308,
+  "tag": "observé",
+  "unite": "L*",
+  "note": "p90 sur 25198 px"
+ },
+ "couleur.pointe.a": {
+  "v": 9.1145,
+  "tag": "observé",
+  "unite": "a*",
+  "note": "médiane"
+ },
+ "couleur.pointe.b": {
+  "v": 13.0828,
+  "tag": "observé",
+  "unite": "b*",
+  "note": "médiane"
+ },
+ "coupe.nuque_visible": {
+  "v": null,
+  "tag": "inconnu",
+  "unite": "",
+  "note": "cachée par le visage et le cou de face"
+ },
+ "coupe.volume_arriere": {
+  "v": null,
+  "tag": "inconnu",
+  "unite": "",
+  "note": "aucune vue arrière"
+ },
+ "coupe.profondeur_laterale": {
+  "v": null,
+  "tag": "inconnu",
+  "unite": "",
+  "note": "une seule vue de face (pas de profil pour 06)"
+ },
+ "mèches.nombre_par_groupe": {
+  "v": null,
+  "tag": "inconnu",
+  "unite": "",
+  "note": "non mesuré : mèches fines non isolables sans segmentation par fibre (voir docs)"
+ },
+ "mèches.largeur_le_long": {
+  "v": null,
+  "tag": "inconnu",
+  "unite": "",
+  "note": "idem"
+ }
+}

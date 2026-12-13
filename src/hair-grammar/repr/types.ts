@@ -37,6 +37,8 @@ export interface HairRepresentation {
   readonly id: string;
   /** Coiffure qui retombe DERRIÈRE la mâchoire (afro, longs) : anneau (u,v ; repère du profil fidèle) du visage de la référence, rempli de la couleur d'encre SOUS le visage du moteur pour combler l'écart entre un menton du moteur plus pointu et la masse extraite. Jamais pour un chignon ou une queue (la nuque doit rester visible). */
   readonly jawBacking?: readonly (readonly [number, number])[];
+  /** Gris (échelle des tons de la coiffure) du fond sous le visage, quand la référence n'a pas de bandes iso-ton : sans lui le fond prend l'encre de la palette (bordeaux), d'une autre teinte que les cheveux (constaté sur le carré, passe 31). Absent : comportement inchangé de toutes les autres familles. */
+  readonly jawBackingGray?: number;
   /** Plus long bord rectiligne toléré / hauteur de tête (défaut : `RENDER_LIMITS.straightEdge`). Relevé seulement quand la référence MONTRE des mèches pendantes presque verticales (locks, tresses) : un bord de mèche vertical à < 1 px près n'est pas une tache rectangulaire (docs/HAIR-SEGMENT-REMAINING.md). */
   readonly straightEdgeMax?: number;
   readonly tiers: readonly ReprTier[];

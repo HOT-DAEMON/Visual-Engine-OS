@@ -203,14 +203,14 @@ function jawBackingPath(P: RibbonProfile, ring: readonly (readonly [number, numb
   return `<path data-role="jaw-backing" d="${d}" fill="${ink}"/>`;
 }
 /** Teinte du fond sous le visage : le ton le plus SOMBRE des bandes de la référence (il se fond dans la masse de cheveux : l'encre pure faisait deux ailes noires à bord dur), à défaut l'encre. */
-function jawBackingFill(P: RibbonProfile, pal: RibbonPalette): string {
-  const g = (P.bands ?? []).map((b) => b.gray); return g.length ? pal.gray(Math.min(...g)) : pal.ink;
+function jawBackingFill(P: RibbonProfile, pal: RibbonPalette, gray?: number): string {
+  const g = (P.bands ?? []).map((b) => b.gray); return g.length ? pal.gray(Math.min(...g)) : gray !== undefined ? pal.gray(gray) : pal.ink;
 }
 /** Groupe SVG posé dans le repère du moteur principal ; identifiants de dégradé préfixés (plusieurs visages dans une scène). */
 export function restituteGroup(rep: HairRepresentation, map: RefMap, pal: RibbonPalette, prefix: string, o: RestituteOpts = {}): { defs: string[]; markup: string } {
   const i = restituteInner(rep, pal, o, `${prefix}-tm`); const pre = (s: string): string => s.replace(/id="rg/g, `id="${prefix}-rg`).replace(/url\(#rg/g, `url(#${prefix}-rg`);
   const mid = `${prefix}-jb`; const jb = rep.jawBacking && rep.faithful && o.faceOutline && (o.scope ?? 'hair') === 'hair';   // fond sombre sous le visage (cf. `HairRepresentation.jawBacking`)
-  const back = jb ? `<g mask="url(#${mid})"><g transform="matrix(${f(map.k)} 0 0 ${f(map.k)} ${f(map.tx)} ${f(map.ty)})">${jawBackingPath(rep.faithful!, rep.jawBacking!, jawBackingFill(rep.faithful!, pal))}</g></g>` : '';
+  const back = jb ? `<g mask="url(#${mid})"><g transform="matrix(${f(map.k)} 0 0 ${f(map.k)} ${f(map.tx)} ${f(map.ty)})">${jawBackingPath(rep.faithful!, rep.jawBacking!, jawBackingFill(rep.faithful!, pal, rep.jawBackingGray))}</g></g>` : '';
   const bdefs = jb ? [`<mask id="${mid}" maskUnits="userSpaceOnUse" x="-4000" y="-4000" width="8000" height="8000"><rect x="-4000" y="-4000" width="8000" height="8000" fill="#fff"/><path d="${o.faceOutline}" fill="#000"/></mask>`] : [];
   return { defs: [...bdefs, ...(i.defs ? [pre(i.defs)] : [])], markup: `${back}<g data-repr="${rep.id}" transform="matrix(${f(map.k)} 0 0 ${f(map.k)} ${f(map.tx)} ${f(map.ty)})">${pre(i.body)}</g>` };
 }
