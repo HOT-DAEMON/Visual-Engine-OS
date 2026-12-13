@@ -46,8 +46,8 @@ export function noseVolumeAnatomy(s: HeadTurnSpec): Check[] {
 }
 
 /** Pixels du nez et pixels de cavité visibles, par côté, à une rotation donnée (rastérisation seule : aucune peinture). */
-export function noseVisibility(s: HeadTurnSpec, yaw: number, pitch: number): { nose: number; left: number; right: number; crumbs: number } {
-  const view = withRig({ yaw, pitch, roll: 0 }, s), g: GBuf = rasterize(buildParts(s), view, defaultFrame(600)), mid = noseVolume(s).field.anchors.columella[2].x;
+export function noseVisibility(s: HeadTurnSpec, yaw: number, pitch: number, roll = 0): { nose: number; left: number; right: number; crumbs: number } {
+  const view = withRig({ yaw, pitch, roll }, s), g: GBuf = rasterize(buildParts(s), view, defaultFrame(600)), mid = noseVolume(s).field.anchors.columella[2].x;
   let nose = 0, left = 0, right = 0; const seen = new Uint8Array(g.id.length); const sizes: number[] = [];
   for (let k = 0; k < g.id.length; k++) {
     if (g.id[k] !== PART.nose) continue;
