@@ -10,6 +10,7 @@ import { fx } from './engines/units';
 import { REGION, type HeadTurnSpec } from './types';
 import type { RenderAt } from './verify-geo';
 import { check, type Check } from './verify-types';
+import { noseVolumeAnatomy, noseVolumeGeometry, noseVolumeStyle } from './nose-volume/verify';
 
 /**
  * VÉRIFICATION DU NEZ 3D PAR RÉGIONS (`nose-regions3d.ts`, fini `sculpted`), en trois couches. Rien pour un nez historique (`regions` absent).
@@ -47,6 +48,7 @@ export function frontHalfWidths(s: HeadTurnSpec): { d3: number; d2: number } {
 export function nose3dGeometry(s: HeadTurnSpec): Check[] {
   const r = s.nose.regions, G = 'geometry' as const;
   if (!r || !s.engine) return [];
+  if (r.volume) return noseVolumeGeometry(s);   // nez volumétrique : ses contrôles remplacent ceux des pièces par régions
   const yP = skinPoints(s.engine).get('pronasale')!.y;
   return [
     check(G, 'nose3d.knots', 'Nez 3D par régions : nœuds ordonnés, largeurs et hauteurs finies et positives (1 = oui)', r.knots.every((k, i) => (i === 0 || k[0] > r.knots[i - 1]![0]) && k.every(Number.isFinite) && k[2] > 0 && k[5] > 0 && k[5] <= 1) ? 1 : 0, 1, 1),
@@ -59,6 +61,7 @@ export function nose3dGeometry(s: HeadTurnSpec): Check[] {
 export function nose3dAnatomy(s: HeadTurnSpec): Check[] {
   const r = s.nose.regions, A = 'anatomy' as const;
   if (!r) return [];
+  if (r.volume) return noseVolumeAnatomy(s);
   const lob = Math.max(...lobuleDomes(r.lobule).map((d) => Math.abs(d.x) + d.rx)), aR = alaOf(s, 1), aL = alaOf(s, -1), w = frontHalfWidths(s);
   const out3 = (Math.abs(aR.c.x) + aR.ex) - (Math.abs(aL.c.x) + aL.ex), out2 = r.alae.right.alaX - r.alae.left.alaX;
   return [
@@ -73,6 +76,7 @@ const luma = (c: readonly number[]): number => 0.299 * c[0]! + 0.587 * c[1]! + 0
 export function nose3dStyle(s: HeadTurnSpec, at: RenderAt): Check[] {
   const r = s.nose.regions, S = 'style' as const;
   if (!r) return [];
+  if (r.volume) return noseVolumeStyle(s, at);
   const R = at(0), view = withRig(refView(0), s), skin = luma(hex(s.palette.skin)), cut = (skin + luma(hex(s.palette.skinShade))) / 2, nostrilC = mix(hex(s.palette.skinShade), hex(s.palette.ink), 0.45);
   const pts = [v3(0, s.nose.rootY + 0.06, r.knots[0]![1]), ...([1, -1] as const).flatMap((sg) => { const a = alaOf(s, sg); return [v3(a.c.x + sg * a.ex, a.c.y + a.ey, a.c.z)]; }), v3(r.lobule.x, r.lobule.y + r.lobule.ry, s.nose.tipZ)];
   const cam = pts.map((p) => toCam(p, view, 'head')), X = cam.map((c) => R.originX + c.x * R.ppu), Y = cam.map((c) => R.originY + c.y * R.ppu);

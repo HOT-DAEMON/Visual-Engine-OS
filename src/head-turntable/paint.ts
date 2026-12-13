@@ -14,6 +14,7 @@ import { bounceAt, shadeAt, tonesOf, type LightModel, type Shade, type Tones } f
 import { hairSheen, hairTones, sheenScreen } from './hair-light';
 import { strandColor } from './hair-strands';
 import { bounceAo, litDepth, wingLighter } from './nose-light';
+import { noseProxy, noseCastDepth, noseOccluderless, noseReliefWeight, noseSelfShadow, shadeNose } from './nose-volume/paint';
 import { parseHex } from '../core/color';
 
 /** Lumière de la PLANCHE DE RÉFÉRENCE (mode sans `light`), en repère CAMÉRA (haut-gauche, de face) : elle ne tourne pas avec la tête. Avec `PaintOpts.light`, c'est le `LightModel` de `src/relief` qui la remplace. */
@@ -21,7 +22,7 @@ const LIGHT = norm(v3(-0.25, -0.55, 0.8));
 /** Coupe du cou : ombre de la peau × rapport de la planche (230,188,164 → 217,169,143), donc identique sur la planche et teintée par la peau des autres têtes. */
 const NECK_CUT_K: RGB = [217 / 230, 169 / 188, 143 / 164];
 /** Groupe de contour : les pièces d'un même groupe n'ont pas de trait entre elles (nez et lèvres font partie de la tête). */
-const group = (id: number): number => (id === PART.head || id === PART.bump ? 1 : id === PART.neck ? 2 : id === PART.ear || id === PART.earBack ? 3 : id === PART.neckCut ? 4 : id === PART.hair || id === PART.hairPart || id === PART.hairBun || id === PART.hairSpike ? 5 : 0);   // les épis font partie de la masse : seul leur contour sur le fond ou sur la peau est tracé (un trait entre épi et dôme donnait des marques sombres sur le crâne)
+const group = (id: number): number => (id === PART.head || id === PART.bump || id === PART.nose ? 1 : id === PART.neck ? 2 : id === PART.ear || id === PART.earBack ? 3 : id === PART.neckCut ? 4 : id === PART.hair || id === PART.hairPart || id === PART.hairBun || id === PART.hairSpike ? 5 : 0);   // les épis font partie de la masse : seul leur contour sur le fond ou sur la peau est tracé (un trait entre épi et dôme donnait des marques sombres sur le crâne)
 
 /** Tolérance verticale (repère tête) du trait de lisière pour qu'il garde 0,0055 U d'épaisseur À L'ÉCRAN : elle croît avec la pente de la lisière projetée. */
 function hairTol(spec: HeadTurnSpec, view: View, az: number, hl: number, kw: number): number {
@@ -39,9 +40,10 @@ export interface PaintOpts { readonly lineU: number; readonly ppuHi: number; rea
 /** Éclairage par relief du tampon : ombres portées + occlusion par marche de rayon sur la PROFONDEUR du G-buffer (nez sur la joue, menton sur le cou, oreille), mêmes fonctions que la tête de face. */
 export function reliefLight(spec: HeadTurnSpec, g: GBuf, o: PaintOpts, model: LightModel, view?: View): { cast: Float32Array; ao: Float32Array; aoBounce: Float32Array; tones: Tones; hair: Tones } {
   const W = 2 * Math.max(...spec.rows.map((r) => r.a)), grid = { x0: 0, y0: 0, ppu: o.ppuHi, w: g.w, h: g.h };
-  const depth = view ? litDepth(spec, g, view) : g.depth;   // ailes du nez allégées (nose-light.ts) ; sans vue : profondeur brute
+  const lit0 = view ? litDepth(spec, g, view) : g.depth, vol = view ? spec.nose.regions?.volume : undefined;
+  const depth = vol ? noseCastDepth(spec, g, lit0, view!, vol.v.shadow) : lit0;   // ailes du nez allégées (nose-light.ts) ; sans vue : profondeur brute
   const cast = castShadowScaled(grid, depth, model.dir, { reach: 0.42 * W, penumbra: 0.08 + 0.5 * model.soft }, 4);
-  const ao = ambientOcclusion(grid, depth, 0.035 * W, 0.05 * W);
+  const ao = ambientOcclusion(grid, vol ? noseOccluderless(g, lit0) : depth, 0.035 * W, 0.05 * W);
   return { cast, ao, aoBounce: view ? bounceAo(spec, g, ao, Math.round(0.06 * o.ppuHi)) : ao, tones: tonesOf(spec.palette.skin, model, { shadow: o.shadowTint ?? null }), hair: hairTones(spec, model) };
 }
 /** Couleur `c` (déjà « pleine lumière ») éclairée : multiplicateurs par canal ombre → lumière (`lit`) puis → cœur (`core`), comme la couche `multiply` de la tête de face. */
@@ -64,14 +66,18 @@ export function paint(spec: HeadTurnSpec, g: GBuf, view: View, o: PaintOpts): Pa
   const R = spec.hairline.region, RF = R ? regionField(R) : null;   // champ de distance de la lisière : résolu UNE fois (et non par pixel)
   const lumA = (c: RGB): number => 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2];
   const rgba = new Float32Array(n * 4), region = new Uint8Array(n), hairShade = hex(spec.palette.hairShade), L = o.light, rl = L ? reliefLight(spec, g, o, L, view) : null, wing = L ? wingLighter(spec, view, L) : null;
+  const self = L && spec.nose.regions?.volume ? noseSelfShadow(spec, view, L) : null, relief = self ? noseReliefWeight(spec) : null, proxy = self ? noseProxy(spec) : null;
   for (let k = 0; k < n; k++) {
     const id = g.id[k]!;
     if (!id) continue;
     const p = { x: g.P[3 * k]!, y: g.P[3 * k + 1]!, z: g.P[3 * k + 2]! }, nh = norm({ x: g.N[3 * k]!, y: g.N[3 * k + 1]!, z: g.N[3 * k + 2]! });
     const nc = dirToCam(nh, view, id === PART.neck || id === PART.neckCut ? 'neck' : 'head', p.y), lam = nc.x * LIGHT.x + nc.y * LIGHT.y + nc.z * LIGHT.z, t = smooth((lam - 0.02) / 0.22);
     const kw = Math.min(1.4, 1 / Math.max(0.7, nc.z));                         // compensation du raccourcissement des traits sur les faces obliques
-    const ncL = wing && id === PART.bump ? wing(p, nh) : nc;   // ailes du nez : normale ramenée vers la face (pas de disque clair) puis continuité du terminateur (pas d'ovale clair à 60°), éclairage seul
-    const sh = L && rl ? shadeAt(L, ncL, rl.cast[k]!, rl.ao[k]!) : null, litB = sh && L && rl ? sh.lit + (1 - sh.lit) * bounceAt(L, ncL, rl.aoBounce[k]!) : 0;   // litB : part éclairée AVEC la lumière de rebond (seconde lumière, par en dessous)
+    const flat = proxy && id === PART.nose ? proxy(p, nh, g.uv[2 * k]!) : null;
+    const ncL = wing && id === PART.bump ? wing(p, nh) : flat ? dirToCam(flat.n, view, 'head', p.y) : nc;   // ailes du nez : normale ramenée vers la face (pas de disque clair) puis continuité du terminateur (pas d'ovale clair à 60°), éclairage seul
+    // nez volumétrique : ombre propre et occlusion lues sur son champ de distance (et non sur la profondeur écran) ; le reste de la tête est inchangé
+    const own = self && id === PART.nose, wR = own ? relief!(p) : 0, aoK = !rl ? 1 : own ? rl.ao[k]! + (Math.min(1, Math.max(0, 1 - g.uv[2 * k + 1]!)) - rl.ao[k]!) * wR : rl.ao[k]!;
+    const sh = L && rl ? shadeAt(L, ncL, own ? rl.cast[k]! + (self(p, nh) * (1 - flat!.w) - rl.cast[k]!) * wR : rl.cast[k]!, aoK) : null, litB = sh && L && rl ? sh.lit + (1 - sh.lit) * bounceAt(L, ncL, own ? aoK : rl.aoBounce[k]!) : 0;   // litB : part éclairée AVEC la lumière de rebond (seconde lumière, par en dessous)
     let ink = false, col = lightOf(sh, rl, litB, t, pal.skin, pal.shade), reg: number = REGION.skin;
     if (id === PART.neckCut) { const sd = rl ? hex(rl.tones.shadow) : pal.shade; col = [sd[0] * NECK_CUT_K[0], sd[1] * NECK_CUT_K[1], sd[2] * NECK_CUT_K[2]]; reg = REGION.neck; ink = true; }
     else if (id === PART.neck) {
@@ -100,12 +106,13 @@ export function paint(spec: HeadTurnSpec, g: GBuf, view: View, o: PaintOpts): Pa
       } else if (id === PART.head && R && -sd < half && p.y < 0.98) {
         col = pal.ink; ink = true;
       } else if (p.z > 0.2 && nh.z > 0.05) {   // le visage ne se peint que sur une surface tournée vers l'avant : sans cette condition la bouche et la rougeur débordaient sur le DESSOUS du menton (rectangle rose à 90° – 135°)
-        const tx = eyeTex(spec, p, kw, pal) ?? browTex(spec, p, kw, pal) ?? mouthTex(spec, p, kw, pal) ?? nostrilTex(spec, p, pal);
+        const tx = eyeTex(spec, p, kw, pal) ?? browTex(spec, p, kw, pal) ?? mouthTex(spec, p, kw, pal) ?? (spec.nose.regions?.volume ? null : nostrilTex(spec, p, pal));   // nez volumétrique : narines creusées, rien à peindre
         if (tx) { col = tx.ink ? tx.c : lightOf(sh, rl, litB, t, tx.c, mix(tx.c, pal.shade, 0.35)); ink = tx.ink === true; reg = tx.region; }
         else { const a = blushAlpha(p, spec); if (a > 0) col = mix(col, pal.blush, a); }
       }
     }
-    if (sh && L && !ink) col = rimScreen(col, sh, L);   // contour de lumière et reflet : jamais sur un trait d'encre, ni sur le cou (coupe)
+    if (id === PART.nose && !ink) col = shadeNose(spec, col, p, view, g.uv[2 * k]!, g.uv[2 * k + 1]!, pal, L && rl && sh ? { L, tones: rl.tones, sh: sh.lit } : null);
+    if (sh && L && !ink && id !== PART.nose) col = rimScreen(col, sh, L);   // le nez volumétrique pose ses propres reflets (`shadeNose`)   // contour de lumière et reflet : jamais sur un trait d'encre, ni sur le cou (coupe)
     rgba[4 * k] = col[0]; rgba[4 * k + 1] = col[1]; rgba[4 * k + 2] = col[2]; rgba[4 * k + 3] = 1; region[k] = reg;
   }
   outline(g, rgba, pal.ink, o);

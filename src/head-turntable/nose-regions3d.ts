@@ -5,6 +5,7 @@ import type { EngineHead } from './engines/face-model';
 import { frontChain, skinPoints, zAt } from './engines/profile';
 import { fx, fy, py } from './engines/units';
 import { tipExponent } from '../face/nose/tip';
+import { noseVolumeData, type NoseVolumeData } from './nose-volume/data';
 
 /**
  * NEZ 3D PAR RÉGIONS (docs/NOSE-3D-REGIONS.md) — unification 2D/3D de `docs/TODO-RENFORCEMENT.md` § 9.5 : « les mêmes régions doivent contribuer à une géométrie volumétrique cohérente ».
@@ -30,6 +31,8 @@ export interface NoseRegions3d {
   readonly lobule: Lobule3d;
   readonly alae: { readonly left: AlaScale3d; readonly right: AlaScale3d };
   readonly nostrils: { readonly left: Poly; readonly right: Poly };
+  /** Anatomie volumétrique (`nose.volume`, opt-in) : présente, la tête 3D construit la surface de `nose-volume/` à la place des pièces par régions. */
+  readonly volume?: NoseVolumeData;
 }
 
 /** Bornes des facteurs d'aile : au-delà, l'ellipsoïde calibré sur la planche n'est plus une aile (mesuré : grammaire `extreme`, 1 000 nez, voir doc). */
@@ -88,11 +91,13 @@ export function noseRegions3d(e: EngineHead, ref: EngineHead, base: readonly (re
     return [yU, z, Math.max(0.004, fx(half)), fx(cx), ex, hk];
   });
   const skirt = base.map(([yU, , w]): readonly [number, number, number] => { const y = py(yU), t = Math.min(1, Math.max(0, (y - supraY) / Math.max(1e-6, tipY - supraY))); return [yU, w, lerp(1, SKIRT_LOW, t)]; });
+  const alae = { left: alaScale(g.alae.left, ref.nose.alae.left), right: alaScale(g.alae.right, ref.nose.alae.right) }, vol = e.p.nose.volume;
   return {
+    ...(vol ? { volume: noseVolumeData(e, vol, alae, fx(tip.rx)) } : {}),
     knots,
     skirt,
     lobule: { x: fx(tip.c.x), y: Math.min(fy(tip.c.y), y1 + LOBULE_BELOW - fx(tip.ry)), rx: fx(tip.rx), ry: fx(tip.ry), e: tipExponent(e.p), cleft: m.cleft },
-    alae: { left: alaScale(g.alae.left, ref.nose.alae.left), right: alaScale(g.alae.right, ref.nose.alae.right) },
+    alae,
     nostrils: { left: g.nostrils.left.poly.map((q) => ({ x: fx(q.x), y: fy(q.y) })), right: g.nostrils.right.poly.map((q) => ({ x: fx(q.x), y: fy(q.y) })) },
   };
 }

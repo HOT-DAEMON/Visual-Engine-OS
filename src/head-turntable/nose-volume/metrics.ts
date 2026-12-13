@@ -1,0 +1,59 @@
+import { sectionAt, surfaceZ } from '../sections';
+import type { HeadTurnSpec, V3 } from '../types';
+import { noseVolume } from './mesh';
+
+/** MESURES sur le maillage du nez volumétrique (pures), lues par `verify.ts` et par les tests qui injectent des défauts. */
+export interface Topology { readonly holes: number; readonly nonManifold: number; readonly parts: number }
+
+/** Arêtes de bord AU-DESSUS de la peau (trous visibles), arêtes partagées par plus de deux faces, et nombre de morceaux de plus de 0,5 % des faces. */
+export function topology(P: readonly V3[], T: readonly (readonly [number, number, number])[], raised: (p: V3) => number): Topology {
+  const use = new Map<number, number>(), n = P.length, parent = Int32Array.from({ length: n }, (_, i) => i);
+  const find = (i: number): number => { while (parent[i] !== i) { parent[i] = parent[parent[i]!]!; i = parent[i]!; } return i; };
+  for (const t of T) for (let e = 0; e < 3; e++) { const a = t[e]!, b = t[(e + 1) % 3]!, k = a < b ? a * n + b : b * n + a; use.set(k, (use.get(k) ?? 0) + 1); parent[find(a)] = find(b); }
+  let holes = 0, nonManifold = 0;
+  for (const [k, c] of use) { if (c > 2) nonManifold++; else if (c === 1) { const a = Math.floor(k / n), b = k - a * n; if (raised(P[a]!) > 0.0015 && raised(P[b]!) > 0.0015) holes++; } }
+  const size = new Map<number, number>(); for (const t of T) { const r = find(t[0]); size.set(r, (size.get(r) ?? 0) + 1); }
+  return { holes, nonManifold, parts: [...size.values()].filter((c) => c > T.length * 0.005).length };
+}
+
+export interface VolumeMetrics {
+  readonly topo: Topology;
+  /** Écart maximal (U) entre la ligne médiane du maillage et le profil du crâne, au-dessus de la pointe. */
+  readonly profileGap: number; readonly tipGap: number;
+  /** Plus petite hauteur au-dessus de la peau d'un sommet de cavité (≤ 0 : la peau du visage apparaîtrait dans la narine). */
+  readonly cavityFloor: number; readonly cavityCount: readonly [number, number]; readonly septum: number; readonly cavityOuter: number;
+  /** Demi-emprise de face du relief (U). */
+  readonly halfWidth: number;
+}
+
+export function volumeMetrics(spec: HeadTurnSpec): VolumeMetrics {
+  const { mesh, field } = noseVolume(spec), r = spec.nose.regions!, up = (p: V3): number => p.z - field.face(p.x, p.y);
+  let cavityFloor = Infinity, l = 0, rr = 0, innerL = -Infinity, innerR = Infinity, cavityOuter = 0, halfWidth = 0, tipZ = -Infinity;
+  const mid = new Map<number, number>(), y0 = spec.nose.rootY + 0.07, y1 = field.anchors.tip.y - Math.max(0.035, 1.15 * field.anchors.tipHalf), step = 0.008;
+  const k = r.knots, prof = (y: number): number => { for (let i = 0; i + 1 < k.length; i++) if (y <= k[i + 1]![0]) { const a = k[i]!, b = k[i + 1]!; return a[1] + (b[1] - a[1]) * ((y - a[0]) / (b[0] - a[0] || 1)); } return k[k.length - 1]![1]; };
+  mesh.P.forEach((p, i) => {
+    const cav = mesh.UV![i]![0]; tipZ = Math.max(tipZ, p.z);
+    if (up(p) > 0.006) halfWidth = Math.max(halfWidth, Math.abs(p.x));
+    if (cav > 0.45) { cavityFloor = Math.min(cavityFloor, up(p)); cavityOuter = Math.max(cavityOuter, Math.abs(p.x)); const mx = field.anchors.columella[2].x; if (p.x < mx) { l++; innerL = Math.max(innerL, p.x); } else { rr++; innerR = Math.min(innerR, p.x); } }
+    // écart au profil lu à la hauteur DU SOMMET (lu au centre de la tranche, une pente raide faussait la mesure de 0,006 U)
+    if (p.y >= y0 && p.y <= y1 && Math.abs(p.x - field.anchors.ridgeX(p.y)) < 0.005) { const b = Math.round((p.y - y0) / step); mid.set(b, Math.max(mid.get(b) ?? -Infinity, p.z - prof(p.y))); }
+  });
+  let profileGap = 0; for (const d of mid.values()) profileGap = Math.max(profileGap, Math.abs(d));
+  return { topo: topology(mesh.P, mesh.T, up), profileGap, tipGap: Math.abs(tipZ - spec.nose.tipZ), cavityFloor, cavityCount: [l, rr], septum: innerR - innerL, cavityOuter, halfWidth };
+}
+
+/** Débordement (U) du nez hors du contour de la joue au lacet donné (côté x < 0, symétrisé pour les deux ailes). */
+export function volumeOverflow(spec: HeadTurnSpec, yawDeg: number): number {
+  const { mesh, field } = noseVolume(spec), a = (yawDeg * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a), edge = new Map<number, number>();
+  const cheek = (y: number): number => {
+    const k = Math.round(y / 0.004); let v = edge.get(k);
+    if (v === undefined) { const sec = sectionAt(spec, k * 0.004); v = Infinity; for (let i = 0; i <= 40; i++) { const x = -sec.a * (i / 40); v = Math.min(v, x * c - surfaceZ(sec, x, true) * s); } edge.set(k, v); }
+    return v;
+  };
+  let out = 0;
+  for (const p of mesh.P) {
+    if (p.y < field.anchors.wings[0]!.c.y - 0.02 || Math.abs(p.x) < field.anchors.tipHalf) continue;
+    out = Math.max(out, cheek(p.y) - (-Math.abs(p.x) * c - p.z * s));
+  }
+  return out;
+}

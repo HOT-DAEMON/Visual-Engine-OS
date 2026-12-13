@@ -1,0 +1,197 @@
+import { v3 } from '../math';
+import { sectionAt, surfaceZ } from '../sections';
+import type { HeadTurnSpec, V3 } from '../types';
+import { LOBULE_DEPTH } from '../nose-mesh3d';
+import type { NoseRegions3d } from '../nose-regions3d';
+import type { NoseVolumeData } from './data';
+import { clamp, sdCapsule, sdEllipsoid, smax, smin } from './prims';
+import { fitNostrils, type Nostril3d } from './cavity';
+
+/**
+ * CHAMP DE DISTANCE DU NEZ (`docs/NOSE-VOLUME.md`). Couches anatomiques, de l'intérieur vers la peau :
+ *  1 · pyramide ostéo-cartilagineuse (os propres, cartilages latéraux supérieurs, septum dorsal) : section TRIANGULAIRE à flancs inclinés, profil = celui du crâne ;
+ *  2 · cartilages alaires : lobule, dômes, crus latéraux ; 3 · lobules alaires fibro-graisseux et rebord narinaire ;
+ *  4 · plan de la base incliné ; 5 · columelle (crus médiaux, pieds) ; 6 · cavités narinaires creusées ; 7 · raccord à la joue.
+ * La peau n'est pas une pièce : son épaisseur règle les congés (peau fine = cartilages lisibles).
+ */
+export interface NoseField {
+  /** Distance signée à la peau du nez (cavités comprises). */
+  readonly sdf: (x: number, y: number, z: number) => number;
+  /** Distance au volume SANS les cavités (sert à distinguer la paroi interne) et aux cavités seules. */
+  readonly cavity: (x: number, y: number, z: number) => { d: number; t: number; deep: number; side: -1 | 1 };
+  /** Volume plein, avant creusement. */
+  readonly body: (x: number, y: number, z: number) => number;
+  readonly face: (x: number, y: number) => number;
+  readonly nostrils: readonly [Nostril3d, Nostril3d];
+  readonly box: { x0: number; x1: number; y0: number; y1: number; z0: number; z1: number };
+  /** Hauteur du plan de base à la profondeur z. */
+  readonly floor: (z: number) => number;
+  readonly anchors: { tip: V3; wings: readonly { side: -1 | 1; c: V3; ex: number; ey: number; ez: number }[]; tipHalf: number; tipRy: number; tipExp: number; cleft: number; columella: readonly [V3, V3, V3]; ridgeX: (y: number) => number; ridgeHalf: (y: number) => number };
+}
+
+const interp = (k: NoseRegions3d['knots'], y: number, col: 1 | 2 | 3): number => {
+  if (y <= k[0]![0]) return k[0]![col];
+  for (let i = 0; i + 1 < k.length; i++) { const a = k[i]!, b = k[i + 1]!; if (y <= b[0]) return a[col] + (b[col] - a[col]) * ((y - a[0]) / (b[0] - a[0] || 1)); }
+  return k[k.length - 1]![col];
+};
+
+/** Surface du visage échantillonnée une fois (pas 0,002 U) : `sectionAt` est une spline, trop coûteuse par voxel. */
+function faceGrid(spec: HeadTurnSpec, xm: number, y0: number, y1: number): (x: number, y: number) => number {
+  const s = 0.002, nx = Math.ceil((2 * xm) / s) + 2, ny = Math.ceil((y1 - y0) / s) + 2, g = new Float64Array(nx * ny);
+  for (let j = 0; j < ny; j++) { const sec = sectionAt(spec, y0 + j * s); for (let i = 0; i < nx; i++) g[j * nx + i] = surfaceZ(sec, -xm + i * s, true); }
+  return (x, y) => {
+    const fx = clamp((x + xm) / s, 0, nx - 1.001), fy = clamp((y - y0) / s, 0, ny - 1.001), i = fx | 0, j = fy | 0, a = fx - i, b = fy - j, k = j * nx + i;
+    return (g[k]! * (1 - a) + g[k + 1]! * a) * (1 - b) + (g[k + nx]! * (1 - a) + g[k + nx + 1]! * a) * b;
+  };
+}
+
+export function noseField(spec: HeadTurnSpec, r: NoseRegions3d, D: NoseVolumeData): NoseField {
+  const { rootY, baseY, tipZ } = spec.nose, v = D.v, l = r.lobule;
+  const y0 = r.knots[0]![0], xm = Math.max(D.alae[0].crest, D.alae[1].crest, D.width / 2) + 0.022, y1 = baseY + 0.022;
+  const face = faceGrid(spec, xm + 0.004, rootY - 0.03, y1 + 0.01), zb = face(0, baseY), proj = Math.max(0.03, tipZ - zb);
+
+  // Lobule (cartilages alaires) : la peau épaisse l'arrondit et le grossit ; la loi des petites pointes amplifie le contour.
+  const e = clamp(2 + (l.e - 2) * D.smallTip * (1.25 - 0.5 * v.skin), 1.15, 4.2), grow = 0.93 + 0.14 * v.skin;
+  const rx = l.rx * grow, ry = l.ry * (0.97 + 0.06 * v.skin), rz = LOBULE_DEPTH * rx;
+  // Le front du lobule EST la pronasale du profil du crâne : sous elle, la sous-face est donnée par le lobule et la columelle, pas par le profil (qui, lu jusqu'au bas du lobule, l'enterrait près du visage).
+  const zc = tipZ - rz;
+  const cleft = l.cleft * D.smallTip, dome = l.cleft > 0 ? Math.max(0.42 * rx * cleft, 0.007 * cleft) : 0;
+  const tip = v3(l.x, l.y, zc);
+  // SUPRA-POINTE : la moitié haute du lobule recule avec la pente de l'arête, il s'y fond au lieu de former une boule posée dessus.
+  const lean = clamp((interp(r.knots, l.y, 1) - interp(r.knots, l.y - ry, 1)) / ry, 0, 1.4) * (0.85 - 0.25 * v.skin);
+  const leaned = (y: number, z: number): number => z - zc - lean * Math.min(0, y - l.y);
+  // Dômes (crus intermédiaires) : deux reliefs sur la face antéro-supérieure du lobule ; visibles sous une peau fine.
+  const domeR = rx * (0.4 + 0.2 * D.prominence), domeX = rx * (0.28 + 0.55 * D.separation), domeZ = zc + rz - domeR * (1.35 - 1.15 * D.prominence * (1.3 - v.skin));
+  // Jonction os-cartilage (« keystone ») : léger ressaut sous peau fine.
+  const keystoneY = rootY + 0.42 * (l.y - rootY), step = 0.0045 * Math.max(0, 0.75 - v.skin);
+  const supra = l.y - ry * 0.85, pyrEnd = l.y;
+
+  // Plan de base : de la joue (y = base) il remonte vers la pointe ; plus les narines sont visibles, plus il remonte.
+  const zFront = zc + rz, yFront = l.y + ry * (0.98 - 0.75 * D.visibility), rise = Math.max(0.004, baseY - yFront);
+  const floor = (z: number): number => baseY - rise * clamp((z - zb) / Math.max(1e-4, zFront - zb), 0, 1.15);
+
+  // ARC DU REBORD ALAIRE : le bord bas monte au-dessus de chaque narine (columelle et pied d'aile restent bas) — le contour de face devient courbe et les narines s'amorcent.
+  const archA = 0.006 + 0.006 * clamp(D.arch + 0.5, 0, 1.5) + 0.002 * D.visibility, archX = D.alae.map((a) => a.crest * 0.52);
+  const archAt = (x: number, z: number): number => { const s = x < tip.x ? 0 : 1, u = (Math.abs(x - tip.x) - archX[s]!) / (archX[s]! * 0.62); return Math.abs(u) >= 1 ? 0 : archA * (1 - u * u) ** 2 * clamp((z - zb) / Math.max(1e-4, zc - zb) * 1.6, 0, 1); };
+  // ASYMÉTRIE DE HAUTEUR : l'aile dominante remonte AVEC son plan de base (sinon son ouverture flottait sous la surface).
+  const liftAt = (x: number): number => { const s = x < tip.x ? 0 : 1; return D.alae[s]!.lift * clamp((Math.abs(x - tip.x) - 0.006) / 0.018, 0, 1); };
+  // Lobules alaires et rebord narinaire.
+  const rimR = 0.0052 + 0.0055 * D.rim;
+  const alae = D.alae.map((a) => {
+    const depth = clamp(proj * (0.3 + 0.08 * D.alarVolume) * a.depthK, 0.018, 0.075), ey = a.ey * (1.08 + 0.24 * D.alarVolume), ex = a.ex * (0.9 + 0.2 * D.alarVolume);
+    const y = baseY - ey * 0.92 - a.lift, x = a.side * Math.max(0.6 * ex, a.crest - ex), z = face(x, y) + depth * 0.5;
+    const front = v3(a.side * (Math.abs(tip.x * a.side) + 0.55 * rx) + tip.x, l.y + ry * 0.42, zc + rz * 0.1);
+    const mid = v3(a.side * (a.crest - rimR * 1.25), y + ey * (0.3 - 0.75 * D.arch) - a.lift * 0.4, z + depth * 0.55);
+    const back = v3(a.side * (a.crest - rimR * 1.1), baseY - rimR - a.lift * 0.3, face(a.side * a.crest, baseY) + depth * 0.25);
+    return { a, c: v3(x, y, z), ex, ey, ez: depth, front, mid, back };
+  });
+
+  // Massif de la base (triangle vu de dessous : ailes au pied, pointe au sommet) : il porte les narines et les parois alaires.
+  const wedge = (x: number, y: number, z: number): number => {
+    const t = clamp((z - zb) / Math.max(1e-4, zc - zb), 0, 1), a = D.alae[x < tip.x ? 0 : 1]!, g = alae[x < tip.x ? 0 : 1]!;
+    const foot = a.crest - g.ex * 0.55, W = foot + (rx * 0.92 - foot) * t ** 1.25, Hb = g.ey * 1.75 + (ry * 1.35 - g.ey * 1.75) * t, fl = floor(z);
+    const u = Math.abs(x - tip.x * t) / W, w = Math.max(0, fl - y) / Hb, k = (u ** 2.4 + w ** 2.4) ** (1 / 2.4);
+    return smax(smax((k - 1) * Math.min(W, Hb), z - zc, 0.012), y - fl, 0.004);
+  };
+
+  // Columelle : crus médiaux de l'infra-pointe au pied, avec sa propre courbure, sa largeur et son débord sous les ailes.
+  const colR = clamp(D.columella.r * 1.12, 0.0055, 0.016), sx = v.septum * 0.012, midZ = zb + 0.6 * (zFront - zb);
+  const c0 = v3(tip.x, l.y + ry * 0.45, zc + 0.25 * rz);
+  const c1 = v3(tip.x * 0.4 + sx * 0.7, floor(midZ) - colR * 0.85 + 0.0095 * D.columella.drop, midZ);
+  const c2 = v3(sx, baseY - colR * 1.05 + 0.0025 * D.columella.drop, zb + 0.012);
+
+  // Narines : ouvertures allongées dans le plan de base, grand axe convergent vers la pointe, cavité montante.
+  const slope = rise / Math.max(1e-4, zFront - zb);
+  let nostrils = D.nostrils.map((n): Nostril3d => {
+    const al = D.alae[n.side === 1 ? 1 : 0]!, lo = colR + n.short * 0.95 + 0.0015, hi = Math.max(lo, al.crest - rimR * 1.6 - n.short * 0.8);
+    const x = n.side * clamp(n.side * n.x, lo, hi) + sx * 0.5;
+    const z = zb + Math.max(n.long * 0.9 + 0.006, 0.46 * (zc - zb)), c = v3(x, floor(z) - archAt(x, z) - liftAt(x), z);
+    const psi = (n.tiltDeg * Math.PI) / 180;
+    let ux = -n.side * Math.sin(psi), uz = Math.cos(psi), uy = -slope * uz; const lu = Math.hypot(ux, uy, uz); ux /= lu; uy /= lu; uz /= lu;
+    let dx = -n.side * 0.2, dy = -1, dz = -0.12; const dot = dx * ux + dy * uy + dz * uz; dx -= dot * ux; dy -= dot * uy; dz -= dot * uz;
+    const ld = Math.hypot(dx, dy, dz); dx /= ld; dy /= ld; dz /= ld;
+    const w = v3(uy * dz - uz * dy, uz * dx - ux * dz, ux * dy - uy * dx);
+    return { side: n.side, c, u: v3(ux, uy, uz), w, d: v3(dx, dy, dz), long: n.long, short: n.short, depth: clamp(0.008 + 0.028 * v.depth, 0.008, Math.max(0.009, al.ey * 1.25)) };
+  }) as unknown as [Nostril3d, Nostril3d];
+
+  const cavity = (x: number, y: number, z: number): { d: number; t: number; deep: number; side: -1 | 1 } => {
+    const n = nostrils[x < sx * 0.5 ? 0 : 1], px = x - n.c.x, py = y - n.c.y, pz = z - n.c.z;
+    const t = px * n.d.x + py * n.d.y + pz * n.d.z, a = px * n.u.x + py * n.u.y + pz * n.u.z, b = px * n.w.x + py * n.w.y + pz * n.w.z;
+    const sc = 1 - 0.4 * clamp(t / n.depth, 0, 1), q = Math.sqrt((a / (n.long * sc)) ** 2 + (b / (n.short * sc)) ** 2);
+    const radial = (q - 1) * n.short * sc, len = Math.max(t - n.depth, -t - 0.014);
+    return { d: smax(radial, len, 0.0025), t: t / n.depth, deep: t, side: n.side };
+  };
+
+  // Pyramide : flancs inclinés de la joue vers l'arête ; `slope` / `concavity` les règlent.
+  const flank = 1 + 0.75 * (1 - D.slope), conc = 0.9 + 1.3 * D.concavity;
+  const pyramid = (x: number, y: number, z: number): number => {
+    const yy = clamp(y, y0, pyrEnd), cx = interp(r.knots, yy, 3), zf = face(x, yy), H = interp(r.knots, yy, 1) - face(cx, yy);
+    const half = interp(r.knots, yy, 2);
+    const fade = clamp(H / 0.016, 0, 1);   // à la racine la pyramide se fond dans le front : ni plaque ni bord
+    if (H < 0.0012) return Math.max(z - zf + 0.02, y - pyrEnd);
+    const root = clamp((yy - y0) / Math.max(1e-4, supra - y0), 0, 1);
+    const ridge = half * (0.3 + 0.35 * D.ridge) * (1 + 0.2 * v.skin) * fade, wide = half * (1 + (flank - 1) * (0.35 + 0.65 * root)) * (0.45 + 0.55 * fade);
+    const h = z - zf, s = clamp(h / H, 0, 1), W = ridge + (wide - ridge) * (1 - s) ** conc;
+    const cosK = Math.max(0.3, H / Math.sqrt(H * H + (wide - ridge) ** 2));
+    const bump = step * Math.exp(-(((yy - keystoneY) / 0.012) ** 2));
+    const top = h - H - bump * clamp(1 - ((x - cx) / (half + 0.006)) ** 2, 0, 1);
+    const d = smax((Math.abs(x - cx) - W) * cosK, top * 0.9, 0.006 + 0.008 * v.skin);
+    // à la racine (H → 0) la pyramide s'enfonce sous la peau : sans cela son congé avec le visage la gonflait en miettes hors silhouette (points d'encre de profil)
+    return smax(Math.max(d + Math.max(0, 0.014 - H) * 0.9, y0 - y - 0.004), y - pyrEnd, 0.012);
+  };
+
+  const kSkin = 0.0045 + 0.011 * v.skin, kAla = 0.012 - 0.0085 * D.groove, kFace = 0.006 + 0.016 * D.fillet;
+  const wall = xm - 0.003;
+  const solid = (x: number, y: number, z: number): number => {
+    let d = pyramid(x, y, z);
+    // cartilages alaires
+    let t: number;
+    if (dome > 0) {
+      t = smin(sdSuper(x - l.x + dome, y - l.y, leaned(y, z), rx * 0.72, ry, rz, e), sdSuper(x - l.x - dome, y - l.y, leaned(y, z), rx * 0.72, ry, rz, e), kSkin * 0.35);
+    } else t = sdSuper(x - l.x, y - l.y, leaned(y, z), rx, ry, rz, e);
+    for (const s of [-1, 1] as const) t = smin(t, sdEllipsoid(x - l.x - s * (domeX + dome * 0.5), y - (l.y - ry * 0.22), z - domeZ + lean * ry * 0.22, domeR, domeR * 1.1, domeR), 0.002 + 0.008 * v.skin);
+    d = smin(d, t, kSkin);
+    // lobules alaires : crus latéraux + lobule fibro-graisseux + rebord
+    let al = 1;
+    for (const g of alae) {
+      let q = sdEllipsoid(x - g.c.x, y - g.c.y, z - g.c.z, g.ex, g.ey, g.ez);
+      q = smin(q, sdCapsule(x, y, z, g.front, g.mid, rimR * 1.15, rimR), 0.006);
+      q = smin(q, sdCapsule(x, y, z, g.mid, g.back, rimR, rimR * 1.05), 0.006);
+      al = Math.min(al, q);
+    }
+    d = smin(smin(d, wedge(x, y, z), 0.006 + 0.008 * v.skin), al, kAla);
+    // plan de la base (arête arrondie)
+    d = smax(d, y - floor(z) + archAt(x, z) + liftAt(x), 0.0045 + 0.004 * v.skin);
+    return d;
+  };
+  /** Volume PLEIN (cavités non encore creusées) : c'est lui qui donne l'épaisseur des parois. */
+  const body = (x: number, y: number, z: number): number => {
+    const d = solid(x, y, z);
+    const col = Math.min(sdCapsule(x, y, z, c0, c1, colR * 1.05, colR), sdCapsule(x, y, z, c1, c2, colR, colR * 1.02));
+    const feet = Math.min(sdEllipsoid(x - c2.x - colR * 0.75, y - c2.y, z - c2.z, colR, colR * 0.9, colR * 1.3), sdEllipsoid(x - c2.x + colR * 0.75, y - c2.y, z - c2.z, colR, colR * 0.9, colR * 1.3));
+    return smin(d, smin(col, feet, 0.005), 0.0085);
+  };
+  nostrils = fitNostrils(body, nostrils, (x, z) => v3(x, floor(z) - archAt(x, z) - liftAt(x), z), (x) => face(x, baseY) + 0.004);
+  const sdf = (x: number, y: number, z: number): number => {
+    let d = body(x, y, z);
+    const cav = cavity(x, y, z).d;
+    d = smax(d, -cav, 0.0016 + 0.0042 * D.rim);
+    // raccord à la joue : la dalle affleure SOUS la peau (0,004 U) ; son congé fait la transition des tissus
+    const zf = face(x, y);
+    d = smin(d, z - (zf - 0.004), kFace);
+    return Math.max(d, zf - 0.012 - z, Math.abs(x) - wall, rootY - 0.012 - y, y - y1 + 0.004);
+  };
+
+  let zmin = Infinity; for (let y = rootY - 0.012; y <= y1; y += 0.008) zmin = Math.min(zmin, face(wall, y), face(0, y));
+  return {
+    sdf, cavity, body, face, nostrils, floor,
+    box: { x0: -xm, x1: xm, y0: rootY - 0.018, y1, z0: zmin - 0.018, z1: Math.max(tipZ, zFront) + 0.018 },
+    anchors: { tip: v3(tip.x, l.y, zc + rz), wings: alae.map((g) => ({ side: g.a.side, c: g.c, ex: g.ex, ey: g.ey, ez: g.ez })), tipHalf: rx, tipRy: ry, tipExp: e, cleft: l.cleft, columella: [c0, c1, c2], ridgeX: (y) => interp(r.knots, y, 3), ridgeHalf: (y) => interp(r.knots, y, 2) },
+  };
+}
+
+/** Super-ellipsoïde du lobule : contour de face d'exposant e, section horizontale elliptique (même forme que le nez par régions). */
+function sdSuper(x: number, y: number, z: number, rx: number, ry: number, rz: number, e: number): number {
+  const h = Math.sqrt((x / rx) ** 2 + (z / rz) ** 2), k = (h ** e + Math.abs(y / ry) ** e) ** (1 / e);
+  return (k - 1) * Math.min(rx, ry, rz);
+}

@@ -9,6 +9,7 @@ import { noseLandmarks } from './engines/nose-mouth';
 import { hairShellMesh } from './hair-shell';
 import { hairPartMeshes } from './hair-parts';
 import { dorsalBump, lobuleMeshes, skirtBump } from './nose-mesh3d';
+import { noseVolume } from './nose-volume/mesh';
 
 /** Largeur d'ailes (U) et décalage hauteur ↔ base du nez de la planche : les ailes des autres têtes sont posées et dimensionnées par rapport à ces valeurs. */
 const REF_ALA = ((): number => noseLandmarks(engineHead()).crestX)();
@@ -105,11 +106,10 @@ export function buildParts(spec: HeadTurnSpec): Mesh[] {
 }
 function buildPartsRaw(spec: HeadTurnSpec): Mesh[] {
   const r = spec.nose.regions;   // fini `sculpted` : nez par régions (bosse dorsale + lobule) ; sinon bosse historique sur la silhouette 2D entière
-  const meshes: Mesh[] = [headMesh(spec), ...neckMeshes(spec), ...(r ? [skirtBump(spec, r), dorsalBump(spec, r), ...lobuleMeshes(r)] : [bumpOf(spec, spec.nose.knots)]), bumpOf(spec, spec.mouth.knots)];
+  const meshes: Mesh[] = [headMesh(spec), ...neckMeshes(spec), ...(r?.volume ? [noseVolume(spec).mesh] : r ? [skirtBump(spec, r), dorsalBump(spec, r), ...lobuleMeshes(r)] : [bumpOf(spec, spec.nose.knots)]), bumpOf(spec, spec.mouth.knots)];
   const ax = v3(1, 0, 0), ay = v3(0, 1, 0), az = v3(0, 0, 1);
   for (const sg of [1, -1] as const) {
-    const a = alaOf(spec, sg);
-    meshes.push(ellipsoid(PART.bump, a.c, ax, ay, az, a.ex, a.ey, a.ez, 10, 16));
+    if (!r?.volume) { const a = alaOf(spec, sg); meshes.push(ellipsoid(PART.bump, a.c, ax, ay, az, a.ex, a.ey, a.ez, 10, 16)); }   // nez volumétrique : les ailes font partie de sa surface
     meshes.push(...earMesh(earRig(spec, sg)));
   }
   if (spec.hairVolume) meshes.push(hairShellMesh(spec, spec.hairVolume), ...hairPartMeshes(spec, spec.hairVolume));

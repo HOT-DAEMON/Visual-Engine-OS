@@ -54,7 +54,9 @@ export function engineGeometry(s: HeadTurnSpec): Check[] {
   c.push(check(G, 'eng.nose.alar-contour-60-70', 'Aile du nez dans le contour de la joue à 60° et 70° : excès au-dessus du débordement du nez de la planche (U, max des deux lacets)', Math.max(0, noseOverflow(s, 60) - ALA_TOL_60, noseOverflow(s, 70) - ALA_TOL_70), 0, 5e-4, 'info', 'borne de style calibrée sur UN nez ; plat-trapèze : excès 0,022 U à 60° et 70° (enfoncement saturé)'));
   c.push(check(G, 'eng.nose.alar-embed', 'Aile enfoncée dans la joue par la contrainte (fraction du décalage en z ; 0 = posée ; 1 = centre sur la surface = limite, le nez est alors trop large pour le modèle 3D)', alaEmbed(s), 0, 0.999, 'info', 'plat-trapèze et pyramide : saturé pour la plupart des graines'));
   c.push(check(G, 'eng.nose.front-width', 'Largeur de face du nez 3D ÷ silhouette 2D du moteur de nez (1 = la 3D ne dépasse pas la silhouette ; planche de rotation : nez 0,093–0,113 U)', frontWidthRatio(s, alaOf(s, 1)), 0.97, 1.08, 'hard', 'avant l\'ancrage du bord externe des ailes : 1,50–1,54 (docs/NOSE-WIDTH-3D.md)'));
-  return [...c, ...nose3dGeometry(s)];   // nez par régions (fini `sculpted`) : contrôles propres, docs/NOSE-3D-REGIONS.md
+  // nez volumétrique : les règles des ailes-ellipsoïdes mesurent des pièces qui ne sont plus rendues ; elles sont retirées au profit de `vol.nose.*`
+  const kept = s.nose.regions?.volume ? c.filter((k) => !/^eng\.nose\.(alar-|front-width)/.test(k.id)) : c;
+  return [...kept, ...nose3dGeometry(s)];   // nez par régions (fini `sculpted`) : contrôles propres, docs/NOSE-3D-REGIONS.md
 }
 
 /** Anatomie : plages du canon pour les grandeurs que seuls les moteurs fournissent. */
@@ -82,6 +84,7 @@ const isInk = (r: TurnRender, k: number, ink: readonly number[]): boolean => Mat
 /** Style, éclairage : cohérence de l'éclairé / ombre de l'aile du nez avec la joue (pure : ne rend rien, rejoue la normale éclairée de `paint.ts`). */
 export function noseLightStyle(s: HeadTurnSpec): Check[] {
   const S = 'style' as const;
+  if (s.nose.regions?.volume) return [];   // règle propre aux ailes-ellipsoïdes
   // Continuité du terminateur sur l'aile proche (docs/NOSE-ALAR-SPOT-2.md) : lumière trois-quarts de la planche des artefacts (cel, terminateur franc), lacets 30 / 45 / 60 / 70°. Mesuré sur 12 graines × 4 types de nez : SANS la continuité jusqu'à 0,29 (45°), 0,17 (60°) ; AVEC, 0.
   const q = patternById('three-quarter-right'), lm = lightModelOfSpec({} as never, { style: q.style, shadowHue: q.shadowHue, bias: q.bias, light: { azimuthDeg: q.azimuthDeg, elevationDeg: q.elevationDeg, shadowHardness: q.hardness, sourceSize: q.sourceSize } } as never);
   const termGap = Math.max(...[30, 45, 60, 70].map((yaw) => wingTerminatorGap(s, withRig({ yaw, pitch: 0 }, s), lm)));
