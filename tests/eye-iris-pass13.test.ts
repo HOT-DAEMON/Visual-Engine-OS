@@ -10,7 +10,7 @@ import { liftTable } from '../src/render/eye/globe-inner';
 import { HighlightItem } from '../src/schema/eye-highlights';
 import { EyeSpec } from '../src/schema';
 import { IrisDetail } from '../src/schema/eye-iris-pupil';
-import { atomMetrics } from '../scripts/lib/eye-iris-atoms';
+import { atomMetrics, atomMetricsAtRefResolution } from '../scripts/lib/eye-iris-atoms';
 import { irisTone } from '../scripts/lib/eye-iris-tone';
 import { ATOM_EDGE_MIN, ATOM_EDGE_MIN_LIGHT, ATOM_LUM_MIN, ATOM_WHITE_MAX } from '../scripts/lib/verify-eye-atoms';
 import { verifyEyeRender } from '../scripts/lib/verify-eye-render';
@@ -22,6 +22,7 @@ import { verifyEyeRender } from '../scripts/lib/verify-eye-render';
  */
 const T = JSON.parse(readFileSync('references/eyes/measures-iris-photos.json', 'utf8')).eyes as { id: string; tone: { darkShare: number; lumMean: number } }[];
 const A = JSON.parse(readFileSync('references/eyes/measures-iris-atoms.json', 'utf8')).eyes as Record<string, any>;
+const S = JSON.parse(readFileSync('references/eyes/measures-iris-stars.json', 'utf8')).eyes as Record<string, any>;   // passe 41 : étoiles SEULES (mi-hauteur de chaque pic)
 const baseIdx = extra2Recipes().findIndex((r) => r.style === 'almond' && r.irisFamily === null);
 const eyeOf = (f: (typeof PHOTO2_IRIS_FAMILIES)[number], patch?: (e: any) => void): any => { const i = PHOTO2_IRIS_FAMILIES.indexOf(f); const e = applyIrisPreset(generateExtra2Eye(baseIdx) as never, photoIrisFamily2(f, mulberry32(7 + i)), 'almond', false) as any; patch?.(e); return e; };
 const render = (e: any): { px: Uint8Array; svg: string } => { const r: any = compileScene({ width: 700, height: 460, background: '#ff00ff', objects: [{ kind: 'eye', id: 'e', transform: { x: 350, y: 230 }, ...e, eyebrow: null }] } as never); const px = new Resvg(r.svg ?? r, { fitTo: { mode: 'width', value: 700 } }).render().pixels as Uint8Array; return { px, svg: String(r.svg ?? r) }; };
@@ -93,15 +94,30 @@ describe('fentes : courbure et couverture des références', () => {
 });
 
 describe('étoiles et cellules calibrées sur les références (détecteur à bassins versants)', () => {
-  it('étoiles : moyenne des 6 plus grandes à ± 0,08 de la référence (Feret / rayon d’iris) pour ice, fire, emerald, prism', () => {
-    for (const f of ['ice-star', 'fire-halo', 'emerald-facets', 'prism-star'] as const) { const ref = A[PHOTO2_IRIS_MEASURES[f].ref].stars.feretTop6Mean as number; const got = atomMetrics(eyeOf(f)).stars.feretTop6Mean as number; expect(Math.abs(got - ref), `${f} ${got} vs ${ref}`).toBeLessThanOrEqual(0.08); }
+  it('étoiles : moyenne des 6 plus grandes à ± 0,08 de la référence (Feret / rayon d’iris) pour emerald, prism (fire-halo : détecteur « étoiles seules », test suivant)', () => {
+    // passe 41 : ice-star sort de cette boucle. La référence 10b valait 0,473 parce que la plus grande composante (0,808 R) est l'éclat central FUSIONNÉ avec les rayons ; les étoiles de l'anneau mesurent 0,33–0,52 (médiane 0,39).
+    // Elle est comparée ci-dessous avec le détecteur « étoiles seules » (même code pour la référence et le moteur).
+    for (const f of ['emerald-facets', 'prism-star'] as const) { const ref = A[PHOTO2_IRIS_MEASURES[f].ref].stars.feretTop6Mean as number; const got = atomMetrics(eyeOf(f)).stars.feretTop6Mean as number; expect(Math.abs(got - ref), `${f} ${got} vs ${ref}`).toBeLessThanOrEqual(0.08); }
   }, 180000);
-  it('étoiles de l’anneau d’ice-star : six, de 0,31 (passe 12) à ≥ 0,36 d’iris, comme les 0,39 de 10b ; teintées et rayonnantes', () => {
-    const e = eyeOf('ice-star'); const c = e.iris.detail.constellation; expect(c.count).toBe(8); expect(c.tint).toBeTruthy(); expect(c.glow).toBeGreaterThan(0);   // passe 40 : 8 étoiles teintées à halo (6 reflets avant)
-    const top = atomMetrics(e).stars.top.slice(1, 6).map((t: any) => t.feretOverR); expect(Math.min(...top)).toBeGreaterThanOrEqual(0.35);   // passe 40 : 0,355 mesuré (0,36 avant) : les étoiles plus fines de la constellation, écart de 0,005 documenté
+  it('étoiles SEULES d’ice-star (réf. 10b) : longueur et largeur à mi-hauteur dans l’étendue mesurée (passe 41 ; remplace « ≥ 0,35 » calé sur le Feret contaminé) ; teintées et rayonnantes', () => {
+    const e = eyeOf('ice-star'); const c = e.iris.detail.constellation; expect(c.count).toBe(8); expect(c.tint).toBeTruthy(); expect(c.glow).toBeGreaterThan(0);
+    const ref = S['10b']; const got = atomMetrics(e).starExtents;
+    expect(got.count, 'étoiles détectées').toBeGreaterThanOrEqual(5);
+    expect(got.lenMedian!, `longueur ${got.lenMedian} vs réf. ${ref.lenMedian} [${ref.lenP25}–${ref.lenP75}]`).toBeGreaterThanOrEqual(ref.lenP25 * 0.9); expect(got.lenMedian!).toBeLessThanOrEqual(ref.lenP75 * 1.1);
+    expect(Math.abs(got.widMedian! - ref.widMedian), `largeur ${got.widMedian} vs réf. ${ref.widMedian}`).toBeLessThanOrEqual(0.06);
+    expect(got.lenMedian!, 'la passe 40 donnait 0,70 (2,06 × la référence) : jamais plus de 1,3 ×').toBeLessThanOrEqual(ref.lenMedian * 1.3);
   }, 120000);
-  it('cellules : fire et ice à moins de 2 × la référence (avant : fire 200 pour 44, ice 65 pour 31), sans éclatement (médiane de surface ≥ 0,5 × réf.)', () => {
-    for (const f of ['fire-halo', 'ice-star'] as const) { const ref = A[PHOTO2_IRIS_MEASURES[f].ref].cells; const m = atomMetrics(eyeOf(f)).cells; expect(m.count, f).toBeLessThanOrEqual(ref.count * 2); expect(m.areaMedian, f).toBeGreaterThanOrEqual(ref.areaMedian * 0.5); }
+  it('lames de fire-halo (réf. 10a) : longueur à mi-hauteur dans l’étendue mesurée (passe 41 ; remplace le Feret des 6 plus grandes composantes, 0,35 en réf. pour des éclats fusionnés)', () => {
+    const ref = S['10a']; const got = atomMetrics(eyeOf('fire-halo')).starExtents;
+    expect(got.count, 'lames détectées').toBeGreaterThanOrEqual(5);
+    expect(got.lenMedian!, `longueur ${got.lenMedian} vs réf. ${ref.lenMedian} [${ref.lenP25}–${ref.lenP75}]`).toBeGreaterThanOrEqual(ref.lenP25 * 0.6); expect(got.lenMedian!).toBeLessThanOrEqual(ref.lenP75 * 1.1);
+  }, 120000);
+  it('contre-exemple : la taille de la passe 40 (size 0,19 × radial 2,2) est REFUSÉE par le détecteur « étoiles seules » (≈ 2 × la référence)', () => {
+    const old = eyeOf('ice-star', (e) => { e.iris.detail.constellation.size = 0.19; e.iris.detail.constellation.radial = 2.2; e.iris.detail.constellation.glow = 0.9; e.iris.detail.constellation.spokes = 0.7; });
+    const ref = S['10b']; const got = atomMetrics(old).starExtents; expect(got.lenMedian!, `longueur ${got.lenMedian}`).toBeGreaterThan(ref.lenMedian * 1.3);
+  }, 120000);
+  it('cellules (mesurées AU RAYON D’IRIS DE LA RÉFÉRENCE, passe 41) : fire et ice à moins de 2 × la référence (avant : fire 200 pour 44, ice 65 pour 31), sans éclatement (médiane de surface ≥ 0,5 × réf.)', () => {
+    for (const f of ['fire-halo', 'ice-star'] as const) { const ref = A[PHOTO2_IRIS_MEASURES[f].ref].cells; const m = atomMetricsAtRefResolution(eyeOf(f), Math.min(A[PHOTO2_IRIS_MEASURES[f].ref].ellipse.rx, A[PHOTO2_IRIS_MEASURES[f].ref].ellipse.ry)).cells; expect(m.count, f).toBeLessThanOrEqual(ref.count * 2); expect(m.areaMedian, f).toBeGreaterThanOrEqual(ref.areaMedian * 0.5); }
   }, 120000);
 });
 

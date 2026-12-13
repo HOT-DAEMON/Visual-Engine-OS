@@ -4,5 +4,8 @@ export const emeraldBefore = (): any => { const e: any = famEye('emerald-facets'
   return { ...e, iris: { ...e.iris, lift: 0.4, vibrance: 0.28, material: { ...e.iris.material, base: { ...e.iris.material.base, stops: [{ offset: 0, color: '#134421' }, { offset: 0.55, color: '#37db61' }, { offset: 1, color: '#188245' }] } },
     detail: { ...d, accent: undefined, voids: [d.voids[0], { ...d.voids[1], strength: 0.95 }], limbal: { width: 0.2, strength: 0.9 }, facets: { ...d.facets, depth: 0, lit: undefined } } } }; };
 export const fireBefore = (): any => { const e: any = famEye('fire-halo' as never); const d = e.iris.detail;
-  const layers = e.iris.layers.map((l: any, i: number) => (i === 2 ? { ...l, outer: 0.52 } : i === 3 ? { ...l, opacity: 0.55 } : l));
-  return { ...e, iris: { ...e.iris, layers, vibrance: 0.152, detail: { ...d, accent: { color: e.iris.detail.accent.color, reach: 0.3, spikes: 6, opacity: 0.6 } } } }; };
+  // Passe 41 : la recette fire-halo a été recalée ; le « avant » épingle donc les valeurs de la passe 26 qui ont changé (anneau ρ 0,27–0,52, liseré externe, limbe, lift, ombre haute),
+  // sinon il dériverait de la recette courante et le contrôle négatif (« la recette d'avant échoue au même seuil ») perdrait son sens.
+  const pin = [{ outer: 0.24, opacity: 0.8 }, null, { inner: 0.27, outer: 0.52, opacity: 1 }, { inner: 0.78, opacity: 0.55 }];
+  const layers = e.iris.layers.map((l: any, i: number) => (i === 1 ? { ...l, ...pin[0] } : i >= 2 && i <= 3 ? { ...l, ...pin[i]! } : l));
+  return { ...e, iris: { ...e.iris, layers, lift: 0.5, limbalRing: 0.9, vibrance: 0.152, detail: { ...d, limbal: { width: 0.16, strength: 0.8 }, topShade: 0.3, accent: { color: e.iris.detail.accent.color, reach: 0.3, spikes: 6, opacity: 0.6 } } } }; };

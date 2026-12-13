@@ -161,6 +161,58 @@ def stars(bgr, cx, cy, rx, ry):
             'feretTop6Mean': round(float(np.mean([t['feretOverR'] for t in items[:6]])), 3) if len(items) >= 1 else None}
 
 
+def _extent(p, centre_frac=0.2, frac=0.5):
+    """Largeur à `frac` de la hauteur (fond = 10e centile du profil) du pic le plus fort près du centre du profil, en unités d'échantillon."""
+    n = len(p); lo, hi = n // 2 - int(n * centre_frac), n // 2 + int(n * centre_frac)
+    i = lo + int(np.argmax(p[lo:hi])); pk = float(p[i]); bg = float(np.percentile(p, 10)); h = bg + frac * (pk - bg)
+    a = i
+    while a > 0 and p[a] > h: a -= 1
+    b = i
+    while b < n - 1 and p[b] > h: b += 1
+    return b - a, pk, bg
+
+
+def star_extents(bgr, cx, cy, rx, ry, rho_lo=0.55, rho_hi=0.92, min_sep_deg=25.0, frac=0.5):
+    """ÉTOILES SEULES (passe 41) : longueur (axe radial) et largeur (axe tangentiel) de chaque étoile à mi-hauteur de SON pic de luminance, fond = 10e centile du profil local.
+    Les halos, anneaux et fusions n'y entrent pas (le détecteur `stars` mesurait des composantes seuillées : une composante fusionnée avec l'éclat central valait 0,81 R et tirait la moyenne des 6 premières à 0,47 R).
+    Pics : maxima angulaires du maximum radial de luminance dans la bande [rho_lo, rho_hi], séparés d'au moins `min_sep_deg`. Unités : rayon d'iris moyen R."""
+    from scipy.ndimage import gaussian_filter, map_coordinates
+    L = lum(bgr); G = gaussian_filter(L, 1.2); R = (rx + ry) / 2
+    # sélection des pics sur le canal MINIMUM (min(B, G, R)) lissé : seuls le blanc / crème des cœurs d'étoiles le maintiennent haut, les arcs cyan (R bas), la sclère grise et le liseré lavande du limbe restent bas
+    TH = gaussian_filter(bgr.min(axis=2).astype(np.float32), 1.2)
+    na = 720; P = polar(TH[..., None].repeat(3, -1), cx, cy, rx, ry, nr=120, na=na, r0=rho_lo, r1=rho_hi)[..., 0]
+    prof = P.max(0); ring = np.concatenate([prof, prof, prof]); order = np.argsort(-prof); sep = int(min_sep_deg / 360 * na); taken = []
+    floor = float(np.percentile(prof, 50)) + 0.25 * (float(prof.max()) - float(np.percentile(prof, 50)))
+    for k in order:
+        if prof[k] < floor or int(np.argmax(P[:, k])) in (0, P.shape[0] - 1): continue          # maximum au bord de la bande = rayon de l'éclat central ou lueur du limbe : écarté AVANT la sélection, sinon il bloque les vraies étoiles voisines (règle des 25°)
+        if any(min(abs(k - t), na - abs(k - t)) < sep for t in taken): continue
+        if ring[na + k] < ring[na + k - 3] or ring[na + k] < ring[na + (k + 3)]: continue
+        taken.append(int(k))
+    items = []
+    for k in taken:
+        r_i = int(np.argmax(P[:, k]))
+        rho = rho_lo + (rho_hi - rho_lo) * r_i / (P.shape[0] - 1); a = 2 * np.pi * k / na
+        px, py = cx + rho * rx * np.cos(a), cy + rho * ry * np.sin(a); d_r = np.array([np.cos(a), np.sin(a)]); d_t = np.array([-d_r[1], d_r[0]])
+        t = np.linspace(-0.45 * R, 0.45 * R, 300); out = []
+        for d in (d_r, d_t):
+            pr = map_coordinates(L, [py + t * d[1], px + t * d[0]], order=1, mode='nearest'); w, pk, bg = _extent(pr, frac=frac); out.append((w * (t[1] - t[0]) / R, pk, bg))
+        items.append({'angDeg': round(float(np.degrees(a)), 1), 'rho': round(float(rho), 3), 'lenOverR': round(float(out[0][0]), 3), 'widOverR': round(float(out[1][0]), 3), 'peak': round(out[0][1], 1), 'contrast': round(out[0][1] - out[0][2], 1)})
+    items.sort(key=lambda t: t['angDeg'])
+    ln = [t['lenOverR'] for t in items]; wd = [t['widOverR'] for t in items]
+    return {'count': len(items), 'stars': items, 'lenMedian': round(float(np.median(ln)), 3) if ln else None, 'widMedian': round(float(np.median(wd)), 3) if wd else None,
+            'lenP25': round(float(np.percentile(ln, 25)), 3) if ln else None, 'lenP75': round(float(np.percentile(ln, 75)), 3) if ln else None}
+
+
+def stars_alone_refs():
+    """Passe 41 : étoiles seules sur les références à étoiles -> references/eyes/measures-iris-stars.json."""
+    res = {}
+    for e in meas:
+        if e['id'] not in ('10b', '10a', '07', '04'): continue
+        bgr = cv2.imread(f"{REF}/{e['file']}"); cx, cy, rx, ry = ellipse(e); res[e['id']] = star_extents(bgr, cx, cy, rx, ry)
+    json.dump({'method': "star_extents : pic de luminance par secteur (bande rho 0,55-0,92, séparation 25 deg), longueur radiale et largeur tangentielle à mi-hauteur, fond = 10e centile ; halos et anneaux exclus par construction ; rien d'interprété", 'eyes': res}, open(f'{REF}/measures-iris-stars.json', 'w'), indent=1, ensure_ascii=False)
+    print({k: (v['count'], v['lenMedian'], v['widMedian']) for k, v in res.items()})
+
+
 def ring_embers(bgr, cx, cy, rx, ry):
     """Anneau chaud (10a) : profil radial de S x V ; modulation angulaire à la crête ; braises = petits points clairs hors de l'anneau."""
     hsv = cv2.cvtColor(bgr, cv2.COLOR_BGR2HSV).astype(np.float32)
@@ -331,7 +383,7 @@ def main():
 def measure_png(path, cx, cy, rx, ry):
     """Mode moteur : MÊMES détecteurs sur un rendu du moteur (png, ellipse d'iris en pixels) -> JSON sur stdout. Garantit que moteur et références sont mesurés à l'identique."""
     bgr = cv2.imread(path)
-    return {'darkByBand': dark_by_band(bgr, cx, cy, rx, ry), 'slits': slits(bgr, cx, cy, rx, ry), 'cells': cells(bgr, cx, cy, rx, ry), 'stars': stars(bgr, cx, cy, rx, ry), 'ring': ring_embers(bgr, cx, cy, rx, ry), 'sectors': fibre_sectors(bgr, cx, cy, rx, ry), 'rings': fibre_rings(bgr, cx, cy, rx, ry)}
+    return {'darkByBand': dark_by_band(bgr, cx, cy, rx, ry), 'slits': slits(bgr, cx, cy, rx, ry), 'cells': cells(bgr, cx, cy, rx, ry), 'stars': stars(bgr, cx, cy, rx, ry), 'starExtents': star_extents(bgr, cx, cy, rx, ry), 'ring': ring_embers(bgr, cx, cy, rx, ry), 'sectors': fibre_sectors(bgr, cx, cy, rx, ry), 'rings': fibre_rings(bgr, cx, cy, rx, ry)}
 
 
 def fibres_refs():
@@ -406,7 +458,9 @@ def coherence_refs():
 
 
 if __name__ == '__main__':
-    if len(sys.argv) >= 2 and sys.argv[1] == '--coherence-refs':
+    if len(sys.argv) >= 2 and sys.argv[1] == '--stars-refs':
+        stars_alone_refs()
+    elif len(sys.argv) >= 2 and sys.argv[1] == '--coherence-refs':
         coherence_refs()
     elif len(sys.argv) >= 2 and sys.argv[1] == '--fibres-refs':
         fibres_refs()
@@ -415,6 +469,6 @@ if __name__ == '__main__':
     elif len(sys.argv) >= 7 and sys.argv[1] == '--png':
         bgr = cv2.imread(sys.argv[2]); a = [float(v) for v in sys.argv[3:7]]
         which = sys.argv[7] if len(sys.argv) > 7 else 'all'   # passe 36 : 'sectors' | 'rings' ; passe 37 : 'coherence' = un seul détecteur (rapide) ; passe 38 : 'attribution' (+ chemin du rendu SANS fibres en argv[8]) ; 'all' = historique
-        print(json.dumps(fibre_sectors(bgr, *a) if which == 'sectors' else fibre_rings(bgr, *a) if which == 'rings' else fibre_coherence(bgr, *a) if which == 'coherence' else relief_coherence(bgr, *a) if which == 'relief' else fibre_attribution(bgr, cv2.imread(sys.argv[8]), *a) if which == 'attribution' else measure_png(sys.argv[2], *a)))
+        print(json.dumps(fibre_sectors(bgr, *a) if which == 'sectors' else fibre_rings(bgr, *a) if which == 'rings' else fibre_coherence(bgr, *a) if which == 'coherence' else relief_coherence(bgr, *a) if which == 'relief' else star_extents(bgr, *a) if which == 'stars' else fibre_attribution(bgr, cv2.imread(sys.argv[8]), *a) if which == 'attribution' else measure_png(sys.argv[2], *a)))
     else:
         main()

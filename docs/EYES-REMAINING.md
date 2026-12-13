@@ -145,3 +145,9 @@ Archives déplacées telles quelles ; leurs points ouverts encore valables sont 
 - ✅ `iris.detail.constellation` (opt-in) : 8 étoiles, 8 pétales, bras, points, halo ; recette `ice-star` ; vérification G/A/S `eye-anatomy40.ts` (0 échec sur 96 yeux).
 - ⬜ **Étoiles ice-star ≈ 2× trop grandes à l'œil**, nébuleuse moins noire (calées sur le Feret du détecteur) ; ⬜ `fire-halo` (10a), texture de la sclère / iris, croissance de la pupille et de l'iris non traités ; ⬜ plica à son ancrage historique ; ⬜ convergence des bords libres au canthus non mesurée.
 - 🟡 Tests : `eye-pass40` 58 verts, anciens tests recalés (28, 32, 33, 37, 11–13, photo2) ; 9 empreintes `face-variety` mises à jour ; `regress` 34 « close ». ⬜ Fichiers hors yeux / visage non rejoués.
+
+### Passe 41 (`EYES-PASS-41.md`)
+- ✅ **Étoiles ice-star** : cible de la passe 40 contaminée (Feret 0,473 = éclat central fusionné) ; détecteur « étoiles seules » `star_extents` (réf. 0,324 R, passe 40 : 0,659, passe 41 : 0,385) ; lueur à dégradé partagé, nébuleuse à bords fondus, recette recalée sur les bandes radiales. ✅ Tolérances des passes 12 / 13 remplacées par des critères mesurés + contre-exemple.
+- ✅ **`fire-halo` (10a)** recalé (anneau ρ 0,54–0,64, liseré bleu central, éclats réduits ; part sombre 0,36 / 0,373, profil radial 32 ≤ 36). ✅ **Plica** accrochée au bout libre de la caroncule (écart max 8,6 % → 0 ; 12 enveloppes). ✅ Vérification `eye-iris-style41.ts` (G / A / S) + `plica-abuts-caruncle-tip`.
+- ⬜ Nébuleuse ice-star encore moins noire, centre brûlé, limbe sombre ; ⬜ `fire-halo` : anneau uniforme, extérieur violet (réf. marine) ; ⬜ texture sclère / iris, croissance pupille / iris, convergence des bords libres au canthus non traitées (voir `EYES-PASS-41.md` § 7).
+

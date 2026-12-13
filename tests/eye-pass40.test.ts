@@ -14,6 +14,7 @@ import { irisCenter, irisRadii } from '../src/render/eye/helpers';
 import { EyeSpec } from '../src/schema';
 import { checkAnatomy40, foldStack, LOWER_LINES_MAX, UPPER_LINES_MAX } from '../src/verify/eye-anatomy40';
 import { verifyEye } from '../src/verify/eye';
+import { atomMetrics } from '../scripts/lib/eye-iris-atoms';
 
 const STYLES = ['almond', 'round', 'sharp', 'drooping', 'chibi', 'angular', 'compressed', 'rounded_rect', 'triangle', 'circle', 'diamond', 'diamond_v2'] as const;
 const idx = extra2Recipes().findIndex((r) => r.style === 'almond' && r.irisFamily === null);
@@ -102,20 +103,13 @@ describe('iris ice-star (réf. 10b) : constellation mesurée au pixel', () => {
     const sx = (W / 2 + ic.x * k), sy = (H / 2 + ic.y * k), n = 1;
     return { px, W, cx: sx / n, cy: sy / n, R: irisRadii(p).rx * k };
   };
-  it('étoiles claires séparées (≥ 6 sur 8, écarts 25°–100°), anneau r ∈ [0,55 ; 0,95] (réf. : 8 étoiles, écarts 36°–54°, r 0,65–0,83)', () => {
-    const { px, W, cx, cy, R } = render(); const seen = new Set<number>(); const blobs: { x: number; y: number; n: number }[] = [];
-    const bright = (x: number, y: number): boolean => { const i = (y * W + x) * 4; return px[i]! > 190 && px[i + 1]! > 185 && px[i + 2]! > 170; };
-    for (let y = 0; y < 520; y++) for (let x = 0; x < W; x++) {
-      const rho = Math.hypot(x - cx, y - cy) / R; if (rho < 0.62 || rho > 0.97 || seen.has(y * W + x) || !bright(x, y)) continue;
-      const stack = [[x, y]]; let sx = 0, sy = 0, n = 0; seen.add(y * W + x);
-      while (stack.length) { const [a, b] = stack.pop()!; sx += a!; sy += b!; n++; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) { const nx = a! + dx, ny = b! + dy; const k2 = ny * W + nx; if (nx < 0 || ny < 0 || nx >= W || ny >= 520 || seen.has(k2) || !bright(nx, ny)) continue; seen.add(k2); stack.push([nx, ny]); } }
-      if (n >= 40 && n <= 12000) blobs.push({ x: sx / n, y: sy / n, n });
-    }
-    expect(blobs.length).toBeGreaterThanOrEqual(6); expect(blobs.length).toBeLessThanOrEqual(8);   // 8 dessinées ; celles qui touchent le limbe ou la paupière fusionnent avec leur voisinage clair (jusqu'à 2 non séparées)
-    const angs = blobs.map((b) => Math.atan2(b.y - cy, b.x - cx) * 180 / Math.PI).sort((a, b) => a - b); const gaps = angs.map((a, i) => ((angs[(i + 1) % angs.length]! - a + 360) % 360));
-    expect(Math.min(...gaps)).toBeGreaterThan(25); expect(Math.max(...gaps)).toBeLessThan(100);
-    for (const b of blobs) { const rho = Math.hypot(b.x - cx, b.y - cy) / R; expect(rho).toBeGreaterThan(0.62); expect(rho).toBeLessThan(0.97); }
-  });
+  it('étoiles séparées (≥ 6 détectées, écarts 25°–100°), anneau r ∈ [0,55 ; 0,95] (réf. : 8 étoiles, écarts 36°–54°, r 0,65–0,83) — détecteur « étoiles seules » de la passe 41', () => {
+    // passe 41 : l'ancien comptage de blobs clairs (seuil RVB) dépendait du seuil (24 blobs à 190, 11 à 215, 6 à 235) dès que les étoiles ont cessé d'être de gros polygones ; on utilise le détecteur partagé avec la référence (pics du canal minimum)
+    const se = atomMetrics(e()).starExtents; expect(se.count).toBeGreaterThanOrEqual(6); expect(se.count).toBeLessThanOrEqual(9);
+    const angs = se.stars.map((t) => t.angDeg).sort((a, b) => a - b); const gaps = angs.map((a, i) => ((angs[(i + 1) % angs.length]! - a + 360) % 360));
+    expect(Math.min(...gaps)).toBeGreaterThanOrEqual(25); expect(Math.max(...gaps)).toBeLessThan(100);
+    for (const t of se.stars) { expect(t.rho).toBeGreaterThan(0.55); expect(t.rho).toBeLessThan(0.95); }
+  }, 60000);
   it('anneau cyan : maximum de (B − R) entre 0,5 et 0,76 du rayon (réf. : 0,58 et 0,70)', () => {
     const { px, W, cx, cy, R } = render(); const prof: number[] = [];
     for (let rho = 0.5; rho <= 0.95; rho += 0.02) { let s = 0; let n = 0; for (let a = 0; a < 360; a += 3) { const x = Math.round(cx + Math.cos(a * Math.PI / 180) * R * rho), y = Math.round(cy + Math.sin(a * Math.PI / 180) * R * rho); const i = (y * W + x) * 4; s += px[i + 2]! - px[i]!; n++; } prof.push(s / n); }

@@ -18,6 +18,8 @@ export interface AtomMetrics {
   readonly slits: { persistentCount: number; meanWidthDeg: number | null; meanDepth: number | null; meanDriftPerRho?: number | null };
   readonly cells: { count: number; areaMedian: number; areaCV: number; areaP10: number; areaP90: number; elongationMedian: number | null; solidityMedian: number | null };
   readonly stars: { count: number; top: { feretOverR: number; rho: number }[]; feretTop6Mean: number | null };
+  /** Passe 41 : ÉTOILES SEULES (longueur radiale / largeur tangentielle à mi-hauteur de chaque pic, halos et anneaux exclus). */
+  readonly starExtents: { count: number; lenMedian: number | null; widMedian: number | null; lenP25: number | null; lenP75: number | null; stars: { angDeg: number; rho: number; lenOverR: number; widOverR: number }[] };
   readonly ring: { ringRho: number; ringWidthRho: number; angularDashes: number };
   /** Passe 35 (EYE-04O) : variation angulaire de l'énergie des fibres (moitié basse de l'iris). */
   readonly sectors: { cv: number; minOverMax: number; meanEnergy: number; sectors: number[] };
@@ -31,8 +33,8 @@ export function renderEyePng(input: Record<string, unknown>, k = K, light?: { az
   const c = irisCenter(eye, g); const { rx, ry } = irisRadii(eye);
   return { png, cx: W / 2 + c.x * k, cy: H / 2 + c.y * k, rx: rx * k, ry: ry * k };
 }
-export function atomMetrics(input: Record<string, unknown>): AtomMetrics {
-  const m = renderEyePng(input); const dir = mkdtempSync(join(tmpdir(), 'atoms-')); const f = join(dir, 'e.png'); writeFileSync(f, m.png);
+export function atomMetrics(input: Record<string, unknown>, k = K): AtomMetrics {
+  const m = renderEyePng(input, k); const dir = mkdtempSync(join(tmpdir(), 'atoms-')); const f = join(dir, 'e.png'); writeFileSync(f, m.png);
   return JSON.parse(execFileSync('python3', ['scripts/eye-refs/extract_iris_atoms.py', '--png', f, String(m.cx), String(m.cy), String(m.rx), String(m.ry)], { encoding: 'utf8' })) as AtomMetrics;
 }
 
@@ -40,4 +42,13 @@ export function atomMetrics(input: Record<string, unknown>): AtomMetrics {
 export function fibreMetric<T = unknown>(input: Record<string, unknown>, which: 'sectors' | 'rings' | 'coherence' | 'relief', light?: { azimuthDeg: number; elevationDeg: number }): T {
   const m = renderEyePng(input, K, light); const dir = mkdtempSync(join(tmpdir(), 'fib-')); const f = join(dir, 'e.png'); writeFileSync(f, m.png);
   return JSON.parse(execFileSync('python3', ['scripts/eye-refs/extract_iris_atoms.py', '--png', f, String(m.cx), String(m.cy), String(m.rx), String(m.ry), which], { encoding: 'utf8' })) as T;
+}
+
+/**
+ * Passe 41 : les détecteurs de CELLULES (arêtes de Canny) dépendent de la résolution : un iris rendu à 288 px de rayon (K = 3,2) montre plus d'arêtes que la photo de 118 px.
+ * Pour comparer à une référence on rend donc le moteur AU RAYON D'IRIS DE LA RÉFÉRENCE (`refRadiusPx`).
+ */
+export function atomMetricsAtRefResolution(input: Record<string, unknown>, refRadiusPx: number): AtomMetrics {
+  const probe = renderEyePng(input, K); const k = (K * refRadiusPx) / ((probe.rx + probe.ry) / 2);
+  return atomMetrics(input, k);
 }

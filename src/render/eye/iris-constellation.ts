@@ -1,5 +1,6 @@
 import { darken, lighten, mix } from '../../core/color';
-import { el } from '../../core/svg';
+import { el, urlRef } from '../../core/svg';
+import { gradientStop as stop } from '../../materials';
 import type { z } from 'zod';
 import type { IrisDetail as IrisDetailSchema } from '../../schema/eye-iris-pupil';
 import { P, smoothClosed } from './helpers';
@@ -33,7 +34,7 @@ export function starPath(f: IrisFrame, c: Pt, a0: number, size: number, radial: 
  * Les pétales sont les secteurs ENTRE deux étoiles voisines (rotation d'un demi-pas) ; les bras suivent les angles des étoiles. Rien ici ne dépend d'une référence : c'est l'atome, la recette
  * (`ice-star`) lui donne les valeurs mesurées.
  */
-export function constellation(f: IrisFrame, pal: IrisPalette, rnd: Rnd, o: Cst): string {
+export function constellation(f: IrisFrame, pal: IrisPalette, rnd: Rnd, o: Cst, id = 'cst', defs: string[] = []): string {
   const out: string[] = []; const ang = constellationAngles(o.count, o.jitter, rnd); const cell = TAU / o.count;
   const bloom = o.bloom ?? lighten(pal.light, 0.35); const core = o.tint ?? '#fff6e6'; const minPx = irisLod(f.pxPerUnit === null ? null : 1).minAtomPx;
   // 1. pétales sombres : teardrop entre deux étoiles, de 0,2 à 0,8 de l'anneau
@@ -41,9 +42,16 @@ export function constellation(f: IrisFrame, pal: IrisPalette, rnd: Rnd, o: Cst):
     const ink = mix(darken(pal.dark, 0.4), '#02030a', 0.8);
     for (let k = 0; k < o.count; k++) {
       const mid = ang[k]! + ((ang[(k + 1) % o.count]! - ang[k]! + TAU) % TAU) / 2; const half = ((ang[(k + 1) % o.count]! - ang[k]! + TAU) % TAU) / 2;
-      const r0 = 0.17, r1 = Math.min(0.97, o.ringRho * 0.98); const N = 10; const left: Pt[] = []; const right: Pt[] = [];
-      for (let i = 0; i <= N; i++) { const u = i / N; const hw = half * 0.7 * Math.sin(Math.PI * Math.min(1, u * 0.9 + 0.1)) ** 0.55; const rho = r0 + (r1 - r0) * u; left.push(f.at(rho, mid - hw)); right.unshift(f.at(rho, mid + hw)); }
-      out.push(el('path', { d: smoothClosed([...left, ...right]), fill: ink, 'fill-opacity': +(1 * o.petals).toFixed(3) }));
+      const r0 = 0.17, r1 = Math.min(0.97, o.ringRho * 0.98); const N = 10;
+      // bords fondus SANS filtre (passe 41) : trois contours emboîtés (large + léger → étroit + dense), la nébuleuse de la réf. 10b n'a pas de bord net
+      // six contours de 1,4 à 0,8 : chaque marche reste sous le seuil d'arête du détecteur de cellules (un contour franc compterait comme une facette), l'opacité cumulée vaut `petals`
+      const STEP = 6; const op = 1 - (1 - Math.min(1, o.petals)) ** (1 / STEP);
+      for (let q = 0; q < STEP; q++) {
+        const wide = 1.4 - (0.6 * q) / (STEP - 1);
+        const left: Pt[] = []; const right: Pt[] = [];
+        for (let i = 0; i <= N; i++) { const u = i / N; const hw = half * 0.7 * wide * Math.sin(Math.PI * Math.min(1, u * 0.9 + 0.1)) ** 0.55; const rho = r0 + (r1 - r0) * u; left.push(f.at(rho, mid - hw)); right.unshift(f.at(rho, mid + hw)); }
+        out.push(el('path', { d: smoothClosed([...left, ...right]), fill: ink, 'fill-opacity': +op.toFixed(3) }));
+      }
     }
     // 2. points colorés dans les pétales (poussière d'étoiles)
     for (let i = 0; i < o.specks; i++) {
@@ -61,13 +69,15 @@ export function constellation(f: IrisFrame, pal: IrisPalette, rnd: Rnd, o: Cst):
       out.push(el('path', { d, fill: bloom, 'fill-opacity': +(0.3 * o.spokes).toFixed(3), stroke: bloom, 'stroke-width': w * 2, 'stroke-opacity': +(0.12 * o.spokes).toFixed(3), 'stroke-linejoin': 'round' }), el('path', { d, fill: core, 'fill-opacity': +(0.75 * o.spokes).toFixed(3) }));
     }
   }
-  // 4. étoiles de l'anneau : halo d'émission (trois cercles emboîtés), contour cyan, cœur crème, point blanc
+  // 4. étoiles de l'anneau : lueur douce (UN dégradé radial partagé, plus trois cercles durs : passe 41), cœur à dégradé blanc → crème, liseré cyan fin
+  defs.push(el('radialGradient', { id: `${id}-cst-bloom`, cx: 0.5, cy: 0.5, r: 0.5 }, [stop(0, bloom, 0.62), stop(0.35, bloom, 0.26), stop(0.7, bloom, 0.07), stop(1, bloom, 0)]));
+  defs.push(el('radialGradient', { id: `${id}-cst-core`, cx: 0.5, cy: 0.5, r: 0.5 }, [stop(0, '#ffffff', 1), stop(0.4, core, 1), stop(1, mix(core, bloom, 0.4), 0.94)]));
   for (let k = 0; k < o.count; k++) {
     const a = ang[k]!; const c = f.at(o.ringRho * (0.9 + 0.2 * rnd()), a); const sz = o.size * (0.85 + 0.3 * rnd());
     if (subPixel(f, sz * f.rx * 0.3, minPx)) continue;
-    const R = sz * f.rx;
-    for (const [m, op] of [[1.25, 0.1], [0.9, 0.16], [0.55, 0.22]] as const) out.push(el('circle', { cx: c.x, cy: c.y, r: R * m, fill: bloom, 'fill-opacity': +(op * o.glow).toFixed(3) }));
-    out.push(el('path', { d: starPath(f, c, a, sz, o.radial, o.points), fill: core, stroke: bloom, 'stroke-width': R * 0.12, 'stroke-opacity': 0.7, 'stroke-linejoin': 'round', 'fill-opacity': 0.96 }), el('circle', { cx: c.x, cy: c.y, r: R * 0.16, fill: '#ffffff' }));
+    const R = sz * f.rx; const reach = R * (1 + (o.radial - 1) * 0.5) * 1.6;
+    out.push(el('circle', { cx: c.x, cy: c.y, r: reach, fill: urlRef(`${id}-cst-bloom`), 'fill-opacity': +Math.min(1, o.glow).toFixed(3) }));
+    out.push(el('path', { d: starPath(f, c, a, sz, o.radial, o.points), fill: urlRef(`${id}-cst-core`), stroke: bloom, 'stroke-width': R * 0.05, 'stroke-opacity': 0.55, 'stroke-linejoin': 'round' }), el('circle', { cx: c.x, cy: c.y, r: R * 0.13, fill: '#ffffff' }));
   }
   // 5. étoile centrale : 8 branches fines, rayons alternés, cœur blanc
   if (o.centre > 0) {

@@ -61,3 +61,8 @@ export function caruncleFreeEdge(b: CaruncleBody, halfDeg = 72, n = 12): Vec[] {
   for (let i = 0; i <= n; i++) { const a = ((-halfDeg + (2 * halfDeg * i) / n) * Math.PI) / 180; out.push({ x: b.x0 + b.dir * b.length * Math.cos(a), y: b.cy + b.ry * Math.sin(a) }); }
   return out;
 }
+
+/** x du bout LIBRE du corps (côté globe) : où la plica vient s'accoler (passe 41) ; source unique du rendu et de la vérification. `null` : pas de caroncule. */
+export function caruncleTipX(g: OpeningGeometry, car: Caruncle | null, poly: readonly Vec[], mid?: Caruncle | null): number | null {
+  if (!car) return null; const b = caruncleBodyOf(g, car, poly, mid); return b.x0 + b.dir * b.length;
+}

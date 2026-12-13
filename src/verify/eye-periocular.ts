@@ -1,4 +1,5 @@
-import { lowerLidGeometry, plicaOf, type Frame, type OpeningGeometry, type Vec } from '../geometry/eye';
+import { caruncleOf, lowerLidGeometry, plicaOf, type Frame, type OpeningGeometry, type Vec } from '../geometry/eye';
+import { caruncleTipX } from '../geometry/eye/caruncle-body';
 import { signedDepth } from '../geometry/eye/lash-clearance';
 import { limbalReach, projectionShift } from '../render/eye/cornea';
 import type { EyeSpec } from '../schema';
@@ -41,13 +42,15 @@ export function checkLowerLid(eye: EyeSpec, g: OpeningGeometry, contour: readonl
 
 export function checkPlica(eye: EyeSpec, g: OpeningGeometry, contour: readonly Vec[], frames: { readonly upper: (t: number) => Frame; readonly lower: (t: number) => Frame } | undefined, pxPerUnit: number): Check[] {
   const spec = eye.canthi.inner.plica; if (!spec) return [];
-  const pl = plicaOf(g, spec, eye.canthi.inner.caruncle, frames); if (!pl) return [];
+  const car = caruncleOf(g, eye.canthi.inner.caruncle, frames, eye.canthi.inner.position); const tipX = caruncleTipX(g, car, contour, caruncleOf(g, eye.canthi.inner.caruncle, frames, 0));
+  const pl = plicaOf(g, spec, eye.canthi.inner.caruncle, frames, eye.canthi.inner.position, tipX ?? undefined, contour); if (!pl) return [];
   const out: Check[] = [];
   out.push(check('geometry', 'plica-finite', '==', Number(finite(pl.outline)), 1, 'une coordonnée de la plica n’est pas finie'));
   const worstOut = pl.outline.reduce((m, p) => Math.max(m, -signedDepth(p, contour)), -Infinity);
   out.push(check('geometry', 'plica-inside-opening', '<=', worstOut / Math.max(g.w, 1), PLICA_INSIDE_TOLERANCE, 'la plica sort de l’ouverture (elle vit sur le globe, dans la fente)'));
   const lateral = (pl.center.x - (g.pi.x)) * g.s;   // distance au canthus interne, comptée vers le globe
   out.push(check('anatomy', 'plica-lateral-to-caruncle', '>=', lateral, 0, 'la plica est du côté du nez de la caroncule (elle est latérale)'));
+  if (tipX !== null) { const innerMid = pl.outline[pl.outline.length - 5]!; /* milieu de l'arc concave (retour de la base au sommet) */ out.push(check('anatomy', 'plica-abuts-caruncle-tip', '<=', Math.abs((innerMid.x - tipX) * g.s) / Math.max(g.w, 1), 0.02, 'la plica ne touche pas le bout libre de la caroncule (elle est accolée à lui)', 'warn')); }
   out.push(check('anatomy', 'plica-near-inner-canthus', '<=', lateral / Math.max(g.w, 1), 0.2, 'la plica est loin du canthus interne', 'warn'));
   out.push(check('style', 'plica-visible', '>=', pl.thickness * pxPerUnit, 0.5, 'la plica fait moins d’un demi-pixel à cette taille (paramètre orphelin)', 'warn'));
   return out;

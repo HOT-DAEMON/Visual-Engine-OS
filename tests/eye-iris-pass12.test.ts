@@ -91,7 +91,7 @@ describe('calibrage contre les références (mesures-iris-atoms.json / measures-
     expect(s.widthDeg).toBeGreaterThanOrEqual(m.meanWidthDeg); expect(s.widthDeg).toBeLessThanOrEqual(m.meanWidthDeg * 1.6);   // largeur au PIED : la mesure est la largeur à mi-hauteur d'un fuseau effilé
   });
   it('étoiles de 10b : sur l’anneau mesuré (r ≈ 0,7), six, et plus grandes qu’en passe 11 (0,1 -> 0,2)', () => {
-    const e = eyeOf('ice-star'); const c = e.iris.detail.constellation; expect(c.count).toBe(8); expect(c.size * c.radial).toBeGreaterThanOrEqual(0.4); expect(c.ringRho).toBeGreaterThan(0.65); expect(A['10b'].ring.ringRho).toBeGreaterThan(0.65);   // passe 40 : 8 étoiles (6 avant), allongées sur l’axe radial
+    const e = eyeOf('ice-star'); const c = e.iris.detail.constellation; expect(c.count).toBe(8); expect(c.radial).toBeGreaterThanOrEqual(1.3); expect(c.ringRho).toBeGreaterThan(0.65); expect(A['10b'].ring.ringRho).toBeGreaterThan(0.65);   // passe 40 : 8 étoiles (6 avant), allongées sur l’axe radial ; passe 41 : le plancher « taille × allongement ≥ 0,4 » (0,5 en passe 12) imposait des étoiles de 0,70 R pour 0,34 R mesuré (2,06 ×) : la taille est jugée par `starExtents` (eye-iris-pass13)
     expect(e.iris.detail.arcs.ringRho).toBeCloseTo(A['10b'].ring.ringRho, 1);
   });
 });

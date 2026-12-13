@@ -1,0 +1,297 @@
+{
+ "method": "star_extents : pic de luminance par secteur (bande rho 0,55-0,92, séparation 25 deg), longueur radiale et largeur tangentielle à mi-hauteur, fond = 10e centile ; halos et anneaux exclus par construction ; rien d'interprété",
+ "eyes": {
+  "04": {
+   "count": 8,
+   "stars": [
+    {
+     "angDeg": 18.5,
+     "rho": 0.805,
+     "lenOverR": 0.289,
+     "widOverR": 0.226,
+     "peak": 254.4,
+     "contrast": 87.3
+    },
+    {
+     "angDeg": 56.5,
+     "rho": 0.737,
+     "lenOverR": 0.325,
+     "widOverR": 0.199,
+     "peak": 254.6,
+     "contrast": 176.4
+    },
+    {
+     "angDeg": 94.0,
+     "rho": 0.721,
+     "lenOverR": 0.59,
+     "widOverR": 0.623,
+     "peak": 254.0,
+     "contrast": 29.8
+    },
+    {
+     "angDeg": 142.5,
+     "rho": 0.702,
+     "lenOverR": 0.196,
+     "widOverR": 0.184,
+     "peak": 254.7,
+     "contrast": 211.5
+    },
+    {
+     "angDeg": 170.0,
+     "rho": 0.814,
+     "lenOverR": 0.337,
+     "widOverR": 0.087,
+     "peak": 254.4,
+     "contrast": 201.9
+    },
+    {
+     "angDeg": 217.5,
+     "rho": 0.901,
+     "lenOverR": 0.337,
+     "widOverR": 0.274,
+     "peak": 255.0,
+     "contrast": 240.1
+    },
+    {
+     "angDeg": 269.0,
+     "rho": 0.668,
+     "lenOverR": 0.292,
+     "widOverR": 0.175,
+     "peak": 254.9,
+     "contrast": 224.4
+    },
+    {
+     "angDeg": 319.0,
+     "rho": 0.839,
+     "lenOverR": 0.19,
+     "widOverR": 0.09,
+     "peak": 252.6,
+     "contrast": 250.0
+    }
+   ],
+   "lenMedian": 0.308,
+   "widMedian": 0.192,
+   "lenP25": 0.266,
+   "lenP75": 0.337
+  },
+  "07": {
+   "count": 7,
+   "stars": [
+    {
+     "angDeg": 38.0,
+     "rho": 0.724,
+     "lenOverR": 0.108,
+     "widOverR": 0.259,
+     "peak": 252.3,
+     "contrast": 107.5
+    },
+    {
+     "angDeg": 66.0,
+     "rho": 0.752,
+     "lenOverR": 0.241,
+     "widOverR": 0.238,
+     "peak": 248.4,
+     "contrast": 110.8
+    },
+    {
+     "angDeg": 96.0,
+     "rho": 0.752,
+     "lenOverR": 0.497,
+     "widOverR": 0.47,
+     "peak": 254.4,
+     "contrast": 118.7
+    },
+    {
+     "angDeg": 143.5,
+     "rho": 0.845,
+     "lenOverR": 0.081,
+     "widOverR": 0.096,
+     "peak": 252.8,
+     "contrast": 86.5
+    },
+    {
+     "angDeg": 172.0,
+     "rho": 0.73,
+     "lenOverR": 0.09,
+     "widOverR": 0.126,
+     "peak": 247.6,
+     "contrast": 148.9
+    },
+    {
+     "angDeg": 293.0,
+     "rho": 0.892,
+     "lenOverR": 0.042,
+     "widOverR": 0.051,
+     "peak": 250.6,
+     "contrast": 179.7
+    },
+    {
+     "angDeg": 322.5,
+     "rho": 0.808,
+     "lenOverR": 0.527,
+     "widOverR": 0.25,
+     "peak": 253.4,
+     "contrast": 205.6
+    }
+   ],
+   "lenMedian": 0.108,
+   "widMedian": 0.238,
+   "lenP25": 0.085,
+   "lenP75": 0.369
+  },
+  "10a": {
+   "count": 9,
+   "stars": [
+    {
+     "angDeg": 10.0,
+     "rho": 0.733,
+     "lenOverR": 0.223,
+     "widOverR": 0.099,
+     "peak": 254.7,
+     "contrast": 156.6
+    },
+    {
+     "angDeg": 83.5,
+     "rho": 0.569,
+     "lenOverR": 0.485,
+     "widOverR": 0.506,
+     "peak": 255.0,
+     "contrast": 117.9
+    },
+    {
+     "angDeg": 111.0,
+     "rho": 0.556,
+     "lenOverR": 0.286,
+     "widOverR": 0.265,
+     "peak": 251.2,
+     "contrast": 170.1
+    },
+    {
+     "angDeg": 162.0,
+     "rho": 0.867,
+     "lenOverR": 0.169,
+     "widOverR": 0.084,
+     "peak": 254.3,
+     "contrast": 201.4
+    },
+    {
+     "angDeg": 193.5,
+     "rho": 0.643,
+     "lenOverR": 0.16,
+     "widOverR": 0.31,
+     "peak": 254.2,
+     "contrast": 243.2
+    },
+    {
+     "angDeg": 224.5,
+     "rho": 0.78,
+     "lenOverR": 0.129,
+     "widOverR": 0.123,
+     "peak": 246.0,
+     "contrast": 236.7
+    },
+    {
+     "angDeg": 254.5,
+     "rho": 0.836,
+     "lenOverR": 0.178,
+     "widOverR": 0.461,
+     "peak": 252.0,
+     "contrast": 164.5
+    },
+    {
+     "angDeg": 283.5,
+     "rho": 0.814,
+     "lenOverR": 0.09,
+     "widOverR": 0.105,
+     "peak": 251.9,
+     "contrast": 245.5
+    },
+    {
+     "angDeg": 323.0,
+     "rho": 0.646,
+     "lenOverR": 0.262,
+     "widOverR": 0.199,
+     "peak": 254.3,
+     "contrast": 238.3
+    }
+   ],
+   "lenMedian": 0.178,
+   "widMedian": 0.199,
+   "lenP25": 0.16,
+   "lenP75": 0.262
+  },
+  "10b": {
+   "count": 8,
+   "stars": [
+    {
+     "angDeg": 16.5,
+     "rho": 0.662,
+     "lenOverR": 0.427,
+     "widOverR": 0.388,
+     "peak": 254.2,
+     "contrast": 219.8
+    },
+    {
+     "angDeg": 47.5,
+     "rho": 0.911,
+     "lenOverR": 0.172,
+     "widOverR": 0.578,
+     "peak": 237.7,
+     "contrast": 130.4
+    },
+    {
+     "angDeg": 151.0,
+     "rho": 0.566,
+     "lenOverR": 0.4,
+     "widOverR": 0.292,
+     "peak": 252.8,
+     "contrast": 222.6
+    },
+    {
+     "angDeg": 187.5,
+     "rho": 0.73,
+     "lenOverR": 0.361,
+     "widOverR": 0.349,
+     "peak": 252.3,
+     "contrast": 238.7
+    },
+    {
+     "angDeg": 231.0,
+     "rho": 0.811,
+     "lenOverR": 0.247,
+     "widOverR": 0.223,
+     "peak": 247.5,
+     "contrast": 240.6
+    },
+    {
+     "angDeg": 267.0,
+     "rho": 0.811,
+     "lenOverR": 0.262,
+     "widOverR": 0.069,
+     "peak": 249.0,
+     "contrast": 194.4
+    },
+    {
+     "angDeg": 304.5,
+     "rho": 0.88,
+     "lenOverR": 0.286,
+     "widOverR": 0.334,
+     "peak": 252.8,
+     "contrast": 247.6
+    },
+    {
+     "angDeg": 341.0,
+     "rho": 0.746,
+     "lenOverR": 0.409,
+     "widOverR": 0.403,
+     "peak": 253.5,
+     "contrast": 235.4
+    }
+   ],
+   "lenMedian": 0.324,
+   "widMedian": 0.342,
+   "lenP25": 0.258,
+   "lenP75": 0.402
+  }
+ }
+}

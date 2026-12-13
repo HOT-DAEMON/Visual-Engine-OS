@@ -3,6 +3,7 @@ import { CARUNCLE_MAX } from '../../schema/eye-canthi-fold';
 import type { Frame, OpeningGeometry } from './opening';
 import { lowerFrame, upperFrame } from './opening';
 import { openingPolygon } from './opening-polygon';
+import { verticalSpan } from './caruncle-body';
 import { cubicAt, pointInPolygon, type Cubic } from './primitives';
 import type { Vec } from './primitives';
 
@@ -69,15 +70,19 @@ export interface Plica {
  * concave épouse la caroncule. `presence` (amount) règle l'épaisseur, `curvature` l'arc, `reach` la hauteur (fraction de l'ouverture locale). `caruncleSize` fixe seulement la place prise
  * par la caroncule (sans caroncule, la plica se loge contre le canthus avec la taille de référence 0,35).
  */
-export function plicaOf(g: OpeningGeometry, p: NonNullable<NonNullable<EyeSpec['canthi']['inner']['plica']>>, caruncleSize: number, frames?: EdgeFrames, position = 0): Plica | null {
+export function plicaOf(g: OpeningGeometry, p: NonNullable<NonNullable<EyeSpec['canthi']['inner']['plica']>>, caruncleSize: number, frames?: EdgeFrames, position = 0, tipX?: number, poly?: readonly Vec[]): Plica | null {
   if (p.amount <= 0.005) return null;
   const m = innerAnchor(g, frames, position);
   const rxC = caruncleRx(g, Math.max(caruncleSize, 0.35));
   const ta = innerAnchorT(position);
   const open = (frames ? frames.lower(ta) : lowerFrame(g, ta)).pos.y - (frames ? frames.upper(ta) : upperFrame(g, ta)).pos.y;   // ouverture locale au canthus
-  const half = Math.max(0.5 * open * (0.35 + 0.55 * p.reach), g.h * 0.02);
-  const cx = m.x + g.s * rxC * 0.95;   // contre la caroncule, côté globe
-  const thick = half * (0.18 + 0.42 * p.amount) * (0.6 + 0.8 * p.curvature);
+  let half = Math.max(0.5 * open * (0.35 + 0.55 * p.reach), g.h * 0.02);
+  const thickOf = (h: number): number => h * (0.18 + 0.42 * p.amount) * (0.6 + 0.8 * p.curvature);
+  // Passe 41 : ACCROCHÉE AU BOUT LIBRE du corps de la caroncule (`tipX`, source unique `caruncleTipX`) : le sommet de l'arc concave (0,3 × épaisseur côté globe de la base) touche le bout libre. Sans caroncule (`tipX` absent) : ancrage historique (cx = canthus + 0,95 rx de référence), qui s'écartait du bout libre jusqu'à 8,6 % de la largeur sur `diamond_v2`.
+  // Plus loin du canthus la fente est moins ouverte : avec `poly` la demi-hauteur est bornée à 90 % de l'ouverture réelle à l'abscisse d'ancrage (la plica vit dans la fente).
+  const cxOf = (h: number): number => (tipX === undefined ? m.x + g.s * rxC * 0.95 : tipX - g.s * 0.3 * thickOf(h));
+  if (tipX !== undefined && poly) { const sp = verticalSpan(poly, cxOf(half)); if (sp) half = Math.max(Math.min(half, 0.9 * Math.min(m.y - sp.top, sp.bottom - m.y)), g.h * 0.01); }
+  const thick = thickOf(half); const cx = cxOf(half);
   const top: Vec = { x: cx, y: m.y - half }; const bottom: Vec = { x: cx, y: m.y + half };
   const ctrlOuter: Vec = { x: cx + g.s * 2 * thick, y: m.y };   // arc convexe vers le globe
   const ctrlInner: Vec = { x: cx + g.s * 2 * thick * 0.3, y: m.y };   // arc concave côté caroncule (moins bombé : reste un croissant)
