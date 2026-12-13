@@ -66,7 +66,7 @@ export function paint(spec: HeadTurnSpec, g: GBuf, view: View, o: PaintOpts): Pa
   const R = spec.hairline.region, RF = R ? regionField(R) : null;   // champ de distance de la lisière : résolu UNE fois (et non par pixel)
   const lumA = (c: RGB): number => 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2];
   const rgba = new Float32Array(n * 4), region = new Uint8Array(n), hairShade = hex(spec.palette.hairShade), L = o.light, rl = L ? reliefLight(spec, g, o, L, view) : null, wing = L ? wingLighter(spec, view, L) : null;
-  const self = L && spec.nose.regions?.volume ? noseSelfShadow(spec, view, L) : null, relief = self ? noseReliefWeight(spec) : null, proxy = self ? noseProxy(spec) : null;
+  const self = L && spec.nose.regions?.volume ? noseSelfShadow(spec, view, L) : null, relief = self ? noseReliefWeight(spec) : null, proxy = self ? noseProxy(spec, view!) : null;
   for (let k = 0; k < n; k++) {
     const id = g.id[k]!;
     if (!id) continue;

@@ -97,7 +97,7 @@ export function noseField(spec: HeadTurnSpec, r: NoseRegions3d, D: NoseVolumeDat
   // Columelle : crus médiaux de l'infra-pointe au pied, avec sa propre courbure, sa largeur et son débord sous les ailes.
   const colR = clamp(D.columella.r * 1.12, 0.0055, 0.016), sx = v.septum * 0.012, midZ = zb + 0.6 * (zFront - zb);
   const c0 = v3(tip.x, l.y + ry * 0.45, zc + 0.25 * rz);
-  const c1 = v3(tip.x * 0.4 + sx * 0.7, floor(midZ) - colR * 0.85 + 0.0095 * D.columella.drop, midZ);
+  const c1 = v3(tip.x * 0.4 + sx * 0.7, floor(midZ) - colR * 0.35 + 0.0095 * D.columella.drop, midZ);
   const c2 = v3(sx, baseY - colR * 1.05 + 0.0025 * D.columella.drop, zb + 0.012);
 
   // Narines : ouvertures allongées dans le plan de base, grand axe convergent vers la pointe, cavité montante.
