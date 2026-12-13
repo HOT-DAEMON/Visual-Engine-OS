@@ -32,7 +32,9 @@ export function noseShot(spec: HeadTurnSpec, s: Shot, w: number, h: number): Img
 }
 /** Assemble des cellules de même taille en planche (lignes × colonnes). */
 export function sheet(rows: readonly (readonly Img[])[]): Img {
-  const cw = rows[0]![0]!.w, ch = rows[0]![0]!.h, W = cw * Math.max(...rows.map((r) => r.length)), H = ch * rows.length, out = new Uint8ClampedArray(W * H * 4).fill(255);
+  const cw = rows[0]![0]!.w, ch = rows[0]![0]!.h;
+  if (rows.some((r) => r.some((im) => im.w !== cw || im.h !== ch))) throw new Error(`planche : cellules de tailles différentes (attendu ${cw} × ${ch})`);   // sinon l'image sort brouillée, sans erreur
+  const W = cw * Math.max(...rows.map((r) => r.length)), H = ch * rows.length, out = new Uint8ClampedArray(W * H * 4).fill(255);
   rows.forEach((r, i) => r.forEach((im, j) => { for (let y = 0; y < ch; y++) out.set(im.rgba.subarray(4 * y * cw, 4 * (y + 1) * cw), 4 * ((i * ch + y) * W + j * cw)); }));
   return { w: W, h: H, rgba: out };
 }

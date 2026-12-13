@@ -71,8 +71,8 @@ export function noseVolumeStyle(s: HeadTurnSpec, at: RenderAt): Check[] {
     const k = y * R.w + x; if (R.regions[k] !== REGION.skin) continue; tot++; if (luma([R.rgba[4 * k]!, R.rgba[4 * k + 1]!, R.rgba[4 * k + 2]!]) < cut) shade++;
   }
   return [
-    check(S, 'vol.nose.under-left', 'Vu de dessous (40°), la narine gauche se voit : part des pixels du nez', under.left / Math.max(1, under.nose), 0.005, 0.3),
-    check(S, 'vol.nose.under-right', 'Vu de dessous (40°), la narine droite se voit : part des pixels du nez', under.right / Math.max(1, under.nose), 0.005, 0.3),
+    check(S, 'vol.nose.under-left', 'Vu de dessous (40°), la narine gauche se voit : part des pixels du nez', under.left / Math.max(1, under.nose), 0.009, 0.3),
+    check(S, 'vol.nose.under-right', 'Vu de dessous (40°), la narine droite se voit : part des pixels du nez', under.right / Math.max(1, under.nose), 0.009, 0.3),
     check(S, 'vol.nose.front-nostrils', 'De face, les narines restent des amorces (pas de groin) : part des pixels du nez', (front.left + front.right) / Math.max(1, front.nose), 0, 0.12),
     check(S, 'vol.nose.front-read', 'De face, part de pixels d\'ombre dans le cadre du nez (le nez se lit sans être noyé)', shade / Math.max(1, tot), 0.02, 0.55),
     check(S, 'vol.nose.crumbs', 'Miettes : îlots de pixels de nez détachés (< 2 % du nez) à 0° et 45°', front.crumbs + quarter.crumbs, 0, 4),

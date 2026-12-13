@@ -115,24 +115,27 @@ export function noseCastDepth(spec: HeadTurnSpec, g: GBuf, depth: Float32Array, 
 
 /**
  * TRANSFERT DE NORMALES (rendu non photoréaliste) : les petits reliefs cassaient la frontière lumière / ombre du style cel en éclats. La normale ÉCLAIRÉE est ramenée vers une forme simple :
- * le PLAN DE BASE sous le nez, une SPHÈRE à la pointe, et, près du PROFIL, la normale du VISAGE sur le flanc (sinon le flanc restait clair sur une joue dans l'ombre). Géométrie, silhouette et cavités ne changent pas. `w` (0 … 0,8) = part ramenée (l'ombre propre est atténuée d'autant).
+ * le PLAN DE BASE sous le nez (avec UNE seule décision lumière / ombre, `shade` : éclairé de biais, il basculait pixel par pixel autour du seuil), une SPHÈRE à la pointe, et, près du PROFIL, la normale du VISAGE sur le flanc (sinon le flanc restait clair sur une joue dans l'ombre). Géométrie, silhouette et cavités ne changent pas. `w` (0 … 0,8) = part ramenée (l'ombre propre est atténuée d'autant).
  */
-export function noseProxy(spec: HeadTurnSpec, view: View): (p: V3, n: V3, cav: number) => { n: V3; w: number } {
+export function noseProxy(spec: HeadTurnSpec, view: View, light: V3): (p: V3, n: V3, cav: number) => { n: V3; w: number; shade: number } {
   const F = noseVolume(spec).field, A = F.anchors, z = A.tip.z - 0.03, slope = (F.floor(z - 0.01) - F.floor(z + 0.01)) / 0.02, l = Math.hypot(1, slope), base = v3(0, 1 / l, slope / l), R = 1.15 * A.tipHalf;
   const toward = (n: V3, t: V3, w: number): V3 => { const x = n.x + (t.x - n.x) * w, y = n.y + (t.y - n.y) * w, q = n.z + (t.z - n.z) * w, m = Math.hypot(x, y, q) || 1; return v3(x / m, y / m, q / m); };
-  const side = smooth(0.93, 0.995, Math.abs(Math.sin((view.yaw * Math.PI) / 180))), e = 0.004;
+  const side = smooth(0.93, 0.995, Math.abs(Math.sin((view.yaw * Math.PI) / 180))), e = 0.004, below = smooth(12, 30, view.pitch);
   const faceN = (p: V3): V3 => { const dx = (F.face(p.x + e, p.y) - F.face(p.x - e, p.y)) / (2 * e), dy = (F.face(p.x, p.y + e) - F.face(p.x, p.y - e)) / (2 * e), m = Math.hypot(dx, dy, 1); return v3(-dx / m, -dy / m, 1 / m); };
+  const bc = dirToCam(base, view), dim = 1 - smooth(0.2, 0.34, bc.x * light.x + bc.y * light.y + bc.z * light.z);   // plan de base mal éclairé → tout entier en ombre
   return (p, n, cav) => {
-    if (cav > 0.02) return { n, w: 0 };
+    if (cav > 0.02) return { n, w: 0, shade: 0 };
     const dx = p.x - A.tip.x, dy = p.y - A.tip.y, dz = p.z - (A.tip.z - R), m = Math.hypot(dx, dy, dz) || 1;
-    const tip = 0.55 * (1 - smooth(1, 1.5, Math.hypot(dx, dy, p.z - A.tip.z) / R)), under = 0.8 * smooth(0.3, 0.75, n.x * base.x + n.y * base.y + n.z * base.z);
+    // VUE DE DESSOUS : toute la zone de la base (parois de columelle comprises) est traitée en UN plan, sinon leurs ombres propres la morcelaient en taches
+    const zone = below * smooth(-0.022, -0.012, p.y - F.floor(p.z));
+    const tip = 0.55 * (1 - smooth(1, 1.5, Math.hypot(dx, dy, p.z - A.tip.z) / R)) * (1 - zone), under = Math.max(0.8 * smooth(0.3, 0.75, n.x * base.x + n.y * base.y + n.z * base.z), 0.95 * zone);
     const flank = 0.92 * side * (1 - Math.min(1, tip / 0.55)) * (1 - Math.min(1, under / 0.8));
-    if (flank > under && flank > tip) return { n: toward(n, faceN(p), flank), w: flank };
-    if (under >= tip) return under > 0 ? { n: toward(n, base, under), w: under } : { n, w: 0 };
+    if (flank > under && flank > tip) return { n: toward(n, faceN(p), flank), w: flank, shade: 0 };
+    if (under >= tip) return under > 0 ? { n: toward(n, base, under), w: under, shade: dim * smooth(0.3, 0.6, under) } : { n, w: 0, shade: 0 };
     // la forme simple garde le CARACTÈRE de la pointe : exposant du lobule (pointue / ronde / carrée) et deux bosses si elle est fendue
     const e = A.tipExp, half = A.cleft > 0 ? Math.min(Math.abs(dx), 0.3 * R) * Math.sign(dx) * A.cleft : 0, ux = (dx - half) / m, uy = dy / m;
     const sx = Math.sign(ux) * Math.abs(ux) ** (e - 1), sy = Math.sign(uy) * Math.abs(uy) ** (e - 1), sz = dz / m, len = Math.hypot(sx, sy, sz) || 1;
-    return { n: toward(n, v3(sx / len, sy / len, sz / len), tip), w: tip };
+    return { n: toward(n, v3(sx / len, sy / len, sz / len), tip), w: tip, shade: 0 };
   };
 }
 
