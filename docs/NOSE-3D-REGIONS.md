@@ -1,5 +1,7 @@
 # Nez 3D par régions (unification 2D/3D)
 
+> Suite : `NOSE-VOLUME.md` (opt-in `nose.volume`) creuse de vraies narines et remplace ces pièces. Ce document décrit le nez par régions, toujours rendu par défaut en `sculpted`.
+
 Réponse à `TODO-RENFORCEMENT.md` § 9.5 : « les mêmes régions doivent contribuer à une géométrie volumétrique cohérente ».
 Statut : **implémenté pour le fini `sculpted`** ; les restes sont en § 7. Preuves : `artefacts/nez-3d/` (index en § 6).
 
