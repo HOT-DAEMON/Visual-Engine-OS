@@ -522,3 +522,31 @@ La référence 19 ne justifie **aucune primitive autonome supplémentaire**. Ell
 Ne pas créer `LongWavyBrownHairGenerator`, `VoluminousBrunetteGenerator`, `SwoopyHairGenerator` ou `FlyawayGenerator`. La référence est un assemblage de capacités génériques, pas une nouvelle famille de générateurs.
 
 **Limite de preuve :** l'image est une vue statique stylisée. La géométrie arrière, les racines cachées, le nombre exact de mèches, la topologie des ondulations et la réponse dynamique ne sont pas déterminables. Les exigences ne prouvent aucune implémentation existante.
+
+
+## 24. Apport de la référence 21 — collecte arrière avec groupes frontaux libres
+
+La référence 21 ne justifie **aucune primitive autonome supplémentaire**. Elle renforce les responsabilités existantes de collecte, de contrainte, de trajectoire et de composition hiérarchique :
+
+- P02–P03 : régions et hiérarchie entre nappes de couronne, chignon, frange, mèche temporale et filaments ;
+- P04–P07 : ancrages racinaires, trajectoires persistantes, courbes composites et sections variables ;
+- P08–P10 : rôles distincts, croisements et occlusions locales ;
+- P12–P17 : apparence, fibres, forme de repos, dynamique, collisions et cohérence multi-caméra ;
+- P21–P26 : convergence, attache distribuée, tension, enroulement, libération sélective et mèches échappées ;
+- P29 : accessoires externes indépendants du graphe capillaire.
+
+**Exigence transversale mise en évidence : contrainte partielle le long d'une trajectoire.**
+
+1. Une mèche peut être retenue dans une région et libre dans une autre.
+2. La transition entre partie contrainte et partie libre doit être continue, paramétrable et temporellement stable.
+3. Les groupes frontaux / temporaux peuvent rester libres pendant que les nappes de couronne sont collectées.
+4. Le rassemblement et le chignon doivent préserver les identifiants des mèches, leurs sections et leurs propriétés d'apparence.
+5. Les replis et croisements du chignon exigent un ordre de profondeur local, et non un empilement global de calques.
+6. Les filaments périphériques doivent conserver leur identité et une dynamique plus légère que les masses porteuses.
+7. Les bijoux et autres objets externes restent dans leurs systèmes propres, avec ancrage et collisions inter-systèmes.
+
+Cette exigence doit être confrontée au modèle de contraintes existant avant d'ajouter des champs : ne pas créer un booléen global `isTied` ni dupliquer l'état attaché dans chaque générateur.
+
+Ne pas créer `MintBunGenerator`, `AnimeUpdoGenerator`, `BangsAndBunGenerator` ou un générateur dédié à cette référence. La coiffure est une composition générique de collecte, de contraintes locales, de replis et de sous-graphes libres.
+
+**Limite de preuve :** la vue ne révèle ni les racines cachées, ni l'ordre complet des croisements, ni la fixation exacte du chignon, ni la géométrie arrière. La dynamique et l'implémentation moteur ne sont pas démontrées.
