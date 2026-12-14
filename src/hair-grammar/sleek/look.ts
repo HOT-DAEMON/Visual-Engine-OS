@@ -27,11 +27,13 @@ function uOnArc(S: SleekSpec, cl: Clump): number | null {
   for (let i = 0; i <= 60; i++) { const u = i / 60; const p = at(cl, u); const d = p[1] - ringT(S, p[0]); if (i > 0 && prev < 0 && d >= 0) return lerp(pu, u, -prev / (d - prev)); prev = d; pu = u; }
   return null;
 }
-function materialFor(S: SleekSpec, g: () => number, hlU: number | null, side: 1 | -1, banded = false): StrandMaterial {
+function materialFor(S: SleekSpec, g: () => number, hlU: number | null, side: 1 | -1, banded = false, plane = 0): StrandMaterial {
   const m = S.mat; const hl = hlU !== null && (banded || g() < m.hlCover);   // en bande commune, la présence du reflet est décidée par le groupe (enveloppe) et la mèche (Kajiya-Kay), plus par un tirage
-  return { base: m.base, drift: m.drift * (0.6 + 0.8 * g()), rootAO: m.rootAO, tipShade: m.tipShade, tint: (g() - 0.5) * 16, hl, hlU: hlU ?? 0.4, hlW: m.hlW * (0.85 + 0.3 * g()), hlGain: m.hlGain * (0.85 + 0.3 * g()), hlOff: m.hlOff * (0.6 + 0.8 * g()),
+  return { base: m.base - (m.depth ?? 0) * plane, cgrow: m.cgrow, hlLen: m.hlLen, drift: m.drift * (0.6 + 0.8 * g()), rootAO: m.rootAO, tipShade: m.tipShade, tint: (g() - 0.5) * 16, hl, hlU: hlU ?? 0.4, hlW: m.hlW * (0.85 + 0.3 * g()), hlGain: m.hlGain * (0.85 + 0.3 * g()), hlOff: m.hlOff * (0.6 + 0.8 * g()),
     teeth: Math.max(1, m.teeth + Math.round((g() - 0.5) * 2)), amp: m.amp, trough: m.trough, troughAfter: m.troughAfter, recovery: m.recovery, cyl: m.cyl, fibres: m.fibres, fibreContrast: m.fibreContrast * (side || 1) ** 2 };
 }
+/** Profondeur de plan d'une mèche (0 = devant, 1 = le plus au fond) : rideaux 1, couronne et frange arrière 0,6, frange avant 0. Sert à `MatSpec.depth` (passe 33) ; sans `depth`, aucun effet. */
+const planeOf = (kind: string): number => (kind === 'curtain' ? 1 : kind === 'bang' ? 0 : 0.6);
 const PROFILES = new WeakMap<Lock, ShadeProfile>();
 /** Profil d'éclairage d'une mèche (Lambert + Kajiya-Kay sur la coque du crâne), calculé une seule fois : l'ajustement de la bande et la peinture le partagent. */
 const profileOf = (S: SleekSpec, L: Lock): ShadeProfile => { let p = PROFILES.get(L); if (!p) { p = shadeProfile(skullOf(S), L.clump); PROFILES.set(L, p); } return p; };
@@ -50,12 +52,12 @@ function lockAcc(S: SleekSpec, L: Lock, g: () => number, kind: string, onArc: bo
   // passe 32 : si le groupe a une bande commune, la mèche n'en reçoit que sa part (`strand/band.ts`) ; sinon (rejeu des passes 30-31) lentille propre à la mèche
   if (band) {
     const grid = bandGrid(L.clump); const P = profileOf(S, L); const ctr = bandCenterU(grid, band.curve); const on = !!ctr && kkAt(P, ctr.u) >= KK_MIN;
-    const M = materialFor(S, g, on && ctr ? ctr.u : null, L.sg, true);
+    const M = materialFor(S, g, on && ctr ? ctr.u : null, L.sg, true, planeOf(kind));
     const C: CelSpec = { M, P, diff: S.mat.diff, step: 8, hlSpan: 1, streaks: S.mat.streaks, shadow: S.mat.shadow, minTooth: 0.006, hlSpread: 0.12, band: { curve: band.curve, comb: band.comb, grid } };
     return celLayers(L.clump, C, g, ctx, kind, 0.006);
   }
-  const arc = onArc ? uOnArc(S, L.clump) : null; const prior = arc ?? clamp(S.mat.hlU + (g() - 0.5) * 2 * S.mat.spread, 0.2, 0.6); const M = materialFor(S, g, prior, L.sg);
-  const C: CelSpec = { M, P: profileOf(S, L), diff: S.mat.diff, step: 8, hlSpan: onArc ? 0.86 : 0.8, streaks: S.mat.streaks, shadow: S.mat.shadow, minTooth: 0.006, hlSpread: arc === null ? 0.3 : 0.12 };
+  const arc = onArc ? uOnArc(S, L.clump) : null; const prior = arc ?? clamp(S.mat.hlU + (g() - 0.5) * 2 * S.mat.spread, 0.2, 0.6); const M = materialFor(S, g, prior, L.sg, false, planeOf(kind));
+  const C: CelSpec = { M, P: profileOf(S, L), diff: S.mat.diff, step: 8, hlSpan: S.wavy ? 0.3 : onArc ? 0.86 : 0.8, streaks: S.mat.streaks, shadow: S.mat.shadow, minTooth: 0.006, hlSpread: arc === null ? 0.3 : 0.12 };
   return celLayers(L.clump, C, g, ctx, kind, 0.006);
 }
 
@@ -73,6 +75,11 @@ function wisps(S: SleekSpec, g: () => number, first: number): Ribbon[] {
 /** Raie : trait en dents de scie court (comme les autres familles) + une mèche fine par côté qui s'écarte de la raie vers la frange. */
 function part(S: SleekSpec, first: number): Ribbon[] {
   const p: [number, number, number][] = []; const gr: number[] = [];
+  if (S.sweep) {   // raie d'une coiffure à frange rideau : un trait sombre fin, effilé vers le front, légèrement courbe (06 : la raie est une ligne d'ombre, pas une dent de scie)
+    const t0 = S.domeTop + 0.02; const t1 = Math.max(t0 + 0.08, S.sweep.open - 0.03);
+    for (let j = 0; j <= 14; j++) { const f = j / 14; const [u, v] = toUV(S.partOff + 0.006 * Math.sin(f * 3.1 + S.seed), lerp(t0, t1, f)); p.push([r4(u), r4(v), r4(0.0095 * (1 - 0.7 * f))]); gr.push(Math.round(lerp(34, 60, f))); }
+    return [{ id: first, role: 'hair', p, g: gr }];
+  }
   for (let j = 0; j <= 14; j++) { const f = j / 14; const [u, v] = toUV(S.partOff + 0.009 * (j % 2 ? 1 : -1), lerp(S.domeTop + 0.2, S.domeTop + 0.035, f)); p.push([r4(u), r4(v), 0.011]); gr.push(j % 2 ? 150 : 70); }
   return [{ id: first, role: 'hair', p, g: gr }];
 }
@@ -92,10 +99,10 @@ export function sleekBands(B: SleekBuild): { readonly cap: GroupBand; readonly s
 }
 export function sleekLook(B: SleekBuild): SleekLook {
   const S = B.S; const g = prng(S.seed * 401 + 31); const acc: Accessory[] = []; const bd = S.mat.legacyLens ? null : sleekBands(B);
-  for (const c of B.curt) acc.push(...lockAcc(S, c, g, 'curtain', false, bd?.side[c.sg < 0 ? 0 : 1]));
-  for (const c of B.crown) acc.push(...lockAcc(S, c, g, 'crown', true, bd?.cap));
-  for (const b of B.bang.filter((x) => x.layer === 1)) acc.push(...lockAcc(S, b, g, 'bang-back', true, bd?.cap));
-  for (const b of B.bang.filter((x) => x.layer === 0)) acc.push(...lockAcc(S, b, g, 'bang', true, bd?.cap));
+  for (const c of B.curt) acc.push(...lockAcc(S, c, g, 'curtain', false, S.wavy ? undefined : bd?.side[c.sg < 0 ? 0 : 1]));   // passe 33 : sur des mèches ondulées, une bande de reflet RECTILIGNE à travers le groupe est un autocollant (constaté au rendu) : chaque mèche porte son reflet, qui suit son onde
+  for (const c of B.crown) acc.push(...lockAcc(S, c, g, 'crown', !S.wavy, S.wavy ? undefined : bd?.cap));
+  for (const b of B.bang.filter((x) => x.layer === 1)) acc.push(...lockAcc(S, b, g, 'bang-back', !S.wavy, S.wavy ? undefined : bd?.cap));
+  for (const b of B.bang.filter((x) => x.layer === 0)) acc.push(...lockAcc(S, b, g, 'bang', !S.wavy, S.wavy ? undefined : bd?.cap));
   const ribbons = [...part(S, 0)]; ribbons.push(...wisps(S, g, ribbons.length));
   return { accessories: acc, ribbons };
 }

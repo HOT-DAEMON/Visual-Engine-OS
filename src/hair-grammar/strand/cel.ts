@@ -1,7 +1,7 @@
 import type { Accessory } from '../ribbon';
 import { clamp, type P2 } from '../puff/kit';
 import { slice, widthAt, type Clump } from '../hime/clump';
-import { acc, sm, tonal, type PaintCtx, type StrandMaterial } from './material';
+import { acc, contrastAt, sm, tonal, type PaintCtx, type StrandMaterial } from './material';
 import { frameAt, litSign, lockLength } from './geometry';
 import { highlightOf, kkAt, nlAt, type ShadeProfile } from './shade3d';
 import { bandCenterU, bandPieces, type BandCurve, type BandGrid, type Comb } from './band';
@@ -34,7 +34,7 @@ export interface BandUse { readonly curve: BandCurve; readonly comb: Comb; reado
 const q = (g: number, step: number): number => Math.round(g / step) * step;
 const NL0 = 0.45;   // N·L moyen d'un point de face : le corps garde `base` à cette valeur
 /** Gris du corps à la fraction u : `tonal` (dérive, racine, ombre derrière le reflet, pointe) + modelé de la coque. */
-export const celTone = (C: CelSpec, u: number): number => { const m = C.nlMean ?? litMean(C.P); const n = clamp(nlAt(C.P, u), 0.1, 1); return tonal(C.M, u) + C.diff * (clamp(m, 0.1, 1) - NL0 + ALONG * (n - m)); };
+export const celTone = (C: CelSpec, u: number): number => { const m = C.nlMean ?? litMean(C.P); const n = clamp(nlAt(C.P, u), 0.1, 1); return tonal(C.M, u) + C.diff * contrastAt(C.M, u) * (clamp(m, 0.1, 1) - NL0 + ALONG * (n - m)); };
 /** Part du modelé qui varie LE LONG de la mèche : en cel-shading les arêtes de ton courent dans le sens des mèches ; des marches en travers font des carreaux (constaté au rendu 2000 px). */
 const ALONG = 0.3;
 
@@ -79,7 +79,7 @@ export function celLayers(cl: Clump, C: CelSpec, g: () => number, ctx: PaintCtx,
     out.push(...acc(ctx, `${kind}-fibre`, slice(cl, a, b, 0.05, off, 0), q(celTone(C, (a + b) / 2) + (dark ? -1 : 1) * M.fibreContrast * (0.7 + 0.8 * g()), C.step)));
   }
   if (C.band) { out.push(...bandLayers(cl, C, C.band, g, ctx, kind, lit)); return out; }
-  const hl = M.hl ? highlightOf(C.P, M.hlU, C.hlSpread) : null; const L = Math.max(lockLength(cl), 0.05); const hw = clamp((M.hlW * 0.38) / L, 0.025, 0.2);   // épaisseur du reflet en H (mesurée sur 60 : 0,063 de mèches de ≈ 0,38 H) puis ramenée à la longueur de CETTE mèche
+  const hl = M.hl ? highlightOf(C.P, M.hlU, C.hlSpread) : null; const L = Math.max(lockLength(cl), 0.05); const hw = clamp((M.hlW * 0.38 * (M.hlLen ?? 1)) / L, 0.025, 0.2 * (M.hlLen ?? 1));   // épaisseur du reflet en H (mesurée sur 60 : 0,063 de mèches de ≈ 0,38 H) puis ramenée à la longueur de CETTE mèche
   if (hl && hl.peak >= 0.28 && widthAt(cl, hl.u) >= 0.012) {
     const uh = hl.u; const base = celTone(C, uh); const gain = M.hlGain * clamp(0.55 + 0.75 * hl.peak, 0.55, 1.2); const off = M.hlOff * lit; const sp = C.hlSpan;
     out.push(...acc(ctx, `${kind}-halo`, lensPoly(cl, g, uh, hw * 2.2, off, Math.min(0.92, sp * 1.08), 0, 0, C.minTooth), base + gain * 0.3));
@@ -95,7 +95,7 @@ export const KK_MIN = 0.12;
 /** Part de la bande commune qui tombe dans cette mèche : halo large, reflet à bord bas en peigne, cœur étroit, filets. Position, épaisseur et dents viennent de la COURBE DU GROUPE (`band.ts`), pas de la mèche ; la mèche ne décide que du gain (Kajiya-Kay à l'endroit où elle coupe la bande). */
 function bandLayers(cl: Clump, C: CelSpec, B: BandUse, g: () => number, ctx: PaintCtx, kind: string, lit: number): Accessory[] {
   const out: Accessory[] = []; const ctr = bandCenterU(B.grid, B.curve); if (!ctr) return out; const kc = kkAt(C.P, ctr.u); if (kc < KK_MIN) return out;
-  const M = C.M; const base = celTone(C, ctr.u); const gain = M.hlGain * clamp(0.5 + 0.8 * kc, 0.55, 1.2); const comb = B.comb; const combCore: Comb = { ...comb, amp: comb.amp * 0.8 };
+  const M = C.M; const base = celTone(C, ctr.u); const gain = M.hlGain * contrastAt(M, ctr.u) * clamp(0.5 + 0.8 * kc, 0.55, 1.2); const comb = B.comb; const combCore: Comb = { ...comb, amp: comb.amp * 0.8 };
   const put = (suffix: string, k: number, c: Comb | undefined, gr: number): void => { for (const ring of bandPieces(B.grid, B.curve, k, c)) out.push(...acc(ctx, `${kind}-${suffix}`, ring, gr)); };
   put('halo', 2.2, undefined, base + gain * 0.3); put('hl', 1, comb, base + gain); put('core', 0.42, combCore, base + gain * 1.3);
   const L = Math.max(lockLength(cl), 0.05); const hwU = clamp(B.curve.half(ctr.s) / L, 0.01, 0.1); const ns = Math.min(C.streaks, Math.floor(g() * (C.streaks + 1.5)));

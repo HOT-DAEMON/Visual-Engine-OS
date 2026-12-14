@@ -1,5 +1,7 @@
 # Passe 32 — tout ce qui reste à faire, par composant
 
+> **Mis à jour en passe 33** : carré ondulé, long ondulé, raie décalée + frange rideau faits ; rotation testée (constat dans `HAIR-PASS33-REMAINING.md` § 3) ; le reste ci-dessous est repris et chiffré dans `HAIR-PASS33-REMAINING.md`.
+
 État : bande de reflet commune (sleek, bob), nuque du carré modelée, deux règles de style + une de géométrie ajoutées. **Rien de ce qui suit n'est fait.** Liens : `HAIR-PASS32-BAND.md`, `HAIR-PASS32-CRITIQUE.md`, `HAIR-PASS31-REMAINING.md` (ses points non rappelés ici restent valables).
 
 Soldé par la passe 32 (à ne plus lister) : reflet en chapelet de pastilles (§ 3 de la passe 31) ; nuque aplat plus clair que les panneaux (même §).
@@ -15,8 +17,8 @@ Soldé par la passe 32 (à ne plus lister) : reflet en chapelet de pastilles (§
 ## 2. Familles non couvertes (aucune ajoutée en passe 32)
 | Famille | Pourquoi ce n'est pas fait | Prérequis chiffré |
 |---|---|---|
-| Carré ondulé à raie de côté (06) | `sleek`/`bob` n'ont ni raie décalée ni frange en balayage ; ondulation bien au-delà de `wave` ≤ 0,05 H | 1) raie décalée dans `sleek` (la coupe des masses), 2) onde de grande amplitude le long de la mèche, 3) pointes volantes |
-| Long ondulé (3 réfs) | idem ondulation | idem |
+| ~~Carré ondulé à raie de côté (06)~~ — FAIT en passe 33 (`HAIR-PASS33-WAVY.md` ; la 06 a une raie quasi centrale à +0,09 H et une frange RIDEAU, pas une raie « de côté ») | `sleek`/`bob` n'ont ni raie décalée ni frange en balayage ; ondulation bien au-delà de `wave` ≤ 0,05 H | 1) raie décalée dans `sleek` (la coupe des masses), 2) onde de grande amplitude le long de la mèche, 3) pointes volantes |
+| ~~Long ondulé~~ — FAIT en passe 33 (provisoire) | | |
 | Ébouriffé (5 réfs) | pas de modèle de désordre contrôlé ; la vérification par descripteurs devrait remplacer la silhouette | descripteurs de désordre (variance d'angle, de longueur) |
 | Pixie (3 réfs) | pas de bord de nuque court ni d'oreilles dégagées | profil de coupe courte |
 | Carré à frange sur les yeux (56) | refusé par la règle d'anatomie (bord de frange ≤ 0,44 t) | décider si la règle est trop stricte, sur preuve |

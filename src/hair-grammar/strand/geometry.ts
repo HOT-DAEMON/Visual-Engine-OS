@@ -15,12 +15,29 @@ export interface LockOpts {
   readonly uPeak?: number;     // fraction de la longueur où la largeur max est atteinte (défaut 0,3)
   readonly rootK?: number;     // largeur à la racine / largeur max (défaut 0,62 : mesuré 0,34-1,0, médiane 0,74 à 0,28 W de la pointe)
   readonly taperExp?: number; readonly wave?: number; readonly wavePhase?: number; readonly hook?: number; readonly n?: number;
+  readonly swing?: SwingOpts;  // passe 33 : ondulation de GRANDE amplitude (absente = mèche des passes 30-32, mêmes octets)
 }
+/**
+ * ONDULATION D'UNE MÈCHE (passe 33). `wave` (`makeClump`) est UNE période amortie aux deux bouts, amplitude ≤ 0,05 H : elle ne sait pas faire les ondes de la référence 06 (carré ondulé : écart type du bord 0,024 H, longueur d'onde 0,37 H, mesurés) ni les boucles ouvertes des pointes.
+ * Ici la mèche est déplacée le long de sa NORMALE : d(u) = amp · env(u) · sin(2π · cycles · (u − from) + phase) + flick · sm((u − 0,78) / 0,22)². L'enveloppe `env` monte de 0 (en `from`) à 1 sur 0,3 de la mèche : la racine reste accrochée au crâne, l'onde s'installe vers le corps ;
+ * `flick` (H, signé le long de la normale) relève ou rentre la pointe sans rien couper (c'est le retournement des pointes de 06).
+ * BORNE : une onde de courbure trop forte fait recouper le contour de la mèche (rayon de courbure < demi-largeur) et la pièce est alors ÉCARTÉE par `acc` : trou dans la matière. `maxSwingAmp` donne l'amplitude maximale telle que le rayon de courbure de l'onde reste ≥ 1,3 demi-largeur ; `makeLock` l'applique.
+ */
+export interface SwingOpts { readonly amp: number; readonly cycles: number; readonly phase: number; readonly from?: number; readonly flick?: number }
+export const maxSwingAmp = (len: number, cycles: number, halfW: number): number => { const k = (2 * Math.PI * Math.max(0.3, cycles)) / Math.max(len, 1e-6); return 1 / (k * k * 1.3 * Math.max(halfW, 1e-4)); };
+const smooth01 = (x: number): number => { const k = clamp(x, 0, 1); return k * k * (3 - 2 * k); };
 export function makeLock(o: LockOpts): Clump {
   const L = Math.hypot(o.tip[0] - o.root[0], o.tip[1] - o.root[1]); const uT = clamp(1 - o.tail / Math.max(L, 1e-6), 0.3, 0.92);
   const base = makeClump({ root: o.root, tip: o.tip, fanTop: o.fanTop, fanTip: o.fanTip, w0: o.peakW, wave: o.wave, wavePhase: o.wavePhase, uTaper: uT, taperExp: o.taperExp ?? 1.05, rootRamp: Math.min(o.uPeak ?? 0.3, uT - 0.05), rootK: o.rootK ?? 0.62, n: o.n ?? 28 });
-  if (!o.hook) return base;
-  const n = base.c.length - 1; const c = base.c.map((p, i) => { const u = i / n; if (u < 0.74) return p; const nm = normalAt(base, i); const k = o.hook! * ((u - 0.74) / 0.26) ** 2; return [p[0] + nm[0] * k, p[1] + nm[1] * k] as P2; });
+  if (!o.hook && !o.swing) return base;
+  const n = base.c.length - 1; const sw = o.swing; const from = sw?.from ?? 0.1;
+  const A = sw ? Math.min(Math.abs(sw.amp), maxSwingAmp(L, sw.cycles, o.peakW / 2)) * Math.sign(sw.amp || 1) : 0;   // amplitude bornée par la courbure
+  const c = base.c.map((p, i) => {
+    const u = i / n; let d = 0;
+    if (o.hook && u >= 0.74) d += o.hook * ((u - 0.74) / 0.26) ** 2;
+    if (sw) d += A * smooth01((u - from) / 0.3) * Math.sin(2 * Math.PI * sw.cycles * (u - from) + sw.phase) + (sw.flick ?? 0) * smooth01((u - 0.78) / 0.22) ** 2;
+    if (d === 0) return p; const nm = normalAt(base, i); return [p[0] + nm[0] * d, p[1] + nm[1] * d] as P2;
+  });
   return { c, w: base.w, len: base.len };
 }
 

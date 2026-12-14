@@ -18,7 +18,11 @@ export interface StrandMaterial {
   readonly hl: boolean; readonly hlU: number; readonly hlW: number; readonly hlGain: number; readonly hlOff: number; readonly teeth: number; readonly amp: number;   // reflet : présence, position / largeur (fractions), gain de gris, décalage latéral, dents, amplitude du peigne
   readonly trough: number; readonly troughAfter: number; readonly recovery: number;   // ombre derrière le reflet : profondeur relative, distance, résorption (fractions de la mèche)
   readonly cyl: number; readonly fibres: number; readonly fibreContrast: number;   // modelé cylindrique (gris) ; nombre de brins visibles ; contraste des brins (gris)
+  readonly cgrow?: number;   // passe 33 : croissance du contraste racine → pointe (absent = 1 = comportement des passes 30-32)
+  readonly hlLen?: number;   // passe 33 : allongement du reflet le long de la mèche (× ; absent = 1) : sur des mèches ondulées, un reflet en pastille est un autocollant, il faut un filet qui court
 }
+/** Facteur de contraste à la fraction u : 1 à la racine, `cgrow` à la pointe (mesuré sur 06 : ×1,7). Absent : 1 partout. */
+export const contrastAt = (M: { readonly cgrow?: number }, u: number): number => 1 + ((M.cgrow ?? 1) - 1) * clamp(u, 0, 1);
 export interface PaintCtx { readonly toUV: (s: number, t: number) => readonly [number, number] }
 const r4 = (x: number): number => Math.round(x * 1e4) / 1e4;
 export const sm = (x: number): number => { const k = clamp(x, 0, 1); return k * k * (3 - 2 * k); };
@@ -41,7 +45,7 @@ export const grayOf = (l: number): number => (l - PAL_FIT.a) / PAL_FIT.b;
 export function tonal(M: StrandMaterial, u: number): number {
   let g = M.base + M.tint + M.drift * (u - 0.5);
   g *= 1 - M.rootAO * Math.exp(-((u / 0.16) ** 2));
-  if (M.hl) { const u0 = M.hlU + M.hlW / 2; const u1 = M.hlU + M.troughAfter; const u2 = u1 + M.recovery; const d = u < u0 ? 0 : u < u1 ? sm((u - u0) / (u1 - u0)) : u < u2 ? 1 - sm((u - u1) / (u2 - u1)) : 0; g = Math.max(GRAY_MIN, grayOf((1 - M.trough * d) * lumOf(g))); }
+  if (M.hl) { const u0 = M.hlU + M.hlW / 2; const u1 = M.hlU + M.troughAfter; const u2 = u1 + M.recovery; const d = u < u0 ? 0 : u < u1 ? sm((u - u0) / (u1 - u0)) : u < u2 ? 1 - sm((u - u1) / (u2 - u1)) : 0; g = Math.max(GRAY_MIN, grayOf((1 - Math.min(0.95, M.trough * contrastAt(M, u)) * d) * lumOf(g))); }
   return g + M.tipShade * sm((u - 0.68) / 0.32);
 }
 

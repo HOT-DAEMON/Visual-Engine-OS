@@ -15,8 +15,22 @@ export interface CurtainSpec { readonly n: number; readonly len: number; readonl
 export interface MatSpec { readonly base: number; readonly drift: number; readonly rootAO: number; readonly tipShade: number; readonly cyl: number; readonly fibres: number; readonly fibreContrast: number;
   readonly hlU: number; readonly hlW: number; readonly hlGain: number; readonly hlOff: number; readonly teeth: number; readonly amp: number; readonly trough: number; readonly troughAfter: number; readonly recovery: number; readonly hlCover: number; readonly spread: number;
   readonly diff: number; readonly streaks: number; readonly shadow: number;
+  // passe 33 (familles ondulées) — optionnels : absents = comportement des passes 30-32 inchangé
+  readonly cgrow?: number;   // croissance du CONTRASTE de la racine à la pointe (modelé, reflet, creux × (1 + (cgrow − 1) · u)) : mesuré sur 06, la pointe contraste ×1,7 plus que la racine (`BOB_CONTRAST_GROWTH`)
+  readonly hlLen?: number;   // allongement du reflet le long de la mèche (× ; ondulés : 2-3 : un filet qui suit l'onde plutôt qu'une pastille)
+  readonly depth?: number;   // gris retirés au plan le plus profond (rideaux), 0,6 × à la couronne et à la frange arrière, 0 à la frange avant : les sous-couches sombres de 06 (matière « depuis dessous »)
   readonly legacyLens?: boolean }   // passe 32 : true = reflet en lentille PAR MÈCHE (passes 30-31), sert au rejeu et à la mesure avant / après ; absent = bande commune au groupe (`strand/band.ts`)   // passe 31 : amplitude du modelé de la coque (gris / unité de N·L), filets lumineux max., profondeur de l'ombre de contact (gris)
+/**
+ * FRANGE EN BALAYAGE / RIDEAU (passe 33). MESURÉ sur 06 : la frange n'est PAS une rangée de pointes coupées à hauteur de front, c'est un rideau : les mèches naissent à la raie près de la ligne des cheveux et filent en diagonale vers chaque tempe ;
+ * le front reste ouvert au centre (bord de frange à t ≈ 0,22 au centre, ≈ 0,40 aux tempes, lu à l'œil ±0,03 sur la 06 : `refs/wavy-measures.json`). Quatre descripteurs :
+ *   open  t du bord de frange au centre, à la raie (DÉDUIT : 0,16-0,32) ; wing  portée de chaque aile (|s − raie| de la pointe la plus éloignée, H) ; edge  t du bord de frange au bout de chaque aile ; angle  inclinaison (° depuis la verticale) des mèches à la racine pour la plus éloignée.
+ * Les deux ailes sont indépendantes : une raie décalée en est le cas où l'une est plus courte que l'autre (`partOff` ≠ 0).
+ */
+export interface SweepSpec { readonly open: number; readonly wing: readonly [number, number]; readonly edge: readonly [number, number]; readonly angle: number }
+/** ONDES D'UNE COIFFURE (passe 33) : un CHAMP d'ondes partagé par les mèches, pas un tirage par mèche. amp : amplitude (H) ; cycles : nombre de périodes sur la mèche ; coherence ∈ [0,1] : part de la phase imposée par la position (1 = voisines en phase : une vague qui s'écoule ; 0 = bruit) ; flick : retournement de la pointe (H, > 0 vers l'extérieur). */
+export interface WaveSpec { readonly amp: number; readonly cycles: number; readonly coherence: number; readonly flick: number; readonly from: number }
 export interface SleekSpec {
+  readonly sweep?: SweepSpec; readonly wavy?: WaveSpec;   // passe 33 : absents = frange droite et mèches droites (graines des passes 30-32 inchangées)
   readonly sideFlare?: number;   // passe 31 (carré) : évasement du contour du crâne entre la tempe et la mâchoire (H) ; absent = 0 = comportement de la passe 30
   readonly domeTop: number; readonly rD: number; readonly tSide: number; readonly jawT: number; readonly fringeT: number;   // calotte (même repère que les chignons et la hime)
   readonly bangHalf: number; readonly partOff: number; readonly edgeDrop: number; readonly edgeJit: number; readonly bevel: number;   // frange : demi-largeur, raie, descente du bord vers les tempes, irrégularité des pointes, biseau

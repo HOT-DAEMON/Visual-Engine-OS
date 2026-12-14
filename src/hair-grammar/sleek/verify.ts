@@ -69,12 +69,14 @@ export function verifySleek(S: SleekSpec, P: RibbonProfile = sleekProfileOf(buil
   const acc = P.accessories ?? []; if (acc.some((a) => (a.gray ?? 0) > 235)) add('style', 'gris > 235 (blanc)');
   const kinds = new Set(acc.map((a) => a.kind.replace(/^(bang-back|bang|crown|curtain)-/, ''))); for (const k of ['band', 'lit', 'rim', 'hl', 'core']) if (!kinds.has(k)) add('style', `couche « ${k} » absente`);
   const gr = (k: string): number[] => acc.filter((a) => a.kind.endsWith(`-${k}`)).map((a) => a.gray ?? 0); const hlG = mean(gr('hl')); const bandG = mean(gr('band')); if (gr('hl').length && !(hlG >= bandG + 20)) add('style', `reflets (gris ${hlG.toFixed(0)}) pas plus clairs que le corps (${bandG.toFixed(0)}) de +20`);
-  const hc = hlContinuity(S, P); if (Number.isFinite(hc.alignment) && hc.alignment > SLEEK_BOUNDS.hlAlign) add('style', `reflets de calotte désalignés : écart ${hc.alignment.toFixed(2)} × l'épaisseur (> ${SLEEK_BOUNDS.hlAlign}) : un chapelet de pastilles, pas une bande`);
+  const hc = hlContinuity(S, P); if (!S.wavy && Number.isFinite(hc.alignment) && hc.alignment > SLEEK_BOUNDS.hlAlign)   // ondulés (passe 33) : pas de bande commune, chaque mèche porte son filet de reflet (look.ts) : l'alignement en bande n'a plus de sens
+    add('style', `reflets de calotte désalignés : écart ${hc.alignment.toFixed(2)} × l'épaisseur (> ${SLEEK_BOUNDS.hlAlign}) : un chapelet de pastilles, pas une bande`);
   // — FAMILLE (espace des descripteurs) —
   const D = sleekDescriptors(S); const K = SLEEK_BOUNDS;
   if (D.nFront < K.minFront) add('family', `${D.nFront} mèche(s) de frange avant : au moins ${K.minFront}`);
-  if (!(D.bangH >= K.bangH[0] && D.bangH <= K.bangH[1])) add('family', `hauteur de frange ${D.bangH.toFixed(3)} H hors de la famille [${K.bangH[0].toFixed(3)}, ${K.bangH[1].toFixed(3)}]`);
-  if (!(D.tipGap >= K.tipGap[0] && D.tipGap <= K.tipGap[1])) add('family', `écart moyen entre pointes ${D.tipGap.toFixed(3)} H hors de la famille [${K.tipGap[0].toFixed(3)}, ${K.tipGap[1].toFixed(3)}]`);
+  if (!S.sweep && !(D.bangH >= K.bangH[0] && D.bangH <= K.bangH[1]))   // frange rideau (passe 33) : sa hauteur est un profil (open → edge), vérifié par `wavy/verify.ts`
+    add('family', `hauteur de frange ${D.bangH.toFixed(3)} H hors de la famille [${K.bangH[0].toFixed(3)}, ${K.bangH[1].toFixed(3)}]`);
+  if (!S.sweep && !(D.tipGap >= K.tipGap[0] && D.tipGap <= K.tipGap[1])) add('family', `écart moyen entre pointes ${D.tipGap.toFixed(3)} H hors de la famille [${K.tipGap[0].toFixed(3)}, ${K.tipGap[1].toFixed(3)}]`);
   D.tails.forEach((t, i) => { if (!(t >= K.tail[0] && t <= K.tail[1])) add('family', `queue de la mèche ${i} : ${t.toFixed(3)} H hors de la famille [${K.tail[0].toFixed(3)}, ${K.tail[1].toFixed(3)}]`); });
   D.tipRatios.forEach((r, i) => { if (r > K.tipRatio) add('family', `mèche ${i} : pointe à ${(r * 100).toFixed(0)} % de la largeur max (> ${K.tipRatio * 100} %) : pas une pointe franche`); });
   const m = S.mat; const chk = (name: string, v: number, r: readonly [number, number]): void => { if (v < r[0] - 1e-9 || v > r[1] + 1e-9) add('family', `matière ${name} ${v.toFixed(3)} hors de la plage ${r[0].toFixed(3)}…${r[1].toFixed(3)}`); };

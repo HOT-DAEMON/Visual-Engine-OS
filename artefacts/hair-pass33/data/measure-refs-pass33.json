@@ -1,0 +1,1580 @@
+{
+ "06": {
+  "famille": "carré ondulé",
+  "mesures": {
+   "repere.H_px": {
+    "v": 326.6129,
+    "tag": "déduit",
+    "unite": "px",
+    "note": "H = (menton − yeux) / 0.496, yeux et menton lus à l'œil ±3 px"
+   },
+   "repere.Hx_px": {
+    "v": 384.6154,
+    "tag": "déduit",
+    "unite": "px",
+    "note": "échelle horizontale : largeur du visage lue à l'œil / 0,78 ; absente = même échelle que le vertical (visage non frontal)"
+   },
+   "repere.pose": {
+    "v": null,
+    "tag": "observé",
+    "unite": "",
+    "note": "face"
+   },
+   "coupe.sommet_t": {
+    "v": -0.3074,
+    "tag": "observé",
+    "unite": "H",
+    "note": "haut de la masse (t < 0 = au-dessus du crâne) ; 0,2e centile des lignes"
+   },
+   "coupe.demi_largeur_gauche_t-0.2": {
+    "v": 0.3146,
+    "tag": "observé",
+    "unite": "H",
+    "note": "distance de l'axe au bord extérieur gauche (côté image)"
+   },
+   "coupe.demi_largeur_droite_t-0.2": {
+    "v": 0.3224,
+    "tag": "observé",
+    "unite": "H",
+    "note": "idem, droite"
+   },
+   "coupe.demi_largeur_gauche_t+0.0": {
+    "v": 0.4602,
+    "tag": "observé",
+    "unite": "H",
+    "note": "distance de l'axe au bord extérieur gauche (côté image)"
+   },
+   "coupe.demi_largeur_droite_t+0.0": {
+    "v": 0.4446,
+    "tag": "observé",
+    "unite": "H",
+    "note": "idem, droite"
+   },
+   "coupe.demi_largeur_gauche_t+0.2": {
+    "v": 0.5928,
+    "tag": "observé",
+    "unite": "H",
+    "note": "distance de l'axe au bord extérieur gauche (côté image)"
+   },
+   "coupe.demi_largeur_droite_t+0.2": {
+    "v": 0.6136,
+    "tag": "observé",
+    "unite": "H",
+    "note": "idem, droite"
+   },
+   "coupe.demi_largeur_gauche_t+0.4": {
+    "v": 0.6604,
+    "tag": "observé",
+    "unite": "H",
+    "note": "distance de l'axe au bord extérieur gauche (côté image)"
+   },
+   "coupe.demi_largeur_droite_t+0.4": {
+    "v": 0.6344,
+    "tag": "observé",
+    "unite": "H",
+    "note": "idem, droite"
+   },
+   "coupe.demi_largeur_gauche_t+0.6": {
+    "v": 0.7306,
+    "tag": "observé",
+    "unite": "H",
+    "note": "distance de l'axe au bord extérieur gauche (côté image)"
+   },
+   "coupe.demi_largeur_droite_t+0.6": {
+    "v": 0.6968,
+    "tag": "observé",
+    "unite": "H",
+    "note": "idem, droite"
+   },
+   "coupe.demi_largeur_gauche_t+0.8": {
+    "v": 0.5824,
+    "tag": "observé",
+    "unite": "H",
+    "note": "distance de l'axe au bord extérieur gauche (côté image)"
+   },
+   "coupe.demi_largeur_droite_t+0.8": {
+    "v": 0.6188,
+    "tag": "observé",
+    "unite": "H",
+    "note": "idem, droite"
+   },
+   "coupe.demi_largeur_gauche_t+1.0": {
+    "v": 0.5096,
+    "tag": "observé",
+    "unite": "H",
+    "note": "distance de l'axe au bord extérieur gauche (côté image)"
+   },
+   "coupe.demi_largeur_droite_t+1.0": {
+    "v": 0.5148,
+    "tag": "observé",
+    "unite": "H",
+    "note": "idem, droite"
+   },
+   "coupe.largeur_max": {
+    "v": 1.43,
+    "tag": "observé",
+    "unite": "H",
+    "note": "plus large rangée"
+   },
+   "coupe.largeur_max_t": {
+    "v": 0.6418,
+    "tag": "observé",
+    "unite": "H",
+    "note": "hauteur de la plus large rangée"
+   },
+   "coupe.ourlet_gauche_t": {
+    "v": 1.038,
+    "tag": "observé",
+    "unite": "H",
+    "note": "97e centile des rangées latérales (hors filaments isolés) ; t = 1 : au menton"
+   },
+   "coupe.ourlet_droite_t": {
+    "v": 1.0466,
+    "tag": "observé",
+    "unite": "H",
+    "note": "97e centile des rangées latérales (hors filaments isolés) ; t = 1 : au menton"
+   },
+   "contour.ondulation_amplitude_gauche": {
+    "v": 0.0236,
+    "tag": "observé",
+    "unite": "H",
+    "note": "écart type du bord extérieur à sa version lissée (σ = 0,08 H) ; à comparer à la largeur d'une mèche"
+   },
+   "contour.ondulation_longueur_gauche": {
+    "v": 0.3735,
+    "tag": "observé",
+    "unite": "H",
+    "note": "longueur d'onde dominante (FFT) entre 0,04 H et 0,9 H"
+   },
+   "contour.ondulation_amplitude_droite": {
+    "v": 0.0251,
+    "tag": "observé",
+    "unite": "H",
+    "note": "écart type du bord extérieur à sa version lissée (σ = 0,08 H) ; à comparer à la largeur d'une mèche"
+   },
+   "contour.ondulation_longueur_droite": {
+    "v": 0.3735,
+    "tag": "observé",
+    "unite": "H",
+    "note": "longueur d'onde dominante (FFT) entre 0,04 H et 0,9 H"
+   },
+   "contour.ondulation_amplitude": {
+    "v": 0.0243,
+    "tag": "observé",
+    "unite": "H",
+    "note": "moyenne des deux côtés"
+   },
+   "contour.ondulation_longueur": {
+    "v": 0.3735,
+    "tag": "observé",
+    "unite": "H",
+    "note": "moyenne des deux côtés"
+   },
+   "contour.rugosite": {
+    "v": 1.277,
+    "tag": "observé",
+    "unite": "périmètre / enveloppe",
+    "note": "1 = lisse"
+   },
+   "contour.solidite": {
+    "v": 0.9431,
+    "tag": "observé",
+    "unite": "aire / enveloppe",
+    "note": ""
+   },
+   "desordre.rayon_max": {
+    "v": 0.7741,
+    "tag": "observé",
+    "unite": "H",
+    "note": "rayon max de la silhouette autour du centre de crâne (0,45 H sous le sommet)"
+   },
+   "desordre.rayon_moyen": {
+    "v": 0.6849,
+    "tag": "observé",
+    "unite": "H",
+    "note": ""
+   },
+   "desordre.irregularite_rayon": {
+    "v": 0.0415,
+    "tag": "observé",
+    "unite": "écart type des variations d'un secteur au suivant / rayon moyen",
+    "note": "0 = silhouette régulière"
+   },
+   "ourlet.pointes_par_H": {
+    "v": 1.1877,
+    "tag": "observé",
+    "unite": "pointes / H de largeur",
+    "note": "maxima locaux du bord bas (prominence ≥ 0,012 H)"
+   },
+   "ourlet.profondeur_dents": {
+    "v": 0.0311,
+    "tag": "observé",
+    "unite": "H",
+    "note": "médiane (pointe − creux voisin)"
+   },
+   "couleur.racine.L_creux": {
+    "v": 21.96,
+    "tag": "observé",
+    "unite": "L*",
+    "note": "p10 sur 37360 px"
+   },
+   "couleur.racine.L_base": {
+    "v": 41.7786,
+    "tag": "observé",
+    "unite": "L*",
+    "note": "p50 sur 37360 px"
+   },
+   "couleur.racine.L_reflet": {
+    "v": 64.8627,
+    "tag": "observé",
+    "unite": "L*",
+    "note": "p90 sur 37360 px"
+   },
+   "couleur.milieu.L_creux": {
+    "v": 10.0096,
+    "tag": "observé",
+    "unite": "L*",
+    "note": "p10 sur 37214 px"
+   },
+   "couleur.milieu.L_base": {
+    "v": 32.9091,
+    "tag": "observé",
+    "unite": "L*",
+    "note": "p50 sur 37214 px"
+   },
+   "couleur.milieu.L_reflet": {
+    "v": 68.0227,
+    "tag": "observé",
+    "unite": "L*",
+    "note": "p90 sur 37214 px"
+   },
+   "couleur.pointe.L_creux": {
+    "v": 5.0286,
+    "tag": "observé",
+    "unite": "L*",
+    "note": "p10 sur 35983 px"
+   },
+   "couleur.pointe.L_base": {
+    "v": 28.171,
+    "tag": "observé",
+    "unite": "L*",
+    "note": "p50 sur 35983 px"
+   },
+   "couleur.pointe.L_reflet": {
+    "v": 73.7328,
+    "tag": "observé",
+    "unite": "L*",
+    "note": "p90 sur 35983 px"
+   }
+  }
+ },
+ "53": {
+  "famille": "ondulé mi-long",
+  "mesures": {
+   "repere.H_px": {
+    "v": 493.9516,
+    "tag": "déduit",
+    "unite": "px",
+    "note": "H = (menton − yeux) / 0.496, yeux et menton lus à l'œil ±3 px"
+   },
+   "repere.Hx_px": {
+    "v": 365.3846,
+    "tag": "déduit",
+    "unite": "px",
+    "note": "échelle horizontale : largeur du visage lue à l'œil / 0,78 ; absente = même échelle que le vertical (visage non frontal)"
+   },
+   "repere.pose": {
+    "v": null,
+    "tag": "observé",
+    "unite": "",
+    "note": "face, léger trois-quarts, verres teintés"
+   },
+   "coupe.sommet_t": {
+    "v": -0.2451,
+    "tag": "observé",
+    "unite": "H",
+    "note": "haut de la masse (t < 0 = au-dessus du crâne) ; 0,2e centile des lignes"
+   },
+   "coupe.demi_largeur_gauche_t-0.2": {
+    "v": 0.1232,
+    "tag": "observé",
+    "unite": "H",
+    "note": "distance de l'axe au bord extérieur gauche (côté image)"
+   },
+   "coupe.demi_largeur_droite_t-0.2": {
+    "v": 0.4625,
+    "tag": "observé",
+    "unite": "H",
+    "note": "idem, droite"
+   },
+   "coupe.demi_largeur_gauche_t+0.0": {
+    "v": 0.4789,
+    "tag": "observé",
+    "unite": "H",
+    "note": "distance de l'axe au bord extérieur gauche (côté image)"
+   },
+   "coupe.demi_largeur_droite_t+0.0": {
+    "v": 0.8183,
+    "tag": "observé",
+    "unite": "H",
+    "note": "idem, droite"
+   },
+   "coupe.demi_largeur_gauche_t+0.2": {
+    "v": 0.5611,
+    "tag": "observé",
+    "unite": "H",
+    "note": "distance de l'axe au bord extérieur gauche (côté image)"
+   },
+   "coupe.demi_largeur_droite_t+0.2": {
+    "v": 0.9771,
+    "tag": "observé",
+    "unite": "H",
+    "note": "idem, droite"
+   },
+   "coupe.demi_largeur_gauche_t+0.4": {
+    "v": 0.6842,
+    "tag": "observé",
+    "unite": "H",
+    "note": "distance de l'axe au bord extérieur gauche (côté image)"
+   },
+   "coupe.demi_largeur_droite_t+0.4": {
+    "v": 1.0099,
+    "tag": "observé",
+    "unite": "H",
+    "note": "idem, droite"
+   },
+   "coupe.demi_largeur_gauche_t+0.6": {
+    "v": 0.6486,
+    "tag": "observé",
+    "unite": "H",
+    "note": "distance de l'axe au bord extérieur gauche (côté image)"
+   },
+   "coupe.demi_largeur_droite_t+0.6": {
+    "v": 1.1112,
+    "tag": "observé",
+    "unite": "H",
+    "note": "idem, droite"
+   },
+   "coupe.demi_largeur_gauche_t+0.8": {
+    "v": 0.6404,
+    "tag": "observé",
+    "unite": "H",
+    "note": "distance de l'axe au bord extérieur gauche (côté image)"
+   },
+   "coupe.demi_largeur_droite_t+0.8": {
+    "v": 0.9935,
+    "tag": "observé",
+    "unite": "H",
+    "note": "idem, droite"
+   },
+   "coupe.demi_largeur_gauche_t+1.0": {
+    "v": 0.5912,
+    "tag": "observé",
+    "unite": "H",
+    "note": "distance de l'axe au bord extérieur gauche (côté image)"
+   },
+   "coupe.demi_largeur_droite_t+1.0": {
+    "v": 1.0455,
+    "tag": "observé",
+    "unite": "H",
+    "note": "idem, droite"
+   },
+   "coupe.demi_largeur_gauche_t+1.2": {
+    "v": 0.4461,
+    "tag": "observé",
+    "unite": "H",
+    "note": "distance de l'axe au bord extérieur gauche (côté image)"
+   },
+   "coupe.demi_largeur_droite_t+1.2": {
+    "v": 1.0099,
+    "tag": "observé",
+    "unite": "H",
+    "note": "idem, droite"
+   },
+   "coupe.largeur_max": {
+    "v": 1.7981,
+    "tag": "observé",
+    "unite": "H",
+    "note": "plus large rangée"
+   },
+   "coupe.largeur_max_t": {
+    "v": 0.5445,
+    "tag": "observé",
+    "unite": "H",
+    "note": "hauteur de la plus large rangée"
+   },
+   "coupe.ourlet_gauche_t": {
+    "v": 1.1946,
+    "tag": "observé",
+    "unite": "H",
+    "note": "97e centile des rangées latérales (hors filaments isolés) ; t = 1 : au menton"
+   },
+   "coupe.ourlet_droite_t": {
+    "v": 1.2261,
+    "tag": "observé",
+    "unite": "H",
+    "note": "97e centile des rangées latérales (hors filaments isolés) ; t = 1 : au menton"
+   },
+   "contour.ondulation_amplitude_gauche": {
+    "v": 0.0203,
+    "tag": "observé",
+    "unite": "H",
+    "note": "écart type du bord extérieur à sa version lissée (σ = 0,08 H) ; à comparer à la largeur d'une mèche"
+   },
+   "contour.ondulation_longueur_gauche": {
+    "v": 0.3084,
+    "tag": "observé",
+    "unite": "H",
+    "note": "longueur d'onde dominante (FFT) entre 0,04 H et 0,9 H"
+   },
+   "contour.ondulation_amplitude_droite": {
+    "v": 0.0233,
+    "tag": "observé",
+    "unite": "H",
+    "note": "écart type du bord extérieur à sa version lissée (σ = 0,08 H) ; à comparer à la largeur d'une mèche"
+   },
+   "contour.ondulation_longueur_droite": {
+    "v": 0.4626,
+    "tag": "observé",
+    "unite": "H",
+    "note": "longueur d'onde dominante (FFT) entre 0,04 H et 0,9 H"
+   },
+   "contour.ondulation_amplitude": {
+    "v": 0.0218,
+    "tag": "observé",
+    "unite": "H",
+    "note": "moyenne des deux côtés"
+   },
+   "contour.ondulation_longueur": {
+    "v": 0.3855,
+    "tag": "observé",
+    "unite": "H",
+    "note": "moyenne des deux côtés"
+   },
+   "contour.rugosite": {
+    "v": 1.3192,
+    "tag": "observé",
+    "unite": "périmètre / enveloppe",
+    "note": "1 = lisse"
+   },
+   "contour.solidite": {
+    "v": 0.9344,
+    "tag": "observé",
+    "unite": "aire / enveloppe",
+    "note": ""
+   },
+   "desordre.rayon_max": {
+    "v": 1.1696,
+    "tag": "observé",
+    "unite": "H",
+    "note": "rayon max de la silhouette autour du centre de crâne (0,45 H sous le sommet)"
+   },
+   "desordre.rayon_moyen": {
+    "v": 0.7774,
+    "tag": "observé",
+    "unite": "H",
+    "note": ""
+   },
+   "desordre.irregularite_rayon": {
+    "v": 0.0483,
+    "tag": "observé",
+    "unite": "écart type des variations d'un secteur au suivant / rayon moyen",
+    "note": "0 = silhouette régulière"
+   },
+   "ourlet.pointes_par_H": {
+    "v": 2.1792,
+    "tag": "observé",
+    "unite": "pointes / H de largeur",
+    "note": "maxima locaux du bord bas (prominence ≥ 0,012 H)"
+   },
+   "ourlet.profondeur_dents": {
+    "v": 0.19,
+    "tag": "observé",
+    "unite": "H",
+    "note": "médiane (pointe − creux voisin)"
+   },
+   "couleur.racine.L_creux": {
+    "v": 2.5658,
+    "tag": "observé",
+    "unite": "L*",
+    "note": "p10 sur 86182 px"
+   },
+   "couleur.racine.L_base": {
+    "v": 15.655,
+    "tag": "observé",
+    "unite": "L*",
+    "note": "p50 sur 86182 px"
+   },
+   "couleur.racine.L_reflet": {
+    "v": 51.2442,
+    "tag": "observé",
+    "unite": "L*",
+    "note": "p90 sur 86182 px"
+   },
+   "couleur.milieu.L_creux": {
+    "v": 1.6055,
+    "tag": "observé",
+    "unite": "L*",
+    "note": "p10 sur 102149 px"
+   },
+   "couleur.milieu.L_base": {
+    "v": 11.9807,
+    "tag": "observé",
+    "unite": "L*",
+    "note": "p50 sur 102149 px"
+   },
+   "couleur.milieu.L_reflet": {
+    "v": 62.2158,
+    "tag": "observé",
+    "unite": "L*",
+    "note": "p90 sur 102149 px"
+   },
+   "couleur.pointe.L_creux": {
+    "v": 2.1725,
+    "tag": "observé",
+    "unite": "L*",
+    "note": "p10 sur 81564 px"
+   },
+   "couleur.pointe.L_base": {
+    "v": 15.3762,
+    "tag": "observé",
+    "unite": "L*",
+    "note": "p50 sur 81564 px"
+   },
+   "couleur.pointe.L_reflet": {
+    "v": 64.2478,
+    "tag": "observé",
+    "unite": "L*",
+    "note": "p90 sur 81564 px"
+   }
+  }
+ },
+ "19": {
+  "famille": "long ondulé",
+  "mesures": {
+   "repere.H_px": {
+    "v": 358.871,
+    "tag": "déduit",
+    "unite": "px",
+    "note": "H = (menton − yeux) / 0.496, yeux et menton lus à l'œil ±3 px"
+   },
+   "repere.Hx_px": {
+    "v": 358.871,
+    "tag": "inconnu",
+    "unite": "px",
+    "note": "échelle horizontale : largeur du visage lue à l'œil / 0,78 ; absente = même échelle que le vertical (visage non frontal)"
+   },
+   "repere.pose": {
+    "v": null,
+    "tag": "observé",
+    "unite": "",
+    "note": "roulis ≈ 22° : seules les statistiques de contour sont fiables"
+   },
+   "coupe.sommet_t": {
+    "v": -0.2205,
+    "tag": "observé",
+    "unite": "H",
+    "note": "haut de la masse (t < 0 = au-dessus du crâne) ; 0,2e centile des lignes"
+   },
+   "coupe.demi_largeur_gauche_t-0.2": {
+    "v": 0.2647,
+    "tag": "observé",
+    "unite": "H",
+    "note": "distance de l'axe au bord extérieur gauche (côté image)"
+   },
+   "coupe.demi_largeur_droite_t-0.2": {
+    "v": -0.0362,
+    "tag": "observé",
+    "unite": "H",
+    "note": "idem, droite"
+   },
+   "coupe.demi_largeur_gauche_t+0.0": {
+    "v": 0.3706,
+    "tag": "observé",
+    "unite": "H",
+    "note": "distance de l'axe au bord extérieur gauche (côté image)"
+   },
+   "coupe.demi_largeur_droite_t+0.0": {
+    "v": 0.2926,
+    "tag": "observé",
+    "unite": "H",
+    "note": "idem, droite"
+   },
+   "coupe.demi_largeur_gauche_t+0.2": {
+    "v": 0.5852,
+    "tag": "observé",
+    "unite": "H",
+    "note": "distance de l'axe au bord extérieur gauche (côté image)"
+   },
+   "coupe.demi_largeur_droite_t+0.2": {
+    "v": 0.4486,
+    "tag": "observé",
+    "unite": "H",
+    "note": "idem, droite"
+   },
+   "coupe.demi_largeur_gauche_t+0.4": {
+    "v": 0.6186,
+    "tag": "observé",
+    "unite": "H",
+    "note": "distance de l'axe au bord extérieur gauche (côté image)"
+   },
+   "coupe.demi_largeur_droite_t+0.4": {
+    "v": 0.7106,
+    "tag": "observé",
+    "unite": "H",
+    "note": "idem, droite"
+   },
+   "coupe.demi_largeur_gauche_t+0.6": {
+    "v": 0.6743,
+    "tag": "observé",
+    "unite": "H",
+    "note": "distance de l'axe au bord extérieur gauche (côté image)"
+   },
+   "coupe.demi_largeur_droite_t+0.6": {
+    "v": 0.7189,
+    "tag": "observé",
+    "unite": "H",
+    "note": "idem, droite"
+   },
+   "coupe.demi_largeur_gauche_t+0.8": {
+    "v": 0.7301,
+    "tag": "observé",
+    "unite": "H",
+    "note": "distance de l'axe au bord extérieur gauche (côté image)"
+   },
+   "coupe.demi_largeur_droite_t+0.8": {
+    "v": 0.8164,
+    "tag": "observé",
+    "unite": "H",
+    "note": "idem, droite"
+   },
+   "coupe.demi_largeur_gauche_t+1.0": {
+    "v": 0.7189,
+    "tag": "observé",
+    "unite": "H",
+    "note": "distance de l'axe au bord extérieur gauche (côté image)"
+   },
+   "coupe.demi_largeur_droite_t+1.0": {
+    "v": 0.6493,
+    "tag": "observé",
+    "unite": "H",
+    "note": "idem, droite"
+   },
+   "coupe.demi_largeur_gauche_t+1.2": {
+    "v": 0.627,
+    "tag": "observé",
+    "unite": "H",
+    "note": "distance de l'axe au bord extérieur gauche (côté image)"
+   },
+   "coupe.demi_largeur_droite_t+1.2": {
+    "v": 0.3985,
+    "tag": "observé",
+    "unite": "H",
+    "note": "idem, droite"
+   },
+   "coupe.largeur_max": {
+    "v": 1.6162,
+    "tag": "observé",
+    "unite": "H",
+    "note": "plus large rangée"
+   },
+   "coupe.largeur_max_t": {
+    "v": 0.9248,
+    "tag": "observé",
+    "unite": "H",
+    "note": "hauteur de la plus large rangée"
+   },
+   "coupe.ourlet_gauche_t": {
+    "v": 1.6277,
+    "tag": "observé",
+    "unite": "H",
+    "note": "97e centile des rangées latérales (hors filaments isolés) ; t = 1 : au menton"
+   },
+   "coupe.ourlet_droite_t": {
+    "v": 1.2165,
+    "tag": "observé",
+    "unite": "H",
+    "note": "97e centile des rangées latérales (hors filaments isolés) ; t = 1 : au menton"
+   },
+   "contour.ondulation_amplitude_gauche": {
+    "v": 0.0319,
+    "tag": "observé",
+    "unite": "H",
+    "note": "écart type du bord extérieur à sa version lissée (σ = 0,08 H) ; à comparer à la largeur d'une mèche"
+   },
+   "contour.ondulation_longueur_gauche": {
+    "v": 0.3323,
+    "tag": "observé",
+    "unite": "H",
+    "note": "longueur d'onde dominante (FFT) entre 0,04 H et 0,9 H"
+   },
+   "contour.ondulation_amplitude_droite": {
+    "v": 0.0445,
+    "tag": "observé",
+    "unite": "H",
+    "note": "écart type du bord extérieur à sa version lissée (σ = 0,08 H) ; à comparer à la largeur d'une mèche"
+   },
+   "contour.ondulation_longueur_droite": {
+    "v": 0.3323,
+    "tag": "observé",
+    "unite": "H",
+    "note": "longueur d'onde dominante (FFT) entre 0,04 H et 0,9 H"
+   },
+   "contour.ondulation_amplitude": {
+    "v": 0.0382,
+    "tag": "observé",
+    "unite": "H",
+    "note": "moyenne des deux côtés"
+   },
+   "contour.ondulation_longueur": {
+    "v": 0.3323,
+    "tag": "observé",
+    "unite": "H",
+    "note": "moyenne des deux côtés"
+   },
+   "contour.rugosite": {
+    "v": 3.7037,
+    "tag": "observé",
+    "unite": "périmètre / enveloppe",
+    "note": "1 = lisse"
+   },
+   "contour.solidite": {
+    "v": 0.5708,
+    "tag": "observé",
+    "unite": "aire / enveloppe",
+    "note": ""
+   },
+   "desordre.rayon_max": {
+    "v": 0.9912,
+    "tag": "observé",
+    "unite": "H",
+    "note": "rayon max de la silhouette autour du centre de crâne (0,45 H sous le sommet)"
+   },
+   "desordre.rayon_moyen": {
+    "v": 0.6777,
+    "tag": "observé",
+    "unite": "H",
+    "note": ""
+   },
+   "desordre.irregularite_rayon": {
+    "v": 0.0734,
+    "tag": "observé",
+    "unite": "écart type des variations d'un secteur au suivant / rayon moyen",
+    "note": "0 = silhouette régulière"
+   },
+   "ourlet.pointes_par_H": {
+    "v": 2.9368,
+    "tag": "observé",
+    "unite": "pointes / H de largeur",
+    "note": "maxima locaux du bord bas (prominence ≥ 0,012 H)"
+   },
+   "ourlet.profondeur_dents": {
+    "v": 0.0976,
+    "tag": "observé",
+    "unite": "H",
+    "note": "médiane (pointe − creux voisin)"
+   },
+   "couleur.racine.L_creux": {
+    "v": 2.5259,
+    "tag": "observé",
+    "unite": "L*",
+    "note": "p10 sur 30771 px"
+   },
+   "couleur.racine.L_base": {
+    "v": 16.4148,
+    "tag": "observé",
+    "unite": "L*",
+    "note": "p50 sur 30771 px"
+   },
+   "couleur.racine.L_reflet": {
+    "v": 35.2404,
+    "tag": "observé",
+    "unite": "L*",
+    "note": "p90 sur 30771 px"
+   },
+   "couleur.milieu.L_creux": {
+    "v": 1.8588,
+    "tag": "observé",
+    "unite": "L*",
+    "note": "p10 sur 58935 px"
+   },
+   "couleur.milieu.L_base": {
+    "v": 11.7562,
+    "tag": "observé",
+    "unite": "L*",
+    "note": "p50 sur 58935 px"
+   },
+   "couleur.milieu.L_reflet": {
+    "v": 32.7464,
+    "tag": "observé",
+    "unite": "L*",
+    "note": "p90 sur 58935 px"
+   },
+   "couleur.pointe.L_creux": {
+    "v": 5.4947,
+    "tag": "observé",
+    "unite": "L*",
+    "note": "p10 sur 24578 px"
+   },
+   "couleur.pointe.L_base": {
+    "v": 15.59,
+    "tag": "observé",
+    "unite": "L*",
+    "note": "p50 sur 24578 px"
+   },
+   "couleur.pointe.L_reflet": {
+    "v": 38.8758,
+    "tag": "observé",
+    "unite": "L*",
+    "note": "p90 sur 24578 px"
+   }
+  }
+ },
+ "10": {
+  "famille": "ébouriffé",
+  "mesures": {
+   "repere.H_px": {
+    "v": 276.2097,
+    "tag": "déduit",
+    "unite": "px",
+    "note": "H = (menton − yeux) / 0.496, yeux et menton lus à l'œil ±3 px"
+   },
+   "repere.Hx_px": {
+    "v": 276.2097,
+    "tag": "inconnu",
+    "unite": "px",
+    "note": "échelle horizontale : largeur du visage lue à l'œil / 0,78 ; absente = même échelle que le vertical (visage non frontal)"
+   },
+   "repere.pose": {
+    "v": null,
+    "tag": "observé",
+    "unite": "",
+    "note": "tête renversée ; coupe au col"
+   },
+   "coupe.sommet_t": {
+    "v": -0.3251,
+    "tag": "observé",
+    "unite": "H",
+    "note": "haut de la masse (t < 0 = au-dessus du crâne) ; 0,2e centile des lignes"
+   },
+   "coupe.demi_largeur_gauche_t-0.2": {
+    "v": 0.8363,
+    "tag": "observé",
+    "unite": "H",
+    "note": "distance de l'axe au bord extérieur gauche (côté image)"
+   },
+   "coupe.demi_largeur_droite_t-0.2": {
+    "v": 0.5684,
+    "tag": "observé",
+    "unite": "H",
+    "note": "idem, droite"
+   },
+   "coupe.demi_largeur_gauche_t+0.0": {
+    "v": 0.9522,
+    "tag": "observé",
+    "unite": "H",
+    "note": "distance de l'axe au bord extérieur gauche (côté image)"
+   },
+   "coupe.demi_largeur_droite_t+0.0": {
+    "v": 0.8834,
+    "tag": "observé",
+    "unite": "H",
+    "note": "idem, droite"
+   },
+   "coupe.demi_largeur_gauche_t+0.2": {
+    "v": 0.9992,
+    "tag": "observé",
+    "unite": "H",
+    "note": "distance de l'axe au bord extérieur gauche (côté image)"
+   },
+   "coupe.demi_largeur_droite_t+0.2": {
+    "v": 0.887,
+    "tag": "observé",
+    "unite": "H",
+    "note": "idem, droite"
+   },
+   "coupe.demi_largeur_gauche_t+0.4": {
+    "v": 1.0825,
+    "tag": "observé",
+    "unite": "H",
+    "note": "distance de l'axe au bord extérieur gauche (côté image)"
+   },
+   "coupe.demi_largeur_droite_t+0.4": {
+    "v": 1.021,
+    "tag": "observé",
+    "unite": "H",
+    "note": "idem, droite"
+   },
+   "coupe.demi_largeur_gauche_t+0.6": {
+    "v": 1.1441,
+    "tag": "observé",
+    "unite": "H",
+    "note": "distance de l'axe au bord extérieur gauche (côté image)"
+   },
+   "coupe.demi_largeur_droite_t+0.6": {
+    "v": 1.1151,
+    "tag": "observé",
+    "unite": "H",
+    "note": "idem, droite"
+   },
+   "coupe.demi_largeur_gauche_t+0.8": {
+    "v": 1.097,
+    "tag": "observé",
+    "unite": "H",
+    "note": "distance de l'axe au bord extérieur gauche (côté image)"
+   },
+   "coupe.demi_largeur_droite_t+0.8": {
+    "v": 1.0173,
+    "tag": "observé",
+    "unite": "H",
+    "note": "idem, droite"
+   },
+   "coupe.demi_largeur_gauche_t+1.0": {
+    "v": 1.2128,
+    "tag": "observé",
+    "unite": "H",
+    "note": "distance de l'axe au bord extérieur gauche (côté image)"
+   },
+   "coupe.demi_largeur_droite_t+1.0": {
+    "v": 0.9956,
+    "tag": "observé",
+    "unite": "H",
+    "note": "idem, droite"
+   },
+   "coupe.demi_largeur_gauche_t+1.2": {
+    "v": 0.9884,
+    "tag": "observé",
+    "unite": "H",
+    "note": "distance de l'axe au bord extérieur gauche (côté image)"
+   },
+   "coupe.demi_largeur_droite_t+1.2": {
+    "v": 1.1187,
+    "tag": "observé",
+    "unite": "H",
+    "note": "idem, droite"
+   },
+   "coupe.largeur_max": {
+    "v": 2.2664,
+    "tag": "observé",
+    "unite": "H",
+    "note": "plus large rangée"
+   },
+   "coupe.largeur_max_t": {
+    "v": 0.5583,
+    "tag": "observé",
+    "unite": "H",
+    "note": "hauteur de la plus large rangée"
+   },
+   "coupe.ourlet_gauche_t": {
+    "v": 1.1635,
+    "tag": "observé",
+    "unite": "H",
+    "note": "97e centile des rangées latérales (hors filaments isolés) ; t = 1 : au menton"
+   },
+   "coupe.ourlet_droite_t": {
+    "v": 1.1603,
+    "tag": "observé",
+    "unite": "H",
+    "note": "97e centile des rangées latérales (hors filaments isolés) ; t = 1 : au menton"
+   },
+   "contour.ondulation_amplitude_gauche": {
+    "v": 0.0305,
+    "tag": "observé",
+    "unite": "H",
+    "note": "écart type du bord extérieur à sa version lissée (σ = 0,08 H) ; à comparer à la largeur d'une mèche"
+   },
+   "contour.ondulation_longueur_gauche": {
+    "v": 0.2872,
+    "tag": "observé",
+    "unite": "H",
+    "note": "longueur d'onde dominante (FFT) entre 0,04 H et 0,9 H"
+   },
+   "contour.ondulation_amplitude_droite": {
+    "v": 0.0199,
+    "tag": "observé",
+    "unite": "H",
+    "note": "écart type du bord extérieur à sa version lissée (σ = 0,08 H) ; à comparer à la largeur d'une mèche"
+   },
+   "contour.ondulation_longueur_droite": {
+    "v": 0.8617,
+    "tag": "observé",
+    "unite": "H",
+    "note": "longueur d'onde dominante (FFT) entre 0,04 H et 0,9 H"
+   },
+   "contour.ondulation_amplitude": {
+    "v": 0.0252,
+    "tag": "observé",
+    "unite": "H",
+    "note": "moyenne des deux côtés"
+   },
+   "contour.ondulation_longueur": {
+    "v": 0.5744,
+    "tag": "observé",
+    "unite": "H",
+    "note": "moyenne des deux côtés"
+   },
+   "contour.rugosite": {
+    "v": 1.3689,
+    "tag": "observé",
+    "unite": "périmètre / enveloppe",
+    "note": "1 = lisse"
+   },
+   "contour.solidite": {
+    "v": 0.8999,
+    "tag": "observé",
+    "unite": "aire / enveloppe",
+    "note": ""
+   },
+   "desordre.rayon_max": {
+    "v": 1.2806,
+    "tag": "observé",
+    "unite": "H",
+    "note": "rayon max de la silhouette autour du centre de crâne (0,45 H sous le sommet)"
+   },
+   "desordre.rayon_moyen": {
+    "v": 0.9055,
+    "tag": "observé",
+    "unite": "H",
+    "note": ""
+   },
+   "desordre.irregularite_rayon": {
+    "v": 0.0652,
+    "tag": "observé",
+    "unite": "écart type des variations d'un secteur au suivant / rayon moyen",
+    "note": "0 = silhouette régulière"
+   },
+   "ourlet.pointes_par_H": {
+    "v": 0.8578,
+    "tag": "observé",
+    "unite": "pointes / H de largeur",
+    "note": "maxima locaux du bord bas (prominence ≥ 0,012 H)"
+   },
+   "ourlet.profondeur_dents": {
+    "v": 0.1053,
+    "tag": "observé",
+    "unite": "H",
+    "note": "médiane (pointe − creux voisin)"
+   },
+   "couleur.racine.L_creux": {
+    "v": 12.3286,
+    "tag": "observé",
+    "unite": "L*",
+    "note": "p10 sur 44172 px"
+   },
+   "couleur.racine.L_base": {
+    "v": 42.3858,
+    "tag": "observé",
+    "unite": "L*",
+    "note": "p50 sur 44172 px"
+   },
+   "couleur.racine.L_reflet": {
+    "v": 63.2052,
+    "tag": "observé",
+    "unite": "L*",
+    "note": "p90 sur 44172 px"
+   },
+   "couleur.milieu.L_creux": {
+    "v": 4.2774,
+    "tag": "observé",
+    "unite": "L*",
+    "note": "p10 sur 58479 px"
+   },
+   "couleur.milieu.L_base": {
+    "v": 23.6421,
+    "tag": "observé",
+    "unite": "L*",
+    "note": "p50 sur 58479 px"
+   },
+   "couleur.milieu.L_reflet": {
+    "v": 53.0283,
+    "tag": "observé",
+    "unite": "L*",
+    "note": "p90 sur 58479 px"
+   },
+   "couleur.pointe.L_creux": {
+    "v": 2.6939,
+    "tag": "observé",
+    "unite": "L*",
+    "note": "p10 sur 53459 px"
+   },
+   "couleur.pointe.L_base": {
+    "v": 16.9383,
+    "tag": "observé",
+    "unite": "L*",
+    "note": "p50 sur 53459 px"
+   },
+   "couleur.pointe.L_reflet": {
+    "v": 44.2596,
+    "tag": "observé",
+    "unite": "L*",
+    "note": "p90 sur 53459 px"
+   }
+  }
+ },
+ "44": {
+  "famille": "ébouriffé court",
+  "mesures": {
+   "repere.H_px": {
+    "v": 302.4194,
+    "tag": "déduit",
+    "unite": "px",
+    "note": "H = (menton − yeux) / 0.496, yeux et menton lus à l'œil ±3 px"
+   },
+   "repere.Hx_px": {
+    "v": 302.4194,
+    "tag": "inconnu",
+    "unite": "px",
+    "note": "échelle horizontale : largeur du visage lue à l'œil / 0,78 ; absente = même échelle que le vertical (visage non frontal)"
+   },
+   "repere.pose": {
+    "v": null,
+    "tag": "observé",
+    "unite": "",
+    "note": "roulis ≈ 17° ; coupe aux épaules"
+   },
+   "coupe.sommet_t": {
+    "v": -0.3359,
+    "tag": "observé",
+    "unite": "H",
+    "note": "haut de la masse (t < 0 = au-dessus du crâne) ; 0,2e centile des lignes"
+   },
+   "coupe.demi_largeur_gauche_t-0.2": {
+    "v": 0.2745,
+    "tag": "observé",
+    "unite": "H",
+    "note": "distance de l'axe au bord extérieur gauche (côté image)"
+   },
+   "coupe.demi_largeur_droite_t-0.2": {
+    "v": 0.6613,
+    "tag": "observé",
+    "unite": "H",
+    "note": "idem, droite"
+   },
+   "coupe.demi_largeur_gauche_t+0.0": {
+    "v": 0.4464,
+    "tag": "observé",
+    "unite": "H",
+    "note": "distance de l'axe au bord extérieur gauche (côté image)"
+   },
+   "coupe.demi_largeur_droite_t+0.0": {
+    "v": 0.744,
+    "tag": "observé",
+    "unite": "H",
+    "note": "idem, droite"
+   },
+   "coupe.demi_largeur_gauche_t+0.2": {
+    "v": 0.5026,
+    "tag": "observé",
+    "unite": "H",
+    "note": "distance de l'axe au bord extérieur gauche (côté image)"
+   },
+   "coupe.demi_largeur_droite_t+0.2": {
+    "v": 0.9358,
+    "tag": "observé",
+    "unite": "H",
+    "note": "idem, droite"
+   },
+   "coupe.demi_largeur_gauche_t+0.4": {
+    "v": 0.6415,
+    "tag": "observé",
+    "unite": "H",
+    "note": "distance de l'axe au bord extérieur gauche (côté image)"
+   },
+   "coupe.demi_largeur_droite_t+0.4": {
+    "v": 0.83,
+    "tag": "observé",
+    "unite": "H",
+    "note": "idem, droite"
+   },
+   "coupe.demi_largeur_gauche_t+0.6": {
+    "v": 0.4894,
+    "tag": "observé",
+    "unite": "H",
+    "note": "distance de l'axe au bord extérieur gauche (côté image)"
+   },
+   "coupe.demi_largeur_droite_t+0.6": {
+    "v": 0.9027,
+    "tag": "observé",
+    "unite": "H",
+    "note": "idem, droite"
+   },
+   "coupe.demi_largeur_gauche_t+0.8": {
+    "v": 0.539,
+    "tag": "observé",
+    "unite": "H",
+    "note": "distance de l'axe au bord extérieur gauche (côté image)"
+   },
+   "coupe.demi_largeur_droite_t+0.8": {
+    "v": 0.9854,
+    "tag": "observé",
+    "unite": "H",
+    "note": "idem, droite"
+   },
+   "coupe.demi_largeur_gauche_t+1.0": {
+    "v": 0.4398,
+    "tag": "observé",
+    "unite": "H",
+    "note": "distance de l'axe au bord extérieur gauche (côté image)"
+   },
+   "coupe.demi_largeur_droite_t+1.0": {
+    "v": 0.9292,
+    "tag": "observé",
+    "unite": "H",
+    "note": "idem, droite"
+   },
+   "coupe.largeur_max": {
+    "v": 1.6368,
+    "tag": "observé",
+    "unite": "H",
+    "note": "plus large rangée"
+   },
+   "coupe.largeur_max_t": {
+    "v": 0.9041,
+    "tag": "observé",
+    "unite": "H",
+    "note": "hauteur de la plus large rangée"
+   },
+   "coupe.ourlet_gauche_t": {
+    "v": 1.1482,
+    "tag": "observé",
+    "unite": "H",
+    "note": "97e centile des rangées latérales (hors filaments isolés) ; t = 1 : au menton"
+   },
+   "coupe.ourlet_droite_t": {
+    "v": 1.1438,
+    "tag": "observé",
+    "unite": "H",
+    "note": "97e centile des rangées latérales (hors filaments isolés) ; t = 1 : au menton"
+   },
+   "contour.ondulation_amplitude_gauche": {
+    "v": 0.053,
+    "tag": "observé",
+    "unite": "H",
+    "note": "écart type du bord extérieur à sa version lissée (σ = 0,08 H) ; à comparer à la largeur d'une mèche"
+   },
+   "contour.ondulation_longueur_gauche": {
+    "v": 0.4216,
+    "tag": "observé",
+    "unite": "H",
+    "note": "longueur d'onde dominante (FFT) entre 0,04 H et 0,9 H"
+   },
+   "contour.ondulation_amplitude_droite": {
+    "v": 0.0167,
+    "tag": "observé",
+    "unite": "H",
+    "note": "écart type du bord extérieur à sa version lissée (σ = 0,08 H) ; à comparer à la largeur d'une mèche"
+   },
+   "contour.ondulation_longueur_droite": {
+    "v": 0.2108,
+    "tag": "observé",
+    "unite": "H",
+    "note": "longueur d'onde dominante (FFT) entre 0,04 H et 0,9 H"
+   },
+   "contour.ondulation_amplitude": {
+    "v": 0.0348,
+    "tag": "observé",
+    "unite": "H",
+    "note": "moyenne des deux côtés"
+   },
+   "contour.ondulation_longueur": {
+    "v": 0.3162,
+    "tag": "observé",
+    "unite": "H",
+    "note": "moyenne des deux côtés"
+   },
+   "contour.rugosite": {
+    "v": 2.1324,
+    "tag": "observé",
+    "unite": "périmètre / enveloppe",
+    "note": "1 = lisse"
+   },
+   "contour.solidite": {
+    "v": 0.7905,
+    "tag": "observé",
+    "unite": "aire / enveloppe",
+    "note": ""
+   },
+   "desordre.rayon_max": {
+    "v": 1.1178,
+    "tag": "observé",
+    "unite": "H",
+    "note": "rayon max de la silhouette autour du centre de crâne (0,45 H sous le sommet)"
+   },
+   "desordre.rayon_moyen": {
+    "v": 0.7514,
+    "tag": "observé",
+    "unite": "H",
+    "note": ""
+   },
+   "desordre.irregularite_rayon": {
+    "v": 0.1001,
+    "tag": "observé",
+    "unite": "écart type des variations d'un secteur au suivant / rayon moyen",
+    "note": "0 = silhouette régulière"
+   },
+   "ourlet.pointes_par_H": {
+    "v": 3.4497,
+    "tag": "observé",
+    "unite": "pointes / H de largeur",
+    "note": "maxima locaux du bord bas (prominence ≥ 0,012 H)"
+   },
+   "ourlet.profondeur_dents": {
+    "v": 0.0787,
+    "tag": "observé",
+    "unite": "H",
+    "note": "médiane (pointe − creux voisin)"
+   },
+   "couleur.racine.L_creux": {
+    "v": 33.0955,
+    "tag": "observé",
+    "unite": "L*",
+    "note": "p10 sur 32686 px"
+   },
+   "couleur.racine.L_base": {
+    "v": 53.7974,
+    "tag": "observé",
+    "unite": "L*",
+    "note": "p50 sur 32686 px"
+   },
+   "couleur.racine.L_reflet": {
+    "v": 93.3473,
+    "tag": "observé",
+    "unite": "L*",
+    "note": "p90 sur 32686 px"
+   },
+   "couleur.milieu.L_creux": {
+    "v": 27.8426,
+    "tag": "observé",
+    "unite": "L*",
+    "note": "p10 sur 34316 px"
+   },
+   "couleur.milieu.L_base": {
+    "v": 78.2036,
+    "tag": "observé",
+    "unite": "L*",
+    "note": "p50 sur 34316 px"
+   },
+   "couleur.milieu.L_reflet": {
+    "v": 99.7795,
+    "tag": "observé",
+    "unite": "L*",
+    "note": "p90 sur 34316 px"
+   },
+   "couleur.pointe.L_creux": {
+    "v": 29.2824,
+    "tag": "observé",
+    "unite": "L*",
+    "note": "p10 sur 35928 px"
+   },
+   "couleur.pointe.L_base": {
+    "v": 75.3635,
+    "tag": "observé",
+    "unite": "L*",
+    "note": "p50 sur 35928 px"
+   },
+   "couleur.pointe.L_reflet": {
+    "v": 99.7795,
+    "tag": "observé",
+    "unite": "L*",
+    "note": "p90 sur 35928 px"
+   }
+  }
+ },
+ "32": {
+  "famille": "pixie",
+  "mesures": {
+   "repere.H_px": {
+    "v": 256.0484,
+    "tag": "déduit",
+    "unite": "px",
+    "note": "H = (menton − yeux) / 0.496, yeux et menton lus à l'œil ±3 px"
+   },
+   "repere.Hx_px": {
+    "v": 256.0484,
+    "tag": "inconnu",
+    "unite": "px",
+    "note": "échelle horizontale : largeur du visage lue à l'œil / 0,78 ; absente = même échelle que le vertical (visage non frontal)"
+   },
+   "repere.pose": {
+    "v": null,
+    "tag": "observé",
+    "unite": "",
+    "note": "trois-quarts : s non fiable, mesures verticales seules"
+   },
+   "coupe.sommet_t": {
+    "v": -0.4489,
+    "tag": "observé",
+    "unite": "H",
+    "note": "haut de la masse (t < 0 = au-dessus du crâne) ; 0,2e centile des lignes"
+   },
+   "coupe.demi_largeur_gauche_t-0.2": {
+    "v": 0.6327,
+    "tag": "observé",
+    "unite": "H",
+    "note": "distance de l'axe au bord extérieur gauche (côté image)"
+   },
+   "coupe.demi_largeur_droite_t-0.2": {
+    "v": 0.2304,
+    "tag": "observé",
+    "unite": "H",
+    "note": "idem, droite"
+   },
+   "coupe.demi_largeur_gauche_t+0.0": {
+    "v": 0.7342,
+    "tag": "observé",
+    "unite": "H",
+    "note": "distance de l'axe au bord extérieur gauche (côté image)"
+   },
+   "coupe.demi_largeur_droite_t+0.0": {
+    "v": 0.4101,
+    "tag": "observé",
+    "unite": "H",
+    "note": "idem, droite"
+   },
+   "coupe.demi_largeur_gauche_t+0.2": {
+    "v": 0.6717,
+    "tag": "observé",
+    "unite": "H",
+    "note": "distance de l'axe au bord extérieur gauche (côté image)"
+   },
+   "coupe.demi_largeur_droite_t+0.2": {
+    "v": 0.2304,
+    "tag": "observé",
+    "unite": "H",
+    "note": "idem, droite"
+   },
+   "coupe.demi_largeur_gauche_t+0.4": {
+    "v": 0.3906,
+    "tag": "observé",
+    "unite": "H",
+    "note": "distance de l'axe au bord extérieur gauche (côté image)"
+   },
+   "coupe.demi_largeur_droite_t+0.4": {
+    "v": -0.3398,
+    "tag": "observé",
+    "unite": "H",
+    "note": "idem, droite"
+   },
+   "coupe.largeur_max": {
+    "v": 1.1521,
+    "tag": "observé",
+    "unite": "H",
+    "note": "plus large rangée"
+   },
+   "coupe.largeur_max_t": {
+    "v": -0.0271,
+    "tag": "observé",
+    "unite": "H",
+    "note": "hauteur de la plus large rangée"
+   },
+   "coupe.ourlet_gauche_t": {
+    "v": 0.4077,
+    "tag": "observé",
+    "unite": "H",
+    "note": "97e centile des rangées latérales (hors filaments isolés) ; t = 1 : au menton"
+   },
+   "coupe.ourlet_droite_t": {
+    "v": 0.1617,
+    "tag": "observé",
+    "unite": "H",
+    "note": "97e centile des rangées latérales (hors filaments isolés) ; t = 1 : au menton"
+   },
+   "contour.rugosite": {
+    "v": 3.5378,
+    "tag": "observé",
+    "unite": "périmètre / enveloppe",
+    "note": "1 = lisse"
+   },
+   "contour.solidite": {
+    "v": 0.7034,
+    "tag": "observé",
+    "unite": "aire / enveloppe",
+    "note": ""
+   },
+   "desordre.rayon_max": {
+    "v": 0.935,
+    "tag": "observé",
+    "unite": "H",
+    "note": "rayon max de la silhouette autour du centre de crâne (0,45 H sous le sommet)"
+   },
+   "desordre.rayon_moyen": {
+    "v": 0.7584,
+    "tag": "observé",
+    "unite": "H",
+    "note": ""
+   },
+   "desordre.irregularite_rayon": {
+    "v": 0.0949,
+    "tag": "observé",
+    "unite": "écart type des variations d'un secteur au suivant / rayon moyen",
+    "note": "0 = silhouette régulière"
+   },
+   "ourlet.pointes_par_H": {
+    "v": 2.5605,
+    "tag": "observé",
+    "unite": "pointes / H de largeur",
+    "note": "maxima locaux du bord bas (prominence ≥ 0,012 H)"
+   },
+   "ourlet.profondeur_dents": {
+    "v": 0.0919,
+    "tag": "observé",
+    "unite": "H",
+    "note": "médiane (pointe − creux voisin)"
+   },
+   "couleur.racine.L_creux": {
+    "v": 84.2455,
+    "tag": "observé",
+    "unite": "L*",
+    "note": "p10 sur 9161 px"
+   },
+   "couleur.racine.L_base": {
+    "v": 90.4143,
+    "tag": "observé",
+    "unite": "L*",
+    "note": "p50 sur 9161 px"
+   },
+   "couleur.racine.L_reflet": {
+    "v": 95.2447,
+    "tag": "observé",
+    "unite": "L*",
+    "note": "p90 sur 9161 px"
+   },
+   "couleur.milieu.L_creux": {
+    "v": 81.9722,
+    "tag": "observé",
+    "unite": "L*",
+    "note": "p10 sur 7488 px"
+   },
+   "couleur.milieu.L_base": {
+    "v": 87.5188,
+    "tag": "observé",
+    "unite": "L*",
+    "note": "p50 sur 7488 px"
+   },
+   "couleur.milieu.L_reflet": {
+    "v": 93.0203,
+    "tag": "observé",
+    "unite": "L*",
+    "note": "p90 sur 7488 px"
+   },
+   "couleur.pointe.L_creux": {
+    "v": 82.3482,
+    "tag": "observé",
+    "unite": "L*",
+    "note": "p10 sur 5318 px"
+   },
+   "couleur.pointe.L_base": {
+    "v": 86.8406,
+    "tag": "observé",
+    "unite": "L*",
+    "note": "p50 sur 5318 px"
+   },
+   "couleur.pointe.L_reflet": {
+    "v": 91.544,
+    "tag": "observé",
+    "unite": "L*",
+    "note": "p90 sur 5318 px"
+   }
+  }
+ }
+}
