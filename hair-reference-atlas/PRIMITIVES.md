@@ -496,3 +496,29 @@ La référence 20 ne justifie **aucune primitive capillaire autonome supplément
 Ne pas créer `SunlitBlondeHairGenerator`, `GoldenHairGenerator`, `BacklitHairGenerator` ou `AnimeHairShadowGenerator`. Ce sont des cas de composition et d'éclairage de la grammaire commune.
 
 **Limite de preuve :** l'image est un gros plan statique sous lumière chaude très directionnelle. La couleur de base exacte, les racines, l'arrière de la coiffure, la géométrie complète et le mouvement ne sont pas déterminables. Les exigences ci-dessus ne prouvent aucune implémentation existante.
+
+
+## 23. Apport de la référence 19 — ondulations longues, volume racinaire et filaments périphériques
+
+La référence 19 ne justifie **aucune primitive autonome supplémentaire**. Elle renforce et combine les responsabilités existantes :
+
+- P02 `RegionMap` et P03 `MassHierarchy` : couronne soulevée, distribution asymétrique des masses et hiérarchie entre enveloppe, groupes et mèches ;
+- P05–P08 : trajectoires composites en S/C, sections variables, rôles distincts des mèches porteuses, secondaires et périphériques ;
+- P09–P11 : croisements, occlusions locales, relations avec le visage et espaces négatifs entre mèches ;
+- P12–P13 : reflets multi-échelles, anisotropie, fibres orientées et séparation pigment / lumière / ombre ;
+- P14–P17 : forme de repos, dynamique hiérarchique, collisions avec le corps et géométrie indépendante de la caméra.
+
+**Exigences transversales révélées ou renforcées :**
+
+1. Séparer le soulèvement des racines et de la couronne du volume des longueurs pendantes.
+2. Distribuer les flux depuis la raie de façon asymétrique et continue.
+3. Autoriser les courbes composites S/C, les inflexions et les retours avec paramètres variables le long d'une même mèche.
+4. Préserver la cohésion des groupes sans fusionner les mèches en une masse unique.
+5. Distinguer mèche autonome, fibre attachée à une surface et accent graphique.
+6. Calculer reflets et ombres de contact à plusieurs échelles dans le repère local des surfaces.
+7. Donner aux filaments périphériques une identité, une trajectoire et un budget de rendu distincts.
+8. Valider les contacts avec joues, oreilles, cou, épaules et vêtements, ainsi que les rotations multi-caméra.
+
+Ne pas créer `LongWavyBrownHairGenerator`, `VoluminousBrunetteGenerator`, `SwoopyHairGenerator` ou `FlyawayGenerator`. La référence est un assemblage de capacités génériques, pas une nouvelle famille de générateurs.
+
+**Limite de preuve :** l'image est une vue statique stylisée. La géométrie arrière, les racines cachées, le nombre exact de mèches, la topologie des ondulations et la réponse dynamique ne sont pas déterminables. Les exigences ne prouvent aucune implémentation existante.
