@@ -443,3 +443,29 @@ Les spirales, anneaux, boucles ouvertes, courbes en S et balayages restent des c
 Ne pas créer \`CopperCurlyBobGenerator\`, \`RingletHairGenerator\` ou une exception propre à la référence 17.
 
 **Limite de preuve :** la vue ne révèle pas les racines individuelles, la structure arrière, la nature certaine de l'élément sombre en arc ni le comportement dynamique réel.
+
+
+## 21. Apport de la référence 18 — volumes lobés cohérents et validation multi-vues
+
+La référence 18 ne justifie **aucune primitive autonome supplémentaire**. Elle renforce les capacités déjà présentes :
+
+- P02 `RegionMap` et P03 `MassHierarchy` : segmentation régionale, grandes masses, groupes et unités lobées ;
+- P05–P07 : trajectoires et sections si certaines unités doivent être représentées comme mèches explicites ;
+- P09–P11 : voisinage, recouvrement, occlusion et espaces négatifs entre les lobes ;
+- P12–P13 : apparence picturale, variations de valeur et détails surfaciques ;
+- P14–P17 : forme de repos, cohésion dynamique, collisions et géométrie indépendante de la caméra ;
+- P29 `AccessoryAnchor` : bande / textile de tête, fleurs et ornements séparés du graphe capillaire.
+
+**Exigences transversales révélées ou renforcées :**
+
+1. Cohésion hiérarchique entre grandes masses, groupes lobés et unités locales ; éviter une juxtaposition de sphères indépendantes.
+2. Distribution multi-échelle, corrélée et non uniforme des tailles, orientations, espacements et recouvrements.
+3. Espaces négatifs issus de la géométrie et des occlusions, et non de traits sombres peints.
+4. Séparation entre apparence lobée observée et topologie microscopique supposée : ne pas imposer une boucle hélicoïdale à chaque unité.
+5. Séparation du graphe capillaire et des accessoires de tête, avec ancrages, matériaux, motifs, collisions et occlusions propres.
+6. Validation multi-vues depuis un même graphe spatial : silhouette, profondeur, accessoires et ombrage doivent rester cohérents en face, profil et trois-quarts.
+7. Distinguer les vraies vues d'un même modèle des variantes de design dans une planche composite ; ne pas traiter toutes les vignettes comme des caméras calibrées.
+
+Ne pas créer `TurquoiseAfroGenerator`, `CloudHairGenerator`, `LobedHairGenerator` ou `HeadwrapHairGenerator`. La référence constitue un cas de validation multi-vues et multi-échelles, pas une nouvelle famille de générateurs.
+
+**Limite de preuve :** la topologie des lobes, la structure arrière complète, les racines, la fixation exacte du textile et la continuité stricte entre vignettes restent inconnues.
