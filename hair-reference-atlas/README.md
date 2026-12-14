@@ -49,3 +49,4 @@ Extraire des règles réutilisables pour une représentation capillaire canoniqu
 Les fiches ne doivent pas devenir des profils codés en dur. Elles constituent des données d'observation et des cas de validation pour une grammaire générative commune.
 
 - `21.md` analyse `references/hair/21.jpg`.
+- `22.md` analyse `references/hair/22.jpg`.
