@@ -1,6 +1,6 @@
 # Famille « longs lisses à mèches fuselées » (`sleek`) — passe 30
 
-Code : `src/hair-grammar/sleek/` (spec, outline, build, look, profile, verify, refs, sleek-data), `src/hair-grammar/strand/` (géométrie et matière d'**une mèche**, réutilisables par toute famille). Enregistrement : `ensureGenerated('sleek', graine)` → id `gen:sleek:<graine>`. Tests : `tests/hair-sleek.test.ts` (14). Ce qui manque : `HAIR-PASS30-REMAINING.md`. Lecture critique du protocole : `HAIR-PASS30-TODO-CRITIQUE.md`.
+Code : `src/hair-grammar/sleek/` (spec, outline, build, look, profile, verify, refs, sleek-data), `src/hair-grammar/strand/` (géométrie et matière d'**une mèche**, réutilisables par toute famille). Enregistrement : `ensureGenerated('sleek', graine)` → id `gen:sleek:<graine>`. Tests : `tests/hair-sleek.test.ts` (14). Ce qui manque : `HAIR-PASS30-REMAINING.md`, puis `HAIR-PASS32-REMAINING.md`. Lecture critique du protocole : `HAIR-PASS30-TODO-CRITIQUE.md`.
 
 ## 1. Pourquoi une nouvelle famille, et ce qu'elle change
 Le constat de l'utilisateur : rendu « très mécanique », sans profondeur. Cause vérifiée sur les rendus des familles précédentes : une **mèche = une forme plate + une ou deux bandes**, mêmes pointes à intervalle régulier, reflet posé comme un trait. Les manques nommés (texture, luminosité, ombrage, matière par mèche, dégradés par mèche, espaces négatifs, effilage de **chaque** mèche, asymétries) sont traités ainsi :
@@ -54,4 +54,9 @@ La palette `hairPalette` n'est pas linéaire en gris et dépend de la couleur. M
 - Le reflet n'est plus « posé » : calotte en ellipsoïde, éclairement Lambert (N·L) + reflet de fibre Kajiya-Kay (tangente 3D, puissance 14) ; lentille perpendiculaire à la mèche, dents du peigne ≥ `minTooth`, halo / cœur / filets ; tons postérisés (pas de 8) alignés d'une couche à l'autre.
 - Plages de matière : `cyl 14-22`, `fibres 1-4`, `fibreContrast 8-14`, `diff 30-44`, `streaks 1-3`, `shadow 8-14` ; les nouveaux tirages sont sur un flux **séparé** (`seed × 6007 + 991`) : la géométrie des anciennes graines est inchangée (test : 14/14 ; empreinte des calottes, masses et tons figée dans `tests/hair-bob.test.ts`).
 - Les pointes de couronne sont rentrées (0,8 au lieu de 0,9) pour supprimer les dents de scie des tempes : les **rubans** changent, pas les masses ni les tons. Rendu : 40/40 ; seule régression trouvée (graine 39, bande d'ombre hors contour) corrigée en supprimant la bande.
-- Limites : reflet = une lentille par mèche (chapelet au sommet). Cf. `HAIR-PASS31-REMAINING.md` § 3.
+- Limite de la passe 31 (reflet = une lentille par mèche, chapelet au sommet) : **levée en passe 32** par la bande commune ; rejeu de l'ancien rendu avec `mat.legacyLens`. Cf. § 8.
+
+## 8. Passe 32 : bande de reflet commune (`strand/band.ts`, `sleek/continuity.ts`)
+- Le reflet de calotte et de rideau n'appartient plus à une mèche : deux courbes du repère de tête (bords haut et bas, peigne en fonction de `s`) sont **découpées par chaque mèche** ; les voisines partagent donc les mêmes bords. Enveloppe de groupe `groupEnvelope`, étirement plafonné (`MAX_SPAN`).
+- Descripteur `hlContinuity` (alignement des morceaux) : médiane 0,317 en lentilles → 0,031 en bande (60 graines) ; borne `SLEEK_BOUNDS.hlAlign = 0,28` dans `verifySleek`.
+- Détails, mesures et deux descripteurs écartés : `HAIR-PASS32-BAND.md`. Limites : `HAIR-PASS32-REMAINING.md`.

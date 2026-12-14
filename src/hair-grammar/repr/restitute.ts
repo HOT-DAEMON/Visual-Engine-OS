@@ -210,7 +210,8 @@ function jawBackingFill(P: RibbonProfile, pal: RibbonPalette, gray?: number): st
 export function restituteGroup(rep: HairRepresentation, map: RefMap, pal: RibbonPalette, prefix: string, o: RestituteOpts = {}): { defs: string[]; markup: string } {
   const i = restituteInner(rep, pal, o, `${prefix}-tm`); const pre = (s: string): string => s.replace(/id="rg/g, `id="${prefix}-rg`).replace(/url\(#rg/g, `url(#${prefix}-rg`);
   const mid = `${prefix}-jb`; const jb = rep.jawBacking && rep.faithful && o.faceOutline && (o.scope ?? 'hair') === 'hair';   // fond sombre sous le visage (cf. `HairRepresentation.jawBacking`)
-  const back = jb ? `<g mask="url(#${mid})"><g transform="matrix(${f(map.k)} 0 0 ${f(map.k)} ${f(map.tx)} ${f(map.ty)})">${jawBackingPath(rep.faithful!, rep.jawBacking!, jawBackingFill(rep.faithful!, pal, rep.jawBackingGray))}</g></g>` : '';
+  const bands = (rep.jawBackingBands ?? []).map((b) => jawBackingPath(rep.faithful!, b.ring, pal.gray(b.gray)).replace('data-role="jaw-backing"', 'data-role="jaw-backing-band"')).join('');   // passe 32 : modelé de la nuque, dans le même masque que le fond
+  const back = jb ? `<g mask="url(#${mid})"><g transform="matrix(${f(map.k)} 0 0 ${f(map.k)} ${f(map.tx)} ${f(map.ty)})">${jawBackingPath(rep.faithful!, rep.jawBacking!, jawBackingFill(rep.faithful!, pal, rep.jawBackingGray))}${bands}</g></g>` : '';
   const bdefs = jb ? [`<mask id="${mid}" maskUnits="userSpaceOnUse" x="-4000" y="-4000" width="8000" height="8000"><rect x="-4000" y="-4000" width="8000" height="8000" fill="#fff"/><path d="${o.faceOutline}" fill="#000"/></mask>`] : [];
   return { defs: [...bdefs, ...(i.defs ? [pre(i.defs)] : [])], markup: `${back}<g data-repr="${rep.id}" transform="matrix(${f(map.k)} 0 0 ${f(map.k)} ${f(map.tx)} ${f(map.ty)})">${pre(i.body)}</g>` };
 }

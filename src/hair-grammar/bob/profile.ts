@@ -24,5 +24,23 @@ export function napeRing(B: SleekBuild): P2[] {
   return [...out, ...R.reverse()];
 }
 export const napeBackingOf = (B: SleekBuild): (readonly [number, number])[] => napeRing(B).map((p) => toUV(p[0], p[1]));
+
+/**
+ * MODELÉ DE LA NUQUE (passe 32). Constat de la passe 31, chiffré : la nuque était un aplat de gris 122 (`jawBackingGray` = ton le plus sombre des bandes de ton) alors que le corps des mèches des panneaux est autour de 60 : « plus clair que les côtés ».
+ * Cause : la nuque n'a pas de mèches à elle, elle prenait un gris de support. Ce qu'on sait d'une nuque de carré (déduit, aucune vue arrière) : ce sont des cheveux DERRIÈRE la tête, donc dans son ombre portée — plus sombres que les panneaux près de la mâchoire et du cou —
+ * et un peu éclaircis vers l'ourlet, où la lumière passe sous la masse. On la peint donc en quatre marches (cel-shading comme le reste) : fond = gris moyen des panneaux − 16, puis +9, +18 aux 32 % et 62 % de la hauteur, et un liseré d'ourlet +28 sur les 0,03 H du bas.
+ * Seuls les gris sont déduits ; les niveaux de coupe sont des fractions de la hauteur de la nuque (déduits, une seule famille de lecture : aucune vue arrière ne les mesure).
+ */
+export interface NapeBand { readonly ring: readonly (readonly [number, number])[]; readonly gray: number; readonly t0: number }
+export function napeBandsOf(B: SleekBuild, P: RibbonProfile): { readonly base: number; readonly panel: number; readonly bands: readonly NapeBand[] } {
+  const ring = napeRing(B); const ts = ring.map((p) => p[1]); const top = Math.min(...ts); const hem = Math.max(...ts);
+  const bodies = (P.accessories ?? []).filter((a) => a.kind === 'curtain-band').map((a) => a.gray ?? 0); const panel = bodies.length ? bodies.reduce((a, b) => a + b, 0) / bodies.length : 60;
+  const base = Math.max(30, panel - 16); const levels = [{ t: top + 0.32 * (hem - top), g: base + 9 }, { t: top + 0.62 * (hem - top), g: base + 18 }, { t: hem - 0.03, g: base + 28 }];
+  const bands = levels.map((l): NapeBand | null => {
+    const xs = crossings(ring, l.t); if (xs.length < 2) return null; const xl = Math.min(...xs); const xr = Math.max(...xs);
+    const below = ring.filter((p) => p[1] >= l.t); return { ring: [[xl, l.t] as P2, ...below, [xr, l.t] as P2].map((p) => toUV(p[0], p[1])), gray: Math.round(l.g), t0: l.t };
+  }).filter((b): b is NapeBand => b !== null);
+  return { base: Math.round(base), panel, bands };
+}
 export const bobProfileOf = (B: SleekBuild): RibbonProfile => sleekProfileOf(B, BOB_LIMITS);
 export const bobProfile = (Bs: BobSpec): RibbonProfile => bobProfileOf(buildSleek(bobToSleek(Bs)));

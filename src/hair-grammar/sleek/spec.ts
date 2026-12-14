@@ -14,7 +14,8 @@ export interface CurtainSpec { readonly n: number; readonly len: number; readonl
 }   // nombre de mèches, longueur sous la mâchoire, largeur max d'une mèche, dérive vers l'extérieur, ondulation
 export interface MatSpec { readonly base: number; readonly drift: number; readonly rootAO: number; readonly tipShade: number; readonly cyl: number; readonly fibres: number; readonly fibreContrast: number;
   readonly hlU: number; readonly hlW: number; readonly hlGain: number; readonly hlOff: number; readonly teeth: number; readonly amp: number; readonly trough: number; readonly troughAfter: number; readonly recovery: number; readonly hlCover: number; readonly spread: number;
-  readonly diff: number; readonly streaks: number; readonly shadow: number }   // passe 31 : amplitude du modelé de la coque (gris / unité de N·L), filets lumineux max., profondeur de l'ombre de contact (gris)
+  readonly diff: number; readonly streaks: number; readonly shadow: number;
+  readonly legacyLens?: boolean }   // passe 32 : true = reflet en lentille PAR MÈCHE (passes 30-31), sert au rejeu et à la mesure avant / après ; absent = bande commune au groupe (`strand/band.ts`)   // passe 31 : amplitude du modelé de la coque (gris / unité de N·L), filets lumineux max., profondeur de l'ombre de contact (gris)
 export interface SleekSpec {
   readonly sideFlare?: number;   // passe 31 (carré) : évasement du contour du crâne entre la tempe et la mâchoire (H) ; absent = 0 = comportement de la passe 30
   readonly domeTop: number; readonly rD: number; readonly tSide: number; readonly jawT: number; readonly fringeT: number;   // calotte (même repère que les chignons et la hime)

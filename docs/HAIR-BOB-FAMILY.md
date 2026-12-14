@@ -2,7 +2,7 @@
 
 Générateur : `src/hair-grammar/bob/` (`spec`, `refs`, `limits`, `profile`, `verify`, `bob-measures.json`), enregistré comme `gen:bob:<graine>` (`GenFamily` dans `puff/generated.ts`).
 Tests : `tests/hair-bob.test.ts` (12). Rendu : `scripts/hair-grammar/verify-render.ts bob 1..40`. Preuves : `artefacts/hair-pass31/`.
-Reste à faire, composant par composant : `docs/HAIR-PASS31-REMAINING.md`. Critique de la demande : `docs/HAIR-PASS31-CRITIQUE.md`.
+Passe 32 (reflet en bande commune, nuque modelée en 3 marches) : `docs/HAIR-PASS32-BAND.md`. Reste à faire : `docs/HAIR-PASS32-REMAINING.md` (puis `HAIR-PASS31-REMAINING.md` pour le non soldé). Critique de la demande : `docs/HAIR-PASS31-CRITIQUE.md`.
 
 ## 1. Ce que la famille est (et n'est pas)
 Une coupe qui enveloppe la tête jusqu'au menton, **ourlet net**, volume latéral, rideaux en couches. Le générateur réutilise de `sleek` la calotte, la frange, la couronne et la matière
@@ -54,9 +54,9 @@ Quatre couches dans `bob/verify.ts`, sur la sortie : celles de `sleek` (géomét
 - **Segmentation par couleur (k-means) de la réf. 06** : abandonnée, cheveux châtains et peau ont les mêmes teintes. Seules des mesures de silhouette et de rangées sont gardées.
 - **Reflet continu sur l'arc du crâne** : tenté (lentille aplatie, `hlSpan` 0,96), **aucun effet visible**, retiré. Cf. limites.
 
-## 6. Limites visibles sur les planches (honnêtes)
-- Le reflet du sommet est un **chapelet de pastilles** (une lentille par mèche), pas une bande continue ; les reflets latéraux sont des lozenges courts.
-- L'ourlet est une rangée de pointes régulières ; la nuque est un **aplat sans modelé**, plus clair que les panneaux (le décalage de ton essayé n'a rien changé : la palette hôte plancher les gris sombres).
+## 6. Limites visibles sur les planches (honnêtes) — état de la passe 31
+- ~~Reflet en chapelet de pastilles~~ et ~~nuque en aplat plus clair~~ : **levés en passe 32** (§ 9). Restent : ourlet, clair/roux, pas d'ondulation.
+- L'ourlet est une rangée de pointes régulières. (La nuque, aplat en passe 31 : modelée en passe 32. Cause réelle : gris de fond 122 contre ≈ 50 aux panneaux, pas la palette.)
 - Cheveux clairs / roux : matériau calibré sur cheveux foncés, rendu plus plat (blond : planche 02).
 - Aucune ondulation de la 06, aucune raie de côté, aucune frange sur les yeux (56) : l'ancrage anatomique `sleek` la refuse (bord de frange ≤ 0,44 t).
 
@@ -68,3 +68,7 @@ npx tsx scripts/hair-grammar/render-pass31.ts <dossier> bob 1,2,3 321 '#6b4226' 
 python3 scripts/hair-grammar/artefacts-pass31.py <dossier-des-rendus> artefacts/hair-pass31/images
 python3 scripts/hair-grammar/measure-bob.py references/hair/06.jpg src/hair-grammar/bob/bob-measures.json artefacts/hair-pass31/images/03-mesure-ref06-incrustation.png   # puis copier le JSON dans artefacts/hair-pass31/data/bob-measures-ref06.json (le test les compare)
 ```
+
+## 9. Passe 32 : nuque et reflet
+- Nuque : le fond plat (gris 122) est remplacé par `napeBandsOf` : fond = gris des panneaux − 16, puis 3 marches (+9, +18, ourlet +28) dans le même masque. **Déduit** (aucune vue arrière). Vérifié : nuque ≤ panneaux, marches croissantes, anneaux simples.
+- Reflet : bande commune héritée de `sleek` ; la famille passe `verifySleek` (alignement ≤ 0,28).

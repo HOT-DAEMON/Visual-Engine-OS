@@ -14,7 +14,7 @@ import { sleekBackingOf } from '../sleek/outline';
 import { sleekProfileOf } from '../sleek/profile';
 import { sampleSleek } from '../sleek/spec';
 import { bobToSleek, sampleBob } from '../bob/spec';
-import { bobProfileOf, napeBackingOf } from '../bob/profile';
+import { bobProfileOf, napeBackingOf, napeBandsOf } from '../bob/profile';
 
 /**
  * RÉSOLVEUR EXPLICITE des familles génératives. Une représentation générée a l'id `gen:<famille>:<graine>` (`gen:puff:7`, `gen:twin:3`) ; elle n'est JAMAIS enregistrée par effet de bord (même règle que `ensureBuiltinRepresentations`,
@@ -39,7 +39,7 @@ export function generatedRepresentation(family: GenFamily, seed: number): HairRe
   if (family === 'braid') { const S = sampleBraid(seed); return { ...faithfulRepresentation(id, braidProfile(S), { kind: 'derived', source: src, note: `${NOTE.braid}, graine ${seed}` }, GEN_ANCHOR), jawBacking: braidBackingOf(S) }; }
   if (family === 'hime') { const S = sampleHime(seed); return { ...faithfulRepresentation(id, himeProfile(S), { kind: 'derived', source: src, note: `${NOTE.hime}, graine ${seed}` }, GEN_ANCHOR), jawBacking: himeBackingOf(S) }; }
   if (family === 'sleek') { const S = sampleSleek(seed); const B = buildSleek(S); return { ...faithfulRepresentation(id, sleekProfileOf(B), { kind: 'derived', source: src, note: `${NOTE.sleek}, graine ${seed}` }, GEN_ANCHOR), jawBacking: sleekBackingOf(S, B.op) }; }
-  if (family === 'bob') { const Bs = sampleBob(seed); const S = bobToSleek(Bs); const B = buildSleek(S); return { ...faithfulRepresentation(id, bobProfileOf(B), { kind: 'derived', source: src, note: `${NOTE.bob}, graine ${seed}` }, GEN_ANCHOR), jawBacking: napeBackingOf(B), jawBackingGray: Math.min(...bobProfileOf(B).tones.map((t) => t.gray)) }; }
+  if (family === 'bob') { const Bs = sampleBob(seed); const S = bobToSleek(Bs); const B = buildSleek(S); return { ...faithfulRepresentation(id, bobProfileOf(B), { kind: 'derived', source: src, note: `${NOTE.bob}, graine ${seed}` }, GEN_ANCHOR), jawBacking: napeBackingOf(B), jawBackingGray: napeBandsOf(B, bobProfileOf(B)).base, jawBackingBands: napeBandsOf(B, bobProfileOf(B)).bands.map((b) => ({ ring: b.ring, gray: b.gray })) }; }
   if (family === 'buns') { const S = sampleBuns(seed); return { ...faithfulRepresentation(id, bunsProfile(S), { kind: 'derived', source: src, note: `${NOTE.buns}, graine ${seed}` }, GEN_ANCHOR), jawBacking: bunsBackingOf(S) }; }
   const S = sampleTwin(seed); return { ...faithfulRepresentation(id, twinProfile(S), { kind: 'derived', source: src, note: `${NOTE.twin}, graine ${seed}` }, GEN_ANCHOR), jawBacking: twinBackingOf(S) };
 }

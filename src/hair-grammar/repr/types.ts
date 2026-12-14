@@ -39,6 +39,8 @@ export interface HairRepresentation {
   readonly jawBacking?: readonly (readonly [number, number])[];
   /** Gris (échelle des tons de la coiffure) du fond sous le visage, quand la référence n'a pas de bandes iso-ton : sans lui le fond prend l'encre de la palette (bordeaux), d'une autre teinte que les cheveux (constaté sur le carré, passe 31). Absent : comportement inchangé de toutes les autres familles. */
   readonly jawBackingGray?: number;
+  /** Modelé du fond sous le visage (passe 32) : polygones (u,v) peints PAR-DESSUS le fond uni, dans le même masque (le visage du moteur les découpe), du plus haut au plus bas, chacun avec son gris. Sert à donner un dégradé à la nuque d'un carré (ombre portée de la tête près de la mâchoire, lumière vers l'ourlet) au lieu d'un aplat. Absent : fond uni, comportement inchangé. */
+  readonly jawBackingBands?: readonly { readonly ring: readonly (readonly [number, number])[]; readonly gray: number }[];
   /** Plus long bord rectiligne toléré / hauteur de tête (défaut : `RENDER_LIMITS.straightEdge`). Relevé seulement quand la référence MONTRE des mèches pendantes presque verticales (locks, tresses) : un bord de mèche vertical à < 1 px près n'est pas une tache rectangulaire (docs/HAIR-SEGMENT-REMAINING.md). */
   readonly straightEdgeMax?: number;
   readonly tiers: readonly ReprTier[];

@@ -4,7 +4,9 @@ import { clamp, lerp, type P2 } from '../puff/kit';
 import type { StrandMaterial } from '../strand/material';
 import { celLayers, type CelSpec } from '../strand/cel';
 import { at, type Clump } from '../hime/clump';
-import { shadeProfile, skullOf } from '../strand/shade3d';
+import { highlightOf, kkAt, shadeProfile, skullOf, type ShadeProfile } from '../strand/shade3d';
+import { bandCenterU, bandGrid, fitCurve, groupEnvelope, type BandCurve, type Comb } from '../strand/band';
+import { KK_MIN } from '../strand/cel';
 import { toUV, domeAt, type Lock } from './outline';
 import type { SleekBuild } from './build';
 import type { SleekSpec } from './spec';
@@ -25,15 +27,35 @@ function uOnArc(S: SleekSpec, cl: Clump): number | null {
   for (let i = 0; i <= 60; i++) { const u = i / 60; const p = at(cl, u); const d = p[1] - ringT(S, p[0]); if (i > 0 && prev < 0 && d >= 0) return lerp(pu, u, -prev / (d - prev)); prev = d; pu = u; }
   return null;
 }
-function materialFor(S: SleekSpec, g: () => number, hlU: number | null, side: 1 | -1): StrandMaterial {
-  const m = S.mat; const hl = hlU !== null && g() < m.hlCover;
+function materialFor(S: SleekSpec, g: () => number, hlU: number | null, side: 1 | -1, banded = false): StrandMaterial {
+  const m = S.mat; const hl = hlU !== null && (banded || g() < m.hlCover);   // en bande commune, la présence du reflet est décidée par le groupe (enveloppe) et la mèche (Kajiya-Kay), plus par un tirage
   return { base: m.base, drift: m.drift * (0.6 + 0.8 * g()), rootAO: m.rootAO, tipShade: m.tipShade, tint: (g() - 0.5) * 16, hl, hlU: hlU ?? 0.4, hlW: m.hlW * (0.85 + 0.3 * g()), hlGain: m.hlGain * (0.85 + 0.3 * g()), hlOff: m.hlOff * (0.6 + 0.8 * g()),
     teeth: Math.max(1, m.teeth + Math.round((g() - 0.5) * 2)), amp: m.amp, trough: m.trough, troughAfter: m.troughAfter, recovery: m.recovery, cyl: m.cyl, fibres: m.fibres, fibreContrast: m.fibreContrast * (side || 1) ** 2 };
 }
-function lockAcc(S: SleekSpec, L: Lock, g: () => number, kind: string, onArc: boolean): Accessory[] {
+const PROFILES = new WeakMap<Lock, ShadeProfile>();
+/** Profil d'éclairage d'une mèche (Lambert + Kajiya-Kay sur la coque du crâne), calculé une seule fois : l'ajustement de la bande et la peinture le partagent. */
+const profileOf = (S: SleekSpec, L: Lock): ShadeProfile => { let p = PROFILES.get(L); if (!p) { p = shadeProfile(skullOf(S), L.clump); PROFILES.set(L, p); } return p; };
+
+/** Bande de reflet d'un groupe (`strand/band.ts`) : courbe centrale ajustée sur les pics Kajiya-Kay des mèches du groupe, demi-épaisseur modulée par l'enveloppe du groupe, peigne en abscisse s. */
+interface GroupBand { readonly curve: BandCurve; readonly comb: Comb }
+function fitBand(S: SleekSpec, locks: readonly Lock[], prior: (L: Lock) => number | null, spread: number, deg: 0 | 1 | 2, fallback: (s: number) => number, half: (s: number) => number, seedPhase: number, tol: number): GroupBand {
+  const pts: { s: number; t: number; w: number }[] = [];
+  for (const L of locks) { const u0 = prior(L); if (u0 === null) continue; const h = highlightOf(profileOf(S, L), u0, spread); if (h.peak < KK_MIN) continue; const q = at(L.clump, h.u); pts.push({ s: q[0], t: q[1], w: h.peak }); }
+  const fit = fitCurve(pts, deg) ?? (pts.length >= 1 && deg === 0 ? ((): ((s: number) => number) => { const m = pts.reduce((a, p) => a + p.t, 0) / pts.length; return () => m; })() : null);
+  const t = fit ? (s: number): number => clamp(fit(s), fallback(s) - tol, fallback(s) + tol) : fallback;   // l'ajustement ne s'écarte jamais de l'arc de repli de plus de `tol` (un ajustement aberrant = un reflet hors de la mèche)
+  return { curve: { t, half }, comb: { amp: S.mat.amp, period: Math.max(0.014, 0.1 / Math.max(1, S.mat.teeth)), phase: seedPhase } };
+}
+function lockAcc(S: SleekSpec, L: Lock, g: () => number, kind: string, onArc: boolean, band?: GroupBand): Accessory[] {
   // passe 31 : la position du reflet n'est plus posée (arc ou tirage) mais DÉDUITE de la géométrie (Kajiya-Kay sur la coque du crâne, `strand/shade3d.ts`) ; `hlU` ne sert plus que d'a priori mesuré (60 : 0,19-0,57)
+  // passe 32 : si le groupe a une bande commune, la mèche n'en reçoit que sa part (`strand/band.ts`) ; sinon (rejeu des passes 30-31) lentille propre à la mèche
+  if (band) {
+    const grid = bandGrid(L.clump); const P = profileOf(S, L); const ctr = bandCenterU(grid, band.curve); const on = !!ctr && kkAt(P, ctr.u) >= KK_MIN;
+    const M = materialFor(S, g, on && ctr ? ctr.u : null, L.sg, true);
+    const C: CelSpec = { M, P, diff: S.mat.diff, step: 8, hlSpan: 1, streaks: S.mat.streaks, shadow: S.mat.shadow, minTooth: 0.006, hlSpread: 0.12, band: { curve: band.curve, comb: band.comb, grid } };
+    return celLayers(L.clump, C, g, ctx, kind, 0.006);
+  }
   const arc = onArc ? uOnArc(S, L.clump) : null; const prior = arc ?? clamp(S.mat.hlU + (g() - 0.5) * 2 * S.mat.spread, 0.2, 0.6); const M = materialFor(S, g, prior, L.sg);
-  const C: CelSpec = { M, P: shadeProfile(skullOf(S), L.clump), diff: S.mat.diff, step: 8, hlSpan: onArc ? 0.86 : 0.8, streaks: S.mat.streaks, shadow: S.mat.shadow, minTooth: 0.006, hlSpread: arc === null ? 0.3 : 0.12 };
+  const C: CelSpec = { M, P: profileOf(S, L), diff: S.mat.diff, step: 8, hlSpan: onArc ? 0.86 : 0.8, streaks: S.mat.streaks, shadow: S.mat.shadow, minTooth: 0.006, hlSpread: arc === null ? 0.3 : 0.12 };
   return celLayers(L.clump, C, g, ctx, kind, 0.006);
 }
 
@@ -56,12 +78,24 @@ function part(S: SleekSpec, first: number): Ribbon[] {
 }
 
 export interface SleekLook { readonly accessories: Accessory[]; readonly ribbons: Ribbon[] }
+/** Bandes communes d'une graine : une pour la calotte (couronne + frange arrière + frange avant : un seul « anneau » qui traverse les couches), une par côté pour les rideaux. Flux aléatoire à part (`seed × 401 + 77`) : ne perturbe pas celui des mèches. */
+export function sleekBands(B: SleekBuild): { readonly cap: GroupBand; readonly side: readonly [GroupBand, GroupBand] } {
+  const S = B.S; const h0 = (S.mat.hlW * 0.38) / 2; const cap = [...B.crown, ...B.bang]; const env = groupEnvelope(S.seed * 31 + 7, Math.min(0.97, S.mat.hlCover * 0.92), 0.24, 0.6); const phase = ((S.seed * 0.6180339887) % 1 + 1) % 1;
+  const capBand = fitBand(S, cap, (L) => uOnArc(S, L.clump), 0.12, 2, (s) => ringT(S, s), (s) => h0 * 1.25 * (1 - 0.3 * (s / S.rD) ** 2) * env(s) ** 0.6, phase, 0.08);   // env^0,6 : épaisseur maximale au milieu du groupe, bouts effilés en lentille
+  const side = ([-1, 1] as const).map((sg) => {
+    const ls = B.curt.filter((c) => c.sg === sg); const mid = S.tSide + 0.1; const lo = Math.min(...ls.map((c) => Math.abs(c.s)), 1); const hi = Math.max(...ls.map((c) => Math.abs(c.s)), 0);
+    const edge = (s: number): number => { const a = Math.abs(s); const k = Math.min((a - lo + 0.06) / 0.06, (hi + 0.06 - a) / 0.06); const v = clamp(k, 0, 1); return v * v * (3 - 2 * v); };   // la bande s'éteint aux bords du groupe (0,06 H)
+    // degré 0 : les rideaux sont des mèches presque droites, leur terme Kajiya-Kay est quasi constant le long de la mèche et son maximum tombe n'importe où (mesuré : 0,30 à 0,67 d'une couche à l'autre) ; une droite ajustée sur ces maxima part en diagonale et ne rencontre qu'UNE mèche
+    return fitBand(S, ls, () => clamp(S.mat.hlU, 0.2, 0.6), 0.3, 0, () => mid, (s) => h0 * 1.15 * edge(s), (phase + 0.37 * (sg + 1)) % 1, 0.18);
+  }) as [GroupBand, GroupBand];
+  return { cap: capBand, side };
+}
 export function sleekLook(B: SleekBuild): SleekLook {
-  const S = B.S; const g = prng(S.seed * 401 + 31); const acc: Accessory[] = [];
-  for (const c of B.curt) acc.push(...lockAcc(S, c, g, 'curtain', false));
-  for (const c of B.crown) acc.push(...lockAcc(S, c, g, 'crown', true));
-  for (const b of B.bang.filter((x) => x.layer === 1)) acc.push(...lockAcc(S, b, g, 'bang-back', true));
-  for (const b of B.bang.filter((x) => x.layer === 0)) acc.push(...lockAcc(S, b, g, 'bang', true));
+  const S = B.S; const g = prng(S.seed * 401 + 31); const acc: Accessory[] = []; const bd = S.mat.legacyLens ? null : sleekBands(B);
+  for (const c of B.curt) acc.push(...lockAcc(S, c, g, 'curtain', false, bd?.side[c.sg < 0 ? 0 : 1]));
+  for (const c of B.crown) acc.push(...lockAcc(S, c, g, 'crown', true, bd?.cap));
+  for (const b of B.bang.filter((x) => x.layer === 1)) acc.push(...lockAcc(S, b, g, 'bang-back', true, bd?.cap));
+  for (const b of B.bang.filter((x) => x.layer === 0)) acc.push(...lockAcc(S, b, g, 'bang', true, bd?.cap));
   const ribbons = [...part(S, 0)]; ribbons.push(...wisps(S, g, ribbons.length));
   return { accessories: acc, ribbons };
 }

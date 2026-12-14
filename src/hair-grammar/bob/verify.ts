@@ -6,7 +6,7 @@ import { buildSleek } from '../sleek/build';
 import { verifySleek } from '../sleek/verify';
 import { BOB_MEASURED } from './refs';
 import { BOB_RANGES, bobToSleek, type BobSpec } from './spec';
-import { bobProfileOf, napeRing } from './profile';
+import { bobProfileOf, napeBandsOf, napeRing } from './profile';
 
 /**
  * COUCHE DE VÉRIFICATION DE LA FAMILLE « CARRÉ » (passe 31). Quatre couches, sur la SORTIE du générateur (mèches construites, anneau de nuque, pièces peintes), jamais sur la spécification seule.
@@ -47,10 +47,14 @@ export function verifyBob(B: BobSpec, P: RibbonProfile = bobProfileOf(buildSleek
   const D = bobDescriptors(B); const nape = napeRing(K); const nx = selfCrossings(nape);
   // — GÉOMÉTRIE —
   if (!nape.every((p) => Number.isFinite(p[0]) && Number.isFinite(p[1]))) add('geometry', 'point non fini dans l\'anneau de nuque'); else if (nx) add('geometry', `anneau de nuque non simple : ${nx} croisement(s)`); else if (signedArea(nape) === 0) add('geometry', 'nuque d\'aire nulle');
+  const nb = napeBandsOf(K, P); nb.bands.forEach((b, i) => { const r = b.ring.map((q) => [q[0], q[1]] as P2); if (selfCrossings(r) > 0) add('geometry', `bande de nuque ${i} non simple`); });
   // — ANATOMIE —
   if (D.napeHem > Math.max(D.hemL, D.hemR) + 1e-6) add('anatomy', `ourlet de nuque ${D.napeHem.toFixed(3)} H plus bas que les côtés (${Math.max(D.hemL, D.hemR).toFixed(3)} H)`);
   if (D.napeWidth < BOB_BOUNDS.napeMinWidth) add('anatomy', `nuque large de ${D.napeWidth.toFixed(3)} H : n'enferme pas le cou (≥ ${BOB_BOUNDS.napeMinWidth} H)`);
   if (D.width < BOB_BOUNDS.width[0]) add('anatomy', `silhouette de ${D.width.toFixed(3)} H : plus étroite que joues + rideaux (${BOB_BOUNDS.width[0]} H)`);
+  // — STYLE : modelé de la nuque (passe 32) — la nuque est derrière la tête : jamais plus claire que le corps des panneaux ; ses marches vont du plus sombre (près de la mâchoire) au plus clair (ourlet)
+  if (nb.base > nb.panel) add('style', `nuque (gris ${nb.base}) plus claire que le corps des panneaux (${nb.panel.toFixed(0)}) : derrière la tête, elle est dans son ombre`);
+  nb.bands.forEach((b, i) => { const prev = i === 0 ? nb.base : (nb.bands[i - 1] as { gray: number }).gray; if (!(b.gray > prev)) add('style', `marche de nuque ${i} (gris ${b.gray}) pas plus claire que la précédente (${prev})`); });
   // — FAMILLE (espace des descripteurs) —
   const [h0, h1] = BOB_BOUNDS.hemSide; for (const [n, h] of [['gauche', D.hemL], ['droit', D.hemR]] as const) if (!(h >= h0 && h <= h1)) add('family', `ourlet ${n} ${h.toFixed(3)} H hors de la famille [${h0.toFixed(3)}, ${h1.toFixed(3)}]`);
   if (!(D.asym <= BOB_BOUNDS.asym)) add('family', `asymétrie d'ourlet ${D.asym.toFixed(3)} H > ${BOB_BOUNDS.asym.toFixed(3)} H`);

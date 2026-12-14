@@ -9,6 +9,7 @@ import { SLEEK_MEASURED as MS } from './refs';
 import { SLEEK_RANGES, type SleekSpec } from './spec';
 import { buildSleek } from './build';
 import { sleekProfileOf } from './profile';
+import { hlContinuity } from './continuity';
 
 /**
  * COUCHE DE VÉRIFICATION DE LA FAMILLE « LONGS LISSES À MÈCHES FUSELÉES » (passe 30) — quatre couches, toutes sur la SORTIE du générateur (mèches, ouverture, anneau, pièces peintes), jamais sur la spécification seule.
@@ -46,6 +47,7 @@ export const SLEEK_BOUNDS = {
   tipGap: [MS.tipSpacing[0] * 0.62, MS.tipSpacing[1] * 2.1] as const,
   tail: [MS.tail[0] * 0.6 * 0.85, MS.tail[1] * 1.6 * 1.15] as const,
   tipRatio: 0.15, maxLockW: 0.2, minFront: 6,
+  hlAlign: 0.28,   // passe 32 : alignement des morceaux de reflet de calotte (écart à une parabole / épaisseur). MESURÉ sur 60 graines : bande commune max 0,247 (médiane 0,031) ; lentilles par mèche médiane 0,317, min 0,080. Borne = max mesuré + 0,03.
 } as const;
 
 export function verifySleek(S: SleekSpec, P: RibbonProfile = sleekProfileOf(buildSleek(S))): SleekIssue[] {
@@ -67,6 +69,7 @@ export function verifySleek(S: SleekSpec, P: RibbonProfile = sleekProfileOf(buil
   const acc = P.accessories ?? []; if (acc.some((a) => (a.gray ?? 0) > 235)) add('style', 'gris > 235 (blanc)');
   const kinds = new Set(acc.map((a) => a.kind.replace(/^(bang-back|bang|crown|curtain)-/, ''))); for (const k of ['band', 'lit', 'rim', 'hl', 'core']) if (!kinds.has(k)) add('style', `couche « ${k} » absente`);
   const gr = (k: string): number[] => acc.filter((a) => a.kind.endsWith(`-${k}`)).map((a) => a.gray ?? 0); const hlG = mean(gr('hl')); const bandG = mean(gr('band')); if (gr('hl').length && !(hlG >= bandG + 20)) add('style', `reflets (gris ${hlG.toFixed(0)}) pas plus clairs que le corps (${bandG.toFixed(0)}) de +20`);
+  const hc = hlContinuity(S, P); if (Number.isFinite(hc.alignment) && hc.alignment > SLEEK_BOUNDS.hlAlign) add('style', `reflets de calotte désalignés : écart ${hc.alignment.toFixed(2)} × l'épaisseur (> ${SLEEK_BOUNDS.hlAlign}) : un chapelet de pastilles, pas une bande`);
   // — FAMILLE (espace des descripteurs) —
   const D = sleekDescriptors(S); const K = SLEEK_BOUNDS;
   if (D.nFront < K.minFront) add('family', `${D.nFront} mèche(s) de frange avant : au moins ${K.minFront}`);
