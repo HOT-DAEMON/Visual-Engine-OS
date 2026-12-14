@@ -469,3 +469,30 @@ La référence 18 ne justifie **aucune primitive autonome supplémentaire**. Ell
 Ne pas créer `TurquoiseAfroGenerator`, `CloudHairGenerator`, `LobedHairGenerator` ou `HeadwrapHairGenerator`. La référence constitue un cas de validation multi-vues et multi-échelles, pas une nouvelle famille de générateurs.
 
 **Limite de preuve :** la topologie des lobes, la structure arrière complète, les racines, la fixation exacte du textile et la continuité stricte entre vignettes restent inconnues.
+
+
+
+## 22. Apport de la référence 20 — mèches de contour, ombres projetées et éclairage traversant
+
+La référence 20 ne justifie **aucune primitive capillaire autonome supplémentaire**. Elle constitue surtout un cas de validation pour l'interaction entre géométrie des mèches, profondeur, lumière et peau :
+
+- P02–P03 : régions visibles et hiérarchie entre masse principale, groupes latéraux, mèches de contour et éléments fins ;
+- P05–P08 : trajectoires ondulées, sections effilées et distinction des rôles ;
+- P09–P11 : occlusions locales, croisements et espaces négatifs entre mèches ;
+- P12–P13 : séparation pigment / éclairage / ombre / color grading, reflets anisotropes et détails surfaciques ;
+- P14–P17 : forme de repos, dynamique hiérarchique, collisions anatomiques et géométrie indépendante de la caméra.
+
+**Exigences transversales révélées ou renforcées :**
+
+1. Taxonomie stricte entre mèche autonome (trajectoire et pointe propres), fibre attachée à une surface et accent graphique de rendu.
+2. Ombres portées des cheveux sur la peau et sur les autres mèches, cohérentes avec la géométrie et la source lumineuse.
+3. Ordre d'occlusion variable le long d'une même trajectoire, et non seulement ordre global de calques.
+4. Apparence calculée en repère local de surface : reflets, anisotropie et fibres ne doivent pas glisser avec la caméra.
+5. Séparation entre pigment intrinsèque, lumière chaude, ombres profondes et color grading ; une zone sombre ou dorée dans une illustration fortement éclairée ne prouve pas une teinture différente.
+6. Continuité des trajectoires hors du cadre caméra, sans fermeture artificielle au bord de l'image.
+7. Gestion distincte de l'opacité de surface, des fibres et des traits de rendu.
+8. Simulation hiérarchique : masses porteuses, mèches secondaires et filaments ne requièrent pas le même budget dynamique.
+
+Ne pas créer `SunlitBlondeHairGenerator`, `GoldenHairGenerator`, `BacklitHairGenerator` ou `AnimeHairShadowGenerator`. Ce sont des cas de composition et d'éclairage de la grammaire commune.
+
+**Limite de preuve :** l'image est un gros plan statique sous lumière chaude très directionnelle. La couleur de base exacte, les racines, l'arrière de la coiffure, la géométrie complète et le mouvement ne sont pas déterminables. Les exigences ci-dessus ne prouvent aucune implémentation existante.
