@@ -397,3 +397,30 @@ Les rubans textiles sont des accessoires indépendants (P29), avec géométrie, 
 Ne pas créer \`DoubleBunGenerator\`, \`TwinBunGenerator\` ou une exception propre à cette référence. Les deux chignons doivent émerger de la composition commune.
 
 **Limite de preuve :** les volumes internes, les fixations cachées, la géométrie arrière et la réponse physique réelle ne sont pas visibles dans cette vue.
+
+
+## 19. Apport de la référence 16 — section capillaire orientée non circulaire
+
+La référence 16 renforce P03, P05–P07, P09–P12 et P14–P17. Elle met en évidence une exigence générique importante pour la représentation des mèches :
+
+**Une mèche doit pouvoir être une surface balayée à section orientée, et non uniquement une courbe épaissie par un tube circulaire.**
+
+Le modèle doit pouvoir distinguer :
+- ligne médiane 3D ;
+- largeur et épaisseur variables ;
+- profil de section ;
+- orientation locale de section ;
+- torsion de section ;
+- courbure de trajectoire ;
+- faces, bords et normales de surface ;
+- continuité de surface et profil de pointe.
+
+La trajectoire de boucle et la rotation de la section sont deux degrés de liberté distincts. Une mèche peut s'enrouler sans tourner sa section, ou tourner sa section sans former une boucle.
+
+Les boucles sculpturales révèlent également le rôle des espaces négatifs : les cavités doivent résulter de la géométrie, de la profondeur, des occlusions et de la lumière, et non d'aplats sombres peints.
+
+**Primitive / capacité à valider :** surface capillaire à section orientée variable le long d'un chemin 3D. Cette capacité est transversale aux mèches rubanées, replis, volutes, boucles et torsions ; elle ne justifie pas un générateur propre à la référence.
+
+Ne pas créer \`SculpturalCurlGenerator\`, \`BlondeCrownGenerator\` ou un générateur par type de boucle.
+
+**Limite de preuve :** la vue frontale ne révèle pas la profondeur arrière, les racines exactes, les sections cachées ni la technique certaine de la bande segmentée temporale. Les propriétés dynamiques restent à tester.
