@@ -26,6 +26,8 @@ Ce dossier contient une fiche Markdown autonome par image de \`references/hair/\
 
 - `18.md` analyse `references/hair/18.jpg`.
 
+- `20.md` analyse `references/hair/20.jpg`.
+
 ## Registre transversal
 
 - \`PRIMITIVES.md\` maintient le vocabulaire commun, les primitives candidates, les relations et les règles anti-duplication découvertes à travers les références.
