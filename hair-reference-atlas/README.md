@@ -25,6 +25,7 @@ Ce dossier contient une fiche Markdown autonome par image de \`references/hair/\
 - `17.md` analyse `references/hair/17.jpg`.
 
 - `18.md` analyse `references/hair/18.jpg`.
+- `19.md` analyse `references/hair/19.jpg`.
 
 - `20.md` analyse `references/hair/20.jpg`.
 
