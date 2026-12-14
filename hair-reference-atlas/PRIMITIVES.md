@@ -424,3 +424,22 @@ Les boucles sculpturales révèlent également le rôle des espaces négatifs : 
 Ne pas créer \`SculpturalCurlGenerator\`, \`BlondeCrownGenerator\` ou un générateur par type de boucle.
 
 **Limite de preuve :** la vue frontale ne révèle pas la profondeur arrière, les racines exactes, les sections cachées ni la technique certaine de la bande segmentée temporale. Les propriétés dynamiques restent à tester.
+
+
+## 20. Apport de la référence 17 — distribution hiérarchique multi-échelle des boucles
+
+La référence 17 renforce les capacités de silhouette, de hiérarchie des masses, de trajectoire, de section, de densité, d'occlusion et d'apparence. Elle apporte un cas de validation pour les coiffures courtes très volumineuses, construites par boucles de tailles et de rôles différents.
+
+**Règle de composition à expliciter :** distribuer les unités capillaires à plusieurs échelles selon leur fonction :
+- grandes mèches directrices qui établissent la silhouette et les flux dominants ;
+- boucles / groupes moyens qui construisent le volume ;
+- petites boucles qui enrichissent localement et remplissent certains intervalles ;
+- détails fins éventuels, subordonnés à la lecture des masses.
+
+Cette distribution doit rester non uniforme, contrôlée et déterministe. Elle dépend de la silhouette cible, de la densité régionale, des trajectoires et des relations spatiales. Elle ne doit pas devenir une hiérarchie rigide propre aux cheveux bouclés courts.
+
+Les spirales, anneaux, boucles ouvertes, courbes en S et balayages restent des configurations de chemins et de sections communes ; ils ne justifient pas des générateurs autonomes par forme.
+
+Ne pas créer \`CopperCurlyBobGenerator\`, \`RingletHairGenerator\` ou une exception propre à la référence 17.
+
+**Limite de preuve :** la vue ne révèle pas les racines individuelles, la structure arrière, la nature certaine de l'élément sombre en arc ni le comportement dynamique réel.
