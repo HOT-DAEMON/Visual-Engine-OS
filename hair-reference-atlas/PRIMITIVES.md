@@ -550,3 +550,31 @@ Cette exigence doit être confrontée au modèle de contraintes existant avant d
 Ne pas créer `MintBunGenerator`, `AnimeUpdoGenerator`, `BangsAndBunGenerator` ou un générateur dédié à cette référence. La coiffure est une composition générique de collecte, de contraintes locales, de replis et de sous-graphes libres.
 
 **Limite de preuve :** la vue ne révèle ni les racines cachées, ni l'ordre complet des croisements, ni la fixation exacte du chignon, ni la géométrie arrière. La dynamique et l'implémentation moteur ne sont pas démontrées.
+
+## 25. Apport de la référence 22 — chevelure sombre brillante et accessoires multi-systèmes
+
+La référence 22 ne justifie **aucune primitive capillaire autonome supplémentaire**. Elle renforce les responsabilités existantes :
+- P02–P03 : régions, masses, frange stratifiée, mèches temporales et groupes latéraux ;
+- P05–P11 : trajectoires persistantes, sections, rôles, relations, occlusions et espaces négatifs ;
+- P12–P13 : pigment sombre, reflets multi-échelles, anisotropie, fibres et séparation stricte entre couleur intrinsèque et éclairage chaud ;
+- P14–P17 : forme de repos, dynamique hiérarchique, collisions et géométrie indépendante de la caméra ;
+- P29 `AccessoryAnchor` : ancrage d'accessoires externes, à étendre par composition hiérarchique d'objets et relations inter-systèmes.
+
+**Exigence transversale majeure : composer plusieurs graphes indépendants dans une même scène.**
+1. Graphe capillaire : masses, panneaux de frange, mèches latérales, filaments et trajectoires.
+2. Graphe d'accessoires attachés : support de tête, fleurs, gemmes, pièces métalliques, chaînes et éléments décoratifs.
+3. Graphe du corps / vêtement : anatomie, bijoux corporels et ornements vestimentaires.
+4. Graphe de scène : papillons ou autres éléments qui peuvent être en vol et indépendants du personnage.
+
+La proximité visuelle ne crée pas de parentage. Chaque système conserve son identité, son matériau, ses transformations, ses collisions, ses occlusions et sa dynamique. Les liens entre graphes sont explicites : ancrage, contact, occlusion, collision ou suivi de transformation.
+
+**Exigences d'apparence renforcées :**
+- reflets larges sur les masses et accents fins sur les mèches, calculés dans le repère local des surfaces ;
+- séparation pigment / éclairage chaud / ombre / rim light / color grading ;
+- distinction entre opacité capillaire, opacité des filaments et transmission éventuelle des ailes ;
+- matériaux propres aux cheveux, fleurs, métaux, gemmes, chaînes et ailes.
+
+**Ne pas créer** `BlackGlossyHairGenerator`, `ButterflyHairGenerator` ou `FloralHeadpieceGenerator`. La coiffure utilise la grammaire commune ; les objets décoratifs utilisent un système d'accessoires générique ; les éléments volants appartiennent au graphe de scène.
+
+**Limite de preuve :** la structure arrière, les racines, les fixations exactes et le statut de chaque papillon ne sont pas déterminables depuis cette vue. Cette référence ne prouve aucune implémentation ni aucun comportement dynamique.
+
