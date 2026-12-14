@@ -578,3 +578,28 @@ La proximité visuelle ne crée pas de parentage. Chaque système conserve son i
 
 **Limite de preuve :** la structure arrière, les racines, les fixations exactes et le statut de chaque papillon ne sont pas déterminables depuis cette vue. Cette référence ne prouve aucune implémentation ni aucun comportement dynamique.
 
+## 26. Apport de la référence 23 — chevelure aérienne, filaments et contre-jour
+
+La référence 23 ne justifie **aucune primitive capillaire autonome supplémentaire**. Elle renforce :
+- P02–P03 : silhouette irrégulière, couronne soulevée et hiérarchie multi-échelle ;
+- P05–P08 : courbes composites, sections rubanées / fines et rôles distincts des nappes, mèches et filaments ;
+- P09–P11 : croisements locaux, occlusions variables et espaces négatifs entre trajectoires ;
+- P12–P13 : apparence blanc ivoire / argent, reflets multi-échelles, fibres et séparation pigment / contre-jour / ombre / rim light ;
+- P14–P17 : forme de repos, inertie hiérarchique, collisions et cohérence multi-caméra ;
+- P29 et le graphe de scène : séparation entre accessoires attachés et éléments flottants externes.
+
+**Exigence transversale renforcée : coexistence de plusieurs niveaux de représentation capillaire.**
+1. Nappes ou masses porteuses qui établissent le volume.
+2. Mèches secondaires rubanées qui construisent les plis et les boucles.
+3. Filaments périphériques très fins qui prolongent la silhouette et peuvent former de grandes boucles ouvertes.
+4. Fibres et accents graphiques qui décrivent la surface ou la lumière sans être nécessairement des mèches autonomes.
+
+La classification entre mèche, fibre et accent doit pouvoir rester incertaine lorsque l'image ne révèle pas la géométrie. Une ligne visible ne doit pas être automatiquement promue en objet 3D indépendant.
+
+**Exigences d'apparence :** le contre-jour peut effacer localement les séparations sans rendre la chevelure globalement transparente. Il faut séparer pigment clair, demi-teintes froides, ombres de repli, reflets larges, accents fins et rim light. Les espaces entre mèches doivent rester géométriques et ne pas être simulés par une baisse globale d'alpha.
+
+**Séparation des systèmes de scène :** plumes, fleur tenue, ornements vestimentaires et particules lumineuses ne sont pas des cheveux. Ils conservent leurs graphes, matériaux, attaches, collisions et dynamiques propres. La proximité ou la similitude de couleur ne crée pas de parentage.
+
+Ne pas créer `WhiteAerialHairGenerator`, `FlyawayHairGenerator`, `BacklitHairGenerator` ou un générateur propre à cette illustration. La référence est un cas de validation combinant géométrie capillaire multi-échelle, rendu lumineux et objets de scène indépendants.
+
+**Limite de preuve :** l'image est statique et fortement éclairée. Les racines cachées, la structure arrière, le nombre exact de mèches, le vent, les paramètres physiques et la couleur sous lumière neutre restent inconnus. Cette entrée ne prouve aucune implémentation ni aucun rendu du moteur.
