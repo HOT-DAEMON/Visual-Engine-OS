@@ -47,3 +47,5 @@ Ce dossier contient une fiche Markdown autonome par image de \`references/hair/\
 Extraire des règles réutilisables pour une représentation capillaire canonique : identité persistante des mèches, composition hiérarchique, contraintes d'attache, forme de repos, dynamique, profondeur, apparence multi-échelle et projection multi-caméra.
 
 Les fiches ne doivent pas devenir des profils codés en dur. Elles constituent des données d'observation et des cas de validation pour une grammaire générative commune.
+
+- `21.md` analyse `references/hair/21.jpg`.
