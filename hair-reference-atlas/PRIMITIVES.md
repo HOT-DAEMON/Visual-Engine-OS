@@ -711,3 +711,28 @@ La référence 37 ne justifie **aucune primitive capillaire autonome supplément
 Ne pas créer `BlackRingletHairGenerator`, `GlossyCurlyHairGenerator` ou `GoldenFlowerHairGenerator`. Les boucles sont des configurations des primitives communes ; les ornements relèvent d'un système générique d'accessoires.
 
 **Limite de preuve :** la vue fixe ne révèle ni les racines et la topologie arrière, ni la fixation exacte de la parure, ni le pigment sous lumière neutre, ni la dynamique réelle. Cette entrée ne prouve aucune implémentation ou capacité de rendu du moteur.
+
+## 31. Apport de la référence 38 — rubans ondulés turquoise et filaments périphériques
+
+La référence 38 ne justifie **aucune primitive capillaire autonome supplémentaire**. Elle combine les responsabilités existantes :
+- P01–P03 : graphe persistant, régions et hiérarchie masses → groupes → rubans → mèches → filaments ;
+- P04–P08 : racines, trajectoires longues, courbes ondulées, sections aplaties et rôles compositionnels ;
+- P09–P11 : croisements, occlusions locales et espaces négatifs ;
+- P12–P13 : pigment turquoise, gradients longitudinaux, reflets directionnels, fibres et ombres ;
+- P14–P17 : forme de repos, dynamique hiérarchique, collisions et géométrie multi-caméra ;
+- P29 : système d'accessoires séparé, uniquement en cas d'attache explicite.
+
+**Exigences transversales renforcées :**
+1. Coexistence de rubans larges, mèches secondaires et filaments fins dans un même graphe hiérarchique.
+2. Courbure de trajectoire, orientation et torsion de section indépendantes.
+3. Ondulations non périodiques, inflexions et courbures terminales localisées.
+4. Occlusion variable le long d'une même trajectoire.
+5. Séparation stricte entre pigment, gradient longitudinal, éclairage, reflets et accents graphiques.
+6. Reflets multi-échelles liés aux surfaces 3D, non aux coordonnées écran.
+7. Distinction entre filament autonome, fibre surfacique, trait esquissé et espace vide.
+8. Continuité des mèches au-delà du cadrage et cohérence lors des rotations de caméra.
+9. Dynamique hiérarchique : les filaments restent liés au comportement de leurs groupes parents.
+
+Ne pas créer `TurquoiseHairGenerator`, `LongWavyHairGenerator` ou `WindblownHairGenerator`. Cette référence est un cas de composition et de validation de la grammaire commune.
+
+**Limite de preuve :** la vue fixe ne révèle ni les racines cachées, ni la topologie arrière, ni les forces qui produisent le mouvement apparent. Cette entrée ne prouve aucune implémentation ou capacité de rendu du moteur.
