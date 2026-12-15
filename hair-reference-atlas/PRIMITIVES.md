@@ -685,3 +685,29 @@ La référence 34 ne justifie **aucune primitive autonome supplémentaire**. Ell
 Ne pas créer `WhiteSpikyHairGenerator`, `StarburstHairGenerator`, `WindblownAnimeHairGenerator` ou `PlatinumFringeGenerator`. Il s'agit d'un cas de composition et de validation de primitives existantes.
 
 **Limite de preuve :** une image statique ne révèle ni les racines cachées, ni la structure arrière, ni les forces, ni la dynamique réelle. Cette entrée ne prouve aucune implémentation ou aucun rendu moteur.
+
+
+## 30. Apport de la référence 37 — boucles serrées brillantes et parure florale indépendante
+
+La référence 37 ne justifie **aucune primitive capillaire autonome supplémentaire**. Elle combine et met à l'épreuve :
+- P01–P03 : identité persistante, régions et hiérarchie entre enveloppe, masses, groupes bouclés et unités locales ;
+- P04–P08 : racines, trajectoires, courbes composites, sections variables et rôles des boucles porteuses / secondaires / périphériques ;
+- P09–P11 : voisinage, croisements, occlusions locales et cavités entre boucles ;
+- P12–P13 : pigment sombre, reflets gris argentés, anisotropie, fibres, ombres de contact et séparation pigment / éclairage ;
+- P14–P17 : forme de repos, dynamique hiérarchique, collisions anatomiques et géométrie multi-caméra ;
+- P19–P20 : spirales, boucles serrées / ouvertes et mémoire de forme ;
+- P29 : ancrage d'accessoires externes dans un graphe distinct.
+
+**Exigences transversales renforcées :**
+1. Distribution multi-échelle des rayons, ouvertures, phases et orientations de boucles, corrélée par groupe sans répétition mécanique.
+2. Coexistence de boucles porteuses, boucles secondaires, mèches de contour et fibres / accents surfaciques.
+3. Courbure de trajectoire, orientation et torsion de section indépendantes.
+4. Ordre d'occlusion variable le long des boucles et espaces négatifs issus de la géométrie.
+5. Reflets argentés calculés sur les surfaces locales, distincts du pigment noir, des ombres et des fibres.
+6. Ombres de contact entre boucles et ombres portées sur la peau.
+7. Graphe de parure indépendant : fleurs, pièces métalliques, perles, chaînes et pendants ont leurs matériaux, ancrages, collisions et dynamiques propres.
+8. Validation conjointe de la chevelure, du visage, des oreilles, du cou, des vêtements et des accessoires en rotation multi-caméra.
+
+Ne pas créer `BlackRingletHairGenerator`, `GlossyCurlyHairGenerator` ou `GoldenFlowerHairGenerator`. Les boucles sont des configurations des primitives communes ; les ornements relèvent d'un système générique d'accessoires.
+
+**Limite de preuve :** la vue fixe ne révèle ni les racines et la topologie arrière, ni la fixation exacte de la parure, ni le pigment sous lumière neutre, ni la dynamique réelle. Cette entrée ne prouve aucune implémentation ou capacité de rendu du moteur.
