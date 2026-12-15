@@ -5,6 +5,8 @@ import { buildSleek } from '../sleek/build';
 import { verifySleek } from '../sleek/verify';
 import { bobProfileOf, napeRing } from '../bob/profile';
 import { selfCrossings } from '../buns/verify';
+import { faceHalfAt } from '../puff/puff';
+import { STRAY_RANGES, strayPaths } from '../sleek/strays';
 
 /** Nombre de croisements entre segments NON adjacents d'une polyligne OUVERTE (`selfCrossings` ferme le contour : le segment de fermeture ferait de fausses boucles). */
 function openCrossings(p: readonly P2[]): number {
@@ -78,5 +80,17 @@ export function verifyWavy(W: WavySpec, P?: RibbonProfile): WavyIssue[] {
   for (const x of shadows) { if (!x.clip || x.clip.length < 3) { add('geometry', `ombre ${x.kind} sans découpage : elle déborderait de la silhouette`); break; } if (!(x.opacity !== undefined && x.opacity > 0 && x.opacity <= 1)) { add('style', `ombre ${x.kind} : opacité ${x.opacity} hors de ]0, 1]`); break; } }
   const bodyG = (prof.accessories ?? []).filter((x) => x.kind.endsWith('-band')).map((x) => x.gray ?? 0); const bodyMean = bodyG.length ? bodyG.reduce((a, b) => a + b, 0) / bodyG.length : 60;
   if (shadows.some((x) => (x.gray ?? 255) >= bodyMean)) add('style', `ombre portée plus claire que le corps des mèches (gris moyen ${bodyMean.toFixed(0)}) : elle éclaircirait au lieu d'assombrir`);
+  // — FILS VOLANTS (passe 35) — espace des descripteurs + sortie : les cinq grandeurs restent dans les plages MESURÉES (élargies) de `strays.ts` ; les tracés produits sont lus tels quels.
+  const Y = W.strays;
+  for (const [v, [a, b], n] of [[Y.n, STRAY_RANGES.n, 'n'], [Y.len, STRAY_RANGES.len, 'len'], [Y.curl, STRAY_RANGES.curl, 'curl'], [Y.skew, STRAY_RANGES.skew, 'skew'], [Y.hem, STRAY_RANGES.hem, 'hem']] as const) if (v < a - 1e-9 || v > b + 1e-9) add('family', `fils volants ${n} ${v.toFixed(3)} hors de la plage [${a}, ${b}]`);
+  const paths = strayPaths(S, B.curt, [...B.crown, ...B.bang]);
+  if (paths.length < 3) add('style', `silhouette fermée : ${paths.length} fil(s) volant(s) émis (≥ 3 attendus ; la référence 06 en porte 17) — la coiffure se lit comme un casque`);
+  for (const q of paths) {
+    if (q.some((c) => !Number.isFinite(c[0]) || !Number.isFinite(c[1]))) { add('geometry', 'fil volant : point non fini'); break; }
+    if (openCrossings(q) > 0) { add('geometry', 'fil volant : l\'axe se recoupe (boucle)'); break; }
+    const ext = Math.hypot((q[q.length - 1] as P2)[0] - (q[0] as P2)[0], (q[q.length - 1] as P2)[1] - (q[0] as P2)[1]);
+    if (ext > 0.2) { add('anatomy', `fil volant de ${ext.toFixed(2)} H d'étendue : une mèche, pas un fil (max mesuré 0,154 H)`); break; }
+    if (q.some((c) => Math.abs(c[0]) < faceHalfAt(Math.min(1, Math.max(0, c[1]))) * 0.98 && c[1] > 0.3 && c[1] < 1)) { add('anatomy', 'fil volant sur le visage'); break; }
+  }
   return out;
 }

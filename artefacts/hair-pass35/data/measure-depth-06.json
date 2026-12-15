@@ -1,0 +1,437 @@
+{
+ "bord_de_masse": {
+  "tag": "observé",
+  "unite": "rapport de L* au côté clair, abscisse en H (positif = côté sombre)",
+  "classes": {
+   "faible (3-6 L*/px)": {
+    "n": 5488,
+    "offsets_H": [
+     -0.1194,
+     -0.1102,
+     -0.101,
+     -0.0919,
+     -0.0827,
+     -0.0735,
+     -0.0643,
+     -0.0551,
+     -0.0459,
+     -0.0367,
+     -0.0276,
+     -0.0184,
+     -0.0092,
+     0.0,
+     0.0092,
+     0.0184,
+     0.0276,
+     0.0367,
+     0.0459,
+     0.0551,
+     0.0643,
+     0.0735,
+     0.0827,
+     0.0919,
+     0.101,
+     0.1102,
+     0.1194
+    ],
+    "rel_median": [
+     1.0717,
+     1.0361,
+     1.0281,
+     1.0074,
+     0.988,
+     0.9642,
+     0.9592,
+     0.9519,
+     0.9663,
+     1.0023,
+     1.0033,
+     1.0396,
+     1.0664,
+     0.9123,
+     0.7633,
+     0.7926,
+     0.8178,
+     0.7912,
+     0.8184,
+     0.8193,
+     0.8498,
+     0.8687,
+     0.8841,
+     0.8863,
+     0.8693,
+     0.8905,
+     0.8682
+    ],
+    "step_ratio": 0.7676
+   },
+   "moyen (6-10)": {
+    "n": 1536,
+    "offsets_H": [
+     -0.1194,
+     -0.1102,
+     -0.101,
+     -0.0919,
+     -0.0827,
+     -0.0735,
+     -0.0643,
+     -0.0551,
+     -0.0459,
+     -0.0367,
+     -0.0276,
+     -0.0184,
+     -0.0092,
+     0.0,
+     0.0092,
+     0.0184,
+     0.0276,
+     0.0367,
+     0.0459,
+     0.0551,
+     0.0643,
+     0.0735,
+     0.0827,
+     0.0919,
+     0.101,
+     0.1102,
+     0.1194
+    ],
+    "rel_median": [
+     1.0021,
+     0.933,
+     0.9598,
+     0.9324,
+     0.9646,
+     0.9437,
+     0.9893,
+     0.9648,
+     1.0715,
+     1.1236,
+     1.172,
+     1.1573,
+     1.2607,
+     0.951,
+     0.67,
+     0.6293,
+     0.7162,
+     0.8053,
+     0.9274,
+     0.917,
+     0.8939,
+     0.9143,
+     0.9271,
+     0.9367,
+     0.8966,
+     0.9586,
+     0.979
+    ],
+    "step_ratio": 0.6518
+   },
+   "fort (> 10)": {
+    "n": 281,
+    "offsets_H": [
+     -0.1194,
+     -0.1102,
+     -0.101,
+     -0.0919,
+     -0.0827,
+     -0.0735,
+     -0.0643,
+     -0.0551,
+     -0.0459,
+     -0.0367,
+     -0.0276,
+     -0.0184,
+     -0.0092,
+     0.0,
+     0.0092,
+     0.0184,
+     0.0276,
+     0.0367,
+     0.0459,
+     0.0551,
+     0.0643,
+     0.0735,
+     0.0827,
+     0.0919,
+     0.101,
+     0.1102,
+     0.1194
+    ],
+    "rel_median": [
+     1.0079,
+     0.9514,
+     1.0256,
+     1.0621,
+     1.0514,
+     0.9247,
+     0.9774,
+     0.953,
+     0.9967,
+     1.0154,
+     0.9195,
+     0.9918,
+     1.261,
+     0.9629,
+     0.5276,
+     0.5353,
+     0.577,
+     0.6536,
+     0.6621,
+     0.6523,
+     0.7199,
+     0.7714,
+     0.7938,
+     0.8243,
+     0.8367,
+     0.9055,
+     0.8784
+    ],
+    "step_ratio": 0.5664
+   }
+  },
+  "note": "7305 contours hair→hair loin de la silhouette ; médiane par classe de contraste ; UNE image"
+ },
+ "zone_sombre_apres_bord": {
+  "min_rel": {
+   "v": 0.5264,
+   "tag": "observé",
+   "unite": "rapport de L* au clair",
+   "note": ""
+  },
+  "plateau_lointain_rel": {
+   "v": 0.9094,
+   "tag": "observé",
+   "unite": "rapport de L* au clair",
+   "note": ""
+  },
+  "position_du_min_H": {
+   "v": 0.0031,
+   "tag": "observé",
+   "unite": "H",
+   "note": ""
+  },
+  "largeur_a_mi_resorption_H": {
+   "v": 0.0306,
+   "tag": "observé",
+   "unite": "H",
+   "note": "distance depuis le bord où le rapport est à mi-chemin du minimum au plateau"
+  },
+  "resorption": {
+   "v": 1.0,
+   "tag": "observé",
+   "unite": "1 = le sombre se résorbe (ombre portée), 0 = il reste (autre masse)",
+   "note": ""
+  }
+ },
+ "ombre_frange_sur_front": {
+  "n_colonnes": 20,
+  "rapport_min": {
+   "v": 0.6598,
+   "tag": "observé",
+   "unite": "L* peau ombrée / L* peau éclairée",
+   "note": ""
+  },
+  "largeur_a_mi_H": {
+   "v": 0.0031,
+   "tag": "observé",
+   "unite": "H",
+   "note": "depuis le bord de la frange vers le bas"
+  },
+  "profil_H": [
+   0.0,
+   0.0092,
+   0.0184,
+   0.0276,
+   0.0367,
+   0.0459,
+   0.0551,
+   0.0643,
+   0.0735,
+   0.0827,
+   0.0919,
+   0.101,
+   0.1102,
+   0.1194,
+   0.1286,
+   0.1378,
+   0.147,
+   0.1561
+  ],
+  "profil": [
+   0.6598,
+   0.8858,
+   0.9807,
+   0.9921,
+   1.0222,
+   1.0159,
+   1.0206,
+   1.0178,
+   1.0119,
+   1.0056,
+   1.0054,
+   1.0028,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0005,
+   1.0081
+  ],
+  "note": "PEAU, pas cheveux : sert à régler l'ombre de contact des cheveux sur le visage (hors du moteur de cheveux)"
+ },
+ "lumiere_grande_echelle": {
+  "calotte (t<0,25)": {
+   "L_moyen": {
+    "v": 32.4004,
+    "tag": "observé",
+    "unite": "L*",
+    "note": ""
+   },
+   "L_p10": {
+    "v": 14.2533,
+    "tag": "observé",
+    "unite": "L*",
+    "note": ""
+   },
+   "L_p90": {
+    "v": 53.4866,
+    "tag": "observé",
+    "unite": "L*",
+    "note": ""
+   },
+   "px": 25250
+  },
+  "cote_gauche (t 0,3-0,7)": {
+   "L_moyen": {
+    "v": 29.7686,
+    "tag": "observé",
+    "unite": "L*",
+    "note": ""
+   },
+   "L_p10": {
+    "v": 5.6177,
+    "tag": "observé",
+    "unite": "L*",
+    "note": ""
+   },
+   "L_p90": {
+    "v": 71.6473,
+    "tag": "observé",
+    "unite": "L*",
+    "note": ""
+   },
+   "px": 16927
+  },
+  "cote_droit (t 0,3-0,7)": {
+   "L_moyen": {
+    "v": 35.2331,
+    "tag": "observé",
+    "unite": "L*",
+    "note": ""
+   },
+   "L_p10": {
+    "v": 8.3392,
+    "tag": "observé",
+    "unite": "L*",
+    "note": ""
+   },
+   "L_p90": {
+    "v": 59.2257,
+    "tag": "observé",
+    "unite": "L*",
+    "note": ""
+   },
+   "px": 15583
+  },
+  "sous_oreilles (t 0,7-0,95)": {
+   "L_moyen": {
+    "v": 30.2524,
+    "tag": "observé",
+    "unite": "L*",
+    "note": ""
+   },
+   "L_p10": {
+    "v": 4.3103,
+    "tag": "observé",
+    "unite": "L*",
+    "note": ""
+   },
+   "L_p90": {
+    "v": 67.0552,
+    "tag": "observé",
+    "unite": "L*",
+    "note": ""
+   },
+   "px": 26005
+  },
+  "pointes (t 0,95-1,06)": {
+   "L_moyen": {
+    "v": 39.5289,
+    "tag": "observé",
+    "unite": "L*",
+    "note": ""
+   },
+   "L_p10": {
+    "v": 9.0172,
+    "tag": "observé",
+    "unite": "L*",
+    "note": ""
+   },
+   "L_p90": {
+    "v": 75.4757,
+    "tag": "observé",
+    "unite": "L*",
+    "note": ""
+   },
+   "px": 11282
+  },
+  "note": "L* moyenne par zone de cheveux (hors visage) ; permet de dire où la masse est claire ou sombre"
+ },
+ "repere": {
+  "H_px": 326.61,
+  "yeux_y": 290.0,
+  "menton_y": 452.0,
+  "axe_x": 318.0,
+  "tag": "lu à l'œil (±3 px)"
+ },
+ "fils_volants": {
+  "n": {
+   "v": 17.0,
+   "tag": "observé",
+   "unite": "fils (étendue ≥ 0,03 H, rattachés à la masse)",
+   "note": "UNE image ; seuil de largeur ≈ 6 px : les fils plus épais sont comptés dans la masse"
+  },
+  "etendue_mediane_H": {
+   "v": 0.0737,
+   "tag": "observé",
+   "unite": "H",
+   "note": ""
+  },
+  "etendue_p90_H": {
+   "v": 0.1032,
+   "tag": "observé",
+   "unite": "H",
+   "note": ""
+  },
+  "etendue_max_H": {
+   "v": 0.1538,
+   "tag": "observé",
+   "unite": "H",
+   "note": ""
+  },
+  "largeur_mediane_H": {
+   "v": 0.0077,
+   "tag": "observé",
+   "unite": "H (aire / longueur)",
+   "note": ""
+  },
+  "par_hauteur": {
+   "t<0.4 (calotte, tempes)": 7,
+   "t 0.4-0.8 (côtés)": 1,
+   "t>=0.8 (ourlet)": 9
+  },
+  "cote_gauche": 12,
+  "cote_droit": 5
+ }
+}

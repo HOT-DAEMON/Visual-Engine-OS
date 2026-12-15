@@ -11,7 +11,7 @@ import { toUV, type Lock } from './outline';
  * (`LIGHT` : haut-gauche, donc ombre vers le bas-droite, comme le modelé en travers de `strand/cel.ts`), peinte semi-transparente et DÉCOUPÉE par le contour de B (`Accessory.clip`).
  * Conséquences voulues, vérifiées au rendu (tests/hair-cast.test.ts) : l'ombre ne recolore QUE de la matière déjà peinte (aucun pixel de plus dans la silhouette : le défaut de la passe 31, une bande hors contour qui épaississait la masse, est impossible) ;
  * rien n'est dessiné entre deux mèches qui ne se recouvrent pas ; l'ombre est dessous F (émise AVANT les pièces de F), donc F garde son contour net.
- * STATUT : décalage `d`, opacité `a`, gris `gray` DÉDUITS (aucune référence ne les mesure ; la 06 montre des sous-couches nettement plus sombres, voir docs/HAIR-PASS34-DEPTH.md) → plages larges, étiquetées.
+ * STATUT : opacité `a`, gris `gray` DÉDUITS (contraste NON comparé au rendu). Le décalage `d` (0,020-0,036 H) est COMPATIBLE avec l'OBSERVÉ de la passe 35 : sur la 06, la zone sombre qui suit un bord de masse se résorbe en 0,031 H (7 305 contours, `scripts/hair-grammar/measure-depth-06.py`, docs/HAIR-PASS35-STRAYS.md) ; marche de luminance mesurée ×0,57-0,77 (L*). Plages larges, étiquetées.
  */
 export interface CastSpec {
   readonly d: number;      // décalage de l'ombre (H) le long de −LIGHT

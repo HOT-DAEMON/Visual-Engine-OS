@@ -1,3 +1,4 @@
+import { strayRibbons } from './strays';
 import { prng } from '../vec';
 import type { Accessory, Ribbon } from '../ribbon';
 import { clamp, lerp, type P2 } from '../puff/kit';
@@ -107,6 +108,6 @@ export function sleekLook(B: SleekBuild): SleekLook {
   for (const c of B.crown) lay(c, 'crown', !S.wavy, S.wavy ? undefined : bd?.cap);
   for (const b of B.bang.filter((x) => x.layer === 1)) lay(b, 'bang-back', !S.wavy, S.wavy ? undefined : bd?.cap);
   for (const b of B.bang.filter((x) => x.layer === 0)) lay(b, 'bang', !S.wavy, S.wavy ? undefined : bd?.cap);
-  const ribbons = [...part(S, 0)]; ribbons.push(...wisps(S, g, ribbons.length));
+  const ribbons = [...part(S, 0)]; ribbons.push(...wisps(S, g, ribbons.length)); if (S.strays) ribbons.push(...strayRibbons(S, B.curt, ribbons.length, [...B.crown, ...B.bang]));   // passe 35 : flux propre à `strays` (aucun tirage dans `g`)
   return { accessories: acc, ribbons };
 }

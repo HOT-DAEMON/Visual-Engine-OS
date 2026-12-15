@@ -1,3 +1,4 @@
+import type { StraySpec } from './strays';
 import { prng } from '../vec';
 import { BUNS_RANGES } from '../buns/buns';
 import { SLEEK_MEASURED as MS } from './refs';
@@ -32,6 +33,7 @@ export interface SweepSpec { readonly open: number; readonly wing: readonly [num
 /** ONDES D'UNE COIFFURE (passe 33) : un CHAMP d'ondes partagé par les mèches, pas un tirage par mèche. amp : amplitude (H) ; cycles : nombre de périodes sur la mèche ; coherence ∈ [0,1] : part de la phase imposée par la position (1 = voisines en phase : une vague qui s'écoule ; 0 = bruit) ; flick : retournement de la pointe (H, > 0 vers l'extérieur). */
 export interface WaveSpec { readonly amp: number; readonly cycles: number; readonly coherence: number; readonly flick: number; readonly from: number }
 export interface SleekSpec {
+  readonly strays?: StraySpec;   // passe 35 : fils volants qui se retournent (sleek/strays.ts) ; absent = aucun (octets des passes précédentes inchangés)
   readonly sweep?: SweepSpec; readonly wavy?: WaveSpec;   // passe 33 : absents = frange droite et mèches droites (graines des passes 30-32 inchangées)
   readonly sideFlare?: number;   // passe 31 (carré) : évasement du contour du crâne entre la tempe et la mâchoire (H) ; absent = 0 = comportement de la passe 30
   readonly domeTop: number; readonly rD: number; readonly tSide: number; readonly jawT: number; readonly fringeT: number;   // calotte (même repère que les chignons et la hime)
