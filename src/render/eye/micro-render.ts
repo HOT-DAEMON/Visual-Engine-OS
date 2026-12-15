@@ -1,6 +1,6 @@
 import { darken, lighten } from '../../core/color';
 import { mulberry32 } from '../../core/prng';
-import { effectiveGloss, glossArc, glossArcPoint, lidContactBands, microLod, scleraMarks, scleraVessels, tearRidgeCurve, type OpeningGeometry, type Vec } from '../../geometry/eye';
+import { effectiveGloss, glossArc, glossArcPoint, lidContactBands, microLod, scleraMarks, scleraTexture, scleraVessels, tearRidgeCurve, type OpeningGeometry, type Vec } from '../../geometry/eye';
 import { halfVectorXY, type LightVector } from '../../lighting/light';
 import { gradientStop as stop } from '../../materials';
 import type { EyeSpec } from '../../schema';
@@ -51,6 +51,17 @@ export function renderMicrodetail(eye: EyeSpec, g: OpeningGeometry, c: Vec, loca
       return el('path', { d: `M${P(first)}${smoothThrough(v.pts)}`, 'stroke-width': v.width, 'stroke-opacity': v.alpha });
     });
     if (paths.length) under.push(el('g', { fill: 'none', stroke: m.vessels.tint, 'stroke-linecap': 'round' }, paths));
+  }
+
+  // EYE-07I (passe 42) — texture de la sclère : marbrures douces (dégradés radiaux) puis grain fin ; chaud vers les canthi, froid au centre.
+  if (m.scleraTexture) {
+    const tex = scleraTexture(g, c, irisRx, irisRy, m.scleraTexture, eye.seed, lod);
+    tex.mottle.forEach((q, k) => {
+      const col = q.warm ? '#d9a59a' : '#9fb0c8';
+      defs.push(el('radialGradient', { id: `${id}-mot-${k}`, cx: 0.5, cy: 0.5, r: 0.5 }, [stop(0, col, q.alpha), stop(1, col, 0)]));
+      under.push(el('ellipse', { cx: q.x, cy: q.y, rx: q.rx, ry: q.ry, fill: urlRef(`${id}-mot-${k}`) }));
+    });
+    if (tex.grain.length) under.push(el('g', {}, tex.grain.map((q) => el('circle', { cx: q.x, cy: q.y, r: q.r, fill: q.warm ? '#b98f80' : '#8d9bb4', 'fill-opacity': +q.alpha.toFixed(3) }))));
   }
 
   // EYE-07F — petites marques.

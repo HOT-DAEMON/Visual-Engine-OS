@@ -62,6 +62,8 @@ export const Microdetail = z
     surface: z.object({ gloss: Unit.default(0.6), wear: Unit.default(0) }).strict().nullable().default(null),
     /** EYE-07D (passe 28) : microrelief cutané périoculaire — `pores` (points d'ombre + liseré de lumière du côté de la source = variation de normale), `lines` (ridules fines le long de la paupière haute et sous la basse), `bump` (force du liseré lumineux / de l'ombre portée du relief). Dessiné sur la PEAU hors de l'ouverture, avec le LOD `fine`. `null` = peau lisse. Voir geometry/eye/skin-relief.ts. */
     skinRelief: z.object({ pores: Unit.default(0.5), lines: Unit.default(0.4), bump: Unit.default(0.5) }).strict().nullable().default(null),
+    /** EYE-07I (passe 42, opt-in) : texture de la sclère — `grain` (points fins, couverture ≈ 0,24 × grain) et `mottling` (marbrures douces, nombre et force) ; chaude vers les canthi, froide au centre. Mesuré sur les références : bruit fin 0,6 à 2,4 (moteur historique : 0). `null` = aplat (rendu historique). Voir geometry/eye/sclera-texture.ts. */
+    scleraTexture: z.object({ grain: Unit.default(0.5), mottling: Unit.default(0.4) }).strict().nullable().default(null),
     /** EYE-07 LOD : largeur approximative de l'œil en pixels dans l'image finale ; null = détail complet. */
     lod: z.object({ eyePixels: z.number().min(8).max(8000).nullable().default(null) }).strict().default({}),
   })

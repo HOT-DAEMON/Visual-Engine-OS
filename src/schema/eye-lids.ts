@@ -82,8 +82,9 @@ export const LidTension = z.object({ upper: z.number().min(-1).max(1).default(0)
 /**
  * EYE-01D / 01E (passe 29) — BORDS libres : `upperSharpness` (1 = trait net historique ; < 1 = bord estompé, halo translucide plus large, jamais de filtre), `lowerProfile` (0 = trait fin historique ;
  * 1 = bord arrondi, plus épais vers le tiers externe : profil du tarse), `lowerContrast` (opacité de l'encre du bord inférieur, 0,55 = historique). Rendu : render/eye/lid-edge-render.ts.
+ * EYE-01F (passe 42) : `upperTaper` (0 = épaisseur constante, bouts arrondis, historique ; 1 = le bord supérieur CONVERGE vers les canthi, jusqu'à 15 % de son épaisseur au coin, comme le bord inférieur dont le profil est nul aux canthi).
  */
-export const LidEdge = z.object({ upperSharpness: Unit.default(1), lowerProfile: Unit.default(0), lowerContrast: Unit.default(0.55) }).strict();
+export const LidEdge = z.object({ upperSharpness: Unit.default(1), lowerProfile: Unit.default(0), lowerContrast: Unit.default(0.55), upperTaper: Unit.default(0) }).strict();
 
 export const Lids = z
   .object({

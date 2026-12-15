@@ -9,7 +9,7 @@ import { P, polygonPath, smoothClosed, smoothThrough } from './helpers';
 import { renderLashGroup } from './lashes-render';
 import { renderLiner } from './liner';
 import { renderCreaseSpan } from './crease-span-render';
-import { edgeSpecOf, lowerProfileRibbon, upperCoreOpacity, upperEdgeHalo } from './lid-edge-render';
+import { edgeSpecOf, lowerProfileRibbon, upperCoreOpacity, upperEdgeHalo, upperTaperRibbon } from './lid-edge-render';
 import type { EyeLook } from './look';
 import { renderCanthusLines } from './canthus-lines';
 import { hasCastShadow, isFlat } from './flat-finish';
@@ -119,19 +119,21 @@ export function renderLidsAndFold(
   // Passe 29 : netteté du bord supérieur, profil et contraste du bord inférieur (`lids.edge`, render/eye/lid-edge-render.ts) ; valeurs par défaut = tracé historique.
   const edge = edgeSpecOf(eye); const soft = !flat && edge.upperSharpness < 0.999; const loA = flat ? 1 : edge.lowerContrast;
   const halo = flat ? [] : upperEdgeHalo(upperD, upperPts, th, edge.upperSharpness, lidColor, aniso ? jac : null);
+  const upperTaper = upperTaperRibbon(upperPts, th, edge.upperTaper, lidColor, soft ? upperCoreOpacity(edge.upperSharpness) : null, aniso ? jac : null);
+  const withId = (d: string, i: string): string => d.replace('<path ', `<path id="${i}" `);
   const loProfile = lowerProfileRibbon(lowerPts, th, edge.lowerProfile, lidColor, loA, aniso ? jac : null);
   const lids: string[] = aniso
     ? [
         el('path', { id: `${id}-lid-lower`, d: smoothClosed(lidStrokeRibbon(lowerPts, th * 0.35, jac).outline), fill: lidColor, 'fill-opacity': loA }),
         ...(loProfile ? [loProfile] : []),
         ...halo,
-        el('path', { id: `${id}-lid-upper`, d: smoothClosed(lidStrokeRibbon(upperPts, th, jac).outline), fill: lidColor, ...(soft ? { 'fill-opacity': +upperCoreOpacity(edge.upperSharpness).toFixed(3) } : {}) }),
+        upperTaper ? withId(upperTaper, `${id}-lid-upper`) : el('path', { id: `${id}-lid-upper`, d: smoothClosed(lidStrokeRibbon(upperPts, th, jac).outline), fill: lidColor, ...(soft ? { 'fill-opacity': +upperCoreOpacity(edge.upperSharpness).toFixed(3) } : {}) }),
       ]
     : [
         el('path', { d: lowerD, fill: 'none', stroke: lidColor, 'stroke-width': th * 0.35, 'stroke-opacity': loA, 'stroke-linecap': 'round' }),
         ...(loProfile ? [loProfile] : []),
         ...halo,
-        el('path', { d: upperD, fill: 'none', stroke: lidColor, 'stroke-width': th, ...(soft ? { 'stroke-opacity': +upperCoreOpacity(edge.upperSharpness).toFixed(3) } : {}), 'stroke-linecap': 'round' }),
+        upperTaper ?? el('path', { d: upperD, fill: 'none', stroke: lidColor, 'stroke-width': th, ...(soft ? { 'stroke-opacity': +upperCoreOpacity(edge.upperSharpness).toFixed(3) } : {}), 'stroke-linecap': 'round' }),
       ];
 
   // Le liner ailé (s'il est défini) remplace l'ancienne pointe simple.

@@ -4,7 +4,7 @@ import { signedDepth } from '../geometry/eye/lash-clearance';
 import { LOWER_BULGE_MAX } from '../geometry/eye/lower-lid';
 import { CHEEK_LAYER_ALPHA } from '../render/eye/periocular-render';
 import { RING_LAYERS } from '../geometry/eye';
-import { edgeSpecOf, lowerEdgeWidth, upperHaloLayers } from '../render/eye/lid-edge-render';
+import { edgeSpecOf, lowerEdgeWidth, upperEdgeWidth, upperHaloLayers } from '../render/eye/lid-edge-render';
 import type { EyeSpec } from '../schema';
 import { check, type Check } from './types';
 
@@ -67,6 +67,13 @@ export function checkCreaseAndEdges(eye: EyeSpec, g: OpeningGeometry, edges: Edg
       const widest = Math.max(...Array.from({ length: 21 }, (_, i) => lowerEdgeWidth(th, e.lowerProfile, i / 20)));
       out.push(check('anatomy', 'lower-edge-not-thicker-than-upper', '<=', widest, th, 'le bord libre inférieur est plus épais que le supérieur (le tarse inférieur est plus fin)', 'warn'));
       out.push(check('style', 'lower-profile-visible', '>=', (widest - th * 0.35) * ppu, MIN_VISIBLE_PX, 'le profil du bord inférieur ajoute moins d’un demi-pixel (paramètre orphelin)', 'warn'));
+    }
+    if (e.upperTaper > 0.005) {
+      const ws = Array.from({ length: 21 }, (_, i) => upperEdgeWidth(th, e.upperTaper, i / 20));
+      out.push(check('geometry', 'upper-edge-finite', '==', Number(ws.every((w) => Number.isFinite(w) && w > 0)), 1, 'une épaisseur du bord supérieur n’est pas finie ou est nulle'));
+      out.push(check('geometry', 'upper-edge-converges', '==', Number(ws[0]! < ws[10]! && ws[20]! < ws[10]! && ws.slice(0, 10).every((w, i) => ws[i + 1]! >= w - 1e-9) && ws.slice(10, 20).every((w, i) => ws[i + 11]! <= w + 1e-9)), 1, 'le bord supérieur ne s’épaissit pas de façon continue du canthus vers le centre puis ne s’affine pas de l’autre côté (il ne converge pas aux deux canthi)'));
+      out.push(check('anatomy', 'upper-edge-not-thinner-than-lower-at-canthus', '>=', Math.min(ws[0]!, ws[20]!), lowerEdgeWidth(th, e.lowerProfile, 0), 'au canthus, le bord libre supérieur est plus fin que l’inférieur (la paupière haute garde le tarse le plus épais)', 'warn'));
+      out.push(check('style', 'upper-taper-visible', '>=', (th - Math.min(ws[0]!, ws[20]!)) * ppu, MIN_VISIBLE_PX, 'la convergence du bord supérieur retire moins d’un demi-pixel d’épaisseur au canthus (paramètre orphelin)', 'warn'));
     }
     if (flat && Math.abs(e.lowerContrast - 0.55) > 0.005) out.push(check('style', 'lower-contrast-flat-inert', '==', 0, 1, 'fini plat : le bord inférieur est plein (aucune translucidité), le contraste n’agit pas (paramètre orphelin dans ce fini)', 'warn'));
   }

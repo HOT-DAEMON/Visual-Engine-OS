@@ -34,6 +34,7 @@ export function lidDetailPatch(seed: number, finish: 'shaded' | 'flat' | 'cel', 
   const comp = { upper: 0, lower: 0, follow: R(0.7, 1) };   // pilotée par `shape.openness` (expression) : sans fermeture de l'œil, `follow` n'agirait pas
   const curvature = R(0.3, 0.7);
   const margin = R(0.3, 0.6);   // passe 31 : tirage AJOUTÉ EN DERNIER (les précédents ne bougent pas) ; biseau osseux continu, lisible à toute taille (bandes de ≥ 0,09 w)
+  const taper = R(0.3, 0.7);   // passe 42 : tirage AJOUTÉ EN DERNIER ; le bord supérieur converge vers les canthi, au plus à 41 % de son épaisseur (plancher : le bord inférieur, 35 %)
   if (eye.kind !== 'eye') return {};
   const lids = obj(eye.lids); const crease = obj(lids.crease); const hasCrease = Number(crease.height ?? 0.2) > 0.005;
   const canthi = obj(eye.canthi); const fold = obj(eye.epicanthicFold);
@@ -41,7 +42,7 @@ export function lidDetailPatch(seed: number, finish: 'shaded' | 'flat' | 'cel', 
   return {
     lids: {
       ...lids,
-      ...(fine ? { tension: tens, edge: gradients ? edge : { ...edge, upperSharpness: 1, lowerContrast: 0.55 } } : {}),
+      ...(fine ? { tension: tens, edge: { ...(gradients ? edge : { ...edge, upperSharpness: 1, lowerContrast: 0.55 }), upperTaper: taper } } : {}),
       ...(squeeze >= 0.15 ? { compression: comp } : {}),   // passe 31 : plus de seuil de taille ICI — les plis ont un plancher de pixels (render/eye/legibility.ts) et la règle `compression-separated` élague ce qui ne se sépare plus
       crease: fine && hasCrease ? { ...crease, span, continuity } : crease,
       upper: gradients || finish === 'cel' ? upper : lids.upper ?? null,

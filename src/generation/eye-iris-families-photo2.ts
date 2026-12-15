@@ -102,12 +102,13 @@ function buildPhotoIris2(f: Photo2IrisFamily, rnd: () => number): PhotoIris {
         base: stops(dC, dM, dL),
         layers: [
           { color: dM, mask: 'full', opacity: 0.3, feather: 0 },
-          { color: vC, mask: 'ring', inner: 0.03, outer: 0.36, feather: 0.4, opacity: 0.97, glow: 0.4 },
-          { color: '#ff9a5a', mask: 'ring', inner: 0.544, outer: 0.638, feather: 0.35, irregularity: 0.3, opacity: 0.74, glow: 0.46 },
-          { color: vL, mask: 'ring', inner: 0.714, outer: 0.95, feather: 0.5, opacity: 0.55 },
+          { color: vC, mask: 'ring', inner: 0.03, outer: 0.36, feather: 0.4, opacity: 0.38, glow: 0.4 },
+          { color: '#ff9a5a', mask: 'ring', inner: 0.544, outer: 0.638, feather: 0.2, irregularity: 0.3, opacity: 0.55, glow: 0.46 },
+          { color: '#ffe9a6', mask: 'sector', angleDeg: 205, span: 150, inner: 0.55, outer: 0.63, feather: 0.5, irregularity: 0.5, opacity: 0.95, glow: 0.7 },   // passe 42 : cœur jaune-blanc de l'anneau, côté bas / droite (réf. 10a : p90 de luminance 250 au bas, 98 en haut) : l'anneau n'est plus uniforme
+          { color: '#463fa0', mask: 'ring', inner: 0.714, outer: 0.99, feather: 0.5, opacity: 0.8 },   // passe 42 : extérieur indigo (teinte médiane des pixels sombres : réf. 254°, moteur 274° avec vL violet)
         ],
-        highlights: [...radiant(hl(true), { size: 0.087, rays: 1.0, tint: '#ffb070', jitter: 0.4 }), flare(0, 0, 0.175, { rays: 2.4, tint: '#9db8ff', intensity: 0.55, jitter: 0.3 }), flare(-0.45, -0.2, 0.131, { shape: 'star', points: 5, inner: 0.5, rays: 0.9, tint: '#ffc890', intensity: 0.4, jitter: 0.5 })], pupil, irisAspect: M.irisAspect, limbalRing: 0.72, fibers: 8, glow: { color: vM, strength: 0.12 },
-        detail: { density: 0.2, contrast: 0.2, collarette: { radius: 0.43, irregularity: 0.6, opacity: 0.4 }, innerZone: null, crypts: 0, accent: { color: '#ff9a4a', reach: 0.9, spikes: 16, opacity: 0.3 }, voids: [{ inner: 0.1, outer: 0.28, strength: 0.9 }, { inner: 0.84, outer: 1, strength: 0.7 }], embers: { count: 30, ringRho: 0.4, spread: 0.5, size: 0.024, streak: 1, opacity: 0.9, color: S[3] as string, shape: 'lance', scatter: 0.35 }, limbal: { width: 0.16, strength: 0.7 }, topShade: 0.5, bottomGlow: { color: vM, strength: 0.4 }, pupilHalo: 0.1, sparkles: 14 } as Detail,
+        highlights: [...radiant(hl(true), { size: 0.087, rays: 1.0, tint: '#ffb070', jitter: 0.4 }), flare(0, 0, 0.1, { rays: 2.4, tint: '#9db8ff', intensity: 0.35, jitter: 0.3 }), flare(-0.45, -0.2, 0.131, { shape: 'star', points: 5, inner: 0.5, rays: 0.9, tint: '#ffc890', intensity: 0.4, jitter: 0.5 })], pupil, irisAspect: M.irisAspect, limbalRing: 0.35, fibers: 8, glow: { color: vM, strength: 0.12 },
+        detail: { density: 0.2, contrast: 0.2, collarette: { radius: 0.43, irregularity: 0.6, opacity: 0.1 }, innerZone: null, crypts: 0, accent: { color: '#ff9a4a', reach: 0.9, spikes: 16, opacity: 0.12 }, voids: [{ inner: 0.1, outer: 0.28, strength: 0.7 }, { inner: 0.68, outer: 0.8, strength: 0.25 }, { inner: 0.84, outer: 1, strength: 0.4 }], embers: { count: 30, ringRho: 0.4, spread: 0.5, size: 0.024, streak: 1, opacity: 0.9, color: S[3] as string, shape: 'lance', scatter: 0.35 }, limbal: { width: 0.16, strength: 0.3 }, topShade: 0.5, bottomGlow: { color: vM, strength: 0.4 }, pupilHalo: 0.1, sparkles: 0 } as Detail,
         lift: 1, vibrance: 0.1, // calibrée par bissection sur la saturation des pics mesurée (scripts/eye-refs/calibrate-vibrance.ts)
       };
     case 'ice-star': // 10b : marine presque noire, cœur violet-bleu, anneau cyan givré à r = 0,46, collerette pâle au limbe, passe 40 : `iris.detail.constellation` (8 étoiles, 8 pétales sombres, cœur étoilé, mesurés sur 10b) remplace les 6 étoiles blanches saturées en reflets
@@ -115,13 +116,13 @@ function buildPhotoIris2(f: Photo2IrisFamily, rnd: () => number): PhotoIris {
         base: stops(dC, dM, dL),
         layers: [
           { color: dM, mask: 'full', opacity: 0.9, feather: 0 },
-          { color: vC, mask: 'ring', inner: 0.03, outer: 0.26, feather: 0.4, opacity: 1, glow: 0.4 },
+          { color: vC, mask: 'ring', inner: 0.03, outer: 0.42, feather: 0.7, opacity: 0.85, glow: 0.4 },      // passe 42 : disque violet élargi à 0,42 (profil radial de 10b : 101-114 aux bandes 0,25-0,42, le moteur n'avait que 68-60)
           { color: vM, mask: 'ring', inner: 0.40, outer: 0.46, feather: 0.1, irregularity: 0.3, opacity: 1, glow: 0.5 },
           { color: '#3fb6ea', mask: 'ring', inner: 0.584, outer: 0.602, feather: 0.2, irregularity: 0.3, opacity: 0.82, glow: 0.48 },      // passe 11 : anneaux resserrés et nets -> le fond marine reste sombre entre eux (part sombre 0,06 -> ~0,2 ; réf. 0,297)
-          { color: bL, mask: 'ring', inner: 0.81, outer: 0.95, feather: 0.15, irregularity: 0.8, opacity: 0.91 },
+          { color: bL, mask: 'ring', inner: 0.81, outer: 0.99, feather: 0.15, irregularity: 0.8, opacity: 0.85 },      // passe 42 : collerette pâle jusqu'au limbe (le liseré sombre de 0,95 à 1 donnait 36 pour 101)
         ],
-        highlights: [...radiant(hl(true), { size: 0.2, rays: 1.2, tint: '#9fe0ff', jitter: 0.3 }), flare(0, 0, 0.18, { points: 8, rays: 1.8, tint: '#cdb8ff', jitter: 0.3 })], pupil, irisAspect: M.irisAspect, limbalRing: 0.77, fibers: 0, glow: { color: vM, strength: 0.12 },
-        detail: { density: 0.02, fibreFlatten: 1, contrast: 0.15, collarette: { radius: 0.46, irregularity: 0.5, opacity: 0.4 }, innerZone: null, crypts: 0, accent: { color: vM, reach: 0.7, spikes: 6, opacity: 0.85 }, arcs: { ringRho: 0.7, width: 0.076, count: 9, duty: 0.78, color: '#49c8ee', opacity: 1 }, constellation: { count: 8, ringRho: 0.74, jitter: 8, size: 0.134, radial: 1.41, points: 4, tint: '#fff4e2', bloom: '#58c4f2', glow: 0.58, spokes: 0.19, petals: 0.59, specks: 26, centre: 0 }, voids: [{ inner: 0.16, outer: 0.4, strength: 0.1 }], limbal: { width: 0.08, strength: 0.165 }, topShade: 0.3, bottomGlow: { color: vM, strength: 0.3 }, pupilHalo: 0.1, sparkles: 4 } as Detail,
+        highlights: [...radiant(hl(true), { size: 0.1, intensity: 0.2, rays: 1.2, tint: '#9fe0ff', jitter: 0.3 }), flare(0, 0, 0.12, { intensity: 0.12, points: 8, rays: 1.8, tint: '#cdb8ff', jitter: 0.3 })], pupil, irisAspect: M.irisAspect, limbalRing: 0.1, fibers: 0, glow: { color: vM, strength: 0.12 },
+        detail: { density: 0.02, fibreFlatten: 1, contrast: 0.15, collarette: { radius: 0.46, irregularity: 0.5, opacity: 0.4 }, innerZone: null, crypts: 0, accent: { color: vM, reach: 0.7, spikes: 6, opacity: 0.85 }, arcs: { ringRho: 0.7, width: 0.076, count: 9, duty: 0.78, color: '#49c8ee', opacity: 0.8 }, constellation: { count: 8, ringRho: 0.74, jitter: 8, size: 0.134, radial: 1.41, points: 4, tint: '#fff4e2', bloom: '#58c4f2', glow: 0.5, spokes: 0.19, petals: 0.72, specks: 26, centre: 0 }, voids: [{ inner: 0.16, outer: 0.4, strength: 0.1 }], limbal: { width: 0.08, strength: 0.04 }, topShade: 0.3, bottomGlow: { color: vM, strength: 0.3 }, pupilHalo: 0.1, sparkles: 4 } as Detail,
         lift: 0.4, vibrance: 0.15, // calibrée par bissection sur la saturation des pics mesurée (scripts/eye-refs/calibrate-vibrance.ts)
       };
   }
