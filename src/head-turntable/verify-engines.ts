@@ -54,8 +54,10 @@ export function engineGeometry(s: HeadTurnSpec): Check[] {
   c.push(check(G, 'eng.nose.alar-contour-60-70', 'Aile du nez dans le contour de la joue à 60° et 70° : excès au-dessus du débordement du nez de la planche (U, max des deux lacets)', Math.max(0, noseOverflow(s, 60) - ALA_TOL_60, noseOverflow(s, 70) - ALA_TOL_70), 0, 5e-4, 'info', 'borne de style calibrée sur UN nez ; plat-trapèze : excès 0,022 U à 60° et 70° (enfoncement saturé)'));
   c.push(check(G, 'eng.nose.alar-embed', 'Aile enfoncée dans la joue par la contrainte (fraction du décalage en z ; 0 = posée ; 1 = centre sur la surface = limite, le nez est alors trop large pour le modèle 3D)', alaEmbed(s), 0, 0.999, 'info', 'plat-trapèze et pyramide : saturé pour la plupart des graines'));
   c.push(check(G, 'eng.nose.front-width', 'Largeur de face du nez 3D ÷ silhouette 2D du moteur de nez (1 = la 3D ne dépasse pas la silhouette ; planche de rotation : nez 0,093–0,113 U)', frontWidthRatio(s, alaOf(s, 1)), 0.97, 1.08, 'hard', 'avant l\'ancrage du bord externe des ailes : 1,50–1,54 (docs/NOSE-WIDTH-3D.md)'));
-  // nez volumétrique : les règles des ailes-ellipsoïdes mesurent des pièces qui ne sont plus rendues ; elles sont retirées au profit de `vol.nose.*`
-  const kept = s.nose.regions?.volume ? c.filter((k) => !/^eng\.nose\.(alar-|front-width)/.test(k.id)) : c;
+  // fini `sculpted` : `eng.nose.front-width` (14 nœuds qui ratent la crête de l'aile, faux positifs) est remplacée par `nose3d.front-width-2d` / `vol.nose.front-width`, mêmes bornes sur le vrai contour.
+  // nez volumétrique : les règles des ailes-ellipsoïdes mesurent aussi des pièces qui ne sont plus rendues (remplacées par `vol.nose.*`).
+  const dropped = s.nose.regions?.volume ? /^eng\.nose\.(alar-|front-width)/ : s.nose.regions ? /^eng\.nose\.front-width/ : null;
+  const kept = dropped ? c.filter((k) => !dropped.test(k.id)) : c;
   return [...kept, ...nose3dGeometry(s)];   // nez par régions (fini `sculpted`) : contrôles propres, docs/NOSE-3D-REGIONS.md
 }
 

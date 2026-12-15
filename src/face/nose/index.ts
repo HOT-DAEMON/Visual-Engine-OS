@@ -8,6 +8,7 @@ import { noseRegions } from './regions';
 import { DORSUM_SAMPLES, dorsumGeometry } from './dorsum';
 import { noseFrame } from './frame';
 import { deloop } from './deloop';
+import { alaeWithinCrest, dorsumWithinAlae, tipWithinAlae } from './within-alae';
 import { junctionGeometry } from './junctions';
 import { isLopsided } from './morph';
 import { nostrilGeometry } from './nostrils';
@@ -32,12 +33,16 @@ export { identifyAngles, normaliseModel, type IdentifiedAngles, type ObservedVie
  */
 function noseGeometryRaw(p: FaceParams, lm: FaceLandmarks): NoseGeometry {
   const F = noseFrame(p, lm);
-  const { root, dorsum } = dorsumGeometry(p, F);
+  const { root, dorsum: rawDorsum } = dorsumGeometry(p, F);
   const prof = noseProfile(p, F, DORSUM_SAMPLES, root.depthPx);
-  const tip = tipGeometry(p, F, dorsum.deviationPx, prof.projectionPx);
+  const rawTip = tipGeometry(p, F, rawDorsum.deviationPx, prof.projectionPx);
   // Contraintes anatomiques (T2) : arbitrage des axes indépendants AVANT de construire les volumes qui en dépendent.
   const R = resolveNoseConstraints(p, F, lm);
-  const alae = alaGeometry(p, F, tip.c.x, R.baseWidth);
+  const rawAlae = alaGeometry(p, F, rawTip.c.x, R.baseWidth);
+  // fini `sculpted` : les crêtes des ailes sont la largeur du nez ; leur contour, la pointe et l'arête restent en deçà (`within-alae.ts`)
+  const sculpted = p.nose.finish === 'sculpted';
+  const alae = sculpted ? alaeWithinCrest(rawAlae) : rawAlae;
+  const tip = sculpted ? tipWithinAlae(rawTip, p.nose.morph.tip.cleft, alae) : rawTip, dorsum = sculpted ? dorsumWithinAlae(rawDorsum, alae) : rawDorsum;
   const nostrils = nostrilGeometry(p, F, alae);
   // Silhouette : paroi droite (racine → supra-pointe), puis le bord EXTÉRIEUR de l'aile droite dans son ordre de parcours (jonction → crête → attache),
   // puis le seuil jusqu'à la columelle ; le côté gauche en est le miroir parcouru à l'envers. Aucun point n'est trié : le contour ne se recoupe pas.
@@ -51,7 +56,7 @@ function noseGeometryRaw(p: FaceParams, lm: FaceLandmarks): NoseGeometry {
   // La construction historique redescend sous la jonction haute de l'aile et se croise (997 nez sur 1 000). Le fini `sculpted` la déboucle ;
   // `veil` la garde telle quelle pour ne pas déplacer les ombres de contact des graines existantes.
   const raw = [...right, ...[...left].reverse()];
-  const silhouette = p.nose.finish === 'sculpted' ? deloop(raw) : raw;
+  const silhouette = sculpted ? deloop(raw) : raw;
   return {
     widthPx: F.nw,
     baseY: F.baseY,

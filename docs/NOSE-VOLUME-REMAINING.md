@@ -27,10 +27,10 @@ Reste : `tip.point` et `tip.cleft` restent discrets (0,6 à 0,7 %), invisibles �
 Fait : lacet × tangage × roulis sur 14 familles.
 Reste : autres graines, balayage fin, mesure de l'asymétrie en rotation, occultation mesurée, plusieurs morphologies de crâne.
 
-## §3 et Lot 1 Défauts connus : NON FAIT
+## §3 et Lot 1 Défauts connus : partiel
 | Défaut | État |
 |---|---|
-| 9 cas extrêmes hors règles 3D | non traité, non remesuré avec le volume |
+| 9 cas extrêmes hors règles 3D | **fermés** sur les deux nez `sculpted` (`NOSE-AILES.md`) |
 | 7 % de cas extrêmes rejetés par `verifyFace` | non traité |
 | Projection qui dépasse le canon du crâne | à arbitrer par toi |
 | `dorsum.deviation` et `nostrils.visibility` non tirés par la grammaire | non traité (le volume déduit la visibilité de `tip.rotation`) |

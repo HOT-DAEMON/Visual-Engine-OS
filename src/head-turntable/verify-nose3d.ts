@@ -1,9 +1,10 @@
-import { hex, mix } from './color';
+import { hex } from './color';
 import { toCam, v3 } from './math';
 import { alaOf } from './parts';
 import { alaOverflow, type AlaEllipsoid } from './nose-contour';
 import { lobuleDepth, lobuleDomes, LOBULE_DEPTH, profileFront } from './nose-mesh3d';
 import { refView } from './render';
+import { visibleNostrils } from './nose-nostril-visible';
 import { withRig } from './roll';
 import { skinPoints } from './engines/profile';
 import { fx } from './engines/units';
@@ -77,17 +78,15 @@ export function nose3dStyle(s: HeadTurnSpec, at: RenderAt): Check[] {
   const r = s.nose.regions, S = 'style' as const;
   if (!r) return [];
   if (r.volume) return noseVolumeStyle(s, at);
-  const R = at(0), view = withRig(refView(0), s), skin = luma(hex(s.palette.skin)), cut = (skin + luma(hex(s.palette.skinShade))) / 2, nostrilC = mix(hex(s.palette.skinShade), hex(s.palette.ink), 0.45);
+  const R = at(0), view = withRig(refView(0), s), skin = luma(hex(s.palette.skin)), cut = (skin + luma(hex(s.palette.skinShade))) / 2;
   const pts = [v3(0, s.nose.rootY + 0.06, r.knots[0]![1]), ...([1, -1] as const).flatMap((sg) => { const a = alaOf(s, sg); return [v3(a.c.x + sg * a.ex, a.c.y + a.ey, a.c.z)]; }), v3(r.lobule.x, r.lobule.y + r.lobule.ry, s.nose.tipZ)];
   const cam = pts.map((p) => toCam(p, view, 'head')), X = cam.map((c) => R.originX + c.x * R.ppu), Y = cam.map((c) => R.originY + c.y * R.ppu);
   const x0 = Math.max(0, Math.floor(Math.min(...X))), x1 = Math.min(R.w - 1, Math.ceil(Math.max(...X))), y0 = Math.max(0, Math.floor(Math.min(...Y))), y1 = Math.min(R.h - 1, Math.ceil(Math.max(...Y)));
-  const mx = R.originX + toCam(v3(0, r.lobule.y, s.nose.tipZ), view, 'head').x * R.ppu;
-  let tot = 0, shade = 0, nl = 0, nr = 0; const shadeMask = new Uint8Array(R.w * R.h);
+  let tot = 0, shade = 0; const shadeMask = new Uint8Array(R.w * R.h);
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
     const k = y * R.w + x; if (R.regions[k] !== REGION.skin) continue; tot++;
     const c = [R.rgba[4 * k]!, R.rgba[4 * k + 1]!, R.rgba[4 * k + 2]!];
     if (luma(c) < cut) { shade++; shadeMask[k] = 1; }   // seuil à mi-chemin peau / ombre : valable pour toutes les carnations (un écart fixe ratait les peaux foncées)
-    if (Math.hypot(c[0]! - nostrilC[0], c[1]! - nostrilC[1], c[2]! - nostrilC[2]) < 18) { if (x < mx) nl++; else nr++; }
   }
   let comps = 0; const seen = new Uint8Array(R.w * R.h);
   for (let k0 = 0; k0 < shadeMask.length; k0++) {
@@ -98,10 +97,10 @@ export function nose3dStyle(s: HeadTurnSpec, at: RenderAt): Check[] {
   const area = (p: readonly { x: number; y: number }[]): number => Math.abs(p.reduce((a, q, i) => { const n = p[(i + 1) % p.length]!; return a + q.x * n.y - n.x * q.y; }, 0)) / 2;
   const a2R = area(r.nostrils.right), a2L = area(r.nostrils.left), asym2 = (a2R - a2L) / Math.max(1e-9, (a2R + a2L) / 2);
   // Image : lacet > 0 tourne le visage vers la GAUCHE de l'image ; de face, x tête > 0 (côté « droit » du moteur) est à DROITE de l'image (même convention que la vue de face 2D).
-  const asym3 = (nr - nl) / Math.max(1, (nr + nl) / 2);
+  const seen3 = visibleNostrils(s), asym3 = (seen3.right - seen3.left) / Math.max(1, (seen3.right + seen3.left) / 2);
   return [
     check(S, 'nose3d.front-read', 'De face (lumière de la planche), part de pixels d\'ombre dans le cadre du nez (le nez se lit sans être noyé)', shade / Math.max(1, tot), 0.03, 0.55),
     check(S, 'nose3d.front-noise', 'De face, amas d\'ombre séparés dans le cadre du nez (≤ 14 : formes, pas de bruit)', comps, 1, 14),
-    check(S, 'nose3d.nostril-side', 'Narine la plus grande du même côté en 2D et en rendu 3D de face (produit des signes ; 0 = écart 2D < 50 % : au rendu 360 px une narine ne fait que 3 à 6 px, le comptage n\'est fiable que pour une asymétrie nette ; mesuré : 4 inversions sur 200 têtes à seuil 15 %)', Math.abs(asym2) < 0.5 ? 0 : Math.sign(asym2) * Math.sign(asym3), 0, 1),
+    check(S, 'nose3d.nostril-side', 'Narine la plus grande du même côté en 2D et en rendu 3D de face (produit des signes ; 0 = écart 2D < 50 % ; côté 3D = pixels VISIBLES où chaque narine est peinte, `nose-nostril-visible.ts`, et non plus une couleur exacte coupée à la pointe)', Math.abs(asym2) < 0.5 ? 0 : Math.sign(asym2) * Math.sign(asym3), 0, 1),
   ];
 }

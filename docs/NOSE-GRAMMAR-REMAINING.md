@@ -46,7 +46,7 @@ Les campagnes de la section « autres composants » du document n'existaient pas
 5. **Barbe** : bord supérieur rectiligne qui accentue les reflets sur peau sombre (graine 118).
 6. **Générateur historique** : 2 visages sur 100 échouent `ear-free-*`.
 7. **Projection du nez 3D** (`eng.nose.proj`, canon 0,02–0,12 U) : échoue sur 8 / 30 têtes du générateur historique, 21 / 30 en `variety` natural et en wide, **590 / 1 000** têtes de la campagne `nez-3d` (jusqu'à 0,20). Les ranges de projection de la grammaire dépassent le canon du moteur de crâne : à arbitrer (borner la grammaire ou élargir le canon). Non traité.
-8. **`eng.nose.front-width`** (ancienne règle) : lit 14 nœuds qui peuvent manquer la crête de l'aile et sous-estime l'emprise 2D ; remplacée pour le nez par régions par `nose3d.front-width-2d` (contour réel). L'ancienne règle échoue 7 / 1 000.
+8. **`eng.nose.front-width`** (ancienne règle, 14 nœuds qui ratent la crête) : **retirée pour le fini `sculpted`** (`NOSE-AILES.md`), conservée pour `veil`.
 
 ## 4. Limites d'honnêteté
 

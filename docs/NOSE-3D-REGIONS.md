@@ -78,7 +78,7 @@ Campagne reproductible (`scripts/nose-3d/campaign.ts`) : **1 000 têtes complèt
 
 ## 7. Restes à faire et limites
 
-1. **Limites de la campagne** (cas extrêmes) : lobule plus large que l'aile la plus étroite quand pointe déviée + bifide + aile étroite (`tip-inside-alae` jusqu'à 1,17) ; emprise 3D jusqu'à 14 % sous le contour 2D (graine extreme 207) ; narine la plus grande inversée au rendu (extreme 201, wide 264) ; la contrainte de contour peut inverser l'aile la plus large (6 / 1 000, `info`). Aucune n'est corrigée : la correction logique est dans la grammaire 2D (la pointe déborde déjà l'aile en 2D), pas dans le volume.
+1. **Cas extrêmes : fermés** (déc. 2026) : `tip-inside-alae` 5 → 0, `front-width-2d` 2 → 0, `nostril-side` 2 → 0 sur les 1 000 têtes (`NOSE-AILES.md`). Les chiffres « avant » ci-dessus sont historiques.
 2. `tip.point` et `tip.cleft` : preuve visuelle seulement sur lobule moyen à grand ; sur un petit lobule l'effet 3D est < 1 %.
 3. `nostrils.asymmetry` : 0,5 % de pixels ; la preuve est la mesure des polygones (test) plus l'agrandissement, pas un effet ample.
 4. Narines toujours **peintes** (texture lue par position), pas creusées dans le volume ; pas de columelle modelée séparément ; pas de septum ni de cartilages.
