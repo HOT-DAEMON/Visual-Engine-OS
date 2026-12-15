@@ -630,3 +630,32 @@ La référence 32 ne justifie **aucune primitive autonome supplémentaire**. Ell
 Ne pas créer `PlatinumPixieGenerator`, `WhiteHairGenerator`, `UndercutGenerator` ou `SculptedShortHairGenerator`. Cette référence est un cas de validation pour la composition régionale de la grammaire commune.
 
 **Limite de preuve :** la vue ne révèle pas la géométrie arrière, les racines cachées, la coupe exacte ni le mouvement. Le registre ne prouve aucune implémentation existante.
+
+
+## 28. Apport de la référence 33 — coexistence de topologies de tressage
+
+La référence 33 ne justifie **aucune primitive autonome supplémentaire**. Elle met fortement à l'épreuve P18 `BraidTopology`, en combinaison avec :
+- P01–P03 : identité persistante, régions du cuir chevelu et hiérarchie des groupes ;
+- P04–P07 : racines, trajectoires, courbes et sections ;
+- P09–P11 : relations, croisements, occlusions locales et espaces négatifs ;
+- P12–P17 : apparence multi-échelle, fibres, forme de repos, dynamique, collisions et géométrie multi-caméra ;
+- P21–P26 : collecte, attache distribuée, tension, enroulement et libération ;
+- P29 : accessoires externes attachés aux tresses ou au corps.
+
+**Exigence transversale renforcée : plusieurs régimes topologiques dans une même coiffure.** La référence semble combiner tresses plaquées au cuir chevelu, tresses libres pendantes, unités torsadées et groupes relevés / repliés sur la couronne. La distinction exacte entre certaines torsades et tresses reste à confirmer par des vues supplémentaires.
+
+À auditer dans P18 avant toute évolution de schéma :
+1. nombre et identité persistante des brins constitutifs ;
+2. ordre de passage, phase et sens des croisements ;
+3. tresse plaquée sur une surface anatomique et transition vers une portion libre ;
+4. tresse libre avec cohésion dynamique de l'ensemble et déformation locale des brins ;
+5. distinction entre tresse multi-brins et torsade hélicoïdale ;
+6. repli / collecte d'une tresse sans perdre ses identifiants ni sa topologie ;
+7. occlusion variable le long des trajectoires ;
+8. collision avec tête, oreilles, cou, épaules, vêtements et autres tresses ;
+9. reflets, ombres de contact et anisotropie liés aux surfaces et aux croisements ;
+10. accessoires positionnés le long d'une tresse dans un graphe indépendant.
+
+Ne pas créer `CornrowGenerator`, `BoxBraidGenerator`, `RopeTwistGenerator` ou `BraidedBunGenerator`. Ce sont des configurations de topologie, de trajectoires et de contraintes génériques.
+
+**Limite de preuve :** la vue statique ne révèle pas les racines cachées, la structure arrière, le nombre exact de brins, la topologie de toutes les unités ni le comportement dynamique. Cette entrée ne prouve aucune implémentation existante.
