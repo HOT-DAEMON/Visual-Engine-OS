@@ -59,3 +59,5 @@ Les fiches ne doivent pas devenir des profils codés en dur. Elles constituent d
 - `34.md` analyse `references/hair/34.jpg`.
 - `37.md` analyse `references/hair/37.jpg`.
 - `38.md` analyse `references/hair/38.jpg`.
+
+- `39.md` analyse `references/hair/39.jpg`.
