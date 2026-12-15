@@ -659,3 +659,29 @@ La référence 33 ne justifie **aucune primitive autonome supplémentaire**. Ell
 Ne pas créer `CornrowGenerator`, `BoxBraidGenerator`, `RopeTwistGenerator` ou `BraidedBunGenerator`. Ce sont des configurations de topologie, de trajectoires et de contraintes génériques.
 
 **Limite de preuve :** la vue statique ne révèle pas les racines cachées, la structure arrière, le nombre exact de brins, la topologie de toutes les unités ni le comportement dynamique. Cette entrée ne prouve aucune implémentation existante.
+
+
+## 29. Apport de la référence 34 — noyau volumique, groupes rayonnants et frange latérale
+
+La référence 34 ne justifie **aucune primitive autonome supplémentaire**. Elle renforce la composition multi-régime de la grammaire commune :
+- P02–P03 : coexistence de régions courtes et longues, noyau dense, groupes divergents et frange ;
+- P04–P08 : ancrages, trajectoires composites, sections rubanées, effilement et rôles hiérarchisés ;
+- P09–P11 : croisements locaux, occlusions par intervalles et espaces négatifs géométriques ;
+- P12–P13 : pigment ivoire, demi-teintes, reflets multi-échelles, anisotropie, fibres et ombres de contact ;
+- P14–P17 : forme de repos, dynamique hiérarchique, collisions anatomiques et géométrie multi-caméra.
+
+**Exigence transversale renforcée : une chevelure peut associer un noyau dense, des groupes rayonnants à longue portée, des rubans secondaires croisés, des filaments périphériques et une frange retombante.** Chaque niveau conserve son identité, sa section, sa profondeur et son budget dynamique. La région latérale courte ne doit pas être convertie en petites copies des mèches supérieures.
+
+À vérifier :
+1. divergence corrélée mais non uniforme depuis les régions racinaires ;
+2. continuité des trajectoires hors du cadre ;
+3. courbure du chemin et torsion de section indépendantes ;
+4. ordre de profondeur local et variable le long des mèches ;
+5. transition entre masse, ruban et filament ;
+6. séparation pigment ivoire / éclairage coloré / ombres / color grading ;
+7. occlusion correcte de la frange sur le visage ;
+8. stabilité des racines en rotation et inertie différenciée des groupes.
+
+Ne pas créer `WhiteSpikyHairGenerator`, `StarburstHairGenerator`, `WindblownAnimeHairGenerator` ou `PlatinumFringeGenerator`. Il s'agit d'un cas de composition et de validation de primitives existantes.
+
+**Limite de preuve :** une image statique ne révèle ni les racines cachées, ni la structure arrière, ni les forces, ni la dynamique réelle. Cette entrée ne prouve aucune implémentation ou aucun rendu moteur.
