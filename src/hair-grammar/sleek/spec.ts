@@ -1,6 +1,7 @@
 import { prng } from '../vec';
 import { BUNS_RANGES } from '../buns/buns';
 import { SLEEK_MEASURED as MS } from './refs';
+import type { CastSpec } from './cast';
 
 /**
  * SPÉCIFICATION DE LA FAMILLE « LONGS LISSES À MÈCHES FUSELÉES » (passe 30). Les contrôles sont des GRANDEURS (mesurées sur la référence 60 quand c'est écrit « mesuré ») : hauteur de frange, écart entre pointes, effilage, matière du reflet ;
@@ -19,7 +20,8 @@ export interface MatSpec { readonly base: number; readonly drift: number; readon
   readonly cgrow?: number;   // croissance du CONTRASTE de la racine à la pointe (modelé, reflet, creux × (1 + (cgrow − 1) · u)) : mesuré sur 06, la pointe contraste ×1,7 plus que la racine (`BOB_CONTRAST_GROWTH`)
   readonly hlLen?: number;   // allongement du reflet le long de la mèche (× ; ondulés : 2-3 : un filet qui suit l'onde plutôt qu'une pastille)
   readonly depth?: number;   // gris retirés au plan le plus profond (rideaux), 0,6 × à la couronne et à la frange arrière, 0 à la frange avant : les sous-couches sombres de 06 (matière « depuis dessous »)
-  readonly legacyLens?: boolean }   // passe 32 : true = reflet en lentille PAR MÈCHE (passes 30-31), sert au rejeu et à la mesure avant / après ; absent = bande commune au groupe (`strand/band.ts`)   // passe 31 : amplitude du modelé de la coque (gris / unité de N·L), filets lumineux max., profondeur de l'ombre de contact (gris)
+  readonly legacyLens?: boolean;
+  readonly cast?: CastSpec }   // passe 34 : ombre portée entre mèches (cast.ts) ; absent = aucune ombre, mêmes octets qu'avant   // passe 32 : true = reflet en lentille PAR MÈCHE (passes 30-31), sert au rejeu et à la mesure avant / après ; absent = bande commune au groupe (`strand/band.ts`)   // passe 31 : amplitude du modelé de la coque (gris / unité de N·L), filets lumineux max., profondeur de l'ombre de contact (gris)
 /**
  * FRANGE EN BALAYAGE / RIDEAU (passe 33). MESURÉ sur 06 : la frange n'est PAS une rangée de pointes coupées à hauteur de front, c'est un rideau : les mèches naissent à la raie près de la ligne des cheveux et filent en diagonale vers chaque tempe ;
  * le front reste ouvert au centre (bord de frange à t ≈ 0,22 au centre, ≈ 0,40 aux tempes, lu à l'œil ±0,03 sur la 06 : `refs/wavy-measures.json`). Quatre descripteurs :

@@ -47,7 +47,8 @@ export const HairReference = z
     /** `ribbons` : structure (rubans, masses, tons) ; `bands` : bandes iso-ton précompilées ; `auto` : bandes si le profil en porte. */
     layers: z.enum(['auto', 'bands', 'ribbons']).default('ribbons'),
     /** `observed` : couleurs MESURÉES de la référence (palette observée du profil, si présente) au lieu de la rampe du moteur ; absent ou `engine` : rampe historique (recolorable), bit pour bit. */
-    colors: z.enum(['engine', 'observed']).optional(),
+    /** `rich` (passe 34) : palette « riche » (`hair-grammar/repr/palette-rich.ts`) : ombres ambrées au lieu de rosées, lumière crème, plage de clarté élargie ; recolorable comme `engine`. */
+    colors: z.enum(['engine', 'observed', 'rich']).optional(),
   })
   .strict();
 export type HairReference = z.infer<typeof HairReference>;

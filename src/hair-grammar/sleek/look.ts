@@ -8,6 +8,7 @@ import { highlightOf, kkAt, shadeProfile, skullOf, type ShadeProfile } from '../
 import { bandCenterU, bandGrid, fitCurve, groupEnvelope, type BandCurve, type Comb } from '../strand/band';
 import { KK_MIN } from '../strand/cel';
 import { toUV, domeAt, type Lock } from './outline';
+import { castOnto, paintedOf, type Painted } from './cast';
 import type { SleekBuild } from './build';
 import type { SleekSpec } from './spec';
 
@@ -99,10 +100,13 @@ export function sleekBands(B: SleekBuild): { readonly cap: GroupBand; readonly s
 }
 export function sleekLook(B: SleekBuild): SleekLook {
   const S = B.S; const g = prng(S.seed * 401 + 31); const acc: Accessory[] = []; const bd = S.mat.legacyLens ? null : sleekBands(B);
-  for (const c of B.curt) acc.push(...lockAcc(S, c, g, 'curtain', false, S.wavy ? undefined : bd?.side[c.sg < 0 ? 0 : 1]));   // passe 33 : sur des mèches ondulées, une bande de reflet RECTILIGNE à travers le groupe est un autocollant (constaté au rendu) : chaque mèche porte son reflet, qui suit son onde
-  for (const c of B.crown) acc.push(...lockAcc(S, c, g, 'crown', !S.wavy, S.wavy ? undefined : bd?.cap));
-  for (const b of B.bang.filter((x) => x.layer === 1)) acc.push(...lockAcc(S, b, g, 'bang-back', !S.wavy, S.wavy ? undefined : bd?.cap));
-  for (const b of B.bang.filter((x) => x.layer === 0)) acc.push(...lockAcc(S, b, g, 'bang', !S.wavy, S.wavy ? undefined : bd?.cap));
+  // passe 34 : ombre portée (`S.mat.cast`, cast.ts). Émise AVANT les pièces de la mèche (dessous) et sans tirer dans `g` : sans `cast`, mêmes pièces, mêmes octets qu'avant.
+  const C = S.mat.cast; const painted: Painted[] = [];
+  const lay = (L: Lock, kind: string, shine: boolean, band: GroupBand | undefined): void => { if (C) { const own = paintedOf(L); if (own) { acc.push(...castOnto(C, kind, own, painted)); painted.push(own); } } acc.push(...lockAcc(S, L, g, kind, shine, band)); };
+  for (const c of B.curt) lay(c, 'curtain', false, S.wavy ? undefined : bd?.side[c.sg < 0 ? 0 : 1]);   // passe 33 : sur des mèches ondulées, une bande de reflet RECTILIGNE à travers le groupe est un autocollant (constaté au rendu) :
+  for (const c of B.crown) lay(c, 'crown', !S.wavy, S.wavy ? undefined : bd?.cap);
+  for (const b of B.bang.filter((x) => x.layer === 1)) lay(b, 'bang-back', !S.wavy, S.wavy ? undefined : bd?.cap);
+  for (const b of B.bang.filter((x) => x.layer === 0)) lay(b, 'bang', !S.wavy, S.wavy ? undefined : bd?.cap);
   const ribbons = [...part(S, 0)]; ribbons.push(...wisps(S, g, ribbons.length));
   return { accessories: acc, ribbons };
 }

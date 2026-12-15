@@ -3,6 +3,7 @@ import type { FaceLandmarks } from '../../face';
 import { outlinePath } from '../../face/outline';
 import { posedFace, type PosedFace } from '../../face/pose';
 import { resolveAppearance } from '../../appearance';
+import { richPalette } from '../../hair-grammar/repr/palette-rich';
 import { contourGap, gradientPalette, hairPalette, observedPalette, refMapFromFace, restituteGroup } from '../../hair-grammar/repr/restitute';
 import { getRepresentation } from '../../hair-grammar/repr/registry';
 import type { FaceParams } from '../../schema';
@@ -21,7 +22,7 @@ export function referenceHair(id: string, p: FaceParams, lm: FaceLandmarks, ra: 
   const frontal = rep.anchor.pose === 'frontal'; const pz = frontal ? (!posed || Math.abs(posed.yaw) < 1 ? posedFace(lm, 0) : null) : posed;
   if (!pz || !(Math.abs(contourGap(rep.faithful, rep.anchor, lm, pz)) <= rep.anchor.contourTolU)) return null;
   // Dégradé racine → pointe (`appearance.gradient` / `look.tipColor`) : honoré par la couche de rubans (docs/HAIR-COLOR-RENDER.md) ; sans dégradé, la palette des cheveux historique (octet pour octet).
-  const grad = ref.colors !== 'observed' && ra.spec.gradient.length > 0 ? gradientPalette(rep.faithful, ra, (b) => resolveAppearance(b, { ...ra.spec, gradient: [] }, { model: 'hair' })) : null;
-  const g = restituteGroup(rep, refMapFromFace(rep.faithful, rep.anchor, lm, pz), (ref.colors === 'observed' ? observedPalette(rep.faithful) : null) ?? grad ?? hairPalette(ra), `${id}-ref`, { layers: ref.layers, scope: 'hair', faceOutline: outlinePath(lm.outline) });
+  const grad = ref.colors !== 'observed' && ra.spec.gradient.length > 0 ? gradientPalette(rep.faithful, ra, (b) => resolveAppearance(b, { ...ra.spec, gradient: [] }, { model: 'hair' }), ref.colors === 'rich' ? richPalette : hairPalette) : null;
+  const g = restituteGroup(rep, refMapFromFace(rep.faithful, rep.anchor, lm, pz), (ref.colors === 'observed' ? observedPalette(rep.faithful) : null) ?? grad ?? (ref.colors === 'rich' ? richPalette(ra) : hairPalette(ra)), `${id}-ref`, { layers: ref.layers, scope: 'hair', faceOutline: outlinePath(lm.outline) });
   return { defs: g.defs, front: [g.markup] };
 }

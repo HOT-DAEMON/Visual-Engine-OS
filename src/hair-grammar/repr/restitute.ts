@@ -75,9 +75,9 @@ export function tintInk(ink: string, base: string): string {
  * Rend `null` si le profil n'a pas de champ de crâne (trop peu de points hors du crâne) : la palette des cheveux reste.
  */
 export const GRADIENT_STOPS = 6;
-export function gradientPalette(P: RibbonProfile, ra: ResolvedAppearance, mk: (base: string) => ResolvedAppearance): RibbonPalette | null {
+export function gradientPalette(P: RibbonProfile, ra: ResolvedAppearance, mk: (base: string) => ResolvedAppearance, palOf: (a: ResolvedAppearance) => RibbonPalette = hairPalette): RibbonPalette | null {   // `palOf` (passe 34) : palette de chaque stop ; défaut = palette historique
   const F = skullFieldOf(P); if (!F) return null;
-  const pals = Array.from({ length: GRADIENT_STOPS }, (_, k) => hairPalette(mk(ra.ramp(k / (GRADIENT_STOPS - 1)))));
+  const pals = Array.from({ length: GRADIENT_STOPS }, (_, k) => palOf(mk(ra.ramp(k / (GRADIENT_STOPS - 1)))));
   const inks = pals.map((p, k) => tintInk(p.ink, ra.ramp(k / (GRADIENT_STOPS - 1))));
   const rmax = 1 + F.d98 / SKULL_D; const defs = new Map<string, string>(); const q = (v: number): string => (Math.round(v * 1000) / 1000).toString();
   const radial = (id: string, f: HeadFrame, col: (p: RibbonPalette, k: number) => string): string => {

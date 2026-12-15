@@ -1,5 +1,5 @@
 import { eyeInk } from './eye-slot';
-import { ribbonPath, ringPath, solidPath, tonePath, type HeadFrame, type Ribbon, type RibbonProfile } from './ribbon';
+import { ribbonPath, ringPath, solidPath, toCell, tonePath, type HeadFrame, type Ribbon, type RibbonProfile } from './ribbon';
 
 /** Palette de la scène au trait : encre, papier. Les gris des bandes de ton viennent du profil (mesurés sur la référence). */
 export interface RibbonStyle { readonly ink: string; readonly paper: string; readonly widthScale: number; readonly minW: number }
@@ -49,8 +49,13 @@ function ribbonGradient(r: Ribbon, id: string, f: { ox: number; oy: number; unit
 /** Centre (moyenne des points, repère u, v) d'un ruban : sa position pour la palette dépendant de la position. */
 const centre = (r: Ribbon): readonly [number, number] => { let u = 0; let v = 0; for (const q of r.p) { u += q[0]; v += q[1]; } return [u / r.p.length, v / r.p.length]; };
 
-/** Pièces du profil (`accessories`), peintes par-dessus les rubans : une balise par pièce ; `fill` propre, ou `gray` → palette des cheveux (reflets, qui suivent la teinte). Profil sans pièce : chaîne vide, scène inchangée octet pour octet. */
-export const accessoryMarkup = (P: RibbonProfile, pal: RibbonPalette = GRAY_PALETTE(RIBBON_STYLE.ink)): string => (P.accessories ?? []).map((a) => `<path d="${ringPath(a.ring, P.frame)}" fill="${a.fill ?? (pal.paint ? pal.paint(a.gray ?? 128, P.frame) : pal.gray(a.gray ?? 128))}"${a.edge ? ` stroke="${a.edge}" stroke-width="${f1((a.edgeW ?? 0.006) * P.frame.unit)}" stroke-linejoin="round"` : ''}/>`).join('');
+/** Identifiant déterministe du découpage d'une pièce : FNV-1a de l'anneau (cellules, arrondi 0,1 px). Préfixe `rgc` : `restituteGroup` le réécrit par tête (`<prefix>-rgc…`), deux têtes d'une même scène ne partagent donc jamais un identifiant. */
+const clipId = (ring: readonly (readonly [number, number])[], f: HeadFrame): string => { let h = 2166136261; for (const [u, v] of ring) { const p = toCell(f, u, v); for (const x of [p.x, p.y]) { h ^= Math.round(x * 10); h = Math.imul(h, 16777619) >>> 0; } } return `rgc${h.toString(36)}`; };
+/** Pièces du profil (`accessories`), peintes par-dessus les rubans : une balise par pièce ; `fill` propre, ou `gray` → palette des cheveux (reflets, qui suivent la teinte). Profil sans pièce : chaîne vide, scène inchangée octet pour octet.
+ *  Pièce à `clip` / `opacity` (ombre portée, passe 34) : `clip-path` vers une définition de `accessoryDefs` et `fill-opacity` ; toujours UNE balise `<path>` par pièce (les découpages vivent dans les `defs`, pas dans le corps : le décompte des chemins de `repr/verify.ts` reste exact). */
+export const accessoryMarkup = (P: RibbonProfile, pal: RibbonPalette = GRAY_PALETTE(RIBBON_STYLE.ink)): string => (P.accessories ?? []).map((a) => `<path d="${ringPath(a.ring, P.frame)}" fill="${a.fill ?? (pal.paint ? pal.paint(a.gray ?? 128, P.frame) : pal.gray(a.gray ?? 128))}"${a.opacity !== undefined ? ` fill-opacity="${Math.round(a.opacity * 1000) / 1000}"` : ''}${a.clip ? ` clip-path="url(#${clipId(a.clip, P.frame)})"` : ''}${a.edge ? ` stroke="${a.edge}" stroke-width="${f1((a.edgeW ?? 0.006) * P.frame.unit)}" stroke-linejoin="round"` : ''}/>`).join('');
+/** Définitions de découpage des pièces à `clip` (une par anneau distinct). Chaîne vide si aucune pièce n'en porte. */
+export const accessoryDefs = (P: RibbonProfile): string => { const seen = new Set<string>(); let out = ''; for (const a of P.accessories ?? []) { if (!a.clip) continue; const id = clipId(a.clip, P.frame); if (seen.has(id)) continue; seen.add(id); out += `<clipPath id="${id}"><path d="${ringPath(a.clip, P.frame)}"/></clipPath>`; } return out; };
 
 const wrap = (inner: RibbonInner, view: { w: number; h: number; px: number }, paper: string): string =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${view.w} ${view.h}" width="${view.w * view.px}" height="${view.h * view.px}"><defs>${inner.defs}</defs><rect width="100%" height="100%" fill="${paper}"/>${inner.body}</svg>`;
@@ -94,7 +99,7 @@ export function ribbonInner(P: RibbonProfile, st: RibbonStyle = RIBBON_STYLE, pa
   const ink = flat.map((r) => ribbonPath(r, f, st.widthScale, st.minW)).filter(Boolean).join(' ');
   const inkFill = pal.inkPaint ? pal.inkPaint(f) : pal.ink;   // AVANT `defs` : la palette à dégradé enregistre ses définitions à la demande (un `url(#…)` sans définition = encre invisible, vu sur la tresse)
   const acc = accessoryMarkup(P, pal);   // AVANT `defs` (même raison que `inkFill`)
-  return { defs: `${toneMask ? toneMask.defs : ''}${eye ? eye.defs : ''}${pal.defs ? pal.defs(f) : ''}${gradDefs.join('')}`, body: `${tones}${eye ? eye.markup : ''}<path d="${solids} ${ink}" fill="${inkFill}" fill-rule="nonzero"/>${gradPaths.join('')}${acc}` };
+  return { defs: `${toneMask ? toneMask.defs : ''}${eye ? eye.defs : ''}${pal.defs ? pal.defs(f) : ''}${gradDefs.join('')}${accessoryDefs(P)}`, body: `${tones}${eye ? eye.markup : ''}<path d="${solids} ${ink}" fill="${inkFill}" fill-rule="nonzero"/>${gradPaths.join('')}${acc}` };
 }
 
 /**

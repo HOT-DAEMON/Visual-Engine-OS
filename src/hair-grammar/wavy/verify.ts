@@ -70,5 +70,13 @@ export function verifyWavy(W: WavySpec, P?: RibbonProfile): WavyIssue[] {
   if (!(D.waveRms >= K.waveRms[0] && D.waveRms <= K.waveRms[1])) add('family', `ondulation de l'axe ${D.waveRms.toFixed(4)} H hors de la famille [${K.waveRms[0]}, ${K.waveRms[1]}]`);
   for (const [n, h] of [['gauche', D.hemL], ['droit', D.hemR]] as const) if (!(h >= K.hem[0] && h <= K.hem[1])) add('family', `ourlet ${n} ${h.toFixed(3)} H hors de la famille [${K.hem[0].toFixed(2)}, ${K.hem[1].toFixed(2)}]`);
   const R = WAVY_RANGES; for (const k of ['partOff', 'open', 'angle', 'waveAmp', 'waveCycles', 'coherence', 'flick', 'cgrow', 'depth'] as const) { const v = W[k]; const [a, b] = R[k] as readonly [number, number]; if (v < a - 1e-9 || v > b + 1e-9) add('family', `${k} ${v.toFixed(3)} hors de la plage ${a}…${b}`); }
+  // — OMBRE PORTÉE (passe 34) — espace des descripteurs : les grandeurs restent dans les plages de la famille ; sortie peinte : chaque ombre est découpée, semi-transparente, plus sombre que le corps des mèches, et il y en a (une tête ondulée sans aucune ombre est plate).
+  const C = W.cast;
+  for (const [v, [a, b], n] of [[C.d, R.castD, 'd'], [C.a, R.castA, 'a'], [C.gray, R.castGray, 'gris'], [C.max, R.castMax, 'max']] as const) if (v < a - 1e-9 || v > b + 1e-9) add('family', `ombre portée ${n} ${v.toFixed(3)} hors de la plage [${a}, ${b}]`);
+  const shadows = (prof.accessories ?? []).filter((x) => x.kind.endsWith('-cast'));
+  if (shadows.length === 0) add('style', 'aucune ombre portée entre mèches : la coiffure est plate');
+  for (const x of shadows) { if (!x.clip || x.clip.length < 3) { add('geometry', `ombre ${x.kind} sans découpage : elle déborderait de la silhouette`); break; } if (!(x.opacity !== undefined && x.opacity > 0 && x.opacity <= 1)) { add('style', `ombre ${x.kind} : opacité ${x.opacity} hors de ]0, 1]`); break; } }
+  const bodyG = (prof.accessories ?? []).filter((x) => x.kind.endsWith('-band')).map((x) => x.gray ?? 0); const bodyMean = bodyG.length ? bodyG.reduce((a, b) => a + b, 0) / bodyG.length : 60;
+  if (shadows.some((x) => (x.gray ?? 255) >= bodyMean)) add('style', `ombre portée plus claire que le corps des mèches (gris moyen ${bodyMean.toFixed(0)}) : elle éclaircirait au lieu d'assombrir`);
   return out;
 }
