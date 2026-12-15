@@ -603,3 +603,30 @@ La classification entre mèche, fibre et accent doit pouvoir rester incertaine l
 Ne pas créer `WhiteAerialHairGenerator`, `FlyawayHairGenerator`, `BacklitHairGenerator` ou un générateur propre à cette illustration. La référence est un cas de validation combinant géométrie capillaire multi-échelle, rendu lumineux et objets de scène indépendants.
 
 **Limite de preuve :** l'image est statique et fortement éclairée. Les racines cachées, la structure arrière, le nombre exact de mèches, le vent, les paramètres physiques et la couleur sous lumière neutre restent inconnus. Cette entrée ne prouve aucune implémentation ni aucun rendu du moteur.
+
+
+## 27. Apport de la référence 32 — couronne sculpturale et côtés très courts
+
+La référence 32 ne justifie **aucune primitive autonome supplémentaire**. Elle combine des responsabilités existantes :
+- P02 `RegionMap` : régions capillaires avec longueurs, densités et régimes de représentation distincts ;
+- P03 `MassHierarchy` et P08 `StrandRole` : enveloppe supérieure, groupes directeurs, rubans secondaires, détails de surface et région latérale courte ;
+- P04–P07 : ancrages, trajectoires courbes, sections rubanées, largeur et effilement ;
+- P09–P11 : chevauchements locaux, occlusions, espaces négatifs et cohérence de silhouette ;
+- P12–P13 : pigment platine, sous-tons, éclairage rose, ombres, reflets et stries surfaciques ;
+- P14–P17 : forme de repos, dynamique différenciée, collisions anatomiques et géométrie indépendante de la caméra ;
+- P29 : séparation des bijoux et autres accessoires externes.
+
+**Exigence transversale nouvelle à expliciter : coexistence de régimes régionaux différents dans une même coiffure.** La couronne peut être composée de mèches / rubans sculpturaux explicites tandis que les côtés sont représentés comme une couche courte, dense et proche du cuir chevelu. Le système ne doit ni transformer les côtés en petites copies des mèches du dessus, ni fusionner toute la coiffure en un seul volume uniforme.
+
+À valider :
+1. transition de longueur et de densité entre couronne, tempes et régions latérales ;
+2. continuité des racines et attache au crâne en rotation ;
+3. hiérarchie des pointes et des rubans supérieurs ;
+4. section orientée et torsion distinctes de la courbure de trajectoire ;
+5. ordre d'occlusion local entre mèches ;
+6. séparation pigment platine / éclairage rose / ombres mauves / reflets ;
+7. budget dynamique différent entre mèches supérieures et cheveux courts latéraux.
+
+Ne pas créer `PlatinumPixieGenerator`, `WhiteHairGenerator`, `UndercutGenerator` ou `SculptedShortHairGenerator`. Cette référence est un cas de validation pour la composition régionale de la grammaire commune.
+
+**Limite de preuve :** la vue ne révèle pas la géométrie arrière, les racines cachées, la coupe exacte ni le mouvement. Le registre ne prouve aucune implémentation existante.
