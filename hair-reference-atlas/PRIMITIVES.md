@@ -736,3 +736,27 @@ La référence 38 ne justifie **aucune primitive capillaire autonome supplément
 Ne pas créer `TurquoiseHairGenerator`, `LongWavyHairGenerator` ou `WindblownHairGenerator`. Cette référence est un cas de composition et de validation de la grammaire commune.
 
 **Limite de preuve :** la vue fixe ne révèle ni les racines cachées, ni la topologie arrière, ni les forces qui produisent le mouvement apparent. Cette entrée ne prouve aucune implémentation ou capacité de rendu du moteur.
+
+
+## 32. Apport de la référence 39 — chevelure rouge-rose brillante et frange stratifiée
+
+La référence 39 ne justifie **aucune primitive autonome supplémentaire**. Elle combine et met à l'épreuve :
+- P01–P03 : identité persistante, régions et hiérarchie entre couronne, masses latérales, panneaux de frange, mèches et filaments ;
+- P04–P08 : ancrages, trajectoires convergentes, courbes longues, sections rubanées, effilement et rôles ;
+- P09–P11 : relations de voisinage, croisements, occlusions locales et espaces négatifs ;
+- P12–P13 : pigment rouge saturé, gradients longitudinaux, reflets spéculaires multi-échelles, ombres et fibres ;
+- P14–P17 : forme de repos, dynamique hiérarchique, collisions anatomiques et géométrie multi-caméra ;
+- P29 et les graphes externes : séparation des cheveux, lunettes, bijoux, vêtements et effets de scène.
+
+**Exigences transversales renforcées :**
+1. Reflets spéculaires larges, étroits et ponctuels distribués sur des échelles distinctes, attachés aux surfaces 3D.
+2. Séparation du pigment rouge / magenta, des gradients, de l'éclairage coloré, des ombres et des accents graphiques.
+3. Couronne à flux convergents, sans symétrie radiale forcée.
+4. Frange composée de panneaux et mèches indépendants, avec pointes effilées et profondeur variable.
+5. Coexistence de nappes porteuses, rubans, mèches fines, filaments et fibres surfaciques.
+6. Relations de collision et d'occlusion avec visage, lunettes, oreilles, cou et vêtements, sans déduire d'attache de la proximité.
+7. Validation de la matière et de la géométrie sous plusieurs éclairages et angles de caméra.
+
+Ne pas créer RedGlossyHairGenerator, RubyHairGenerator ou LongRedHairGenerator. La référence est un cas de composition et de validation des primitives communes.
+
+**Limite de preuve :** l'image fixe ne révèle ni les racines cachées, ni la topologie arrière, ni la rugosité réelle, ni les forces et la dynamique. Cette entrée ne prouve aucune implémentation ou capacité de rendu du moteur.
