@@ -971,3 +971,30 @@ La référence 48 ne justifie **aucune primitive autonome ni aucun générateur 
 Ne pas créer `HighBun48Generator`, `DarkUpdoGenerator` ou `LoopedBunGenerator`. La référence constitue un cas de composition et de validation de la grammaire commune.
 
 **Limite de preuve :** la vue ne révèle ni les racines, ni la topologie arrière, ni la structure exacte des lobes, ni la nature de toutes les formes rouge-corail. Elle ne prouve aucune implémentation du moteur.
+
+## 41. Apport de la référence 50 — longue chevelure sombre, frange segmentée et reflets froids
+
+La référence 50 ne justifie **aucune primitive autonome supplémentaire ni aucun générateur spécialisé**. Elle met à l'épreuve la composition des responsabilités existantes :
+
+- P01–P03 : graphe persistant, régions et hiérarchie entre enveloppe, masses, panneaux frontaux/latéraux, mèches et fibres ;
+- P04–P08 : ancrages, trajectoires longues, courbes, sections rubanées, largeur variable, effilement et rôles ;
+- P09–P11 : relations, croisements, occlusions locales et espaces négatifs ;
+- P12–P17 : apparence multi-échelle, fibres, forme de repos, dynamique, collisions et géométrie indépendante de la caméra ;
+- P27 : nappes subdivisées en panneaux sans perte de continuité ;
+- P29 : accessoire externe avec attache explicite uniquement si elle est établie.
+
+**Exigences transversales renforcées :**
+1. Distinguer enveloppe capillaire, masse porteuse, panneau, mèche géométrique, fibre surfacique et trait illustratif.
+2. Composer une frange dense non uniforme avec des panneaux de largeurs, longueurs, courbures et pointes indépendantes.
+3. Maintenir des nappes longues qui traversent plusieurs régions anatomiques et peuvent continuer hors cadre.
+4. Séparer chemin 3D, section rubanée, largeur, épaisseur, torsion et effilement.
+5. Conserver des relations d'occlusion locales entre panneaux, visage, oreille, cou et vêtement.
+6. Attacher les reflets larges, étroits et les stries fines aux surfaces et à leur orientation, pas aux coordonnées écran.
+7. Séparer pigment noir / brun-noir / bleu-noir, éclairage cyan, reflets froids, ombres profondes et accents graphiques.
+8. Garder l'accessoire rouge-noir dans un graphe indépendant ; ne pas inventer son mécanisme d'attache.
+9. Valider la cohérence en vues frontale, trois-quarts, profil et arrière, ainsi que sous plusieurs éclairages.
+10. Préserver l'identité et la continuité des mèches pendant les rotations et l'animation.
+
+**Anti-duplication :** ne pas créer `LongBlackHairGenerator`, `AnimeFringe50Generator`, `CyberHairGenerator` ou un générateur dédié à cette image. Il s'agit d'un cas de composition et de validation de la grammaire commune.
+
+**Limite de preuve :** une seule projection ne révèle ni les racines, ni la raie exacte, ni la géométrie arrière, ni le pigment sous lumière neutre, ni la fixation de l'accessoire. Les bandes cyan peuvent relever des reflets ou d'accents graphiques ; elles ne prouvent pas une coloration. Cette entrée ne prouve aucune implémentation du moteur.
