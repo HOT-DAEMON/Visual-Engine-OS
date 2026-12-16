@@ -59,6 +59,5 @@ describe('passe 36 — couche de vérification : reflets', () => {
   it('tests NÉGATIFS : un descripteur de reflet hors plage sort de la famille ; sans reflet, la vérification de style le dit', () => {
     const W = sampleWavy(3, 'bob'); expect(verifyWavy({ ...W, gloss: { ...W.gloss, kw: 0.9 } }).some((i) => i.layer === 'family' && /reflet kw/.test(i.detail))).toBe(true);
     expect(verifyWavy({ ...W, gloss: { ...W.gloss, len: 0.9 } }).some((i) => i.layer === 'family' && /reflet len/.test(i.detail))).toBe(true);
-    const P = { ...({} as never) }; void P;
   });
 });
