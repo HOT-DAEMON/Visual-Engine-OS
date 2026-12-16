@@ -9,6 +9,7 @@ import numpy as np, cv2
 from PIL import Image
 from scipy import ndimage as ndi
 from scipy.optimize import least_squares
+from sclera_grain import grain_stats   # passe 43 : grain de la sclère sensible au grain épars (même fonction pour le moteur)
 
 REF, OUT = 'references/eyes', 'artefacts/eyes-refs'
 SNAP = 9
@@ -149,6 +150,7 @@ def measure(eid):
         ys, xs = np.where(scl); yn = (ys - ys.min()) / max(ys.max() - ys.min(), 1); cols = img[ys, xs].astype(float)
         m['sclera'] = {'mean': hexc(cols.mean(0)), 'top': hexc(cols[yn < .33].mean(0)) if (yn < .33).any() else None, 'mid': hexc(cols[(yn >= .33) & (yn < .66)].mean(0)) if ((yn >= .33) & (yn < .66)).any() else None,
                        'bottom': hexc(cols[yn >= .66].mean(0)) if (yn >= .66).any() else None, 'lumRange': [int(np.percentile(L[scl], 5)), int(np.percentile(L[scl], 95))], 'pixels': int(scl.sum())}
+        m['scleraGrain'] = grain_stats(img, scl, (rx + ry) / 2)   # gris BRUT (L est lissé à σ 1,6 : le grain y est effacé)
     # --- peau périoculaire : couronne 30..90 px autour de l'ouverture, sans cheveux/cils (L<55) ni reflets
     ring = cv2.dilate(mask, np.ones((181, 181), np.uint8)).astype(bool) & ~cv2.dilate(mask, np.ones((61, 61), np.uint8)).astype(bool) & (L > 70) & (hsv[..., 2] < 0.97 * 255)
     if ring.sum() > 500:

@@ -57,6 +57,8 @@ export interface PhotoIris {
   readonly vibrance?: number;
   /** Luminosité des demi-teintes du disque d'iris (`iris.lift`, passe 13) ; absent : 0 (aucun filtre). */
   readonly lift?: number;
+  /** Suivi de la pupille (`iris.pupilFollow`, passe 43) : part de la structure radiale (anneaux, collerette, arcs…) qui glisse avec le bord de la pupille ; absent : 0 (positions fixes). */
+  readonly pupilFollow?: number;
   /** Canthus INTERNE mesuré sur la référence de la famille (passe 32, `references/eyes/measures-canthi.json`) : appliqué par `applyIrisPreset` à la forme réelle de l'œil. Absent : canthi de l'œil gardés. */
   readonly canthus?: CanthusMeasure;
 }

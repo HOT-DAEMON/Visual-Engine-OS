@@ -314,6 +314,12 @@ export const Iris = z
      * bosse sinusoïdale de hauteur 0,4 × valeur au milieu. Les noirs (part sombre, L < 50) et les blancs restent en place ; seules les teintes moyennes montent. Réfs 04 / 07 / 10 : luminance moyenne de 126 / 129 / 89 / 103, le moteur sous elles de 14 à 22 (couleurs plates dans les zones claires).
      */
     lift: Unit.default(0),
+    /**
+     * SUIVI DE LA PUPILLE (passe 43, EYE-05 x EYE-04, opt-in, absent ou 0 = positions radiales fixes en coordonnées d'iris : octet pour octet). Le stroma est tendu entre le bord de la pupille et le limbe (ancré) :
+     * quand la pupille change de taille (réponse lumineuse, expression), les anneaux de couleur (`layers`), la collerette, les vides, les arcs, la constellation, les braises, l'arc-en-ciel et les fentes glissent avec
+     * son bord (le limbe ne bouge pas ; les tailles des objets ne sont pas étirées). 1 = suivi complet (anatomique), 0,5 = à moitié. Sans effet quand la pupille ne change pas de taille (`pupil.response.model: 'fixed'`).
+     */
+    pupilFollow: Unit.optional(),
   })
   .strict();
 

@@ -143,6 +143,14 @@
     ],
     "pixels": 61181
    },
+   "scleraGrain": {
+    "sd": 0.577,
+    "sparse": 0.1029,
+    "tail": 11.58,
+    "kurt": 203.09,
+    "sigma": 0.409,
+    "pixels": 28065
+   },
    "skin": {
     "mean": "#a7807a",
     "above": "#af8378",
@@ -292,6 +300,14 @@
      237
     ],
     "pixels": 18061
+   },
+   "scleraGrain": {
+    "sd": 5.807,
+    "sparse": 0.2777,
+    "tail": 21.52,
+    "kurt": 9.33,
+    "sigma": 1.538,
+    "pixels": 7040
    },
    "skin": {
     "mean": "#b69794",
@@ -443,6 +459,14 @@
     ],
     "pixels": 27870
    },
+   "scleraGrain": {
+    "sd": 3.518,
+    "sparse": 0.2524,
+    "tail": 32.35,
+    "kurt": 14.22,
+    "sigma": 0.934,
+    "pixels": 9906
+   },
    "skin": {
     "mean": "#9f8b8c",
     "above": "#716b74",
@@ -592,6 +616,14 @@
      251
     ],
     "pixels": 24197
+   },
+   "scleraGrain": {
+    "sd": 2.796,
+    "sparse": 0.2685,
+    "tail": 39.59,
+    "kurt": 19.46,
+    "sigma": 0.661,
+    "pixels": 7601
    },
    "skin": {
     "mean": "#aca199",
@@ -743,6 +775,14 @@
     ],
     "pixels": 42716
    },
+   "scleraGrain": {
+    "sd": 1.849,
+    "sparse": 0.222,
+    "tail": 31.08,
+    "kurt": 41.58,
+    "sigma": 0.569,
+    "pixels": 18555
+   },
    "skin": {
     "mean": "#b47b71",
     "above": "#b07269",
@@ -893,6 +933,14 @@
     ],
     "pixels": 25394
    },
+   "scleraGrain": {
+    "sd": 1.86,
+    "sparse": 0.161,
+    "tail": 28.25,
+    "kurt": 20.69,
+    "sigma": 0.815,
+    "pixels": 9747
+   },
    "skin": {
     "mean": "#d5b3a7",
     "above": "#c5ab9e",
@@ -1042,6 +1090,14 @@
      236
     ],
     "pixels": 15929
+   },
+   "scleraGrain": {
+    "sd": 1.801,
+    "sparse": 0.1564,
+    "tail": 11.02,
+    "kurt": 13.02,
+    "sigma": 0.969,
+    "pixels": 8314
    },
    "skin": {
     "mean": "#c3836f",

@@ -1,0 +1,864 @@
+{
+ "mesures-ice-10b": {
+  "partSombreParBande": [
+   {
+    "rho": [
+     0,
+     0.2
+    ],
+    "moteur": [
+     0.169,
+     106.6
+    ],
+    "ref": [
+     0.15,
+     78.4
+    ]
+   },
+   {
+    "rho": [
+     0.2,
+     0.4
+    ],
+    "moteur": [
+     0.394,
+     74.2
+    ],
+    "ref": [
+     0.444,
+     75
+    ]
+   },
+   {
+    "rho": [
+     0.4,
+     0.6
+    ],
+    "moteur": [
+     0.572,
+     55.2
+    ],
+    "ref": [
+     0.607,
+     71.1
+    ]
+   },
+   {
+    "rho": [
+     0.6,
+     0.8
+    ],
+    "moteur": [
+     0.158,
+     99.8
+    ],
+    "ref": [
+     0.301,
+     106.4
+    ]
+   },
+   {
+    "rho": [
+     0.8,
+     0.9
+    ],
+    "moteur": [
+     0.104,
+     144.4
+    ],
+    "ref": [
+     0.16,
+     108
+    ]
+   }
+  ],
+  "profilRadialMoteur": [
+   98,
+   113,
+   109,
+   79,
+   67,
+   56,
+   54,
+   102,
+   130,
+   123,
+   147,
+   84
+  ],
+  "profilRadialRef": [
+   96,
+   101,
+   102,
+   101,
+   114,
+   73,
+   78,
+   111,
+   112,
+   105,
+   117,
+   101
+  ],
+  "ton": {
+   "moteur": [
+    0.296,
+    95
+   ],
+   "ref": [
+    0.297,
+    103.3
+   ]
+  },
+  "etoiles": {
+   "count": 7,
+   "stars": [
+    {
+     "angDeg": 5,
+     "rho": 0.649,
+     "lenOverR": 0.301,
+     "widOverR": 0.337,
+     "peak": 243.6,
+     "contrast": 139.9
+    },
+    {
+     "angDeg": 86.5,
+     "rho": 0.904,
+     "lenOverR": 0.476,
+     "widOverR": 0,
+     "peak": 238,
+     "contrast": 191.3
+    },
+    {
+     "angDeg": 136,
+     "rho": 0.749,
+     "lenOverR": 0.376,
+     "widOverR": 0.25,
+     "peak": 248.3,
+     "contrast": 105.5
+    },
+    {
+     "angDeg": 184,
+     "rho": 0.684,
+     "lenOverR": 0.361,
+     "widOverR": 0.319,
+     "peak": 254.1,
+     "contrast": 83.1
+    },
+    {
+     "angDeg": 226,
+     "rho": 0.752,
+     "lenOverR": 0.364,
+     "widOverR": 0.256,
+     "peak": 254.1,
+     "contrast": 195.6
+    },
+    {
+     "angDeg": 267,
+     "rho": 0.73,
+     "lenOverR": 0.349,
+     "widOverR": 0.226,
+     "peak": 251.1,
+     "contrast": 229
+    },
+    {
+     "angDeg": 311.5,
+     "rho": 0.671,
+     "lenOverR": 0.397,
+     "widOverR": 0.337,
+     "peak": 254.1,
+     "contrast": 232
+    }
+   ],
+   "lenMedian": 0.364,
+   "widMedian": 0.256,
+   "lenP25": 0.355,
+   "lenP75": 0.387
+  }
+ },
+ "mesures-fire-10a": {
+  "partSombreParBande": [
+   {
+    "rho": [
+     0,
+     0.2
+    ],
+    "moteur": [
+     0.345,
+     86.2
+    ],
+    "ref": [
+     0.26,
+     84.1
+    ]
+   },
+   {
+    "rho": [
+     0.2,
+     0.4
+    ],
+    "moteur": [
+     0.154,
+     105.1
+    ],
+    "ref": [
+     0.318,
+     103.1
+    ]
+   },
+   {
+    "rho": [
+     0.4,
+     0.6
+    ],
+    "moteur": [
+     0.317,
+     88.5
+    ],
+    "ref": [
+     0.467,
+     84.4
+    ]
+   },
+   {
+    "rho": [
+     0.6,
+     0.8
+    ],
+    "moteur": [
+     0.406,
+     82.9
+    ],
+    "ref": [
+     0.326,
+     87.8
+    ]
+   },
+   {
+    "rho": [
+     0.8,
+     0.9
+    ],
+    "moteur": [
+     0.456,
+     59.6
+    ],
+    "ref": [
+     0.488,
+     67.8
+    ]
+   }
+  ],
+  "profilRadialMoteur": [
+   143,
+   104,
+   91,
+   138,
+   92,
+   87,
+   103,
+   153,
+   62,
+   58,
+   56,
+   41
+  ],
+  "profilRadialRef": [
+   114,
+   99,
+   118,
+   147,
+   117,
+   99,
+   103,
+   114,
+   83,
+   77,
+   74,
+   93
+  ],
+  "ton": {
+   "moteur": [
+    0.351,
+    83.5
+   ],
+   "ref": [
+    0.373,
+    89.1
+   ]
+  },
+  "etoiles": {
+   "count": 9,
+   "stars": [
+    {
+     "angDeg": 39,
+     "rho": 0.684,
+     "lenOverR": 0.172,
+     "widOverR": 0.042,
+     "peak": 244,
+     "contrast": 184.3
+    },
+    {
+     "angDeg": 71,
+     "rho": 0.681,
+     "lenOverR": 0.301,
+     "widOverR": 0.048,
+     "peak": 245.6,
+     "contrast": 128.3
+    },
+    {
+     "angDeg": 104,
+     "rho": 0.618,
+     "lenOverR": 0.084,
+     "widOverR": 0.304,
+     "peak": 242.9,
+     "contrast": 183.8
+    },
+    {
+     "angDeg": 129.5,
+     "rho": 0.618,
+     "lenOverR": 0.157,
+     "widOverR": 0.4,
+     "peak": 255,
+     "contrast": 208.5
+    },
+    {
+     "angDeg": 170.5,
+     "rho": 0.603,
+     "lenOverR": 0.223,
+     "widOverR": 0.172,
+     "peak": 255,
+     "contrast": 210.9
+    },
+    {
+     "angDeg": 221.5,
+     "rho": 0.603,
+     "lenOverR": 0.081,
+     "widOverR": 0.09,
+     "peak": 251.7,
+     "contrast": 225.9
+    },
+    {
+     "angDeg": 246.5,
+     "rho": 0.646,
+     "lenOverR": 0.166,
+     "widOverR": 0.054,
+     "peak": 255,
+     "contrast": 235.2
+    },
+    {
+     "angDeg": 293.5,
+     "rho": 0.6,
+     "lenOverR": 0.211,
+     "widOverR": 0.042,
+     "peak": 255,
+     "contrast": 234.8
+    },
+    {
+     "angDeg": 319,
+     "rho": 0.671,
+     "lenOverR": 0.081,
+     "widOverR": 0.105,
+     "peak": 254.2,
+     "contrast": 232.1
+    }
+   ],
+   "lenMedian": 0.166,
+   "widMedian": 0.09,
+   "lenP25": 0.084,
+   "lenP75": 0.211
+  }
+ },
+ "grain-sclere-moteur": {
+  "sans": {
+   "sd": 1.351,
+   "sparse": 0.111,
+   "tail": 7.68,
+   "kurt": 9.18,
+   "sigma": 0.926,
+   "pixels": 6028
+  },
+  "grain-0.35": {
+   "sd": 1.397,
+   "sparse": 0.1058,
+   "tail": 7.07,
+   "kurt": 8.79,
+   "sigma": 0.998,
+   "pixels": 6028
+  },
+  "grain-0.7": {
+   "sd": 1.421,
+   "sparse": 0.0975,
+   "tail": 6.51,
+   "kurt": 8.28,
+   "sigma": 1.084,
+   "pixels": 6028
+  },
+  "grain-1": {
+   "sd": 1.45,
+   "sparse": 0.0944,
+   "tail": 6.27,
+   "kurt": 8.02,
+   "sigma": 1.128,
+   "pixels": 6028
+  },
+  "marbrures-0.8": {
+   "sd": 1.367,
+   "sparse": 0.1125,
+   "tail": 7.89,
+   "kurt": 9.12,
+   "sigma": 0.928,
+   "pixels": 6028
+  }
+ },
+ "grain-sclere-references": {
+  "11": {
+   "sd": 1.849,
+   "sparse": 0.222,
+   "tail": 31.08,
+   "kurt": 41.58,
+   "sigma": 0.569,
+   "pixels": 18555
+  },
+  "04": {
+   "sd": 0.577,
+   "sparse": 0.1029,
+   "tail": 11.58,
+   "kurt": 203.09,
+   "sigma": 0.409,
+   "pixels": 28065
+  },
+  "10a": {
+   "sd": 5.807,
+   "sparse": 0.2777,
+   "tail": 21.52,
+   "kurt": 9.33,
+   "sigma": 1.538,
+   "pixels": 7040
+  },
+  "10b": {
+   "sd": 3.518,
+   "sparse": 0.2524,
+   "tail": 32.35,
+   "kurt": 14.22,
+   "sigma": 0.934,
+   "pixels": 9906
+  },
+  "07": {
+   "sd": 2.796,
+   "sparse": 0.2685,
+   "tail": 39.59,
+   "kurt": 19.46,
+   "sigma": 0.661,
+   "pixels": 7601
+  },
+  "03": {
+   "sd": 1.86,
+   "sparse": 0.161,
+   "tail": 28.25,
+   "kurt": 20.69,
+   "sigma": 0.815,
+   "pixels": 9747
+  },
+  "05": {
+   "sd": 1.801,
+   "sparse": 0.1564,
+   "tail": 11.02,
+   "kurt": 13.02,
+   "sigma": 0.969,
+   "pixels": 8314
+  }
+ },
+ "tete-12-ice-star": [
+  {
+   "pupilFollow": 1,
+   "checks": [
+    {
+     "id": "pupil-follow-finite",
+     "layer": "geometry",
+     "ok": true
+    },
+    {
+     "id": "pupil-follow-limbus-fixed",
+     "layer": "geometry",
+     "ok": true
+    },
+    {
+     "id": "pupil-follow-order",
+     "layer": "geometry",
+     "ok": true
+    },
+    {
+     "id": "pupil-follow-rings-outside-pupil",
+     "layer": "anatomy",
+     "ok": true
+    },
+    {
+     "id": "iris-sclera-contrast",
+     "layer": "style",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "pupilFollow": 1,
+   "checks": [
+    {
+     "id": "pupil-follow-finite",
+     "layer": "geometry",
+     "ok": true
+    },
+    {
+     "id": "pupil-follow-limbus-fixed",
+     "layer": "geometry",
+     "ok": true
+    },
+    {
+     "id": "pupil-follow-order",
+     "layer": "geometry",
+     "ok": true
+    },
+    {
+     "id": "pupil-follow-rings-outside-pupil",
+     "layer": "anatomy",
+     "ok": true
+    },
+    {
+     "id": "iris-sclera-contrast",
+     "layer": "style",
+     "ok": true
+    }
+   ]
+  }
+ ],
+ "tete-12-ice-star-lumiere-forte": [
+  {
+   "pupilFollow": 1,
+   "checks": [
+    {
+     "id": "pupil-follow-finite",
+     "layer": "geometry",
+     "ok": true
+    },
+    {
+     "id": "pupil-follow-limbus-fixed",
+     "layer": "geometry",
+     "ok": true
+    },
+    {
+     "id": "pupil-follow-order",
+     "layer": "geometry",
+     "ok": true
+    },
+    {
+     "id": "pupil-follow-rings-outside-pupil",
+     "layer": "anatomy",
+     "ok": true
+    },
+    {
+     "id": "pupil-follow-shift-visible",
+     "layer": "style",
+     "ok": true
+    },
+    {
+     "id": "iris-sclera-contrast",
+     "layer": "style",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "pupilFollow": 1,
+   "checks": [
+    {
+     "id": "pupil-follow-finite",
+     "layer": "geometry",
+     "ok": true
+    },
+    {
+     "id": "pupil-follow-limbus-fixed",
+     "layer": "geometry",
+     "ok": true
+    },
+    {
+     "id": "pupil-follow-order",
+     "layer": "geometry",
+     "ok": true
+    },
+    {
+     "id": "pupil-follow-rings-outside-pupil",
+     "layer": "anatomy",
+     "ok": true
+    },
+    {
+     "id": "pupil-follow-shift-visible",
+     "layer": "style",
+     "ok": true
+    },
+    {
+     "id": "iris-sclera-contrast",
+     "layer": "style",
+     "ok": true
+    }
+   ]
+  }
+ ],
+ "tete-41-fire-halo": [
+  {
+   "pupilFollow": 1,
+   "checks": [
+    {
+     "id": "pupil-follow-finite",
+     "layer": "geometry",
+     "ok": true
+    },
+    {
+     "id": "pupil-follow-limbus-fixed",
+     "layer": "geometry",
+     "ok": true
+    },
+    {
+     "id": "pupil-follow-order",
+     "layer": "geometry",
+     "ok": true
+    },
+    {
+     "id": "pupil-follow-rings-outside-pupil",
+     "layer": "anatomy",
+     "ok": true
+    },
+    {
+     "id": "iris-sclera-contrast",
+     "layer": "style",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "pupilFollow": 1,
+   "checks": [
+    {
+     "id": "pupil-follow-finite",
+     "layer": "geometry",
+     "ok": true
+    },
+    {
+     "id": "pupil-follow-limbus-fixed",
+     "layer": "geometry",
+     "ok": true
+    },
+    {
+     "id": "pupil-follow-order",
+     "layer": "geometry",
+     "ok": true
+    },
+    {
+     "id": "pupil-follow-rings-outside-pupil",
+     "layer": "anatomy",
+     "ok": true
+    },
+    {
+     "id": "iris-sclera-contrast",
+     "layer": "style",
+     "ok": true
+    }
+   ]
+  }
+ ],
+ "tete-41-fire-halo-pupille-dilatee": [
+  {
+   "pupilFollow": 1,
+   "checks": [
+    {
+     "id": "pupil-follow-finite",
+     "layer": "geometry",
+     "ok": true
+    },
+    {
+     "id": "pupil-follow-limbus-fixed",
+     "layer": "geometry",
+     "ok": true
+    },
+    {
+     "id": "pupil-follow-order",
+     "layer": "geometry",
+     "ok": true
+    },
+    {
+     "id": "pupil-follow-rings-outside-pupil",
+     "layer": "anatomy",
+     "ok": true
+    },
+    {
+     "id": "pupil-follow-shift-visible",
+     "layer": "style",
+     "ok": true
+    },
+    {
+     "id": "iris-sclera-contrast",
+     "layer": "style",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "pupilFollow": 1,
+   "checks": [
+    {
+     "id": "pupil-follow-finite",
+     "layer": "geometry",
+     "ok": true
+    },
+    {
+     "id": "pupil-follow-limbus-fixed",
+     "layer": "geometry",
+     "ok": true
+    },
+    {
+     "id": "pupil-follow-order",
+     "layer": "geometry",
+     "ok": true
+    },
+    {
+     "id": "pupil-follow-rings-outside-pupil",
+     "layer": "anatomy",
+     "ok": true
+    },
+    {
+     "id": "pupil-follow-shift-visible",
+     "layer": "style",
+     "ok": true
+    },
+    {
+     "id": "iris-sclera-contrast",
+     "layer": "style",
+     "ok": true
+    }
+   ]
+  }
+ ],
+ "tete-12-ice-star-gros-plan": [
+  {
+   "pupilFollow": 1,
+   "checks": [
+    {
+     "id": "pupil-follow-finite",
+     "layer": "geometry",
+     "ok": true
+    },
+    {
+     "id": "pupil-follow-limbus-fixed",
+     "layer": "geometry",
+     "ok": true
+    },
+    {
+     "id": "pupil-follow-order",
+     "layer": "geometry",
+     "ok": true
+    },
+    {
+     "id": "pupil-follow-rings-outside-pupil",
+     "layer": "anatomy",
+     "ok": true
+    },
+    {
+     "id": "iris-sclera-contrast",
+     "layer": "style",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "pupilFollow": 1,
+   "checks": [
+    {
+     "id": "pupil-follow-finite",
+     "layer": "geometry",
+     "ok": true
+    },
+    {
+     "id": "pupil-follow-limbus-fixed",
+     "layer": "geometry",
+     "ok": true
+    },
+    {
+     "id": "pupil-follow-order",
+     "layer": "geometry",
+     "ok": true
+    },
+    {
+     "id": "pupil-follow-rings-outside-pupil",
+     "layer": "anatomy",
+     "ok": true
+    },
+    {
+     "id": "iris-sclera-contrast",
+     "layer": "style",
+     "ok": true
+    }
+   ]
+  }
+ ],
+ "tete-41-fire-halo-gros-plan": [
+  {
+   "pupilFollow": 1,
+   "checks": [
+    {
+     "id": "pupil-follow-finite",
+     "layer": "geometry",
+     "ok": true
+    },
+    {
+     "id": "pupil-follow-limbus-fixed",
+     "layer": "geometry",
+     "ok": true
+    },
+    {
+     "id": "pupil-follow-order",
+     "layer": "geometry",
+     "ok": true
+    },
+    {
+     "id": "pupil-follow-rings-outside-pupil",
+     "layer": "anatomy",
+     "ok": true
+    },
+    {
+     "id": "iris-sclera-contrast",
+     "layer": "style",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "pupilFollow": 1,
+   "checks": [
+    {
+     "id": "pupil-follow-finite",
+     "layer": "geometry",
+     "ok": true
+    },
+    {
+     "id": "pupil-follow-limbus-fixed",
+     "layer": "geometry",
+     "ok": true
+    },
+    {
+     "id": "pupil-follow-order",
+     "layer": "geometry",
+     "ok": true
+    },
+    {
+     "id": "pupil-follow-rings-outside-pupil",
+     "layer": "anatomy",
+     "ok": true
+    },
+    {
+     "id": "iris-sclera-contrast",
+     "layer": "style",
+     "ok": true
+    }
+   ]
+  }
+ ]
+}

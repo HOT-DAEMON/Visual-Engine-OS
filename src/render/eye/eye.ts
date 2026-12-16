@@ -1,6 +1,6 @@
 import { applyArchetype } from '../../archetypes';
 import { applyExpression } from '../../expressions';
-import { apparentWidthRatio, edgeFrames, effectivePupilSize, eyeEdges, eyeTurn, resolveEyePixels } from '../../geometry/eye';
+import { apparentWidthRatio, edgeFrames, effectivePupilSize, eyeEdges, eyeTurn, followIris, irisPupilRho, resolveEyePixels } from '../../geometry/eye';
 import { toLocal, type LightVector } from '../../lighting/light';
 import { headTurnOf, rotateLightForHeadTurn } from '../../lighting/head-turn';
 import { foreshortenTransform } from '../../lighting/gaze3d';
@@ -34,7 +34,10 @@ export function resolveEye(rawEye: EyeSpec, sceneIntensity?: number): EyeSpec {
   const finish = effectiveFinish(posed0);   // passe 20 : `appearance.shading.mode: 'cel'` sur un œil `shaded` = fini `cel`
   const posed = finish === posed0.finish ? posed0 : { ...posed0, finish };
   // EYE-05G : la réponse lumineuse change la taille AVANT tout le reste (iris détaillé, fibres, pupille lisent la même taille).
-  const sized = posed.pupil.response.model === 'fixed' ? posed : { ...posed, pupil: { ...posed.pupil, size: effectivePupilSize(posed.pupil, sceneIntensity) } };
+  const sized0 = posed.pupil.response.model === 'fixed' ? posed : { ...posed, pupil: { ...posed.pupil, size: effectivePupilSize(posed.pupil, sceneIntensity) } };
+  // Passe 43 (`iris.pupilFollow`) : les atomes radiaux de l'iris glissent avec le bord de la pupille, de sa taille au repos à sa taille effective ; identité si le suivi est nul ou si la taille ne change pas.
+  const iris = followIris(sized0.iris, irisPupilRho(posed.pupil.shape, posed.pupil.size), irisPupilRho(sized0.pupil.shape, sized0.pupil.size));
+  const sized = iris === sized0.iris ? sized0 : { ...sized0, iris };
   return flattenEye(gradeEye(applyCornea(sized)));
 }
 

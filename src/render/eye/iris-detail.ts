@@ -4,7 +4,7 @@ import { el, urlRef } from '../../core/svg';
 import type { Vec } from '../../geometry/eye';
 import { gradientStop as stop } from '../../materials';
 import type { EyeSpec } from '../../schema';
-import { irisLod } from '../../geometry/eye';
+import { irisLod, irisPupilRho } from '../../geometry/eye';
 import { arcs, embers, slits } from './iris-atoms';
 import { constellation } from './iris-constellation';
 import { bubbles, facets, lightRays, rainbow } from './iris-crystal';
@@ -31,7 +31,7 @@ export function renderIrisDetail(eye: EyeSpec, c: Vec, rx: number, ry: number, i
   const lod = irisLod(pxPerUnit === null ? null : 2 * rx * pxPerUnit);
   const pal = irisPalette(eye.iris.material.base);
   const rnd = mulberry32((eye.seed ^ 0x1f3d5b79) >>> 0);
-  const rhoP = eye.pupil.shape === 'round' ? eye.pupil.size : Math.min(0.2, eye.pupil.size);
+  const rhoP = irisPupilRho(eye.pupil.shape, eye.pupil.size);
   const rhoC = d.collarette ? Math.max(d.collarette.radius, rhoP + 0.1) : rhoP + 0.2;
   const whole = { cx: c.x, cy: c.y, rx, ry };
   const rhoOf = (x: number): number => Math.min(0.999, Math.max(0, x));
