@@ -842,3 +842,29 @@ La référence 43 ne nécessite pas une primitive propre à une coiffure. Elle r
 **Anti-duplication :** ne pas créer `TwinPuffGenerator`, `AfroBunGenerator` ou `CurlyPuff43Generator`. Les volumes sont des assemblages de masses collectées, groupes bouclés, mèches périphériques, contraintes et accessoires.
 
 **Limite de preuve :** l'image ne révèle ni les racines et attaches cachées, ni la géométrie arrière, ni la topologie certaine des mèches frontales. Elle n'établit aucune implémentation du moteur.
+
+
+## 36. Apport de la référence 44 — coupe asymétrique, mèches dressées et région temporale structurée
+
+La référence 44 ne justifie **aucune primitive autonome supplémentaire**. Elle met à l'épreuve la composition de capacités déjà représentées :
+- P01–P03 : graphe persistant, régions anatomiques et hiérarchie masses → groupes → panneaux/mèches → filaments ;
+- P04–P08 : ancrages, trajectoires, courbes composites, sections variables, effilement et rôles ;
+- P09–P11 : relations, ordre d'occlusion local et espaces négatifs ;
+- P12–P17 : apparence multi-échelle, fibres, forme de repos, dynamique, collisions et géométrie multi-caméra ;
+- P18 : uniquement si la région temporale révèle effectivement des croisements de brins ;
+- P21–P28 : contraintes locales, cheveux plaqués, transitions, panneaux et libération ;
+- P29 : accessoires externes indépendants.
+
+**Exigences transversales renforcées :**
+1. Coexistence de groupes supérieurs dressés, panneaux frontaux, masses latérales effilées et filaments périphériques dans une hiérarchie unique.
+2. Courbure du chemin, torsion de section, largeur et effilement contrôlés indépendamment.
+3. Asymétrie régionale sans symétrie miroir imposée.
+4. Transitions locales entre portions plaquées et portions libres, sans perte d'identité.
+5. Distinction entre véritables croisements de tresse, bandes juxtaposées et accents graphiques.
+6. Séparation pigment argenté / ombres froides / reflets blancs / lumière magenta-cyan / color grading.
+7. Occlusion locale de la frange devant le front et les yeux, et continuité en rotation multi-caméra.
+8. Filaments liés dynamiquement à leurs groupes parents plutôt que dispersés par bruit indépendant.
+
+Ne pas créer `SilverAnimeHairGenerator`, `AsymmetricPixieGenerator` ou `SideBraid44Generator`. La référence est un cas de composition et de validation des primitives génériques.
+
+**Limite de preuve :** la vue ne révèle ni les racines cachées, ni la géométrie arrière, ni la topologie certaine de la zone temporale, ni la dynamique. Les accents colorés peuvent mêler pigment, éclairage et effets graphiques. Cette entrée ne prouve aucune implémentation ou capacité de rendu du moteur.
