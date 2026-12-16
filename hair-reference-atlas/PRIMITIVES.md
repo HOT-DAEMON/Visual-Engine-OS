@@ -892,3 +892,28 @@ La référence 45 ne justifie **aucune primitive autonome supplémentaire**. Ell
 Ne pas créer `SilverLongHairGenerator` ni un générateur par référence. Cette image est un cas de validation de la grammaire commune.
 
 **Limite de preuve :** une image fixe ne révèle ni les racines cachées, ni l'arrière, ni la topologie exacte des mèches, ni les forces et le mouvement. Cette entrée ne prouve aucune implémentation.
+
+
+## 38. Apport de la référence 46 — frange longue stratifiée et mèches frontales croisées
+
+La référence 46 ne justifie **aucune primitive autonome supplémentaire**. Elle met à l'épreuve la composition de responsabilités déjà représentées :
+- P01–P03 : graphe persistant, régions et hiérarchie entre couronne, masses latérales, panneaux frontaux, mèches et filaments ;
+- P04–P08 : ancrages, trajectoires, courbes, sections rubanées, effilement et rôles ;
+- P09–P11 : croisements, occlusions locales et espaces négatifs ;
+- P12–P13 : pigment rose-pêche / corail, ombres chaudes, reflets clairs, fibres et accents graphiques ;
+- P14–P17 : forme de repos, dynamique, collisions anatomiques et géométrie multi-caméra ;
+- P27 : nappes subdivisées en panneaux sans perte de continuité.
+
+**Exigences transversales renforcées :**
+1. Composer une frange non uniforme à partir de panneaux et de mèches secondaires de longueurs, largeurs et orientations différentes.
+2. Permettre des mèches frontales longues qui traversent plusieurs régions du visage, avec profondeur et occlusion variables le long de leur trajectoire.
+3. Séparer le chemin 3D, la section rubanée, la torsion, la largeur et l'effilement.
+4. Préserver les espaces négatifs entre pointes et les zones de peau visibles ; ne pas simuler leur absence par alpha.
+5. Distinguer mèche géométrique, fibre surfacique, reflet et trait illustratif.
+6. Séparer pigment rose-cuivré, gradient, éclairage chaud, ombre de contact, reflet et accent graphique.
+7. Valider les contacts avec front, sourcils, paupières, joues et oreilles en vues frontale, trois-quarts et profil.
+8. Coupler dynamiquement les mèches fines à leurs groupes parents sans bruit indépendant.
+
+Ne pas créer `PinkHairGenerator`, `AnimeFringe46Generator` ou un générateur dédié à cette image. La référence constitue un cas de composition et de validation de la grammaire commune.
+
+**Limite de preuve :** l'image ne révèle ni les racines exactes, ni la géométrie arrière, ni le pigment sous lumière neutre, ni les paramètres physiques ou la dynamique. Elle ne prouve aucune implémentation du moteur.
