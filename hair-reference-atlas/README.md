@@ -6,7 +6,7 @@ Ce dossier contient une fiche Markdown autonome par image de `references/hair/` 
 
 - `01.md` à `11.md` (sauf `12.md`) documentent les références 01 à 11.
 - `13.md` à `23.md` documentent les références 13 à 23.
-- `32.md`, `33.md`, `34.md`, `37.md`, `38.md`, `39.md`, `41.md`, `42.md` et `43.md` documentent les références correspondantes.
+- `32.md`, `33.md`, `34.md`, `37.md`, `38.md`, `39.md`, `41.md`, `42.md`, `43.md` et `44.md` documentent les références correspondantes.
 
 ## Registre transversal
 
