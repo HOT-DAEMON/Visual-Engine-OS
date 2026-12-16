@@ -84,3 +84,13 @@ La source est `references/hair/53.jpg`. Bien que rangée dans le corpus capillai
 - [Inscriptions et marquages corporels](53/body-markings/53.md)
 - [Éclairage, palette et composition](53/lighting-composition/53.md)
 - [Analyse capillaire dédiée](../hair-reference-atlas/53.md)
+
+
+## Référence 54
+
+La source est `references/hair/54.jpg`. L'analyse sépare scène, visage, botanique et chevelure ; les autres domaines visibles restent à documenter si une décomposition plus fine est nécessaire.
+
+- [Scène, silhouette globale et graphe de relations](54/SCENE.md)
+- [Visage et anatomie faciale visible](54/face/54.md)
+- [Fleurs, feuilles et tiges](54/floral/54.md)
+- [Analyse capillaire dédiée](../hair-reference-atlas/54.md)
