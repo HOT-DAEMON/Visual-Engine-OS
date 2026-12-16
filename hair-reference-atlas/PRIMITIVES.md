@@ -943,3 +943,31 @@ La référence 47 ne justifie **aucune primitive capillaire autonome ni aucun g�
 **Anti-duplication :** ne pas créer WhiteUpdoGenerator, TwinBunGenerator, SegmentedFringe47Generator ou un générateur par référence. Les volumes et panneaux sont des assemblages de régions, masses, trajectoires, sections et contraintes génériques.
 
 **Limite de preuve :** la vue frontale ne révèle pas la topologie arrière, les racines exactes, la nature de la structure quadrillée, les points de fixation des ornements ni la dynamique. La présence du motif quadrillé ne prouve pas une tresse ; P18 BraidTopology ne doit pas être invoquée sans entrelacement de brins observable. Cette entrée ne prouve aucune implémentation du moteur.
+
+
+## 40. Apport de la référence 48 — coiffure relevée volumineuse et mèches périphériques
+
+La référence 48 ne justifie **aucune primitive autonome ni aucun générateur spécialisé**. Elle met à l'épreuve la composition de responsabilités existantes :
+
+- P01–P03 : graphe persistant, régions et hiérarchie entre masses collectées, panneaux balayés, mèches et filaments ;
+- P04–P08 : ancrages, trajectoires, sections variables, courbes composites et rôles ;
+- P09–P11 : relations, occlusions locales et espaces négatifs internes aux volumes ;
+- P12–P17 : apparence multi-échelle, fibres, forme de repos, dynamique, collisions et géométrie indépendante de la caméra ;
+- P21–P26 : collecte, attache distribuée, tension et libération, seulement si la topologie est confirmée ;
+- P29 : accessoires décoratifs indépendants.
+
+**Exigences transversales renforcées :**
+1. Coexistence d'une grande masse supérieure collectée, de panneaux frontaux/latéraux balayés et de mèches périphériques fines dans un graphe unique.
+2. Volumes relevés composés de lobes et de replis sans imposer une topologie de chignon, boucle ou torsade qui n'est pas visible.
+3. Transition continue entre régions frontale, latérale et supérieure.
+4. Préservation des creux et espaces négatifs qui séparent les lobes.
+5. Identité persistante des mèches qui émergent des masses collectées.
+6. Séparation du chemin 3D, de la section, de la torsion, de la largeur et de l'effilement.
+7. Distinction entre mèches géométriques, fibres surfaciques, reflets et traits illustratifs.
+8. Séparation du pigment sombre, des reflets chauds, des ombres profondes et des accents rouges.
+9. Accessoires dans des graphes externes ; ne créer les relations d'attache qu'avec une preuve de contact.
+10. Validation des collisions et occlusions avec crâne, front, tempe, oreille, joue, nuque, cou et vêtement.
+
+Ne pas créer `HighBun48Generator`, `DarkUpdoGenerator` ou `LoopedBunGenerator`. La référence constitue un cas de composition et de validation de la grammaire commune.
+
+**Limite de preuve :** la vue ne révèle ni les racines, ni la topologie arrière, ni la structure exacte des lobes, ni la nature de toutes les formes rouge-corail. Elle ne prouve aucune implémentation du moteur.
