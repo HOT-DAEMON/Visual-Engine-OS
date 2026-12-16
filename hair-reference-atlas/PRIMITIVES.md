@@ -1,4 +1,4 @@
-# Registre commun des primitives capillaires — références documentées 01–13 (12 non documentée ici)
+# Registre commun des primitives capillaires — synthèse transversale des références documentées
 
 Ce document maintient le vocabulaire transversal de l'atlas. Il ne décrit pas l'état d'implémentation du moteur. **Présence dans le registre ≠ fonctionnalité implémentée.** Toute implémentation doit être confirmée par code, tests et rendus.
 
@@ -868,3 +868,27 @@ La référence 44 ne justifie **aucune primitive autonome supplémentaire**. Ell
 Ne pas créer `SilverAnimeHairGenerator`, `AsymmetricPixieGenerator` ou `SideBraid44Generator`. La référence est un cas de composition et de validation des primitives génériques.
 
 **Limite de preuve :** la vue ne révèle ni les racines cachées, ni la géométrie arrière, ni la topologie certaine de la zone temporale, ni la dynamique. Les accents colorés peuvent mêler pigment, éclairage et effets graphiques. Cette entrée ne prouve aucune implémentation ou capacité de rendu du moteur.
+
+
+## 37. Apport de la référence 45 — nappes fines, longues mèches et filaments entrecroisés
+
+La référence 45 ne justifie **aucune primitive autonome supplémentaire**. Elle met à l'épreuve les responsabilités existantes :
+- P01–P03 : identité persistante, régions et hiérarchie entre nappes, groupes, panneaux, mèches et filaments ;
+- P04–P08 : ancrages, trajectoires longues, sections variables, courbes et rôles ;
+- P09–P11 : relations, occlusions locales et espaces négatifs ;
+- P12–P17 : apparence multi-échelle, fibres, forme de repos, dynamique, collisions et géométrie multi-caméra ;
+- P27 : nappes / panneaux subdivisés sans perdre leur continuité ;
+- P29 : accessoires externes dans des graphes distincts.
+
+**Exigences transversales renforcées :**
+1. Distinguer formellement mèche géométrique, fibre surfacique et trait illustratif ; ne pas convertir chaque ligne visible en objet 3D.
+2. Composer des nappes fines et longues, des panneaux plus larges, des mèches secondaires et des filaments périphériques dans une hiérarchie persistante.
+3. Conserver des trajectoires qui traversent plusieurs régions anatomiques et peuvent sortir du cadre.
+4. Définir les relations de profondeur par intervalles locaux, y compris aux intersections avec oiseaux, fleurs et vêtement.
+5. Séparer pigment argenté, ombres froides, reflets blancs, lumières cyan / rose et accents graphiques.
+6. Préserver les espaces négatifs ; ne pas utiliser l'alpha comme substitut à la géométrie manquante.
+7. Garder les systèmes oiseaux, botanique, textile et accessoires indépendants du graphe capillaire.
+
+Ne pas créer `SilverLongHairGenerator` ni un générateur par référence. Cette image est un cas de validation de la grammaire commune.
+
+**Limite de preuve :** une image fixe ne révèle ni les racines cachées, ni l'arrière, ni la topologie exacte des mèches, ni les forces et le mouvement. Cette entrée ne prouve aucune implémentation.
