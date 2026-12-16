@@ -917,3 +917,29 @@ La référence 46 ne justifie **aucune primitive autonome supplémentaire**. Ell
 Ne pas créer `PinkHairGenerator`, `AnimeFringe46Generator` ou un générateur dédié à cette image. La référence constitue un cas de composition et de validation de la grammaire commune.
 
 **Limite de preuve :** l'image ne révèle ni les racines exactes, ni la géométrie arrière, ni le pigment sous lumière neutre, ni les paramètres physiques ou la dynamique. Elle ne prouve aucune implémentation du moteur.
+
+
+## 39. Apport de la référence 47 — frange en panneaux, mèches latérales longues et volumes relevés
+
+La référence 47 ne justifie **aucune primitive capillaire autonome ni aucun générateur spécialisé**. Elle renforce la composition de responsabilités communes :
+- P01–P03 : graphe persistant, régions et hiérarchie entre couronne, frange, mèches latérales, volumes postérieurs et filaments ;
+- P04–P08 : racines, trajectoires, courbes, sections variables, effilement et rôles ;
+- P09–P11 : relations, occlusions locales et espaces négatifs ;
+- P12–P17 : apparence multi-échelle, fibres, forme de repos, dynamique, collisions et géométrie multi-caméra ;
+- P21–P29 : collecte, contraintes, panneaux et accessoires, uniquement si leurs relations sont établies.
+
+**Exigences transversales renforcées :**
+1. Composer dans un même graphe une frange frontale très segmentée, des mèches latérales longues et des volumes postérieurs relevés.
+2. Conserver des panneaux frontaux de largeurs, trajectoires, courbures et longueurs de pointes indépendantes.
+3. Définir les relations avant/arrière localement entre panneaux, plutôt que par un ordre global unique.
+4. Représenter la transition entre couronne, région supérieure contrainte et volumes relevés sans inventer les racines ni la topologie arrière.
+5. Permettre des volumes postérieurs dont la topologie reste paramétrable : boucle, faisceau, queue repliée ou assemblage de panneaux ne sont pas départagés par l'image.
+6. Distinguer les mèches géométriques, les fibres surfaciques, les contours et les traits graphiques.
+7. Garder les éléments dorés et la structure quadrillée dans des graphes d'accessoires distincts ; ne créer des contraintes d'attache que si elles sont explicitement établies.
+8. Gérer les collisions des mèches descendantes avec les oreilles, le cou, les épaules et le vêtement.
+9. Séparer pigment ivoire / argent, ombres froides, reflets clairs, accents chauds et contours.
+10. Valider la coiffure en vues frontale, trois-quarts, profil et arrière ; les vues non fournies par la référence doivent être signalées comme reconstructions hypothétiques.
+
+**Anti-duplication :** ne pas créer WhiteUpdoGenerator, TwinBunGenerator, SegmentedFringe47Generator ou un générateur par référence. Les volumes et panneaux sont des assemblages de régions, masses, trajectoires, sections et contraintes génériques.
+
+**Limite de preuve :** la vue frontale ne révèle pas la topologie arrière, les racines exactes, la nature de la structure quadrillée, les points de fixation des ornements ni la dynamique. La présence du motif quadrillé ne prouve pas une tresse ; P18 BraidTopology ne doit pas être invoquée sans entrelacement de brins observable. Cette entrée ne prouve aucune implémentation du moteur.
