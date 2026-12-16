@@ -11,13 +11,25 @@ Une image est décomposée en systèmes observables distincts, puis en composant
 La référence source est [`references/hair/40.jpg`](../references/hair/40.jpg). Son emplacement historique dans le dépôt ne signifie pas que son contenu est exclusivement capillaire.
 
 - [Scène et inventaire des systèmes](40/SCENE.md)
-- [Personnage : visage, œil, peau, main visible](40/character/40.md)
+- [Personnage](40/character/40.md)
 - [Appareil photo et optique](40/camera-prop/40.md)
 - [Fleurs et éléments botaniques](40/floral/40.md)
 - [Bijoux](40/jewelry/40.md)
 - [Vêtement](40/wardrobe/40.md)
-- [Éclairage et matériaux visuels](40/lighting/40.md)
-- [Composition, caméra et environnement](40/composition-environment/40.md)
+- [Éclairage](40/lighting/40.md)
+- [Composition et environnement](40/composition-environment/40.md)
+
+## Référence 41
+
+La référence source est [`references/hair/41.jpg`](../references/hair/41.jpg). Son contenu dépasse également le domaine capillaire.
+
+- [Scène et inventaire des systèmes](41/SCENE.md)
+- [Personnage et anatomie visible](41/character/41.md)
+- [Bijoux](41/jewelry/41.md)
+- [Costume, col et ornementation](41/wardrobe/41.md)
+- [Décor circulaire, cadre et motifs](41/background-ornament/41.md)
+- [Lumière, palette et composition](41/lighting-composition/41.md)
+- [Analyse capillaire complémentaire](../hair-reference-atlas/41.md)
 
 ## Convention de preuve obligatoire
 
@@ -43,4 +55,4 @@ Une image fixe ne suffit pas à reconstruire de façon unique la géométrie cac
 5. Une forme dessinée, une réflexion, un reflet spéculaire et un effet de post-traitement ne sont pas automatiquement des objets géométriques.
 6. Les fiches de référence sont des cas de validation, pas des preuves d'implémentation.
 7. Avant d'ajouter une primitive au moteur, rechercher un équivalent existant et vérifier son contrat, son usage et son rendu.
-8. Ne pas créer un générateur spécifique à la référence 40. Les fiches décrivent les capacités génériques nécessaires à une scène de ce type.
+8. Ne pas créer un générateur spécifique à une référence. Les fiches décrivent les capacités génériques nécessaires.
