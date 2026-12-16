@@ -1026,3 +1026,31 @@ La référence 53 ne justifie **aucune primitive capillaire autonome ni aucun g�
 **Anti-duplication :** ne pas créer `MessyBlackHair53Generator`, `CyberPunkHairGenerator` ou un générateur par référence. La référence est un cas de composition et de validation de la grammaire commune.
 
 **Limite de preuve :** l'image ne révèle ni les racines, ni la topologie arrière, ni le nombre réel de mèches, ni la physique ou la dynamique. Les accents bleus ne prouvent pas une teinture. Cette entrée ne prouve aucune implémentation du moteur.
+
+
+## 43. Apport de la référence 54 — masses bleu-noir, mèches aériennes et intégration botanique
+
+La référence 54 ne justifie **aucune primitive capillaire autonome ni aucun générateur spécialisé**. Elle renforce la composition de responsabilités existantes :
+- P01–P03 : graphe persistant, régions et hiérarchie enveloppe → masses → groupes → panneaux / mèches → filaments ;
+- P04–P08 : ancrages, trajectoires 3D, courbes composites, sections variables, torsion, effilement et rôles ;
+- P09–P11 : relations, occlusions locales et espaces négatifs multi-échelles ;
+- P12–P17 : apparence, fibres, forme de repos, dynamique, collisions et géométrie indépendante de la caméra ;
+- P27 : nappes et panneaux subdivisés sans perte de continuité ;
+- P29 : objets externes et accessoires avec graphe et ancrages distincts.
+
+**Exigences transversales renforcées :**
+1. Coexistence de masses porteuses denses, de groupes ondulés et de filaments très fins sans que le détail porte le volume.
+2. Trajectoires aériennes longues qui dépassent l'enveloppe, avec courbure du chemin distincte de la torsion de section.
+3. Corrélation directionnelle des mèches au sein d'un groupe, sans bruit indépendant ni répétition mécanique.
+4. Frange discontinue composée de panneaux / mèches aux largeurs, longueurs, courbures et pointes distinctes.
+5. Espaces négatifs conservés entre mèches, notamment sur le contour et devant le visage.
+6. Relations d'occlusion variables le long d'une même mèche, y compris avec les fleurs, feuilles, visage, oreilles et vêtement.
+7. Séparation pigment bleu-noir, lumière froide, reflets cyan, ombres profondes et accents illustratifs.
+8. Reflets attachés aux surfaces et à leur orientation, non aux coordonnées écran.
+9. Graphe botanique indépendant ; proximité d'une fleur et d'une mèche ne prouve pas une attache.
+10. Lumière feuillagée projetée traitée comme interaction lumière / ombre, non comme pigment permanent de peau ou de cheveux.
+11. Validation des masses sans filaments ni fleurs, puis ajout progressif des couches de détail et des éléments botaniques.
+
+**Anti-duplication :** ne pas créer `FlowerHairGenerator`, `BlueHair54Generator` ou un générateur de mèches aériennes dédié. Les exigences relèvent de HairGraph, MassHierarchy, StrandPath, CurveProgram, WidthSection, RelationGraph, OcclusionIntervals, AppearanceStack, DynamicState et AccessoryAnchor.
+
+**Limite de preuve :** l'image ne révèle ni racines, ni raie, ni géométrie arrière, ni attache exacte des fleurs, ni physique ou mouvement. Les zones cyan ne prouvent pas une teinture. Cette entrée ne prouve aucune implémentation du moteur.
