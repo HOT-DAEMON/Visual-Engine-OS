@@ -77,6 +77,7 @@ La source est `references/hair/53.jpg`. Bien que rangée dans le corpus capillai
 
 - [Scène, silhouette globale et graphe de relations](53/SCENE.md)
 - [Personnage et anatomie visible](53/character/53.md)
+- [Visage : anatomie faciale et interactions optiques](53/face/53.md)
 - [Lunettes et couches optiques](53/eyewear/53.md)
 - [Bijoux](53/jewelry/53.md)
 - [Vêtement et équipement de torse](53/wardrobe-equipment/53.md)
