@@ -787,3 +787,30 @@ La référence 41 ne justifie **aucun générateur capillaire propre au personna
 Ne pas créer `DarkTwinBraidsGenerator`, `Character41HairGenerator` ou un générateur spécialisé par style. La tresse est une topologie configurable du graphe capillaire commun ; la couronne et les mèches libres sont des configurations de masses, groupes et trajectoires.
 
 **Limite de preuve :** la vue frontale ne révèle pas les racines, la topologie arrière, le nombre exact de brins ni le comportement dynamique. Cette entrée ne prouve aucune implémentation ou capacité de rendu du moteur.
+
+
+## 34. Apport de la référence 42 — tresses plaquées, tresses libres et variantes multi-vues
+
+La référence 42 ne justifie **aucune primitive autonome supplémentaire**. Elle met en évidence plusieurs régimes qui doivent rester composables dans le graphe commun :
+- P01–P03 : identité persistante, régions anatomiques et hiérarchie entre enveloppe de couronne, groupes compacts, groupes porteurs, tresses et mèches périphériques ;
+- P04–P07 : racines, trajectoires, sections, torsion et effilement ;
+- P09–P11 : relations, croisements, occlusions locales et espaces négatifs ;
+- P12–P17 : apparence multi-échelle, fibres, forme de repos, dynamique, collisions et cohérence multi-caméra ;
+- P18 : topologie persistante des brins et ordre de passage ;
+- P21–P26 : collecte, attache distribuée, tension, enroulement et libération ;
+- P27–P28 : régions en panneaux et séparation des nappes / expositions locales du cuir chevelu ;
+- P29 : accessoires externes indépendants.
+
+**Exigences transversales renforcées :**
+1. Distinguer les tresses guidées sur la surface du crâne des tresses libres pendantes.
+2. Modéliser la transition plaquée → libre comme une variation de contrainte sur un intervalle, sans perdre l'identité ni la topologie des brins.
+3. Conserver un chemin directeur de tresse distinct des trajectoires individuelles des brins.
+4. Paramétrer phase, ordre avant/arrière, section, torsion, compression et largeur variable le long de chaque tresse.
+5. Faire coexister une couronne compacte et texturée, des tresses structurées et des mèches périphériques libres.
+6. Permettre plusieurs configurations de collecte et d'accessoires sans les coder comme des coiffures distinctes.
+7. Exploiter les vues complémentaires uniquement lorsque la correspondance entre les éléments est établie ; une planche multi-vues n'est pas automatiquement un jeu de vues 3D calibrées.
+8. Valider les relations avec le crâne, les oreilles, le visage, le cou, les épaules et les vêtements.
+
+Ne pas créer `BraidedStyle42Generator`, `CornrowGenerator`, `BoxBraidGenerator` ou un générateur par variante. Les différences doivent être exprimées par la topologie, les trajectoires, les contraintes, les sections et les assemblages génériques.
+
+**Limite de preuve :** les vues ne révèlent pas toutes les racines ni les topologies cachées, et certaines variantes peuvent représenter des arrangements différents. Cette fiche n'établit aucune implémentation existante.
