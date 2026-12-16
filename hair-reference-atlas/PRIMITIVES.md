@@ -1054,3 +1054,32 @@ La référence 54 ne justifie **aucune primitive capillaire autonome ni aucun g�
 **Anti-duplication :** ne pas créer `FlowerHairGenerator`, `BlueHair54Generator` ou un générateur de mèches aériennes dédié. Les exigences relèvent de HairGraph, MassHierarchy, StrandPath, CurveProgram, WidthSection, RelationGraph, OcclusionIntervals, AppearanceStack, DynamicState et AccessoryAnchor.
 
 **Limite de preuve :** l'image ne révèle ni racines, ni raie, ni géométrie arrière, ni attache exacte des fleurs, ni physique ou mouvement. Les zones cyan ne prouvent pas une teinture. Cette entrée ne prouve aucune implémentation du moteur.
+
+
+## 44. Apport de la référence 55 — tresses plaquées, unités structurées et longues retombées
+
+La référence 55 ne justifie **aucune primitive autonome supplémentaire ni aucun générateur spécialisé**. Elle met à l'épreuve la composition de responsabilités existantes :
+
+- P01–P03 : graphe persistant, régions et hiérarchie entre chemins racinaires, masses de couronne, unités structurées, brins et mèches libres ;
+- P04–P08 : ancrages, trajectoires 3D et trajectoires sur surface, courbes, sections variables, torsion, compression et rôles ;
+- P09–P11 : relations, croisements, occlusions locales et espaces négatifs ;
+- P12–P17 : apparence multi-échelle, fibres, forme de repos, dynamique, collisions et géométrie indépendante de la caméra ;
+- P18 `BraidTopology` : entrelacement et ordre de passage, seulement pour les unités dont la structure tressée est démontrée ;
+- P21–P26 : collecte, attache, tension, libération et mèches échappées, si la structure observée les requiert ;
+- P29 `AccessoryAnchor` : liens ou ornements externes, uniquement si leur nature et leur attache sont établies.
+
+**Exigences transversales renforcées :**
+1. Définir les chemins plaqués dans un repère de surface du cuir chevelu, avec continuité de position, tangente et section.
+2. Préserver l'identité des brins lors de la transition entre portion plaquée et portion libre.
+3. Composer dans un même graphe des tresses, torsades, faisceaux, boucles et mèches libres sans imposer BraidTopology à toutes les unités.
+4. Distinguer l'entrelacement réel d'une torsion, d'un relief segmenté ou d'un motif graphique.
+5. Faire varier largeur, épaisseur, section, torsion et compression le long des unités structurées ; éviter les tubes uniformes.
+6. Maintenir les croisements et l'ordre avant / arrière sur des intervalles locaux.
+7. Préserver les espaces négatifs du cuir chevelu et les creux entre les volumes de couronne.
+8. Coupler les mèches secondaires et filaments à leur groupe parent sans bruit indépendant.
+9. Traiter les bandes colorées ambiguës comme une hypothèse de matériau distincte : pigment surfacique, objet externe ou accent graphique.
+10. Valider la continuité topologique, les collisions et les attaches pendant rotation et animation des longues retombées.
+
+**Anti-duplication :** ne pas créer `CornrowGenerator`, `BlueBraidGenerator`, `LongBraidsGenerator` ou un générateur par référence. Les cas relèvent des trajectoires de surface, de BraidTopology, des sections, des contraintes et de l'apparence génériques.
+
+**Limite de preuve :** la référence ne permet pas d'établir la topologie de chaque unité, la nature des segments bleus, les racines cachées ou la géométrie arrière. Cette entrée ne prouve aucune implémentation.
