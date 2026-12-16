@@ -814,3 +814,31 @@ La référence 42 ne justifie **aucune primitive autonome supplémentaire**. Ell
 Ne pas créer `BraidedStyle42Generator`, `CornrowGenerator`, `BoxBraidGenerator` ou un générateur par variante. Les différences doivent être exprimées par la topologie, les trajectoires, les contraintes, les sections et les assemblages génériques.
 
 **Limite de preuve :** les vues ne révèlent pas toutes les racines ni les topologies cachées, et certaines variantes peuvent représenter des arrangements différents. Cette fiche n'établit aucune implémentation existante.
+
+
+## 35. Apport de la référence 43 — doubles masses bouclées et zone frontale structurée
+
+La référence 43 ne nécessite pas une primitive propre à une coiffure. Elle renforce la composition de capacités existantes et met en évidence la coexistence de plusieurs régimes de représentation :
+
+- P01–P03 : enveloppe globale, régions et hiérarchie persistante masse → groupe → boucle → mèche ;
+- P04–P08 : ancrages, trajectoires, chemins courbes/spiralés, sections et effilement ;
+- P09–P11 : relations, ordre d'occlusion local et espaces négatifs ;
+- P12–P17 : apparence multi-échelle, fibres, forme de repos, dynamique, collisions et cohérence caméra ;
+- P19–P20 : courbes bouclées, volutes et groupes de boucles ;
+- P21–P26 : collecte, contraintes, tension et libération sélective ;
+- P29 : accessoires externes indépendants.
+
+**Exigences transversales renforcées :**
+1. Composer deux masses collectées hautes, chacune constituée de groupes bouclés de tailles et orientations variées.
+2. Distinguer le cœur dense de la masse, les boucles périphériques et les mèches échappées.
+3. Décrire les boucles par un chemin central et une section indépendants ; rayon, pas, ouverture, torsion, compression et effilement varient sans répétition mécanique.
+4. Permettre une zone frontale plus compacte, constituée de mèches larges ramenées vers les régions de collecte.
+5. Ne pas assimiler automatiquement les mèches frontales à une tresse : choisir une topologie de tressage uniquement si les croisements de brins sont observables.
+6. Préserver les espaces négatifs et les auto-occlusions qui donnent leur silhouette aux volumes bouclés.
+7. Séparer pigment brun-noir, reflets chauds, ombres profondes et accents graphiques.
+8. Garder les accessoires orange dans un graphe indépendant ; ne créer une relation d'attache que si le contact est établi.
+9. Valider la cohérence en vues frontale, trois-quarts, profil et arrière ; la référence elle-même ne fournit qu'une projection.
+
+**Anti-duplication :** ne pas créer `TwinPuffGenerator`, `AfroBunGenerator` ou `CurlyPuff43Generator`. Les volumes sont des assemblages de masses collectées, groupes bouclés, mèches périphériques, contraintes et accessoires.
+
+**Limite de preuve :** l'image ne révèle ni les racines et attaches cachées, ni la géométrie arrière, ni la topologie certaine des mèches frontales. Elle n'établit aucune implémentation du moteur.
