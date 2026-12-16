@@ -56,3 +56,16 @@ Une image fixe ne suffit pas à reconstruire de façon unique la géométrie cac
 6. Les fiches de référence sont des cas de validation, pas des preuves d'implémentation.
 7. Avant d'ajouter une primitive au moteur, rechercher un équivalent existant et vérifier son contrat, son usage et son rendu.
 8. Ne pas créer un générateur spécifique à une référence. Les fiches décrivent les capacités génériques nécessaires.
+
+## Référence 45
+
+La source est `references/hair/45.jpg`. L'analyse sépare personnage, chevelure, oiseaux, botanique, vêtement, bijoux, éclairage et composition.
+
+- [Scène et graphe global](45/SCENE.md)
+- [Personnage, visage et anatomie visible](45/character/45.md)
+- [Trois oiseaux](45/birds/45.md)
+- [Fleurs, feuilles et tiges](45/floral/45.md)
+- [Vêtement et ornement central](45/wardrobe/45.md)
+- [Bijoux latéraux](45/jewelry/45.md)
+- [Éclairage, palette et composition](45/lighting-composition/45.md)
+- [Analyse capillaire dédiée](../hair-reference-atlas/45.md)
