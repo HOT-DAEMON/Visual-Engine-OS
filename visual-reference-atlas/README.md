@@ -69,3 +69,17 @@ La source est `references/hair/45.jpg`. L'analyse sépare personnage, chevelure,
 - [Bijoux latéraux](45/jewelry/45.md)
 - [Éclairage, palette et composition](45/lighting-composition/45.md)
 - [Analyse capillaire dédiée](../hair-reference-atlas/45.md)
+
+
+## Référence 53
+
+La source est `references/hair/53.jpg`. Bien que rangée dans le corpus capillaire, elle contient une scène complète ; l'analyse transversale sépare les systèmes.
+
+- [Scène, silhouette globale et graphe de relations](53/SCENE.md)
+- [Personnage et anatomie visible](53/character/53.md)
+- [Lunettes et couches optiques](53/eyewear/53.md)
+- [Bijoux](53/jewelry/53.md)
+- [Vêtement et équipement de torse](53/wardrobe-equipment/53.md)
+- [Inscriptions et marquages corporels](53/body-markings/53.md)
+- [Éclairage, palette et composition](53/lighting-composition/53.md)
+- [Analyse capillaire dédiée](../hair-reference-atlas/53.md)
