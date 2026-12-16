@@ -1083,3 +1083,29 @@ La référence 55 ne justifie **aucune primitive autonome supplémentaire ni auc
 **Anti-duplication :** ne pas créer `CornrowGenerator`, `BlueBraidGenerator`, `LongBraidsGenerator` ou un générateur par référence. Les cas relèvent des trajectoires de surface, de BraidTopology, des sections, des contraintes et de l'apparence génériques.
 
 **Limite de preuve :** la référence ne permet pas d'établir la topologie de chaque unité, la nature des segments bleus, les racines cachées ou la géométrie arrière. Cette entrée ne prouve aucune implémentation.
+
+
+## 45. Apport de la référence 56 — chevelure bicolore, frange en panneaux et flux latéraux
+
+La référence 56 ne justifie **aucune primitive autonome supplémentaire ni aucun générateur spécialisé**. Elle renforce la composition des responsabilités existantes :
+
+- P01–P03 : graphe persistant, régions et hiérarchie enveloppe → masses → panneaux → mèches → fibres ;
+- P04–P08 : ancrages, trajectoires 3D, courbes, sections variables, largeur, torsion, effilement et rôles ;
+- P09–P11 : relations, occlusions locales et espaces négatifs ;
+- P12–P17 : apparence multi-échelle, fibres, forme de repos, dynamique, collisions et géométrie indépendante de la caméra ;
+- P27 : nappes subdivisées en panneaux sans perte de continuité ;
+- P29 : accessoires externes, avec attaches explicites uniquement si elles sont établies.
+
+**Exigences transversales renforcées :**
+1. Une frontière chromatique doit pouvoir traverser un graphe géométrique sans le scinder artificiellement.
+2. Une région géométrique doit pouvoir porter plusieurs champs de pigment, gradients et éclairages.
+3. Frange et nappes latérales doivent combiner continuité de masse et segmentation en panneaux.
+4. Le système doit gérer une frange dense qui masque partiellement les yeux avec des occlusions par intervalle.
+5. Les reflets doivent être liés aux surfaces et aux normales, pas aux coordonnées écran.
+6. La silhouette doit rester lisible sans fibres, bijoux ni accents lumineux.
+7. Les longues mèches doivent conserver leur identité et leur continuité hors cadre et sous rotation.
+8. Les accessoires capillaires doivent rester dans un graphe externe ; proximité ne signifie pas attache.
+
+**Anti-duplication :** ne pas créer `TwoToneHairGenerator`, `TurquoiseGoldHairGenerator`, `AnimeFringe56Generator` ou un générateur par référence. Les propriétés bicolores, les panneaux et les flux latéraux sont des assemblages de capacités génériques.
+
+**Limite de preuve :** une seule vue ne révèle pas la raie, les racines, la topologie arrière, la continuité entre les deux zones chromatiques, les attaches des ornements ni la dynamique. Cette entrée ne prouve aucune implémentation du moteur.
