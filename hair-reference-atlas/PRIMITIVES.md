@@ -760,3 +760,30 @@ La référence 39 ne justifie **aucune primitive autonome supplémentaire**. Ell
 Ne pas créer RedGlossyHairGenerator, RubyHairGenerator ou LongRedHairGenerator. La référence est un cas de composition et de validation des primitives communes.
 
 **Limite de preuve :** l'image fixe ne révèle ni les racines cachées, ni la topologie arrière, ni la rugosité réelle, ni les forces et la dynamique. Cette entrée ne prouve aucune implémentation ou capacité de rendu du moteur.
+
+
+## 33. Apport de la référence 41 — couronne texturée et longues tresses frontales
+
+La référence 41 ne justifie **aucun générateur capillaire propre au personnage**. Elle renforce la composition de plusieurs régimes dans un même graphe persistant :
+- P01–P03 : enveloppe, régions et hiérarchie couronne → masses latérales → groupes porteurs → tresses → mèches périphériques ;
+- P04–P08 : ancrages, trajectoires, courbes, sections et rôles des groupes ;
+- P09–P11 : croisements, ordre avant/arrière, occlusions locales et espaces négatifs ;
+- P12–P13 : pigment brun-noir, reflets chauds, ombres profondes et accents surfaciques ;
+- P14–P17 : forme de repos, dynamique hiérarchique, collisions anatomiques et validation multi-caméra ;
+- P19–P20 et P33 : structures bouclées, tressage, identité des brins et transitions entre régions.
+
+**Exigences transversales renforcées :**
+1. Coexistence d'une couronne volumique irrégulière et de longues structures tressées plus compactes.
+2. Transition explicite entre masse capillaire, groupes porteurs et brins tressés sans inventer les racines cachées.
+3. Identité persistante des brins à travers les croisements.
+4. Paramétrage indépendant de l'axe de la tresse, des trajectoires de brins, de leur section, torsion, phase et compression.
+5. Ordre d'occlusion local à chaque croisement, conservé lors des rotations.
+6. Variation contrôlée de largeur et d'épaisseur le long de chaque tresse.
+7. Coexistence de volumes de couronne, boucles libres, mèches périphériques et tresses descendantes.
+8. Liens ou anneaux de maintien représentés comme accessoires indépendants, avec attache explicite et collisions propres.
+9. Séparation pigment sombre / reflets chauds / ombres / accents graphiques.
+10. Validation des tresses devant les oreilles, les épaules et les vêtements, en vues frontale, trois-quarts, profil et arrière.
+
+Ne pas créer `DarkTwinBraidsGenerator`, `Character41HairGenerator` ou un générateur spécialisé par style. La tresse est une topologie configurable du graphe capillaire commun ; la couronne et les mèches libres sont des configurations de masses, groupes et trajectoires.
+
+**Limite de preuve :** la vue frontale ne révèle pas les racines, la topologie arrière, le nombre exact de brins ni le comportement dynamique. Cette entrée ne prouve aucune implémentation ou capacité de rendu du moteur.
