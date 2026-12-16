@@ -92,5 +92,13 @@ export function verifyWavy(W: WavySpec, P?: RibbonProfile): WavyIssue[] {
     if (ext > 0.2) { add('anatomy', `fil volant de ${ext.toFixed(2)} H d'étendue : une mèche, pas un fil (max mesuré 0,154 H)`); break; }
     if (q.some((c) => Math.abs(c[0]) < faceHalfAt(Math.min(1, Math.max(0, c[1]))) * 0.98 && c[1] > 0.3 && c[1] < 1)) { add('anatomy', 'fil volant sur le visage'); break; }
   }
+  // — REFLETS LE LONG DE LA MÈCHE (passe 36) — espace des descripteurs : `gloss` reste dans ses plages ; sortie peinte : il y a des reflets, plus clairs que le corps, et un cœur plus clair que son halo.
+  const G = W.gloss;
+  for (const [v, [a, b], n] of [[G.len, R.glossLen, 'len'], [G.kw, R.glossKw, 'kw'], [G.step, R.glossStep, 'step']] as const) if (v < a - 1e-9 || v > b + 1e-9) add('family', `reflet ${n} ${v.toFixed(3)} hors de la plage [${a}, ${b}]`);
+  const acc = prof.accessories ?? []; const hl = acc.filter((x) => x.kind.endsWith('-hl')); const core = acc.filter((x) => x.kind.endsWith('-core')); const halo = acc.filter((x) => x.kind.endsWith('-halo'));
+  const mean = (a: readonly { gray?: number }[]): number => (a.length ? a.reduce((x, y) => x + (y.gray ?? 0), 0) / a.length : 0);
+  if (hl.length === 0) add('style', 'aucun reflet : la matière est mate, la coiffure se lit comme du feutre');
+  else if (!(mean(hl) > bodyMean + 20)) add('style', `reflets trop discrets : gris moyen ${mean(hl).toFixed(0)} pour un corps à ${bodyMean.toFixed(0)}`);
+  if (core.length && halo.length && !(mean(core) > mean(halo))) add('style', 'le cœur du reflet n\'est pas plus clair que son halo : le reflet n\'a pas de gradation');
   return out;
 }

@@ -55,11 +55,11 @@ function lockAcc(S: SleekSpec, L: Lock, g: () => number, kind: string, onArc: bo
   if (band) {
     const grid = bandGrid(L.clump); const P = profileOf(S, L); const ctr = bandCenterU(grid, band.curve); const on = !!ctr && kkAt(P, ctr.u) >= KK_MIN;
     const M = materialFor(S, g, on && ctr ? ctr.u : null, L.sg, true, planeOf(kind));
-    const C: CelSpec = { M, P, diff: S.mat.diff, step: 8, hlSpan: 1, streaks: S.mat.streaks, shadow: S.mat.shadow, minTooth: 0.006, hlSpread: 0.12, band: { curve: band.curve, comb: band.comb, grid } };
+    const C: CelSpec = { M, P, diff: S.mat.diff, step: S.mat.step ?? 8, hlSpan: 1, streaks: S.mat.streaks, shadow: S.mat.shadow, minTooth: 0.006, hlSpread: 0.12, band: { curve: band.curve, comb: band.comb, grid } };
     return celLayers(L.clump, C, g, ctx, kind, 0.006);
   }
   const arc = onArc ? uOnArc(S, L.clump) : null; const prior = arc ?? clamp(S.mat.hlU + (g() - 0.5) * 2 * S.mat.spread, 0.2, 0.6); const M = materialFor(S, g, prior, L.sg, false, planeOf(kind));
-  const C: CelSpec = { M, P: profileOf(S, L), diff: S.mat.diff, step: 8, hlSpan: S.wavy ? 0.3 : onArc ? 0.86 : 0.8, streaks: S.mat.streaks, shadow: S.mat.shadow, minTooth: 0.006, hlSpread: arc === null ? 0.3 : 0.12 };
+  const C: CelSpec = { M, P: profileOf(S, L), diff: S.mat.diff, step: S.mat.step ?? 8, along: S.mat.along, hlSpan: S.wavy ? 0.3 : onArc ? 0.86 : 0.8, streaks: S.mat.streaks, shadow: S.mat.shadow, minTooth: 0.006, hlSpread: arc === null ? 0.3 : 0.12 };
   return celLayers(L.clump, C, g, ctx, kind, 0.006);
 }
 

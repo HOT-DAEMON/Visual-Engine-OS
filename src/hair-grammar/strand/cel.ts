@@ -28,8 +28,11 @@ export interface CelSpec {
   readonly minTooth: number;    // taille plancher d'une dent du peigne (H)
   readonly nlMean?: number;     // N·L moyen de la mèche (calculé si absent) : le modelé de la coque est surtout une propriété de la MÈCHE ; le long d'elle il varie peu
   readonly hlSpread: number;    // incertitude (± fraction de la mèche) sur la position a priori du reflet : étroite quand l'arc commun l'impose
+  readonly along?: AlongUse;    // passe 36 : reflet en RUBANS EMBOÎTÉS le long de la mèche (suit sa largeur et sa courbure) au lieu d'une lentille en travers ; absent = lentille (passes 30-35)
   readonly band?: BandUse;      // passe 32 : reflet porté par une BANDE COMMUNE au groupe (`band.ts`) ; absent = lentille propre à la mèche (passes 30-31)
 }
+/** Reflet le long de la mèche : `len` = demi-longueur du halo (fraction de la mèche), `kw` = largeur relative du halo, `core` = rapport cœur / halo. Position : pic Kajiya-Kay ; décalage latéral : côté éclairé. */
+export interface AlongUse { readonly len: number; readonly kw: number }
 export interface BandUse { readonly curve: BandCurve; readonly comb: Comb; readonly grid: BandGrid }
 const q = (g: number, step: number): number => Math.round(g / step) * step;
 const NL0 = 0.45;   // N·L moyen d'un point de face : le corps garde `base` à cette valeur
@@ -61,6 +64,12 @@ function lensPoly(cl: Clump, g: () => number, uh: number, hw: number, ac: number
   }
   return [...top, ...bot.reverse()];
 }
+/** Ruban de reflet le long de la mèche : de `u0` à `u1`, largeur relative `kw` (de la largeur locale), décalé de `off` (−1…1), à bouts EFFILÉS (enveloppe sin^p : nulle aux deux extrémités, donc aucun bord franc en travers). Suit la courbe et la largeur de la mèche (`frameAt`). */
+function alongPoly(cl: Clump, u0: number, u1: number, kw: number, off: number, p = 0.7): P2[] {
+  const L: P2[] = []; const R: P2[] = []; const n = 18;
+  for (let i = 0; i <= n; i++) { const k = i / n; const u = clamp(u0 + (u1 - u0) * k, 0.01, 0.99); const f = frameAt(cl, u); const h = Math.max(0, Math.sin(Math.PI * k) ** p) * kw * f.w * 0.5; const c: P2 = [f.p[0] + f.n[0] * off * f.w * 0.5, f.p[1] + f.n[1] * off * f.w * 0.5]; L.push([c[0] + f.n[0] * h, c[1] + f.n[1] * h]); R.push([c[0] - f.n[0] * h, c[1] - f.n[1] * h]); }
+  return [...L, ...R.reverse()];
+}
 /** Filet lumineux : trait effilé qui part de `u0`, long de `len`, large de `wid` (fraction de la largeur), à l'abscisse `a`. */
 function streakPoly(cl: Clump, u0: number, len: number, a: number, wid: number): P2[] {
   const L: P2[] = []; const R: P2[] = []; const n = 10;
@@ -80,6 +89,14 @@ export function celLayers(cl: Clump, C: CelSpec, g: () => number, ctx: PaintCtx,
   }
   if (C.band) { out.push(...bandLayers(cl, C, C.band, g, ctx, kind, lit)); return out; }
   const hl = M.hl ? highlightOf(C.P, M.hlU, C.hlSpread) : null; const L = Math.max(lockLength(cl), 0.05); const hw = clamp((M.hlW * 0.38 * (M.hlLen ?? 1)) / L, 0.025, 0.2 * (M.hlLen ?? 1));   // épaisseur du reflet en H (mesurée sur 60 : 0,063 de mèches de ≈ 0,38 H) puis ramenée à la longueur de CETTE mèche
+  if (hl && hl.peak >= 0.28 && widthAt(cl, hl.u) >= 0.012 && C.along) {
+    const uh = hl.u; const base = celTone(C, uh); const gain = M.hlGain * clamp(0.55 + 0.75 * hl.peak, 0.55, 1.2); const A = C.along; const off = clamp(M.hlOff * lit, -(0.92 - A.kw), 0.92 - A.kw); const half = A.len * (0.8 + 0.4 * g());   // le halo (± kw) reste DANS la mèche : |off| + kw ≤ 0,92
+    const span = (k: number): [number, number] => [clamp(uh - half * k, 0.03, 0.96), clamp(uh + half * k, 0.04, 0.97)];
+    out.push(...acc(ctx, `${kind}-halo`, alongPoly(cl, ...span(1), A.kw, off), base + gain * 0.3));
+    out.push(...acc(ctx, `${kind}-hl`, alongPoly(cl, ...span(0.72), A.kw * 0.58, off), base + gain));
+    out.push(...acc(ctx, `${kind}-core`, alongPoly(cl, ...span(0.42), A.kw * 0.24, off), base + gain * 1.3));
+    return out;
+  }
   if (hl && hl.peak >= 0.28 && widthAt(cl, hl.u) >= 0.012) {
     const uh = hl.u; const base = celTone(C, uh); const gain = M.hlGain * clamp(0.55 + 0.75 * hl.peak, 0.55, 1.2); const off = M.hlOff * lit; const sp = C.hlSpan;
     out.push(...acc(ctx, `${kind}-halo`, lensPoly(cl, g, uh, hw * 2.2, off, Math.min(0.92, sp * 1.08), 0, 0, C.minTooth), base + gain * 0.3));

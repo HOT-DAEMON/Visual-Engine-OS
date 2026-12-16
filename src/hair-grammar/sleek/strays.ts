@@ -27,6 +27,8 @@ const rot = (v: P2, a: number): P2 => [v[0] * Math.cos(a) - v[1] * Math.sin(a), 
 const unit = (v: P2): P2 => { const m = Math.hypot(v[0], v[1]) || 1; return [v[0] / m, v[1] / m]; };
 /** Distance minimale (H) que la seconde moitié d'un fil garde avec la matière des rideaux : en dessous, le fil se recolle à la masse et referme une poche de fond. */
 const MARGE = 0.016;
+/** Nombre d'échecs d'un emplacement avant d'assouplir le tirage (voir `strayPaths`). */
+const RELAX = 30;
 interface Disc { readonly p: P2; readonly r: number }
 const massOf = (curt: readonly Lock[]): Disc[] => curt.flatMap((c) => Array.from({ length: 41 }, (_, i) => ({ p: at(c.clump, i / 40) as P2, r: widthAt(c.clump, i / 40) / 2 })));
 /** Deux fils d'un même amas ne se croisent ni ne se frôlent (hors de leurs racines) : une boucle entre eux referme aussi une poche de fond. */
@@ -44,9 +46,11 @@ export function strayPaths(S: { readonly seed: number; readonly strays?: StraySp
   const bySide = { '-1': curt.filter((c) => c.sg === -1), '1': curt.filter((c) => c.sg === 1) };
   // la mèche la plus EXTERNE de chaque côté porte les pointes de tempe (|s| de la racine maximal)
   const outer = (L: readonly Lock[]): Lock | undefined => [...L].sort((a, b) => Math.abs(b.s) - Math.abs(a.s))[0];
-  for (let i = 0; i < C.n; i++) for (let attempt = 0; attempt < 30; attempt++) {   // un fil rejeté (poche de fond, frôlement) est TIRÉ À NOUVEAU ailleurs : le descripteur `n` est tenu, pas seulement demandé
-    const sg: 1 | -1 = g() < C.skew ? -1 : 1; const isHem = g() < C.hem; const pool = bySide[String(sg) as '-1' | '1']; const L = isHem ? pool[Math.floor(g() * pool.length)] : outer(pool);
-    const u0 = isHem ? lerp(0.84, 0.98, g()) : lerp(0.04, 0.28, g()); const len = C.len * lerp(0.7, 1.45, g()); const a0 = lerp(0.6, 1.2, g()); const up = lerp(-0.25, 0.8, g()); const flip = g() < 0.25; const curl = C.curl * lerp(0.75, 1.15, g());
+  for (let i = 0; i < C.n; i++) for (let attempt = 0; attempt < 60; attempt++) {   // un fil rejeté (poche de fond, frôlement) est TIRÉ À NOUVEAU ailleurs : le descripteur `n` est tenu, pas seulement demandé
+    // passe 36 : ASSOUPLISSEMENT PROGRESSIF, seulement après RELAX échecs (les 30 premiers essais sont inchangés ; les 30 suivants n'existent que pour un emplacement qui serait abandonné) (les tirages sont consommés dans le même ordre : une graine qui réussissait avant garde ses fils). Constat : sur 3 têtes longues sur 400 (graines 68, 89, 165) les couches externes plus larges
+    // recouvrent la mèche la plus externe : tous les fils de tempe étaient rejetés par la marge (548 essais, 0 accepté). On permet alors n'importe quelle mèche du côté, un fil plus LONG (+1,2 % par essai, jusqu'à ×1,36 : un fil plus court restait dans la marge de la matière) et un enroulement vers l'extérieur un essai sur deux. Mesuré sur 200 têtes longues : 3 têtes sous 3 fils → 0 ; fils par tête 11,7 → 12,6.
+    const relax = attempt >= RELAX; const sg: 1 | -1 = g() < C.skew ? -1 : 1; const isHem = g() < C.hem; const pool = bySide[String(sg) as '-1' | '1']; const L = isHem || relax ? pool[Math.floor(g() * pool.length)] : outer(pool);   // le tirage n'a lieu que dans les cas où il avait lieu avant (ourlet) ou en assouplissement : l'ordre des tirages des graines qui réussissaient est conservé
+    const u0 = isHem ? lerp(0.84, 0.98, g()) : lerp(0.04, 0.28, g()); const len = C.len * lerp(0.7, 1.45, g()) * (relax ? 1 + 0.012 * (attempt - RELAX + 1) : 1); const a0 = lerp(0.6, 1.2, g()); const up = lerp(-0.25, 0.8, g()); const flip = g() < 0.25 || (relax && attempt % 2 === 0); const curl = C.curl * lerp(0.75, 1.15, g());
     // `up` : de légèrement descendant à franchement montant ; `flip` : un fil sur quatre s'enroule vers l'EXTÉRIEUR au lieu de se retourner vers la mèche (sinon les amas font un peigne de crochets identiques : constaté sur la planche)
     if (!L) continue;
     const f = frameAt(L.clump, u0); const t: P2 = f.t; let n: P2 = f.n; if (n[0] * sg < 0) n = [-n[0], -n[1]];   // normale TOURNÉE vers l'extérieur de la tête

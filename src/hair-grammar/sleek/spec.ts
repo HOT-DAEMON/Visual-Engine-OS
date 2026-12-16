@@ -21,6 +21,8 @@ export interface MatSpec { readonly base: number; readonly drift: number; readon
   readonly cgrow?: number;   // croissance du CONTRASTE de la racine à la pointe (modelé, reflet, creux × (1 + (cgrow − 1) · u)) : mesuré sur 06, la pointe contraste ×1,7 plus que la racine (`BOB_CONTRAST_GROWTH`)
   readonly hlLen?: number;   // allongement du reflet le long de la mèche (× ; ondulés : 2-3 : un filet qui suit l'onde plutôt qu'une pastille)
   readonly depth?: number;   // gris retirés au plan le plus profond (rideaux), 0,6 × à la couronne et à la frange arrière, 0 à la frange avant : les sous-couches sombres de 06 (matière « depuis dessous »)
+  readonly step?: number;   // passe 36 : marche de postérisation du corps (gris) ; absent = 8 (passes 30-35)
+  readonly along?: { readonly len: number; readonly kw: number };   // passe 36 : reflet en rubans emboîtés le long de la mèche (strand/cel.ts) ; absent = lentille
   readonly legacyLens?: boolean;
   readonly cast?: CastSpec }   // passe 34 : ombre portée entre mèches (cast.ts) ; absent = aucune ombre, mêmes octets qu'avant   // passe 32 : true = reflet en lentille PAR MÈCHE (passes 30-31), sert au rejeu et à la mesure avant / après ; absent = bande commune au groupe (`strand/band.ts`)   // passe 31 : amplitude du modelé de la coque (gris / unité de N·L), filets lumineux max., profondeur de l'ombre de contact (gris)
 /**
@@ -33,6 +35,7 @@ export interface SweepSpec { readonly open: number; readonly wing: readonly [num
 /** ONDES D'UNE COIFFURE (passe 33) : un CHAMP d'ondes partagé par les mèches, pas un tirage par mèche. amp : amplitude (H) ; cycles : nombre de périodes sur la mèche ; coherence ∈ [0,1] : part de la phase imposée par la position (1 = voisines en phase : une vague qui s'écoule ; 0 = bruit) ; flick : retournement de la pointe (H, > 0 vers l'extérieur). */
 export interface WaveSpec { readonly amp: number; readonly cycles: number; readonly coherence: number; readonly flick: number; readonly from: number }
 export interface SleekSpec {
+  readonly rootFit?: boolean;   // passe 36 : racine des rideaux accrochée au crâne (sleek / bob ; les ondulés l'ont depuis la passe 35 via `wavy`) ; absent = racine de la passe 30, à rejouer pour mesurer l'avant / après
   readonly strays?: StraySpec;   // passe 35 : fils volants qui se retournent (sleek/strays.ts) ; absent = aucun (octets des passes précédentes inchangés)
   readonly sweep?: SweepSpec; readonly wavy?: WaveSpec;   // passe 33 : absents = frange droite et mèches droites (graines des passes 30-32 inchangées)
   readonly sideFlare?: number;   // passe 31 (carré) : évasement du contour du crâne entre la tempe et la mâchoire (H) ; absent = 0 = comportement de la passe 30
@@ -60,5 +63,5 @@ export function sampleSleek(seed: number): SleekSpec {
   const mat: MatSpec = { base: u(R.base), drift: u(R.drift), rootAO: u(R.rootAO), tipShade: u(R.tipShade), cyl: u(R.cyl), fibres: Math.round(u(R.fibres)), fibreContrast: u(R.fibreContrast), hlU: u(MS.hlU), hlW: u(MS.hlW), hlGain: u(R.hlGain), hlOff: u(R.hlOff), teeth: Math.round(u(MS.teeth)),
     amp: u(MS.combAmp), trough: 1 - u(MS.troughRatio), troughAfter: u(MS.troughAfter), recovery: u(MS.recovery), hlCover: u(R.hlCover), spread: u(R.spread), ...cel };
   return { domeTop: u(D.domeTop) - u(R.lift), rD: u(R.rD), tSide: u(R.tSide), jawT: u(R.jawT), fringeT: u(R.fringeT), bangHalf: u(R.bangHalf), partOff: u(R.partOff), edgeDrop: u(R.edgeDrop), edgeJit: u(R.edgeJit), bevel: u(R.bevel),
-    tipSp: u(R.tipSp), bangTail: u(R.bangTail), bangPeak: u(R.bangPeak), backUp: u(R.backUp), asym, curtains: [cur(0), cur(1)], crownN: Math.round(u(R.crownN)), wisps: Math.round(u(R.wisps)), mat, arcT: u(R.arcT), arcAmp: u(R.arcAmp), seed };
+    tipSp: u(R.tipSp), bangTail: u(R.bangTail), bangPeak: u(R.bangPeak), backUp: u(R.backUp), asym, curtains: [cur(0), cur(1)], crownN: Math.round(u(R.crownN)), wisps: Math.round(u(R.wisps)), mat, arcT: u(R.arcT), arcAmp: u(R.arcAmp), seed, rootFit: true };
 }
