@@ -998,3 +998,31 @@ La référence 50 ne justifie **aucune primitive autonome supplémentaire ni auc
 **Anti-duplication :** ne pas créer `LongBlackHairGenerator`, `AnimeFringe50Generator`, `CyberHairGenerator` ou un générateur dédié à cette image. Il s'agit d'un cas de composition et de validation de la grammaire commune.
 
 **Limite de preuve :** une seule projection ne révèle ni les racines, ni la raie exacte, ni la géométrie arrière, ni le pigment sous lumière neutre, ni la fixation de l'accessoire. Les bandes cyan peuvent relever des reflets ou d'accents graphiques ; elles ne prouvent pas une coloration. Cette entrée ne prouve aucune implémentation du moteur.
+
+
+## 42. Apport de la référence 53 — couronne sombre irrégulière, groupes ondulés et filaments libres
+
+La référence 53 ne justifie **aucune primitive capillaire autonome ni aucun générateur spécialisé**. Elle renforce la composition de responsabilités communes :
+
+- P01–P03 : graphe persistant, régions et hiérarchie enveloppe → masses → groupes → mèches → filaments ;
+- P04–P08 : ancrages, trajectoires 3D, courbes composites, sections variables, largeur, torsion et effilement ;
+- P09–P11 : relations, occlusions locales et espaces négatifs ;
+- P12–P17 : apparence multi-échelle, fibres, forme de repos, dynamique, collisions et projection multi-caméra ;
+- P27 : nappes / panneaux subdivisés sans perte de continuité ;
+- P29 : séparation des accessoires et de leurs relations d'attache.
+
+**Exigences transversales renforcées :**
+1. Construire une enveloppe capillaire volumineuse mais poreuse, dont le contour est animé par des mèches isolées et des arcs périphériques.
+2. Composer des directions dominantes locales par région, puis des écarts contrôlés ; ne pas produire une agitation indépendante et bruitée de chaque courbe.
+3. Faire coexister grandes masses porteuses, groupes ondulés, panneaux frontaux de largeur variable, mèches latérales longues et filaments fins.
+4. Préserver les ouvertures négatives entre les mèches et la séparation nette entre silhouette principale et accents périphériques.
+5. Distinguer courbe centrale 3D, section, largeur, épaisseur, torsion, courbure et effilement.
+6. Garder l'enveloppe et le volume crédibles lorsque les filaments et détails surfaciques sont désactivés.
+7. Gérer localement les relations avec lunettes, branches, oreilles, cou, épaules et équipement ; une mèche peut alterner avant / arrière le long de sa trajectoire.
+8. Séparer pigment noir / brun-noir / bleu-noir, reflets froids, lumière de contour, ombres profondes et traits illustratifs.
+9. Attacher les reflets à la surface et à son orientation, sans les figer dans l'espace écran.
+10. Valider la silhouette sur fond contrasté et non contrasté, en vignette, en niveaux de gris, et en vues frontale, trois-quarts, profil et arrière.
+
+**Anti-duplication :** ne pas créer `MessyBlackHair53Generator`, `CyberPunkHairGenerator` ou un générateur par référence. La référence est un cas de composition et de validation de la grammaire commune.
+
+**Limite de preuve :** l'image ne révèle ni les racines, ni la topologie arrière, ni le nombre réel de mèches, ni la physique ou la dynamique. Les accents bleus ne prouvent pas une teinture. Cette entrée ne prouve aucune implémentation du moteur.
