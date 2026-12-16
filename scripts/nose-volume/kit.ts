@@ -6,9 +6,13 @@ import { lightModelOfSpec, patternById } from '../../src/relief';
 import type { HeadTurnSpec } from '../../src/head-turntable/types';
 
 /** Outillage des planches du NEZ VOLUMÉTRIQUE (docs/NOSE-VOLUME.md) : même chemin de tête que la scène, rotation complète (lacet, tangage, roulis), éclairé ou non. */
-const q = patternById('three-quarter-right');
-export const LIT = lightModelOfSpec({}, { style: q.style, shadowHue: q.shadowHue, bias: q.bias, light: { azimuthDeg: q.azimuthDeg, elevationDeg: q.elevationDeg, shadowHardness: q.hardness, sourceSize: q.sourceSize } } as never);
-export interface Shot { readonly yaw?: number; readonly pitch?: number; readonly roll?: number; readonly lit?: boolean; readonly zoom?: number }
+/** Modèle de lumière d'un motif de la planche 09 (`src/relief/patterns.ts`) ; `three-quarter-right` est l'éclairage par défaut des preuves. */
+export const lightOf = (id: string): ReturnType<typeof lightModelOfSpec> => {
+  const q = patternById(id);
+  return lightModelOfSpec({}, { style: q.style, shadowHue: q.shadowHue, bias: q.bias, light: { azimuthDeg: q.azimuthDeg, elevationDeg: q.elevationDeg, shadowHardness: q.hardness, sourceSize: q.sourceSize } } as never);
+};
+export const LIT = lightOf('three-quarter-right');
+export interface Shot { readonly yaw?: number; readonly pitch?: number; readonly roll?: number; readonly lit?: boolean; readonly zoom?: number; /** Motif d'éclairage (défaut `three-quarter-right`). */ readonly light?: string }
 export interface Img { readonly w: number; readonly h: number; readonly rgba: Uint8ClampedArray }
 
 export const volumeCase = (family: string, nose: Record<string, unknown> = {}, seed = 102): NoseCase => ({ seed, family, nose: { volume: {}, ...nose } });
@@ -21,7 +25,7 @@ export function headShot(spec: HeadTurnSpec, s: Shot, h: number): Img {
 }
 /** Nez recadré (cellule w × h), tiré d'un rendu de 900 px. */
 export function noseShot(spec: HeadTurnSpec, s: Shot, w: number, h: number): Img {
-  const view = { yaw: s.yaw ?? 0, pitch: s.pitch ?? 0, roll: s.roll ?? 0 }, r = renderHead(view, spec, { frame: defaultFrame(900), ss: 2, background: '#ffffff', ...(s.lit === false ? {} : { light: LIT }) });
+  const view = { yaw: s.yaw ?? 0, pitch: s.pitch ?? 0, roll: s.roll ?? 0 }, r = renderHead(view, spec, { frame: defaultFrame(900), ss: 2, background: '#ffffff', ...(s.lit === false ? {} : { light: s.light ? lightOf(s.light) : LIT }) });
   const rig = withRig(view, spec), c = project(toCam(v3(0, spec.nose.baseY - 0.055, spec.nose.tipZ - 0.07), rig, 'head'), rig), Z = s.zoom ?? 1.8, out = new Uint8ClampedArray(w * h * 4).fill(255);
   const X = r.originX + c.x * r.ppu, Y = r.originY + c.y * r.ppu;
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {

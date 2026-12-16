@@ -26,4 +26,8 @@ export const PARAMS: readonly ParamProof[] = [
   { id: 'sidewall.concavity', family: 'droit', lo: { sidewall: { concavity: 0 } }, hi: { sidewall: { concavity: 1 } }, view: {} },
   { id: 'junction.cheek', family: 'droit', lo: { junction: { cheek: 0 } }, hi: { junction: { cheek: 1 } }, view: { yaw: 30 } },
   { id: 'alae.volume', family: 'droit', lo: { alae: { volume: 0 } }, hi: { alae: { volume: 1 } }, view: { yaw: 30 } },
+  { id: 'alae.thickness', family: 'charnu', lo: { alae: { thickness: 0 } }, hi: { alae: { thickness: 1 } }, view: { yaw: 30, zoom: 2.4 } },
+  { id: 'alae.attachment', family: 'charnu', lo: { alae: { attachment: 0 } }, hi: { alae: { attachment: 1 } }, view: { yaw: 45, zoom: 2.4 } },
+  { id: 'volume.columella.thickness', family: 'droit', lo: vol({ columella: { thickness: 0 } }), hi: vol({ columella: { thickness: 1 } }), view: { yaw: 60, zoom: 2.4 } },
+  { id: 'volume.depthSkew', family: 'epate', lo: vol({ depthSkew: -1 }), hi: vol({ depthSkew: 1 }), view: { pitch: 55, lit: false, zoom: 3 } },
 ];

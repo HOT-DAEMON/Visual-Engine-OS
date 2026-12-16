@@ -16,6 +16,10 @@ Avec `finish: 'veil'`, `volume` est **ignoré sans message**.
 | `septum` | 0 (−1…1) | Déviation de la cloison : columelle décalée, narines inégales |
 | `gloss` | 0,5 | Reflet de la pointe et de l'arête |
 | `shadow` | 0,35 | Longueur de l'ombre portée sur la joue (choix de style) |
+| `depthSkew` | 0 (−1…1) | Approfondit une narine (−1 la gauche, +1 la droite, jusqu'à ×1,6) ; l'autre garde sa profondeur |
+| `columella.thickness` | 0,5 | Épaisseur de profil de la colonne (0,5 = section ronde) |
+
+`alae.thickness` et `alae.attachment` (paramètres du nez, pas du volume) sont lus par le volume : voir `NOSE-VOLUME-ANATOMY.md`.
 
 ## Principe
 

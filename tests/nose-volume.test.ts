@@ -4,12 +4,14 @@ import { PART } from '../src/head-turntable/mesh';
 import { v3 } from '../src/head-turntable/math';
 import { noseVolume } from '../src/head-turntable/nose-volume/mesh';
 import { topology } from '../src/head-turntable/nose-volume/metrics';
-import { nostrilWall, type Nostril3d } from '../src/head-turntable/nose-volume/cavity';
+import { fitNostrils, nostrilWall, WALL, type Nostril3d } from '../src/head-turntable/nose-volume/cavity';
+import { distToProfile } from '../src/head-turntable/nose-volume/metrics';
 import { noseVisibility, noseVolumeAnatomy, noseVolumeGeometry } from '../src/head-turntable/nose-volume/verify';
 import { NoseVolume } from '../src/schema/face-nose-volume';
 import { caseSpec, visibleDiff } from '../scripts/nose-3d/kit';
 import { noseShot, specOf, volumeCase } from '../scripts/nose-volume/kit';
 import { PARAMS } from '../scripts/nose-volume/params';
+import { settingNose } from '../scripts/nose-volume/settings';
 
 /** NEZ VOLUMÉTRIQUE (docs/NOSE-VOLUME.md) : opt-in, règles des trois couches, détection de défauts injectés, effet visible des paramètres, rotations. */
 const up = (): number => 1;   // toute arête est « au-dessus de la peau »
@@ -26,7 +28,9 @@ describe('opt-in et schéma', () => {
     expect(buildParts(specOf(volumeCase('droit'))).filter((m) => m.id === PART.nose)).toHaveLength(1);
   });
   it('valeurs par défaut et bornes', () => {
-    expect(NoseVolume.parse({})).toEqual({ skin: 0.5, depth: 0.55, septum: 0, gloss: 0.5, shadow: 0.35 });
+    expect(NoseVolume.parse({})).toEqual({ skin: 0.5, depth: 0.55, septum: 0, gloss: 0.5, shadow: 0.35, depthSkew: 0, columella: { thickness: 0.5 } });
+    expect(() => NoseVolume.parse({ depthSkew: 2 })).toThrow();
+    expect(() => NoseVolume.parse({ columella: { thickness: -1 } })).toThrow();
     expect(() => NoseVolume.parse({ septum: 2 })).toThrow();
     expect(() => NoseVolume.parse({ inconnu: 1 })).toThrow();
   });
@@ -55,7 +59,38 @@ describe('défauts injectés : les règles les voient', () => {
   });
 });
 
+describe('campagne : cas devenus tests', () => {
+  it('distToProfile lit la distance NORMALE : sur un ressaut de pente 7, 0,0014 U en y n\'est pas 0,010 U', () => {
+    const k = [[0, 0], [0.005, 0.0367]];
+    expect(distToProfile(k, 0.0034, 0.01468)).toBeCloseTo(0.00139, 4);   // l'écart en z à y fixé vaudrait 0,0103 > borne 0,009
+    expect(distToProfile(k, 0.002, 0.01468 + 0.004)).toBeCloseTo(0.004 * 0.1349, 4);
+  });
+  it('fitNostrils rapproche la narine de la colonne plutôt que de la rétrécir, et ne déplace pas un nez sain', () => {
+    const half = (x: number): number => x - 0.045;   // paroi latérale en x = 0,045
+    const n: Nostril3d = { side: 1, c: v3(0.04, 0, 0), u: v3(1, 0, 0), w: v3(0, 0, 1), d: v3(0, -1, 0), long: 0.01, short: 0.01, depth: 0.0075 };
+    expect(nostrilWall((x, y, z) => half(x) + 0 * (y + z), n)).toBeLessThan(0);
+    const [, fit] = fitNostrils((x, y, z) => half(x) + 0 * (y + z), [{ ...n, side: -1, c: v3(-0.01, 0, 0) }, n], (x, z) => v3(x, 0, z), () => 1, () => 0);
+    expect(fit.c.x).toBeLessThan(0.04);
+    expect(fit.long).toBe(0.01);
+    expect(nostrilWall((x, y, z) => half(x) + 0 * (y + z), fit)).toBeGreaterThanOrEqual(WALL);
+    const [healthy] = fitNostrils((x, y, z) => half(x) + 0 * (y + z), [{ ...n, side: -1, c: v3(-0.01, 0, 0) }, n], (x, z) => v3(x, 0, z), () => 1, () => 0);
+    expect(healthy.c.x).toBe(-0.01);
+  });
+  it('wide/12 ensellure (ressaut de racine) et wide/11 epate (narine droite grande) : aucune règle bloquante', () => {
+    for (const [family, seed] of [['ensellure', 12], ['epate', 11]] as const) {
+      const spec = caseSpec({ seed, family, variety: 'wide', nose: settingNose('asym', seed) as never }).spec;
+      expect([...noseVolumeGeometry(spec), ...noseVolumeAnatomy(spec)].filter((c) => !c.ok && c.kind === 'hard'), `${family}/${seed}`).toEqual([]);
+    }
+  }, 60_000);
+});
+
 describe('effet visible et rotations', () => {
+  for (const id of ['alae.thickness', 'alae.attachment', 'volume.columella.thickness', 'volume.depthSkew']) {
+    it(`${id} : lecture réelle en gros plan (> 1 % des pixels)`, () => {
+      const p = PARAMS.find((q) => q.id === id)!, shot = (o: Record<string, unknown>) => noseShot(specOf(volumeCase(p.family, o)), p.view, 300, 260);
+      expect(visibleDiff(shot(p.lo), shot(p.hi))).toBeGreaterThan(0.01);
+    }, 60_000);
+  }
   for (const id of ['volume.septum', 'volume.skin', 'nostrils.visibility', 'groove.depth', 'morph.tip.point']) {
     it(`${id} change l'image`, () => {
       const p = PARAMS.find((q) => q.id === id)!, shot = (o: Record<string, unknown>) => noseShot(specOf(volumeCase(p.family, o)), p.view, 300, 260);

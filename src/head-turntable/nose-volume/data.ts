@@ -21,6 +21,8 @@ export interface NoseVolumeData {
   /** Visibilité des narines (0 … 1) : incline le plan de la base. */
   readonly visibility: number;
   readonly arch: number; readonly rim: number; readonly prominence: number; readonly separation: number;
+  /** `alae.thickness` : épaisseur du bord de l'aile (rebord narinaire et lobule alaire). `alae.attachment` : douceur du raccord aile-joue (0 = sillon net, 1 = fondu). `asym` : asymétrie des ailes (−1 … 1). */
+  readonly alarThickness: number; readonly attachment: number; readonly asym: number;
   readonly groove: number; readonly grooveLength: number; readonly fillet: number; readonly slope: number; readonly concavity: number; readonly ridge: number; readonly alarVolume: number;
   /** Loi des petites pointes : ≥ 1, amplifie le contour quand le lobule est petit (`tip.point`, `tip.cleft` restent lisibles). */
   readonly smallTip: number;
@@ -59,6 +61,7 @@ export function noseVolumeData(e: EngineHead, v: NoseVolume, scale: { left: { kx
     nostrils: balanced(nostril(-1), nostril(1)),
     columella: { r: fx(g.columella.half), drop: clamp(m.columella.drop + p.columella.hang, -1.5, 1.5) },
     visibility: o.visibility ?? clamp(0.5 + 0.5 * p.tip.rotation, 0, 1),
+    alarThickness: p.alae.thickness, attachment: p.alae.attachment, asym,
     arch: m.alae.arch, rim: o.rim, prominence: p.domes.prominence, separation: p.domes.separation,
     groove: p.groove.depth, grooveLength: p.groove.length, fillet: p.junction.cheek, slope: p.sidewall.slope, concavity: p.sidewall.concavity, ridge: p.dorsum.width, alarVolume: p.alae.volume,
     smallTip: clamp(SMALL_TIP_RX / Math.max(1e-6, rx), 1, SMALL_TIP_MAX),

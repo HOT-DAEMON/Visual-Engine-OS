@@ -4,7 +4,7 @@ import type { HeadTurnSpec, V3 } from '../types';
 import { LOBULE_DEPTH } from '../nose-mesh3d';
 import type { NoseRegions3d } from '../nose-regions3d';
 import type { NoseVolumeData } from './data';
-import { clamp, sdCapsule, sdEllipsoid, smax, smin } from './prims';
+import { clamp, sdCapsule, sdCapsuleAP, sdEllipsoid, smax, smin } from './prims';
 import { fitNostrils, type Nostril3d } from './cavity';
 
 /**
@@ -71,14 +71,14 @@ export function noseField(spec: HeadTurnSpec, r: NoseRegions3d, D: NoseVolumeDat
   const floor = (z: number): number => baseY - rise * clamp((z - zb) / Math.max(1e-4, zFront - zb), 0, 1.15);
 
   // ARC DU REBORD ALAIRE : le bord bas monte au-dessus de chaque narine (columelle et pied d'aile restent bas) — le contour de face devient courbe et les narines s'amorcent.
-  const archA = 0.006 + 0.006 * clamp(D.arch + 0.5, 0, 1.5) + 0.002 * D.visibility, archX = D.alae.map((a) => a.crest * 0.52);
-  const archAt = (x: number, z: number): number => { const s = x < tip.x ? 0 : 1, u = (Math.abs(x - tip.x) - archX[s]!) / (archX[s]! * 0.62); return Math.abs(u) >= 1 ? 0 : archA * (1 - u * u) ** 2 * clamp((z - zb) / Math.max(1e-4, zc - zb) * 1.6, 0, 1); };
+  const archBase = 0.006 + 0.006 * clamp(D.arch + 0.5, 0, 1.5) + 0.002 * D.visibility, archSide = [1 - 0.45 * D.asym, 1 + 0.45 * D.asym], archX = D.alae.map((a) => a.crest * 0.52);
+  const archAt = (x: number, z: number): number => { const s = x < tip.x ? 0 : 1, u = (Math.abs(x - tip.x) - archX[s]!) / (archX[s]! * 0.62); return Math.abs(u) >= 1 ? 0 : archBase * archSide[s]! * (1 - u * u) ** 2 * clamp((z - zb) / Math.max(1e-4, zc - zb) * 1.6, 0, 1); };
   // ASYMÉTRIE DE HAUTEUR : l'aile dominante remonte AVEC son plan de base (sinon son ouverture flottait sous la surface).
   const liftAt = (x: number): number => { const s = x < tip.x ? 0 : 1; return D.alae[s]!.lift * clamp((Math.abs(x - tip.x) - 0.006) / 0.018, 0, 1); };
   // Lobules alaires et rebord narinaire.
-  const rimR = 0.0052 + 0.0055 * D.rim;
+  const rimR = (0.0052 + 0.0055 * D.rim) * (0.45 + 1.1 * D.alarThickness);
   const alae = D.alae.map((a) => {
-    const depth = clamp(proj * (0.3 + 0.08 * D.alarVolume) * a.depthK, 0.018, 0.075), ey = a.ey * (1.08 + 0.24 * D.alarVolume), ex = a.ex * (0.9 + 0.2 * D.alarVolume);
+    const depth = clamp(proj * (0.3 + 0.08 * D.alarVolume) * a.depthK * (0.8 + 0.4 * D.alarThickness), 0.018, 0.075), ey = a.ey * (1.08 + 0.24 * D.alarVolume), ex = a.ex * (0.9 + 0.2 * D.alarVolume) * (0.8 + 0.4 * D.alarThickness);
     const y = baseY - ey * 0.92 - a.lift, x = a.side * Math.max(0.6 * ex, a.crest - ex), z = face(x, y) + depth * 0.5;
     const front = v3(a.side * (Math.abs(tip.x * a.side) + 0.55 * rx) + tip.x, l.y + ry * 0.42, zc + rz * 0.1);
     const mid = v3(a.side * (a.crest - rimR * 1.25), y + ey * (0.3 - 0.75 * D.arch) - a.lift * 0.4, z + depth * 0.55);
@@ -97,6 +97,8 @@ export function noseField(spec: HeadTurnSpec, r: NoseRegions3d, D: NoseVolumeDat
   // Columelle : crus médiaux de l'infra-pointe au pied, avec sa propre courbure, sa largeur et son débord sous les ailes.
   const colR = clamp(D.columella.r * 1.12, 0.0055, 0.016), sx = v.septum * 0.012, midZ = zb + 0.6 * (zFront - zb);
   const c0 = v3(tip.x, l.y + ry * 0.45, zc + 0.25 * rz);
+  // épaisseur de profil : section étirée perpendiculairement à l'axe pointe → pied (le long de y, l'axe étant presque horizontal)
+  const colK = 0.45 + 1.1 * v.columella.thickness;
   const c1 = v3(tip.x * 0.4 + sx * 0.7, floor(midZ) - colR * 0.35 + 0.0095 * D.columella.drop, midZ);
   const c2 = v3(sx, baseY - colR * 1.05 + 0.0025 * D.columella.drop, zb + 0.012);
 
@@ -111,7 +113,7 @@ export function noseField(spec: HeadTurnSpec, r: NoseRegions3d, D: NoseVolumeDat
     let dx = -n.side * 0.2, dy = -1, dz = -0.12; const dot = dx * ux + dy * uy + dz * uz; dx -= dot * ux; dy -= dot * uy; dz -= dot * uz;
     const ld = Math.hypot(dx, dy, dz); dx /= ld; dy /= ld; dz /= ld;
     const w = v3(uy * dz - uz * dy, uz * dx - ux * dz, ux * dy - uy * dx);
-    return { side: n.side, c, u: v3(ux, uy, uz), w, d: v3(dx, dy, dz), long: n.long, short: n.short, depth: clamp(0.008 + 0.028 * v.depth, 0.008, Math.max(0.009, al.ey * 1.25)) };
+    return { side: n.side, c, u: v3(ux, uy, uz), w, d: v3(dx, dy, dz), long: n.long, short: n.short, depth: clamp((0.008 + 0.028 * v.depth) * (1 + 0.6 * Math.max(0, v.depthSkew * n.side)), 0.008, Math.max(0.009, al.ey * 1.25)) };
   }) as unknown as [Nostril3d, Nostril3d];
 
   const cavity = (x: number, y: number, z: number): { d: number; t: number; deep: number; side: -1 | 1 } => {
@@ -167,18 +169,18 @@ export function noseField(spec: HeadTurnSpec, r: NoseRegions3d, D: NoseVolumeDat
   /** Volume PLEIN (cavités non encore creusées) : c'est lui qui donne l'épaisseur des parois. */
   const body = (x: number, y: number, z: number): number => {
     const d = solid(x, y, z);
-    const col = Math.min(sdCapsule(x, y, z, c0, c1, colR * 1.05, colR), sdCapsule(x, y, z, c1, c2, colR, colR * 1.02));
+    const col = Math.min(sdCapsuleAP(x, y, z, c0, c1, colR * 1.05, colR, colK), sdCapsuleAP(x, y, z, c1, c2, colR, colR * 1.02, colK));
     const feet = Math.min(sdEllipsoid(x - c2.x - colR * 0.75, y - c2.y, z - c2.z, colR, colR * 0.9, colR * 1.3), sdEllipsoid(x - c2.x + colR * 0.75, y - c2.y, z - c2.z, colR, colR * 0.9, colR * 1.3));
     return smin(d, smin(col, feet, 0.005), 0.0085);
   };
-  nostrils = fitNostrils(body, nostrils, (x, z) => v3(x, floor(z) - archAt(x, z) - liftAt(x), z), (x) => face(x, baseY) + 0.004);
+  nostrils = fitNostrils(body, nostrils, (x, z) => v3(x, floor(z) - archAt(x, z) - liftAt(x), z), (x) => face(x, baseY) + 0.004, (side, short) => side * (colR + short * 0.95 + 0.0015) + sx * 0.5);
   const sdf = (x: number, y: number, z: number): number => {
     let d = body(x, y, z);
     const cav = cavity(x, y, z).d;
     d = smax(d, -cav, 0.0016 + 0.0042 * D.rim);
     // raccord à la joue : la dalle affleure SOUS la peau (0,004 U) ; son congé fait la transition des tissus
     const zf = face(x, y);
-    d = smin(d, z - (zf - 0.004), kFace);
+    d = smin(d, z - (zf - 0.004), kFace * (1 + (D.attachment - 0.5) * 1.6 * clamp((Math.abs(x - tip.x) - rx * 0.8) / 0.012, 0, 1)));
     return Math.max(d, zf - 0.012 - z, Math.abs(x) - wall, rootY - 0.012 - y, y - y1 + 0.004);
   };
 

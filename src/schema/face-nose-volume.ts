@@ -18,6 +18,10 @@ export const NoseVolume = z
     gloss: Unit.default(0.5),
     /** Longueur de l'ombre portée du nez sur la joue (choix de STYLE) : 0 = aucune, 1 = ombre physique complète. */
     shadow: Unit.default(0.35),
+    /** Profondeur inégale des deux narines : approfondit la gauche (−1, jusqu'à ×1,6) ou la droite (+1) ; l'autre garde sa profondeur (0 = égales). Jamais de narine plus courte que prévu : une cavité peu profonde se lit moins bien de dessous et sa paroi est plus mince près de l'ouverture. */
+    depthSkew: z.number().min(-1).max(1).default(0),
+    /** Colonne (crus médiaux) : épaisseur vue de profil, perpendiculaire à son axe (0,5 = section ronde). Sa largeur est celle de la géométrie 2D ; sa courbure de profil est `morph.columella.drop`. */
+    columella: z.object({ thickness: Unit.default(0.5) }).strict().default({}),
   })
   .strict();
 export type NoseVolume = z.infer<typeof NoseVolume>;

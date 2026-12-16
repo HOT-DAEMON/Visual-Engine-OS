@@ -26,19 +26,31 @@ export interface VolumeMetrics {
   readonly halfWidth: number;
 }
 
+/**
+ * Distance (U) du point (y, z) à la polyligne du profil (nœuds `[y, z, …]`). Un écart en z à y fixé n'est pas une distance : sur un ressaut presque horizontal (racine d'une ensellure,
+ * supra-pointe) une tolérance de moins d'un voxel en y devient un écart en z de plusieurs fois plus (pente 7 : 0,0014 U en y = 0,0101 U en z).
+ */
+export function distToProfile(k: readonly (readonly number[])[], y: number, z: number): number {
+  let best = Infinity;
+  for (let i = 0; i + 1 < k.length; i++) {
+    const ay = k[i]![0]!, az = k[i]![1]!, dy = k[i + 1]![0]! - ay, dz = k[i + 1]![1]! - az, t = Math.max(0, Math.min(1, ((y - ay) * dy + (z - az) * dz) / (dy * dy + dz * dz || 1)));
+    best = Math.min(best, Math.hypot(y - (ay + dy * t), z - (az + dz * t)));
+  }
+  return best;
+}
+
 export function volumeMetrics(spec: HeadTurnSpec): VolumeMetrics {
   const { mesh, field } = noseVolume(spec), r = spec.nose.regions!, up = (p: V3): number => p.z - field.face(p.x, p.y);
   let cavityFloor = Infinity, l = 0, rr = 0, innerL = -Infinity, innerR = Infinity, cavityOuter = 0, halfWidth = 0, tipZ = -Infinity;
-  const mid = new Map<number, number>(), y0 = spec.nose.rootY + 0.07, y1 = field.anchors.tip.y - Math.max(0.035, 1.15 * field.anchors.tipHalf), step = 0.008;
-  const k = r.knots, prof = (y: number): number => { for (let i = 0; i + 1 < k.length; i++) if (y <= k[i + 1]![0]) { const a = k[i]!, b = k[i + 1]!; return a[1] + (b[1] - a[1]) * ((y - a[0]) / (b[0] - a[0] || 1)); } return k[k.length - 1]![1]; };
+  const mid = new Map<number, { y: number; z: number }>(), y0 = spec.nose.rootY + 0.07, y1 = field.anchors.tip.y - Math.max(0.035, 1.15 * field.anchors.tipHalf), step = 0.008, k = r.knots;
   mesh.P.forEach((p, i) => {
     const cav = mesh.UV![i]![0]; tipZ = Math.max(tipZ, p.z);
     if (up(p) > 0.006) halfWidth = Math.max(halfWidth, Math.abs(p.x));
     if (cav > 0.45) { cavityFloor = Math.min(cavityFloor, up(p)); cavityOuter = Math.max(cavityOuter, Math.abs(p.x)); const mx = field.anchors.columella[2].x; if (p.x < mx) { l++; innerL = Math.max(innerL, p.x); } else { rr++; innerR = Math.min(innerR, p.x); } }
-    // écart au profil lu à la hauteur DU SOMMET (lu au centre de la tranche, une pente raide faussait la mesure de 0,006 U)
-    if (p.y >= y0 && p.y <= y1 && Math.abs(p.x - field.anchors.ridgeX(p.y)) < 0.005) { const b = Math.round((p.y - y0) / step); mid.set(b, Math.max(mid.get(b) ?? -Infinity, p.z - prof(p.y))); }
+    // sommet le plus AVANCÉ de chaque tranche de hauteur (les sommets derrière, sous la peau, ne sont pas la surface) ; son écart est lu NORMALEMENT au profil
+    if (p.y >= y0 && p.y <= y1 && Math.abs(p.x - field.anchors.ridgeX(p.y)) < 0.005) { const b = Math.round((p.y - y0) / step), q = mid.get(b); if (!q || p.z > q.z) mid.set(b, { y: p.y, z: p.z }); }
   });
-  let profileGap = 0; for (const d of mid.values()) profileGap = Math.max(profileGap, Math.abs(d));
+  let profileGap = 0; for (const q of mid.values()) profileGap = Math.max(profileGap, distToProfile(k, q.y, q.z));
   return { topo: topology(mesh.P, mesh.T, up), profileGap, tipGap: Math.abs(tipZ - spec.nose.tipZ), cavityFloor, cavityCount: [l, rr], septum: innerR - innerL, cavityOuter, halfWidth };
 }
 
