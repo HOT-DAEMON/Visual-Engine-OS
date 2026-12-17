@@ -25,6 +25,12 @@ export const LASH_VERIFY_BOUNDS = {
   medianPosition: [0.3, 0.97] as const,
   /** Part minimale des cils qui s'éloignent de l'œil (produit scalaire avec la normale du bord > 0). */
   outwardShare: 0.9,
+  /**
+   * Passe 44 — écart maximal de clarté perceptuelle (ΔL*, CIE) entre l'encre des cils du haut et celle des cils du bas : les deux rangées poussent du même follicule. Borne INTERPRÉTÉE (aucune référence ne
+   * sépare les deux rangées) : les cils du bas sont plus fins et un peu plus clairs, jamais d'une autre couleur de cheveu. Avant la correction de `applyEyeAxes`, 188 yeux sur 400 (visages 1 à 200) dépassaient 14 ;
+   * les cils gris sur cils noirs atteignaient 50 à 60.
+   */
+  groupPigmentDeltaL: 20,
 };
 
 const dist = (a: Vec, b: Vec): number => Math.hypot(a.x - b.x, a.y - b.y);
@@ -33,6 +39,8 @@ const lum = (hex: string): number => {
   const c = [0, 2, 4].map((i) => { const v = parseInt((m[1] as string).slice(i, i + 2), 16) / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
   return 0.2126 * (c[0] as number) + 0.7152 * (c[1] as number) + 0.0722 * (c[2] as number);
 };
+/** Clarté CIE L* (0–100) d'une couleur #rrggbb, à partir de la luminance relative `lum`. */
+const lightnessStar = (hex: string): number => { const y = lum(hex); return y > 216 / 24389 ? 116 * Math.cbrt(y) - 16 : (24389 / 27) * y; };
 const median = (v: number[]): number => { const s = [...v].sort((a, b) => a - b); return s.length ? ((s[Math.floor((s.length - 1) / 2)] as number) + (s[Math.ceil((s.length - 1) / 2)] as number)) / 2 : 0; };
 const lashPts = (l: Lash): Vec[] => (l.ctrl2 ? [l.base, l.ctrl, l.ctrl2, l.tip] : [l.base, l.ctrl, l.tip]);
 export interface LashMetrics { readonly upperCount: number; readonly lowerCount: number; readonly medianPosition: number; readonly maxLengthOverWidth: number; readonly outwardShare: number; readonly worstRootDist: number }
@@ -81,6 +89,14 @@ export function checkEyeLashes(
   const outerHalf = lashes.upper.filter((l) => (l.base.x - g.pi.x) * T.x + (l.base.y - g.pi.y) * T.y > 0.55 * dist(g.po, g.pi));
   const lean = outerHalf.length ? outerHalf.reduce((a, l) => a + ((l.tip.x - l.base.x) * T.x + (l.tip.y - l.base.y) * T.y) / (dist(l.base, l.tip) || 1), 0) / outerHalf.length : 0;
   out.push(check('anatomy', 'outer-lashes-lean-outward', '>=', lean, 0, 'les cils de la moitié externe penchent vers le nez'));
+
+  // Passe 44 : un seul pigment pour les deux rangées (matériau propre au groupe, sinon la couleur de la paupière : même règle que le rendu, `lids-fold.ts`).
+  if (lashes.upper.length > 0 && lashes.lower.length > 0) {
+    const lid = dominantColor(eye.lids.material.base);
+    const inkOf = (m: { base: Parameters<typeof dominantColor>[0] } | null): string => (m ? dominantColor(m.base) : lid);
+    const dL = Math.abs(lightnessStar(inkOf(eye.lashes.upper.material)) - lightnessStar(inkOf(eye.lashes.lower.material)));
+    out.push(check('anatomy', 'lash-rows-same-pigment', '<=', dL, B.groupPigmentDeltaL, 'les cils du haut et du bas n’ont pas la même couleur (ΔL* au-delà de 20) : les deux rangées poussent du même follicule', 'warn'));
+  }
 
   // ---- style ----
   const pos = lashes.upper.map((l) => { let best = 0; let d = Infinity; for (let i = 0; i <= 64; i++) { const k = dist(upE[i] as Vec, l.base); if (k < d) { d = k; best = i / 64; } } return best; });

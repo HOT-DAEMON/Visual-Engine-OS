@@ -1,0 +1,20 @@
+{
+ "lumiere-0": {
+  "anneau": 0.677,
+  "largeurPositionSeule": 0.1,
+  "largeurSuiviComplet": 0.0807,
+  "pente": 0.807
+ },
+ "lumiere-0.5": {
+  "anneau": 0.6,
+  "largeurPositionSeule": 0.1,
+  "largeurSuiviComplet": 0.1,
+  "pente": 1
+ },
+ "lumiere-1": {
+  "anneau": 0.523,
+  "largeurPositionSeule": 0.1,
+  "largeurSuiviComplet": 0.1193,
+  "pente": 1.193
+ }
+}

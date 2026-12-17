@@ -18,11 +18,12 @@ const hash = (seed: number, options: RandomFaceOptions): string => {
   return createHash('sha256').update(r.svg).digest('hex').slice(0, 16);
 };
 
+// Passe 44 : empreintes recalées après `applyEyeAxes` (pigment des cils partagé haut / bas). Diff structurel base / modifié, 8 visages : seules les couleurs hex des cils du BAS changent (24 remplacements, géométrie identique) ; seed 1 inchangée.
 describe('NON-RÉGRESSION : sans option, les visages existants sont identiques octet pour octet', () => {
   it.each([
-    [1, {}, '36756b59c235ddd5'], [7, {}, 'b6f22ed5fde46feb'], [20, {}, 'bd459a68f2859d00'], [10, {}, 'cc8747e908077744'],
-    [3, { structure: true }, '8a1e4ffefe4741bc'], [30, { structure: true }, '37e2e132befcdc22'], [20, { structure: true }, '13da79d0df9f7e95'],
-    [5, { noseArchetype: 'random' }, '505611bf5f8335ad'], [40, { noseArchetype: 'random' }, 'ba33f562160d4200'],
+    [1, {}, '36756b59c235ddd5'], [7, {}, '2cec8eff31e4f7d7'], [20, {}, '2ddf61c98471600e'], [10, {}, 'ffc68e0e4d38fbbd'],
+    [3, { structure: true }, 'd22b0bea295b3260'], [30, { structure: true }, '6b5c706e09a928ae'], [20, { structure: true }, 'a22c492c486c6e51'],
+    [5, { noseArchetype: 'random' }, '748e91323cbb26fb'], [40, { noseArchetype: 'random' }, '2702cc1601a9e423'],
   ] as const)('graine %i, options %j', (seed, options, expected) => {
     expect(hash(seed, options as RandomFaceOptions)).toBe(expected);
   });

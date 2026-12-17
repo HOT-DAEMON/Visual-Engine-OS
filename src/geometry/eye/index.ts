@@ -26,7 +26,7 @@ export { lidSurface, LID_SURFACE_MAX_REACH, type LidSurface } from './lid-surfac
 export { skinReliefMarks, SKIN_PORES_MAX, SKIN_LINES_MAX, type SkinPore, type SkinLine, type SkinReliefMarks } from './skin-relief';
 export { microLod, scleraVessels, scleraMarks, type Lod, type Vessel } from './micro-detail';
 export { openingSpanAt, scleraTexture, type ScleraGrain, type ScleraMottle } from './sclera-texture';
-export { followRho, followIris, irisPupilRho } from './pupil-follow';
+export { followRho, followScale, followIris, irisPupilRho } from './pupil-follow';
 export { turnOpening, eyeTurn, turnPoint, jacobianAtCenter, facingOf, isIdentityJac, applyTurnAbout, turnedHalfExtents, keepInsideOpening, irisShareInOpening, ribbonWidthFactor, KEEP_INSIDE_MARGIN, IRIS_FIT_MIN_SHARE, type TurnParams, type TurnedOpening, type Jacobian } from './turn3d';
 export { openingPolygon } from './opening-polygon';
 export { openingProfile, canthusChordAngles, PROFILE_SAMPLES, type OpeningProfile } from './profile';

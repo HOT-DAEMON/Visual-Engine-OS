@@ -1,6 +1,6 @@
 import { applyArchetype } from '../archetypes';
 import { applyExpression } from '../expressions';
-import { followRho, irisPupilRho } from '../geometry/eye';
+import { followRho, followScale, irisPupilRho } from '../geometry/eye';
 import type { EyeSpec } from '../schema';
 import { check, type Check } from './types';
 
@@ -23,6 +23,15 @@ export function checkPupilFollow(raw: EyeSpec, eye: EyeSpec, irisRx: number): Ch
   // Anatomie : un anneau dessiné au-delà du bord de la pupille au repos reste au-delà du bord de la pupille effective (le stroma ne passe pas sous le sphincter).
   const inside = rings.filter((p) => Math.min(p.a.inner, p.a.outer) >= rest - 1e-9 && Math.min(p.b.inner, p.b.outer) < now - 1e-6).length;
   out.push(check('anatomy', 'pupil-follow-rings-outside-pupil', '==', inside, 0, 'un anneau de couleur entre dans la pupille effective alors qu’il était hors de la pupille au repos'));
+  // Passe 44 — largeurs radiales : la bande d'arcs et l'écart des braises prennent la pente locale du suivi ; la bande ne déborde pas sous la pupille effective si elle n'y était pas au repos.
+  const sc = followScale(rest, now, k); const rd = raw.iris.detail; const ed = eye.iris.detail;
+  const bands = [rd?.arcs && ed?.arcs ? { w0: rd.arcs.width, w1: ed.arcs.width, lo: 0.01, hi: 0.2, c0: rd.arcs.ringRho, c1: ed.arcs.ringRho } : null, rd?.embers && ed?.embers ? { w0: rd.embers.spread, w1: ed.embers.spread, lo: 0.02, hi: 0.5, c0: rd.embers.ringRho, c1: ed.embers.ringRho } : null].filter((b): b is NonNullable<typeof b> => b !== null);
+  if (bands.length) {
+    const wrong = bands.filter((b) => Math.abs(b.w1 - Math.min(b.hi, Math.max(b.lo, b.w0 * sc))) > 1e-9).length;
+    out.push(check('geometry', 'pupil-follow-width-stretched', '==', wrong, 0, 'la largeur radiale d’une bande d’iris (arcs, braises) ne suit pas la pente locale du suivi de pupille'));
+    const under = bands.filter((b) => b.c0 - b.w0 / 2 >= rest - 1e-9 && b.c1 - b.w1 / 2 < now - 1e-6 && b.w1 < b.hi && b.w1 > b.lo).length;   // bande bornée par le schéma : non évaluée (le plafond change sa largeur, pas le suivi)
+    out.push(check('anatomy', 'pupil-follow-band-outside-pupil', '==', under, 0, 'une bande d’arcs ou de braises entre dans la pupille effective alors qu’elle était hors de la pupille au repos'));
+  }
   if (Math.abs(now - rest) > 1e-6 && rings.length) {
     const shift = Math.max(...rings.map((p) => Math.abs(p.b.outer - p.a.outer))) * irisRx;
     out.push(check('style', 'pupil-follow-shift-visible', '>=', shift, PUPIL_FOLLOW_MIN_SHIFT_PX, 'le suivi déplace les anneaux de moins d’un demi-pixel (paramètre sans effet visible)', 'warn'));

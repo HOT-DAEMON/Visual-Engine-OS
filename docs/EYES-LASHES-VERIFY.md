@@ -27,6 +27,6 @@ Métriques exposées : `report.metrics.lashes` (`upperCount`, `lowerCount`, `med
   `lashes-point-away-from-eye` (critère à base de normale) échouait sur un œil triangulaire (canthus pointu, normale instable) -> critère par éloignement du centre.
 
 ## Reste à faire
-- ⬜ Contrôle **pixel** des cils (encre visible, aucun cil sous la pupille) : `scripts/lib/verify-eye-render.ts` n'a pas de règle cils ; non appelé par `verifyFace`.
+- 🟡 Contrôle **pixel** des cils : `scripts/lib/verify-eye-render.ts` a trois règles (`lash-centerline-clear-of-opening` géométrie, `lash-ink-dark` anatomie, `lash-ink-flat` style, corps ≥ 3 px) ; il n'est appelé que par les scripts d'artefacts, ni par `verifyEye` ni par `verifyFace`. Règle ajoutée en passe 44 dans `verifyEye` : `lash-rows-same-pigment` (anatomie, avertissement).
 - ⬜ Bornes de style issues de 66 yeux seulement ; pas de contrôle de cohérence cils ↔ style cel de la tête.
 - ⬜ Pas de contrôle de répartition angulaire des mèches (pas de mesure de référence exploitable).

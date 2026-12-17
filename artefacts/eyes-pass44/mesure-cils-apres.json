@@ -1,0 +1,12 @@
+{
+ "mode": "apres",
+ "yeux": 400,
+ "deltaLStar": {
+  "mediane": 0,
+  "p90": 0,
+  "max": 0
+ },
+ "auDessusDe20": 0,
+ "regleLashRowsSamePigmentEnAvertissement": 0,
+ "exemples": []
+}

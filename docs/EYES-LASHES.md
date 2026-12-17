@@ -50,6 +50,7 @@ Le moteur dessinait des triangles droits posés sur le bord (seule la mèche de 
 - Écart visuel restant (planche 06) : les références sont des aplats noirs francs ; le moteur reste un rendu à dégradés. Épaisseur de paupière des familles = **I**, non mesurée.
 - `clump` avec `bendDeg` et une zone qui descend vers le canthus interne : les mèches convergent sur l'iris (planche 05, case « clump 0,9 + bend ») ; les familles à mèches utilisent `span.from` ≥ 0,2.
 - Mesures de lignes de squelette bruitées pour les traits très fins (largeur de base 1–2 px) : `taperMid/taperTip` des traits peu fiables ; l'effilement retenu vient des pointes.
-- Les familles ne s'adaptent pas à l'inclinaison de l'ouverture : 4 cas sur 174 (yeux très inclinés) gardent un cil dont la pointe retombe dans l'ouverture (avertissement `upper-lash-tips-outside-opening`).
+- ✅ (mesuré passe 44) Inclinaison de l'ouverture : 0 œil sur les 400 des galeries ne garde un cil du haut dont la pointe retombe dans l'ouverture (`upper-lash-tips-outside-opening`) ; l'ancienne mention « 4 cas sur 174 » datait d'avant `lash-clearance.ts` (passe 4).
+- ✅ (passe 44) Un seul pigment pour les deux rangées : `applyEyeAxes` et `random-eye.ts` donnent la même couleur aux cils du haut et du bas (avertissement `lash-rows-same-pigment`, ΔL* ≤ 20). Le trait de paupière reste noir sous des cils clairs : choix de style, non tranché.
 - Pas de cils multicolores, pas d'animation, pas de dispersion de couleur le long du cil.
 - Passe 4 (2026-11-15) : mèches + `bendDeg` qui recouvraient l'iris et pointes des yeux très inclinés traitées par `lash-clearance.ts` ; liner de famille ; voir `EYES-PASS-4.md`.

@@ -1,0 +1,97 @@
+{
+ "mode": "avant",
+ "yeux": 400,
+ "deltaLStar": {
+  "mediane": 16.6,
+  "p90": 44.7,
+  "max": 65.9
+ },
+ "auDessusDe20": 178,
+ "regleLashRowsSamePigmentEnAvertissement": 0,
+ "exemples": [
+  {
+   "seed": 8,
+   "id": "f0-eye-left",
+   "haut": "#696563",
+   "bas": "#040404",
+   "dL": 42
+  },
+  {
+   "seed": 8,
+   "id": "f0-eye-right",
+   "haut": "#696563",
+   "bas": "#040404",
+   "dL": 42
+  },
+  {
+   "seed": 12,
+   "id": "f0-eye-left",
+   "haut": "#909194",
+   "bas": "#1a1420",
+   "dL": 52.7
+  },
+  {
+   "seed": 12,
+   "id": "f0-eye-right",
+   "haut": "#909194",
+   "bas": "#1a1420",
+   "dL": 52.7
+  },
+  {
+   "seed": 16,
+   "id": "f0-eye-left",
+   "haut": "#9da1a5",
+   "bas": "#1a1420",
+   "dL": 58.6
+  },
+  {
+   "seed": 16,
+   "id": "f0-eye-right",
+   "haut": "#9da1a5",
+   "bas": "#1a1420",
+   "dL": 58.6
+  },
+  {
+   "seed": 23,
+   "id": "f0-eye-left",
+   "haut": "#a7a8aa",
+   "bas": "#1a1420",
+   "dL": 61.4
+  },
+  {
+   "seed": 23,
+   "id": "f0-eye-right",
+   "haut": "#a7a8aa",
+   "bas": "#1a1420",
+   "dL": 61.4
+  },
+  {
+   "seed": 25,
+   "id": "f0-eye-left",
+   "haut": "#706d6b",
+   "bas": "#1a1420",
+   "dL": 38.8
+  },
+  {
+   "seed": 25,
+   "id": "f0-eye-right",
+   "haut": "#706d6b",
+   "bas": "#1a1420",
+   "dL": 38.8
+  },
+  {
+   "seed": 27,
+   "id": "f0-eye-left",
+   "haut": "#67411c",
+   "bas": "#1a1420",
+   "dL": 23.8
+  },
+  {
+   "seed": 27,
+   "id": "f0-eye-right",
+   "haut": "#67411c",
+   "bas": "#1a1420",
+   "dL": 23.8
+  }
+ ]
+}

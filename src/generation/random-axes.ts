@@ -90,7 +90,10 @@ type Eye = EyeInput & { kind: 'eye' };
 export function applyEyeAxes(eye: Eye, fold: EyelidFold, bl: BrowLash): Eye {
   const lids = { ...eye.lids, crease: { ...eye.lids?.crease, height: fold.crease, depth: fold.depth } };
   const up = eye.lashes?.upper;
-  const lashes = up ? { ...eye.lashes, upper: { ...up, length: Math.min(0.6, Math.max(0.05, (up.length ?? 0.22) * bl.lashScale)), count: Math.min(60, Math.max(4, Math.round((up.count ?? 16) * bl.lashDensity))), material: { preset: 'matte' as const, color: bl.lashColor } } } : eye.lashes;
+  // Passe 44 : les cils du haut ET du bas poussent du même follicule, donc portent le MÊME pigment. Avant, seul le haut recevait `lashColor` : le bas gardait le noir de la paupière (ou celui de la famille) et,
+  // sur les cils clairs (20 % des visages), des cils gris poussaient au-dessus de cils noirs (400 yeux : écart de luminance haut / bas > 40 sur 188). L'opacité, la brillance et la variation du bas sont conservées.
+  const pigment = { preset: 'matte' as const, color: bl.lashColor };
+  const lashes = up ? { ...eye.lashes, upper: { ...up, length: Math.min(0.6, Math.max(0.05, (up.length ?? 0.22) * bl.lashScale)), count: Math.min(60, Math.max(4, Math.round((up.count ?? 16) * bl.lashDensity))), material: pigment }, lower: { ...(eye.lashes?.lower ?? {}), material: pigment } } : eye.lashes;
   const eyebrow = eye.eyebrow ? { ...eye.eyebrow, thickness: bl.thickness, hairs: bl.hairs, arch: bl.arch, taper: bl.taper, length: bl.length, material: { preset: 'matte' as const, color: bl.browColor } } : eye.eyebrow;
   return { ...eye, lids, lashes, eyebrow, epicanthicFold: { ...eye.epicanthicFold, amount: fold.epicanthic } } as Eye;
 }

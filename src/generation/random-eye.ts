@@ -165,7 +165,12 @@ export function generateRandomEye(seed: number, options: RandomEyeOptions = {}):
       primary: { size: primarySize, opacity: range(rnd, 0.85, 1) },
       secondary: secondarySize ? { size: secondarySize, opacity: range(rnd, 0.5, 0.85) } : null,
     },
-    lashes: {
+    // Passe 44 : le pigment propre aux cils (teinte tirée ici) est UNE couleur de poil : les deux rangées le portent (avant, le bas retombait sur la paupière sombre : cils verts sur cils noirs, 3 yeux de galerie sur 400).
+    lashes: (() => {
+      const ownMaterial = lashHasOwnColor
+        ? { base: { type: 'solid' as const, color: hslToHex(range(rnd, 0, 360), range(rnd, 0.3, 0.7), range(rnd, 0.08, 0.2)) } }
+        : null;
+      return {
       upper: {
         count: upperLashCount,
         length: upperLashLength,
@@ -176,12 +181,11 @@ export function generateRandomEye(seed: number, options: RandomEyeOptions = {}):
         orientationVariation: lashOrientationVariation,
         gloss: lashGloss,
         colorVariation: lashColorVariation,
-        material: lashHasOwnColor
-          ? { base: { type: 'solid', color: hslToHex(range(rnd, 0, 360), range(rnd, 0.3, 0.7), range(rnd, 0.08, 0.2)) } }
-          : null,
+        material: ownMaterial,
       },
-      lower: { count: lowerLashCount, lengthVariation: lashLengthVariation, colorVariation: lashColorVariation },
-    },
+      lower: { count: lowerLashCount, lengthVariation: lashLengthVariation, colorVariation: lashColorVariation, ...(ownMaterial ? { material: ownMaterial } : {}) },
+      };
+    })(),
     eyebrow: hasEyebrow
       ? {
           gap: browGap,
