@@ -22,6 +22,8 @@ export interface CelSpec {
   readonly P: ShadeProfile;     // éclairage de CETTE mèche (`shade3d.ts`)
   readonly diff: number;        // gris par unité de N·L (amplitude du modelé de la coque)
   readonly step: number;        // marche de postérisation (gris)
+  readonly glide?: number;      // passe 38 : marche de ton LE LONG de la mèche (gris) ; absent = `step`. Les bandes en travers (éclairé / liseré) restent celles du cel-shading ; le long de la mèche le ton glisse (réf. 06 : dégradé continu, pas de paliers)
+  readonly flat?: boolean;      // passe 38 : pas de creux derrière le reflet (reflet qui suit la mèche : le creux mesuré est celui d'un reflet transversal)
   readonly hlSpan: number;      // demi-largeur relative du reflet (1 = toute la mèche)
   readonly streaks: number;     // filets lumineux maximum
   readonly shadow: number;      // profondeur de l'ombre de contact (gris, 0 = aucune)
@@ -37,15 +39,15 @@ export interface BandUse { readonly curve: BandCurve; readonly comb: Comb; reado
 const q = (g: number, step: number): number => Math.round(g / step) * step;
 const NL0 = 0.45;   // N·L moyen d'un point de face : le corps garde `base` à cette valeur
 /** Gris du corps à la fraction u : `tonal` (dérive, racine, ombre derrière le reflet, pointe) + modelé de la coque. */
-export const celTone = (C: CelSpec, u: number): number => { const m = C.nlMean ?? litMean(C.P); const n = clamp(nlAt(C.P, u), 0.1, 1); return tonal(C.M, u) + C.diff * contrastAt(C.M, u) * (clamp(m, 0.1, 1) - NL0 + ALONG * (n - m)); };
+export const celTone = (C: CelSpec, u: number): number => { const m = C.nlMean ?? litMean(C.P); const n = clamp(nlAt(C.P, u), 0.1, 1); return tonal(C.M, u, !C.flat) + C.diff * contrastAt(C.M, u) * (clamp(m, 0.1, 1) - NL0 + ALONG * (n - m)); };
 /** Part du modelé qui varie LE LONG de la mèche : en cel-shading les arêtes de ton courent dans le sens des mèches ; des marches en travers font des carreaux (constaté au rendu 2000 px). */
 const ALONG = 0.3;
 
 function bands(cl: Clump, C: CelSpec, ctx: PaintCtx, kind: string, u0: number, u1: number, kw: number, off: number, delta: number, inset: number): Accessory[] {
   // le corps est postérisé PUIS décalé de `delta` : toutes les couches (corps, éclairé, ombre) changent de marche à la MÊME fraction u (sinon : carreaux)
-  const N = 48; const out: Accessory[] = []; let a = u0; let ga = q(celTone(C, u0), C.step);
+  const N = 48; const out: Accessory[] = []; const st = C.glide ?? C.step; let a = u0; let ga = q(celTone(C, u0), st);
   for (let i = 1; i <= N; i++) {
-    const u = u0 + ((u1 - u0) * i) / N; const gu = q(celTone(C, u), C.step);
+    const u = u0 + ((u1 - u0) * i) / N; const gu = q(celTone(C, u), st);
     if (gu !== ga || i === N) { out.push(...acc(ctx, kind, slice(cl, a, Math.min(1, u + 0.012), kw, off, inset), ga + delta)); a = u; ga = gu; }
   }
   return out;

@@ -30,6 +30,17 @@ export function napeHemOffset(S: SleekBuild['S']): (a: number) => number {
     return -(q.lift + q.depth * (1 - Math.pow(tent, 0.8))) * edge;
   };
 }
+/**
+ * OURLET LISSÉ (passe 38). Les pointes en tente de `napeHemOffset` étaient des triangles à flancs droits (« lames anguleuses » de la passe 37). Avec `finish.smooth`, l'ourlet est passé par un noyau gaussien étroit (σ = 0,011 de la largeur de nuque) : pointes arrondies à petit rayon, creux adoucis, flancs courbes.
+ * Invariant du carré préservé : un filtre de moyenne ne dépasse jamais le MAXIMUM du signal, donc la nuque ne descend pas plus bas que l'ourlet non lissé le plus bas (verifié par `verifyBob`). Absent = passe 37 octet pour octet.
+ */
+export function napeHemSmooth(S: SleekBuild['S']): (a: number) => number {
+  const raw = napeHemOffset(S); if (!S.finish?.smooth) return raw;
+  const M = 240; const sig = 0.011 * M; const R = Math.ceil(3 * sig); const ker: number[] = []; let ks = 0; for (let i = -R; i <= R; i++) { const w = Math.exp(-(i * i) / (2 * sig * sig)); ker.push(w); ks += w; }
+  const v: number[] = []; for (let i = 0; i <= M; i++) { const r = raw(Math.min(1 - 1e-6, Math.max(1e-6, i / M))); v.push(Number.isFinite(r) ? r : 0); }   // `raw` rend NaN en a = 1 (tente légèrement négative sous `pow`) : jamais échantillonné avant, on borne
+  const sm: number[] = v.map((_, i) => { let s = 0; for (let k = -R; k <= R; k++) s += (ker[k + R] as number) * (v[Math.min(M, Math.max(0, i + k))] as number); return s / ks; });
+  return (a: number): number => { const x = Math.min(1, Math.max(0, a)) * M; const i = Math.min(M - 1, Math.floor(x)); return lerp(sm[i] as number, sm[i + 1] as number, x - i); };
+}
 export function napeRing(B: SleekBuild): P2[] {
   const S = B.S; const hem = Math.min(...B.curt.filter((c) => c.k === 0).map((c) => (at(c.clump, 1) as P2)[1])) - 0.03; const t0 = S.jawT - 0.06; const N = 10; const cap = S.rD + 0.025 + (S.sideFlare ?? 0) - 0.02;
   const polys = B.curt.map((c) => ({ sg: c.sg, ring: slice(c.clump, 0, 1, 1, 0, 0) }));
@@ -37,7 +48,7 @@ export function napeRing(B: SleekBuild): P2[] {
   const rnd = (t: number): number => (S.wavy || S.finish ? 1 - 0.14 * Math.pow(Math.max(0, (t - (hem - 0.16)) / 0.16), 2) : 1);   // ondulés : coins du bas ARRONDIS (un panneau à angle droit se lit comme un drapeau)
   const L: P2[] = []; const R: P2[] = []; for (let i = 0; i <= N; i++) { const t = lerp(t0, hem, i / N); L.push([-ext(-1, t) * rnd(t), t]); R.push([ext(1, t) * rnd(t), t]); }
   const out: P2[] = [...L]; const xl = (L[N] as P2)[0]; const xr = (R[N] as P2)[0]; const M = 12;
-  if (S.wavy || S.finish) { const off = napeHemOffset(S); const MM = 96; for (let i = 1; i < MM; i++) { const a = i / MM; out.push([lerp(xl, xr, a), hem + 0.025 * Math.sin(Math.PI * a) + off(a)]); } return [...out, ...R.reverse()]; }
+  if (S.wavy || S.finish) { const off = napeHemSmooth(S); const MM = 96; for (let i = 1; i < MM; i++) { const a = i / MM; out.push([lerp(xl, xr, a), hem + 0.025 * Math.sin(Math.PI * a) + off(a)]); } return [...out, ...R.reverse()]; }
   for (let i = 1; i < M; i++) { const a = i / M; out.push([lerp(xl, xr, a), hem + 0.025 * Math.sin(Math.PI * a)]); }
   return [...out, ...R.reverse()];
 }
@@ -67,14 +78,14 @@ export function napeBandsOf(B: SleekBuild, P: RibbonProfile): { readonly base: n
  */
 function strandNape(B: SleekBuild, P: RibbonProfile, ring: readonly P2[], top: number, hem: number): { readonly base: number; readonly panel: number; readonly bands: readonly NapeBand[] } {
   const S = B.S; const g = prng(S.seed * 911 + 71); const bodies = (P.accessories ?? []).filter((a) => a.kind === 'curtain-band').map((a) => a.gray ?? 0); const panel = bodies.length ? bodies.reduce((a, b) => a + b, 0) / bodies.length : 60;
-  const base = Math.max(30, panel - 16); const off = napeHemOffset(S); const N = 14 + Math.floor(g() * 4); const bands: NapeBand[] = [];
+  const base = Math.max(30, panel - 16); const off = napeHemSmooth(S); const N = 14 + Math.floor(g() * 4); const bands: NapeBand[] = [];
   const span = (t: number): [number, number] | null => { const xs = crossings(ring as P2[], t); return xs.length < 2 ? null : [Math.min(...xs), Math.max(...xs)]; };
   const hemBase = (a: number): number => hem + 0.025 * Math.sin(Math.PI * a) + off(a);
   for (let i = 0; i < N; i++) {
     const fc = (i + 0.3 + g() * 0.4) / N; const fw = 0.028 + g() * 0.03; const cyc = 0.8 + g() * 1.2; const ph = g() * 6.28; const amp = 0.012 + g() * 0.02;
     const ta = top + (0.05 + g() * 0.4) * (hem - top); const tb = Math.min(hem - 0.012, hemBase(fc) - 0.012 - g() * 0.02); if (tb - ta < 0.17) continue;
     const gray = Math.round(base + 6 + (ta - top) / (hem - top) * 10 + g() * 12 - 4);
-    const L: P2[] = []; const Rr: P2[] = []; const K = 9;
+    const L: P2[] = []; const Rr: P2[] = []; const K = S.finish?.smooth ? 16 : 9;   // passe 38 : 16 segments le long de la mèche (9 = flancs à facettes visibles)
     for (let j = 0; j <= K; j++) { const f = j / K; const t = lerp(ta, tb, f); const sp = span(Math.min(t, hem - 0.05)); if (!sp) continue; const tp   // bords lus au-dessus de la zone des pointes : dans les creux de l'ourlet, `crossings` ne rend plus les bords latéraux
        = Math.pow(Math.sin(Math.PI * f), 0.6); const c = fc + amp * Math.sin(2 * Math.PI * cyc * f + ph); const w = fw * tp;
       // passe 37 : pour la mèche du bord, l'onde pousse `c` près de 0 (ou 1) ; borner séparément les deux bords les INVERSAIT (bord gauche à droite du bord droit : recoupement, 66 graines sur 200). On borne le CENTRE, puis on en déduit les bords. Ondulés : inchangé (octets de la passe 36).

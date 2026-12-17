@@ -2,7 +2,7 @@ import afro from '../profiles/curly_afro_crown.ribbons.json';
 import type { RibbonProfile, SolidMass, ToneMass } from '../ribbon';
 import type { P2 } from '../puff/kit';
 import { slice } from '../hime/clump';
-import { buildSleek, type SleekBuild } from './build';
+import { buildSleek, trimWall, type SleekBuild } from './build';
 import { sleekLook } from './look';
 import { sleekRing, toUV } from './outline';
 import type { SleekSpec } from './spec';
@@ -18,8 +18,8 @@ export const SLEEK_LIMITS = { crown: [0.08, 0.22], overhang: [-0.1, 0.25], width
 
 export function sleekProfileOf(B: SleekBuild, limits: unknown = SLEEK_LIMITS): RibbonProfile {
   const S = B.S; const A = afro as unknown as RibbonProfile; const look = sleekLook(B);
-  const tones: ToneMass[] = [{ level: 1, gray: 224, k: 1, dy: 0 }, { level: 2, gray: 190, k: 0.95, dy: 0.012 }, { level: 3, gray: 154, k: 0.9, dy: 0.026 }, { level: 4, gray: 122, k: 0.85, dy: 0.04 }].map((l) => ({ level: l.level, gray: l.gray, rings: [uv(l.k === 1 ? B.ring : sleekRing(S, l.k, l.dy, B.op))] }));
-  const masses = [{ role: 'hair' as const, ring: uv(B.ring) }, ...B.curt.map((c) => ({ role: 'hair' as const, ring: uv(slice(c.clump, 0, 1, 1.04, 0, 0)) })).filter((m) => m.ring.length)];
+  const tones: ToneMass[] = [{ level: 1, gray: 224, k: 1, dy: 0 }, { level: 2, gray: 190, k: 0.95, dy: 0.012 }, { level: 3, gray: 154, k: 0.9, dy: 0.026 }, { level: 4, gray: 122, k: 0.85, dy: 0.04 }].map((l) => ({ level: l.level, gray: l.gray, rings: [uv(l.k === 1 ? B.ring : trimWall(S, sleekRing(S, l.k, l.dy, B.op), B.curt, l.k))] }));   // passe 38 : les masses de ton réduites suivent la paroi rognée (sinon elles affleurent en tache claire)
+  const masses = [{ role: 'hair' as const, ring: uv(B.ring) }, ...[...B.curt, ...B.fork].map((c) => ({ role: 'hair' as const, ring: uv(slice(c.clump, 0, 1, 1.04, 0, 0)) })).filter((m) => m.ring.length)];   // passe 38 : les sous-mèches de la retombée fourchue ont aussi leur masse pleine
   const solids: SolidMass[] = masses.map((m) => ({ ...m, ring: area2(m.ring) > 0 ? [...m.ring].reverse() : m.ring }));
   return { frame: A.frame, landmarks: A.landmarks, protect: A.protect, limits: limits as never, styleLimits: { ...A.styleLimits, median: [0.5, 2.5], maxThin: [1, 3.5] } as never, countLimits: [3, 200], isoLimits: A.isoLimits, ribbons: look.ribbons, solids, tones, accessories: look.accessories } as RibbonProfile;
 }

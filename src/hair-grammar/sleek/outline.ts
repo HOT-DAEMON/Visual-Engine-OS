@@ -19,7 +19,7 @@ export const toUV = toUVOf({ axisU: AXIS_U, crownV: CROWN_V });
 const EDGE_MAX = 0.415;   // H : la frange touche les cils au plus (vérifié sur le rendu en passe 29)
 const SIDE_FREE = 0.27;   // H : au-delà (coin externe de l'œil) le bord peut descendre vers la tempe
 const sm = (x: number): number => { const k = clamp(x, 0, 1); return k * k * (3 - 2 * k); };
-const NECK_CLEAR = 0.24;
+export const NECK_CLEAR = 0.24;
 
 export const domeAt = (S: SleekSpec, x: number): number => S.tSide - (S.tSide - S.domeTop) * Math.sqrt(Math.max(0, 1 - (x / S.rD) ** 2));
 /** Bord bas de la frange SANS pointes : plat au centre (mesuré : ± 0,05 W), descend vers les tempes (mesuré : 0,15-0,25 W au-delà de 0,36 W), incliné de `bevel`. */

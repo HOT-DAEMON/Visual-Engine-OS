@@ -60,7 +60,8 @@ function lockAcc(S: SleekSpec, L: Lock, g: () => number, kind: string, onArc: bo
   }
   const arc = onArc ? uOnArc(S, L.clump) : null; const prior = arc ?? clamp(S.mat.hlU + (g() - 0.5) * 2 * S.mat.spread, 0.2, 0.6); const M = materialFor(S, g, prior, L.sg, false, planeOf(kind));
   const fin = S.finish && kind === 'curtain' ? { len: S.finish.len, kw: S.finish.kw } : undefined;   // passe 37 : les rideaux (pas la calotte) ont un reflet en rubans qui suit la mèche
-  const C: CelSpec = { M, P: profileOf(S, L), diff: S.mat.diff, step: S.finish?.step ?? S.mat.step ?? 8, along: S.mat.along ?? fin, hlSpan: S.wavy ? 0.3 : onArc ? 0.86 : 0.8, streaks: S.mat.streaks, shadow: S.mat.shadow, minTooth: 0.006, hlSpread: arc === null ? 0.3 : 0.12 };
+  const sm = S.finish?.smooth;   // passe 38 : modelé continu — ton qui glisse le long de la mèche (partout) et pas de creux derrière un reflet en ruban (rideaux seulement : la calotte garde son reflet transversal mesuré)
+  const C: CelSpec = { M, P: profileOf(S, L), diff: S.mat.diff, step: S.finish?.step ?? S.mat.step ?? 8, ...(sm ? { glide: sm.glide, ...(kind === 'curtain' ? { flat: true } : {}) } : {}), along: S.mat.along ?? fin, hlSpan: S.wavy ? 0.3 : onArc ? 0.86 : 0.8, streaks: S.mat.streaks, shadow: S.mat.shadow, minTooth: 0.006, hlSpread: arc === null ? 0.3 : 0.12 };
   return celLayers(L.clump, C, g, ctx, kind, 0.006);
 }
 
@@ -105,6 +106,7 @@ export function sleekLook(B: SleekBuild): SleekLook {
   // passe 34 : ombre portée (`S.mat.cast`, cast.ts). Émise AVANT les pièces de la mèche (dessous) et sans tirer dans `g` : sans `cast`, mêmes pièces, mêmes octets qu'avant.
   const C = S.mat.cast; const painted: Painted[] = [];
   const lay = (L: Lock, kind: string, shine: boolean, band: GroupBand | undefined): void => { if (C) { const own = paintedOf(L); if (own) { acc.push(...castOnto(C, kind, own, painted)); painted.push(own); } } acc.push(...lockAcc(S, L, g, kind, shine, band)); };
+  for (const c of B.fork) lay(c, 'curtain', false, undefined);   // passe 38 : sous-mèches de la retombée fourchue, peintes DERRIÈRE leur mère : la racine reste cachée, seule la partie qui diverge dépasse (peintes devant, la racine se lisait comme une gousse collée)
   for (const c of B.curt) lay(c, 'curtain', false, S.wavy || S.finish ? undefined : bd?.side[c.sg < 0 ? 0 : 1]);   // passe 33 : sur des mèches ondulées, une bande de reflet RECTILIGNE à travers le groupe est un autocollant (constaté au rendu) :
   for (const c of B.crown) lay(c, 'crown', !S.wavy, S.wavy ? undefined : bd?.cap);
   for (const b of B.bang.filter((x) => x.layer === 1)) lay(b, 'bang-back', !S.wavy, S.wavy ? undefined : bd?.cap);

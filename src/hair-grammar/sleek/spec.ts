@@ -39,8 +39,20 @@ export interface WaveSpec { readonly amp: number; readonly cycles: number; reado
  * Les rideaux reçoivent donc un reflet en RUBANS emboîtés qui suit la mèche (`strand/cel.ts`, déjà utilisé par les ondulés), un modelé plus fin (`step`, marche de postérisation en gris) et, pour le carré, une nuque en mèches.
  * `len` demi-longueur du halo (fraction de la mèche), `kw` largeur relative du halo, `step` marche de postérisation. DÉDUITS (jugement visuel, aucune mesure par mèche) : plages dans `SLEEK_RANGES.fin*`. Absent = passe 36 octet pour octet.
  */
-export interface FinishSpec { readonly len: number; readonly kw: number; readonly step: number }
+export interface FinishSpec { readonly len: number; readonly kw: number; readonly step: number; readonly smooth?: SmoothSpec }
+/**
+ * MODELÉ CONTINU (passe 38). Deux défauts de la passe 37 sur les rideaux sombres : (1) une coupe horizontale franche à mi-hauteur, due au « creux derrière le reflet » (−35 % de luminance, mesuré sur la réf. 60 pour un reflet TRANSVERSAL) resté actif derrière un reflet en ruban qui suit la mèche ;
+ * (2) des paliers de ton le long de la mèche (marche 3-5 gris) alors que la réf. 06 est un dégradé continu. `glide` = marche de ton LE LONG de la mèche (gris, bien plus fine que `step`) ; les bandes en travers (éclairé / liseré) gardent `step`. Le creux est retiré des rideaux dès que `smooth` est présent.
+ * `glide` : DÉDUIT (jugement visuel + borne mesurée : écart de ton entre deux tranches ≤ 2 gris, sous le seuil visible sur fond sombre) ; absent = passe 37 octet pour octet.
+ */
+export interface SmoothSpec { readonly glide: number }
+/**
+ * RETOMBÉE FOURCHUE (passe 38, géométrie dans `fall.ts`) : une mèche de rideau longue se scinde en 1-2 sous-mèches qui divergent, au lieu de tomber en dalle à bords parallèles. `split` : où la mère se scinde (fraction de sa longueur) ; `spread` : écartement des pointes (H) ;
+ * `drop` : raccourcissement des sous-mèches (fraction de la longueur restante) ; `childW` : largeur relative ; `two` : probabilité d'une 2ᵉ fourche. DÉDUITS (aucune référence de long lisse mesurée). Absent = passe 37 octet pour octet.
+ */
+export interface FallSpec { readonly split: number; readonly spread: number; readonly drop: number; readonly childW: number; readonly two: number }
 export interface SleekSpec {
+  readonly fall?: FallSpec;   // passe 38 : retombée fourchue des longs (voir `FallSpec`) ; sans `finish` ou sur les ondulés : ignorée
   readonly finish?: FinishSpec;   // passe 37 : finition des rideaux (reflet en rubans, modelé fin, nuque en mèches) ; absent = rejeu de la passe 36
   readonly rootFit?: boolean;   // passe 36 : racine des rideaux accrochée au crâne (sleek / bob ; les ondulés l'ont depuis la passe 35 via `wavy`) ; absent = racine de la passe 30, à rejouer pour mesurer l'avant / après
   readonly strays?: StraySpec;   // passe 35 : fils volants qui se retournent (sleek/strays.ts) ; absent = aucun (octets des passes précédentes inchangés)
@@ -60,6 +72,8 @@ export const SLEEK_RANGES = {
   curtainN: [2, 4], curtainLen: [0.06, 0.95], curtainW: [0.11, 0.17], curtainDrift: [-0.05, 0.09], curtainWave: [0.008, 0.03], crownN: [6, 9], wisps: [3, 7], arcT: [0.2, 0.4], arcAmp: [0.1, 0.22],
   // matière : étalonnée sur le rendu (docs/HAIR-SLEEK-FAMILY.md) ; `base` plus bas que les autres familles (la palette de l'hôte écrase les reflets : 40 → 86 de luminance pour 74 → 200)
   finLen: [0.24, 0.38], finKw: [0.20, 0.32], finStep: [3, 5],   // passe 37, DÉDUITES (voir `FinishSpec`)
+  finGlide: [1.2, 2.2],   // passe 38, DÉDUITE (voir `SmoothSpec`)
+  fallSplit: [0.34, 0.5], fallSpread: [0.05, 0.11], fallDrop: [-0.08, 0.18], fallW: [0.5, 0.72], fallTwo: [0.25, 0.6],   // passe 38, DÉDUITES (voir `FallSpec`)
   base: [54, 68], drift: [-10, 16], rootAO: [0.12, 0.3], tipShade: [-14, -6], cyl: [14, 22], fibres: [1, 4], fibreContrast: [8, 14], diff: [30, 44], streaks: [1, 3], shadow: [8, 14], hlGain: [122, 146], hlOff: [0.05, 0.3], hlCover: [0.72, 0.95], spread: [0.04, 0.09],
 } as const;
 type R = readonly [number, number] | readonly number[];
@@ -68,9 +82,11 @@ export function sampleSleek(seed: number): SleekSpec {
   const asym = sgn() * (0.15 + 0.85 * g()); const cur = (side: 0 | 1): CurtainSpec => { const sw = 1 + 0.55 * (side === 0 ? -asym : asym); return { n: Math.max(2, Math.min(4, Math.round(u(R.curtainN) + (sw - 1) * 1.5))), len: u(R.curtainLen) * sw, w: Math.min(0.19, u(R.curtainW) * (0.9 + 0.2 * sw)), drift: u(R.curtainDrift) + 0.06 * Math.max(0, side === 0 ? -asym : asym), wave: u(R.curtainWave) }; };
   // passe 31 : flux aléatoire SÉPARÉ pour les paramètres ajoutés, afin que les graines des passes précédentes gardent exactement la même géométrie (rejeu fidèle)
   const g2 = prng(seed * 6007 + 991); const u2 = (r: R): number => (r[0] as number) + g2() * ((r[1] as number) - (r[0] as number)); const cel = { diff: u2(R.diff), streaks: Math.round(u2(R.streaks)), shadow: u2(R.shadow) };
-  const finish: FinishSpec = { len: u2(R.finLen), kw: u2(R.finKw), step: u2(R.finStep) };   // passe 37 : tirés APRÈS `cel` dans le flux séparé : la géométrie et la matière des graines existantes ne bougent pas
+  const g3 = prng(seed * 6007 + 1999);   // passe 38 : flux PROPRE aux descripteurs de modelé continu (aucun tirage des flux précédents n'est déplacé)
+  const finish: FinishSpec = { len: u2(R.finLen), kw: u2(R.finKw), step: u2(R.finStep), smooth: { glide: R.finGlide[0] + g3() * (R.finGlide[1] - R.finGlide[0]) } };
+  const u3 = (r: R): number => (r[0] as number) + g3() * ((r[1] as number) - (r[0] as number)); const fall: FallSpec = { split: u3(R.fallSplit), spread: u3(R.fallSpread), drop: u3(R.fallDrop), childW: u3(R.fallW), two: u3(R.fallTwo) };   // passe 37 : tirés APRÈS `cel` dans le flux séparé : la géométrie et la matière des graines existantes ne bougent pas
   const mat: MatSpec = { base: u(R.base), drift: u(R.drift), rootAO: u(R.rootAO), tipShade: u(R.tipShade), cyl: u(R.cyl), fibres: Math.round(u(R.fibres)), fibreContrast: u(R.fibreContrast), hlU: u(MS.hlU), hlW: u(MS.hlW), hlGain: u(R.hlGain), hlOff: u(R.hlOff), teeth: Math.round(u(MS.teeth)),
     amp: u(MS.combAmp), trough: 1 - u(MS.troughRatio), troughAfter: u(MS.troughAfter), recovery: u(MS.recovery), hlCover: u(R.hlCover), spread: u(R.spread), ...cel };
   return { domeTop: u(D.domeTop) - u(R.lift), rD: u(R.rD), tSide: u(R.tSide), jawT: u(R.jawT), fringeT: u(R.fringeT), bangHalf: u(R.bangHalf), partOff: u(R.partOff), edgeDrop: u(R.edgeDrop), edgeJit: u(R.edgeJit), bevel: u(R.bevel),
-    tipSp: u(R.tipSp), bangTail: u(R.bangTail), bangPeak: u(R.bangPeak), backUp: u(R.backUp), asym, curtains: [cur(0), cur(1)], crownN: Math.round(u(R.crownN)), wisps: Math.round(u(R.wisps)), mat, arcT: u(R.arcT), arcAmp: u(R.arcAmp), seed, rootFit: true, finish };
+    tipSp: u(R.tipSp), bangTail: u(R.bangTail), bangPeak: u(R.bangPeak), backUp: u(R.backUp), asym, curtains: [cur(0), cur(1)], crownN: Math.round(u(R.crownN)), wisps: Math.round(u(R.wisps)), mat, arcT: u(R.arcT), arcAmp: u(R.arcAmp), seed, rootFit: true, finish, fall };
 }

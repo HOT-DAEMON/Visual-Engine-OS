@@ -42,10 +42,11 @@ export const lumOf = (g: number): number => PAL_FIT.a + PAL_FIT.b * g;
 export const grayOf = (l: number): number => (l - PAL_FIT.a) / PAL_FIT.b;
 
 /** Gris du CORPS à la fraction u (sans le reflet) : dérive, ombre de racine, creux derrière le reflet, ombre de pointe. */
-export function tonal(M: StrandMaterial, u: number): number {
+export function tonal(M: StrandMaterial, u: number, withTrough = true): number {
   let g = M.base + M.tint + M.drift * (u - 0.5);
   g *= 1 - M.rootAO * Math.exp(-((u / 0.16) ** 2));
-  if (M.hl) { const u0 = M.hlU + M.hlW / 2; const u1 = M.hlU + M.troughAfter; const u2 = u1 + M.recovery; const d = u < u0 ? 0 : u < u1 ? sm((u - u0) / (u1 - u0)) : u < u2 ? 1 - sm((u - u1) / (u2 - u1)) : 0; g = Math.max(GRAY_MIN, grayOf((1 - Math.min(0.95, M.trough * contrastAt(M, u)) * d) * lumOf(g))); }
+  // passe 38 : `withTrough = false` pour une mèche dont le reflet SUIT la mèche (rubans) : le creux derrière le reflet a été mesuré sur un reflet TRANSVERSAL (réf. 60) ; derrière un ruban il n'a pas lieu d'être et fait une coupe horizontale franche à mi-hauteur du rideau (carré, graine 7)
+  if (M.hl && withTrough) { const u0 = M.hlU + M.hlW / 2; const u1 = M.hlU + M.troughAfter; const u2 = u1 + M.recovery; const d = u < u0 ? 0 : u < u1 ? sm((u - u0) / (u1 - u0)) : u < u2 ? 1 - sm((u - u1) / (u2 - u1)) : 0; g = Math.max(GRAY_MIN, grayOf((1 - Math.min(0.95, M.trough * contrastAt(M, u)) * d) * lumOf(g))); }
   return g + M.tipShade * sm((u - 0.68) / 0.32);
 }
 

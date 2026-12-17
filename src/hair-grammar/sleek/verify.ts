@@ -10,6 +10,7 @@ import { SLEEK_RANGES, type SleekSpec } from './spec';
 import { buildSleek } from './build';
 import { sleekProfileOf } from './profile';
 import { hlContinuity } from './continuity';
+import { verifyPass38 } from './verify38';
 
 /**
  * COUCHE DE VÉRIFICATION DE LA FAMILLE « LONGS LISSES À MÈCHES FUSELÉES » (passe 30) — quatre couches, toutes sur la SORTIE du générateur (mèches, ouverture, anneau, pièces peintes), jamais sur la spécification seule.
@@ -88,5 +89,6 @@ export function verifySleek(S: SleekSpec, P: RibbonProfile = sleekProfileOf(buil
   chk('hlU', m.hlU, MS.hlU); chk('hlW', m.hlW, MS.hlW); chk('troughAfter', m.troughAfter, MS.troughAfter); chk('recovery', m.recovery, MS.recovery); chk('trough', 1 - m.trough, MS.troughRatio);
   if (S.finish) { chk('finish.len', S.finish.len, SLEEK_RANGES.finLen); chk('finish.kw', S.finish.kw, SLEEK_RANGES.finKw); chk('finish.step', S.finish.step, SLEEK_RANGES.finStep); }
   const R = SLEEK_RANGES; for (const k of ['rD', 'tSide', 'jawT', 'fringeT', 'bangHalf', 'partOff'] as const) { const v = S[k]; const [a, b] = R[k] as readonly [number, number]; if (v < a - 1e-9 || v > b + 1e-9) add('family', `${k} ${v.toFixed(3)} hors de la plage ${a}…${b}`); }
+  out.push(...verifyPass38(S, B, P));   // passe 38 : modelé continu et retombée fourchue (verify38.ts)
   void lockLength; return out;
 }

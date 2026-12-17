@@ -1,5 +1,7 @@
-import type { P2 } from '../puff/kit';
+import { crossings, type P2 } from '../puff/kit';
+import { at, slice } from '../hime/clump';
 import { bangLocks, crownLocks, curtainLocks, sleekJoint, sleekOpening, sleekRing, sideBacking, type Lock } from './outline';
+import { forkLocks } from './fall';
 import type { SleekSpec } from './spec';
 import type { JointModel } from '../puff/verify';
 
@@ -9,12 +11,34 @@ import type { JointModel } from '../puff/verify';
  */
 export interface SleekBuild {
   readonly S: SleekSpec; readonly bang: readonly Lock[]; readonly crown: readonly Lock[]; readonly curt: readonly (Lock & { k: number })[];
+  readonly fork: readonly Lock[];   // passe 38 : sous-mèches de la retombée fourchue (vide sans `S.fall`)
   readonly op: readonly P2[]; readonly ring: P2[]; readonly joint: JointModel; readonly side: { sg: 1 | -1; ring: P2[] }[];
+}
+/**
+ * PAROI LATÉRALE RÉDUITE AUX MÈCHES (passe 38). L'anneau de la calotte descend le long du crâne jusqu'à la hauteur de la mâchoire à pleine largeur (graine 9 : 0,44 H de large de t = 0,29 à 0,47). Quand un rideau est plus court ou plus rentré que cette paroi (racine accrochée au crâne, `rootFit`),
+ * la paroi dépasse des mèches : bloc NOIR à bord plat derrière l'oreille, constaté au rendu. Avec `finish.smooth`, les sommets de la paroi extérieure (|s| ≥ rD − 0,03, sous l'équateur du crâne) sont ramenés à l'enveloppe réelle des rideaux de leur côté (+ 0,012 H) ;
+ * sous la pointe du rideau le plus bas ils sont ramenés à la hauteur de cette pointe (+ 0,015 H). Les sommets de l'ouverture (visage) ne bougent pas. Sans `finish.smooth` : octet pour octet (passe 37).
+ */
+export function trimWall(S: SleekSpec, ring: P2[], curt: readonly (Lock & { k: number })[], k = 1): P2[] {   // `k` : échelle de l'anneau (les masses de ton sont des copies réduites)
+  if (!S.finish?.smooth || !curt.length) return ring;
+  const rings = curt.map((c) => ({ sg: c.sg, r: slice(c.clump, 0, 1, 1, 0, 0), end: (at(c.clump, 1) as P2)[1] }));
+  const ext = (sg: number, t: number): number => { let m = 0; for (const q of rings) if (q.sg === sg) for (const x of crossings(q.r, t)) m = Math.max(m, Math.abs(x)); return m; };
+  const tEnd = (sg: number): number => Math.max(...rings.filter((q) => q.sg === sg).map((q) => q.end), -1);
+  const out: P2[] = [];
+  for (const p of ring) {
+    let q: P2 = p;
+    if (Math.abs(p[0]) >= S.rD * k - 0.03 && p[1] >= S.tSide - 0.02) {
+      const sg = p[0] < 0 ? -1 : 1; const te = tEnd(sg);
+      if (te > 0) { const t = Math.min(p[1], te + 0.015); const m = ext(sg, Math.min(t, te - 0.01)); if (m > 0) q = [sg * Math.min(Math.abs(p[0]), m + 0.012), t]; }
+    }
+    const last = out[out.length - 1]; if (last && Math.hypot(last[0] - q[0], last[1] - q[1]) < 1e-6) continue; out.push(q);
+  }
+  return out;
 }
 const CACHE = new WeakMap<SleekSpec, SleekBuild>();
 export function buildSleek(S: SleekSpec): SleekBuild {
   const hit = CACHE.get(S); if (hit) return hit;
-  const bang = bangLocks(S); const crown = crownLocks(S); const curt = curtainLocks(S); const op = sleekOpening(S, bang);
-  const b: SleekBuild = { S, bang, crown, curt, op, ring: sleekRing(S, 1, 0, op), joint: sleekJoint(S, op), side: sideBacking(S, curt) };
+  const bang = bangLocks(S); const crown = crownLocks(S); const curt = curtainLocks(S); const fork = forkLocks(S, curt); const op = sleekOpening(S, bang);
+  const b: SleekBuild = { S, bang, crown, curt, fork, op, ring: trimWall(S, sleekRing(S, 1, 0, op), curt), joint: sleekJoint(S, op), side: sideBacking(S, curt) };
   CACHE.set(S, b); return b;
 }
