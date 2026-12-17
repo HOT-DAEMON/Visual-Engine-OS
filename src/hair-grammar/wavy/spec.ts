@@ -51,6 +51,6 @@ export function wavyToSleek(W: WavySpec): SleekSpec {
   const base = bobToSleek(W.bob);
   const sweep: SweepSpec = { open: W.open, wing: [W.wingL, W.wingR], edge: [W.edgeL, W.edgeR], angle: W.angle };
   const wavy: WaveSpec = { amp: W.waveAmp, cycles: W.waveCycles, coherence: W.coherence, flick: W.flick, from: W.waveFrom };
-  const S: SleekSpec = { ...base, partOff: W.partOff, sweep, wavy, strays: W.strays, mat: { ...base.mat, cgrow: W.cgrow, depth: W.depth, hlLen: W.hlLen, cast: W.cast, step: W.gloss.step, along: { len: W.gloss.len, kw: W.gloss.kw } } };
+  const S: SleekSpec = { ...base, finish: undefined, partOff: W.partOff, sweep, wavy, strays: W.strays, mat: { ...base.mat, cgrow: W.cgrow, depth: W.depth, hlLen: W.hlLen, cast: W.cast, step: W.gloss.step, along: { len: W.gloss.len, kw: W.gloss.kw } } };
   CACHE.set(W, S); return S;
 }

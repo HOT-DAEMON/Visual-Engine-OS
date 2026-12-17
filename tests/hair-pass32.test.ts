@@ -81,14 +81,15 @@ describe('descripteur de continuité du reflet de calotte — passe 32', () => {
 });
 
 describe('modelé de la nuque du carré — passe 32', () => {
-  it('60 graines : nuque jamais plus claire que le corps des panneaux ; marches du plus sombre au plus clair ; anneaux simples et dans la nuque', () => {
-    for (let s = 1; s <= 60; s++) { const S = bobToSleek(sampleBob(s)); const K = buildSleek(S); const P = bobProfileOf(K); const n = napeBandsOf(K, P);
+  it('REJEU (sans `finish`, passe 37) — 60 graines : nuque jamais plus claire que le corps des panneaux ; marches du plus sombre au plus clair ; anneaux simples et dans la nuque', () => {
+    for (let s = 1; s <= 60; s++) { const S = { ...bobToSleek(sampleBob(s)), finish: undefined }; const K = buildSleek(S); const P = bobProfileOf(K); const n = napeBandsOf(K, P);
       expect(n.base, `graine ${s}`).toBeLessThanOrEqual(n.panel); expect(n.bands.length).toBe(3); n.bands.forEach((b, i) => { expect(b.gray).toBeGreaterThan(i === 0 ? n.base : n.bands[i - 1]!.gray); expect(selfCrossings(b.ring.map((q) => [q[0], q[1]] as [number, number]))).toBe(0); });
       expect(n.bands.map((b) => b.t0)).toEqual([...n.bands.map((b) => b.t0)].sort((a, b) => a - b)); }
   });
   it('la représentation générée porte le fond (gris de base) ET les marches ; le rendu les peint dans le masque du visage', () => {
-    clearRepresentations(); const rep = ensureGenerated('bob', 4); expect(rep.jawBackingBands!.length).toBe(3); expect(rep.jawBackingGray).toBeLessThan(rep.jawBackingBands![0]!.gray);
-    const svg = restituteScene(rep, { w: 100, h: 130, px: 4 }, { scope: 'hair', faceOutline: 'M0 0L1 0L1 1Z' } as never); expect((svg.match(/data-role="jaw-backing-band"/g) ?? []).length).toBe(3); expect((svg.match(/data-role="jaw-backing"/g) ?? []).length).toBe(1);
+    clearRepresentations(); const rep = ensureGenerated('bob', 4); const nB = rep.jawBackingBands!.length; expect(nB).toBeGreaterThanOrEqual(8);   // passe 37 : le carré droit a une nuque en MÈCHES (≥ 8) ; les 3 marches restent pour le rejeu (test ci-dessus)
+     expect(rep.jawBackingGray).toBeLessThan(rep.jawBackingBands![0]!.gray);
+    const svg = restituteScene(rep, { w: 100, h: 130, px: 4 }, { scope: 'hair', faceOutline: 'M0 0L1 0L1 1Z' } as never); expect((svg.match(/data-role="jaw-backing-band"/g) ?? []).length).toBe(nB); expect((svg.match(/data-role="jaw-backing"/g) ?? []).length).toBe(1);
   });
   it('le vérificateur MORD : une nuque plus claire que les panneaux est refusée en style', () => {
     const B = sampleBob(3); const P = bobProfile(B); expect(verifyBob(B, P)).toEqual([]);

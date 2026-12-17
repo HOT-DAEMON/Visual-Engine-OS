@@ -14,7 +14,7 @@ import { viewAt } from '../scripts/hair-grammar/engine-kit';
 
 const V = viewAt(0); const L = { dir: norm(v3(0.6, -0.6, 0.5)) };
 const scene = (st = INK_PRO, seed = 1): ProLock[] => generate(TOUSLED, seed).map((s) => paintLockPro(H, s, V, st, L));
-const json = JSON.parse(readFileSync(new URL('../artefacts/hair-engine-pass7/measures-ref60.json', import.meta.url), 'utf8'));
+const json = JSON.parse(readFileSync(new URL('../src/hair-grammar/measures-ref60.json', import.meta.url), 'utf8'));
 const within = (a: number, b: number, tol = 0.03): boolean => Math.abs(a - b) <= tol * Math.max(Math.abs(b), 1e-9) + 0.003;
 
 describe('ring-measures.ts suit les mesures du script (references/hair/60.jpg)', () => {

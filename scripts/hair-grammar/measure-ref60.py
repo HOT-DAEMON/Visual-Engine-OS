@@ -3,7 +3,7 @@
 
 Reprend la méthode de la passe 6 (reflet = pixels R > 190 et G > 55, grappes contiguës ≥ 6 px, positions en fraction de la longueur du ruban)
 et mesure ce que la passe 6 avait laissé : l'ÉVENTAIL (panneau C), les BANDES RECOUVERTES (panneau D) et la TÊTE illustrée.
-Sortie : artefacts/hair-engine-pass7/measures-ref60.json (lue par tests/hair-engine-ring-measures.test.ts : les constantes de `spec-ring.ts` doivent rester dans ces plages).
+Sortie : src/hair-grammar/measures-ref60.json (lue par tests/hair-engine-ring-measures.test.ts : les constantes de `spec-ring.ts` doivent rester dans ces plages).
 Usage : python3 -I scripts/hair-grammar/measure-ref60.py
 """
 import json
@@ -15,7 +15,7 @@ from scipy import ndimage as ndi
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 SRC = os.path.join(ROOT, 'references', 'hair', '60.jpg')
-OUT = os.path.join(ROOT, 'artefacts', 'hair-engine-pass7', 'measures-ref60.json')
+OUT = os.path.join(ROOT, 'src', 'hair-grammar', 'measures-ref60.json')   # passe 37 : donnée du moteur (comme bob/bob-measures.json), plus dans un dossier d'artefacts qu'un nettoyage peut supprimer
 IM = np.asarray(Image.open(SRC).convert('RGB')).astype(float)
 
 # Boîtes des panneaux dans l'image 736 × 736 (x0, y0, x1, y1).

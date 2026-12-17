@@ -24,7 +24,7 @@ import { viewAt } from '../scripts/hair-grammar/engine-kit';
 const V = viewAt(0); const L = { dir: norm(v3(0.6, -0.6, 0.5)) };
 const ST = { ...INK_PRO, ring: 'add' as const };
 const scene = (st = ST, seed = 1): ProLock[] => generate(TOUSLED, seed).map((s) => paintLockPro(H, s, V, st, L));
-const json = JSON.parse(readFileSync(new URL('../artefacts/hair-engine-pass7/measures-ref60.json', import.meta.url), 'utf8'));
+const json = JSON.parse(readFileSync(new URL('../src/hair-grammar/measures-ref60.json', import.meta.url), 'utf8'));
 const strips = (): { l: ProLock; r: NonNullable<ReturnType<typeof ringBands>> }[] => [1, 2, 3].flatMap((seed) => scene(ST, seed)).flatMap((l) => { const r = ringBands(l.blade, l.geom, l.spec, V, L); return r ? [{ l, r }] : []; });
 
 describe('profil lisse : dérivé de la mesure, jamais inventé', () => {

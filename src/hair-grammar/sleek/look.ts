@@ -55,11 +55,12 @@ function lockAcc(S: SleekSpec, L: Lock, g: () => number, kind: string, onArc: bo
   if (band) {
     const grid = bandGrid(L.clump); const P = profileOf(S, L); const ctr = bandCenterU(grid, band.curve); const on = !!ctr && kkAt(P, ctr.u) >= KK_MIN;
     const M = materialFor(S, g, on && ctr ? ctr.u : null, L.sg, true, planeOf(kind));
-    const C: CelSpec = { M, P, diff: S.mat.diff, step: S.mat.step ?? 8, hlSpan: 1, streaks: S.mat.streaks, shadow: S.mat.shadow, minTooth: 0.006, hlSpread: 0.12, band: { curve: band.curve, comb: band.comb, grid } };
+    const C: CelSpec = { M, P, diff: S.mat.diff, step: S.finish?.step ?? S.mat.step ?? 8, hlSpan: 1, streaks: S.mat.streaks, shadow: S.mat.shadow, minTooth: 0.006, hlSpread: 0.12, band: { curve: band.curve, comb: band.comb, grid } };
     return celLayers(L.clump, C, g, ctx, kind, 0.006);
   }
   const arc = onArc ? uOnArc(S, L.clump) : null; const prior = arc ?? clamp(S.mat.hlU + (g() - 0.5) * 2 * S.mat.spread, 0.2, 0.6); const M = materialFor(S, g, prior, L.sg, false, planeOf(kind));
-  const C: CelSpec = { M, P: profileOf(S, L), diff: S.mat.diff, step: S.mat.step ?? 8, along: S.mat.along, hlSpan: S.wavy ? 0.3 : onArc ? 0.86 : 0.8, streaks: S.mat.streaks, shadow: S.mat.shadow, minTooth: 0.006, hlSpread: arc === null ? 0.3 : 0.12 };
+  const fin = S.finish && kind === 'curtain' ? { len: S.finish.len, kw: S.finish.kw } : undefined;   // passe 37 : les rideaux (pas la calotte) ont un reflet en rubans qui suit la mèche
+  const C: CelSpec = { M, P: profileOf(S, L), diff: S.mat.diff, step: S.finish?.step ?? S.mat.step ?? 8, along: S.mat.along ?? fin, hlSpan: S.wavy ? 0.3 : onArc ? 0.86 : 0.8, streaks: S.mat.streaks, shadow: S.mat.shadow, minTooth: 0.006, hlSpread: arc === null ? 0.3 : 0.12 };
   return celLayers(L.clump, C, g, ctx, kind, 0.006);
 }
 
@@ -104,7 +105,7 @@ export function sleekLook(B: SleekBuild): SleekLook {
   // passe 34 : ombre portée (`S.mat.cast`, cast.ts). Émise AVANT les pièces de la mèche (dessous) et sans tirer dans `g` : sans `cast`, mêmes pièces, mêmes octets qu'avant.
   const C = S.mat.cast; const painted: Painted[] = [];
   const lay = (L: Lock, kind: string, shine: boolean, band: GroupBand | undefined): void => { if (C) { const own = paintedOf(L); if (own) { acc.push(...castOnto(C, kind, own, painted)); painted.push(own); } } acc.push(...lockAcc(S, L, g, kind, shine, band)); };
-  for (const c of B.curt) lay(c, 'curtain', false, S.wavy ? undefined : bd?.side[c.sg < 0 ? 0 : 1]);   // passe 33 : sur des mèches ondulées, une bande de reflet RECTILIGNE à travers le groupe est un autocollant (constaté au rendu) :
+  for (const c of B.curt) lay(c, 'curtain', false, S.wavy || S.finish ? undefined : bd?.side[c.sg < 0 ? 0 : 1]);   // passe 33 : sur des mèches ondulées, une bande de reflet RECTILIGNE à travers le groupe est un autocollant (constaté au rendu) :
   for (const c of B.crown) lay(c, 'crown', !S.wavy, S.wavy ? undefined : bd?.cap);
   for (const b of B.bang.filter((x) => x.layer === 1)) lay(b, 'bang-back', !S.wavy, S.wavy ? undefined : bd?.cap);
   for (const b of B.bang.filter((x) => x.layer === 0)) lay(b, 'bang', !S.wavy, S.wavy ? undefined : bd?.cap);

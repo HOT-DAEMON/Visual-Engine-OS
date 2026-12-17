@@ -54,7 +54,11 @@ export function verifyBob(B: BobSpec, P: RibbonProfile = bobProfileOf(buildSleek
   if (D.width < BOB_BOUNDS.width[0]) add('anatomy', `silhouette de ${D.width.toFixed(3)} H : plus étroite que joues + rideaux (${BOB_BOUNDS.width[0]} H)`);
   // — STYLE : modelé de la nuque (passe 32) — la nuque est derrière la tête : jamais plus claire que le corps des panneaux ; ses marches vont du plus sombre (près de la mâchoire) au plus clair (ourlet)
   if (nb.base > nb.panel) add('style', `nuque (gris ${nb.base}) plus claire que le corps des panneaux (${nb.panel.toFixed(0)}) : derrière la tête, elle est dans son ombre`);
-  nb.bands.forEach((b, i) => { const prev = i === 0 ? nb.base : (nb.bands[i - 1] as { gray: number }).gray; if (!(b.gray > prev)) add('style', `marche de nuque ${i} (gris ${b.gray}) pas plus claire que la précédente (${prev})`); });
+  if (S.wavy || S.finish) {   // passe 37 : nuque en MÈCHES (pas de marches ordonnées). Plafond = max(panneaux, base + 16) : le générateur plancher la nuque à 30 gris (`max(30, panneaux − 16)`), donc sur des panneaux très sombres elle ne peut pas descendre sous eux (graine 45 : nuque 41, panneaux 39) ; le ton moyen d'une mèche vaut base + 13 en espérance (6 + 10 × avancée + écart tiré ±6), chaque mèche reste sous plafond + 12 (DÉDUIT)
+    if (nb.bands.length < 8) add('style', `nuque en mèches : ${nb.bands.length} mèches (au moins 8 : sinon un aplat)`);
+    const lim = Math.max(nb.panel, nb.base + 16); const gm = mean(nb.bands.map((b) => b.gray)); if (gm > lim) add('style', `nuque en mèches (gris moyen ${gm.toFixed(0)}) plus claire que les panneaux (${nb.panel.toFixed(0)}, plafond ${lim.toFixed(0)})`);
+    nb.bands.forEach((b, i) => { if (b.gray > lim + 12) add('style', `mèche de nuque ${i} (gris ${b.gray}) bien plus claire que les panneaux (${nb.panel.toFixed(0)}, plafond ${lim.toFixed(0)})`); });
+  } else nb.bands.forEach((b, i) => { const prev = i === 0 ? nb.base : (nb.bands[i - 1] as { gray: number }).gray; if (!(b.gray > prev)) add('style', `marche de nuque ${i} (gris ${b.gray}) pas plus claire que la précédente (${prev})`); });
   // — FAMILLE (espace des descripteurs) —
   const [h0, h1] = BOB_BOUNDS.hemSide; for (const [n, h] of [['gauche', D.hemL], ['droit', D.hemR]] as const) if (!(h >= h0 && h <= h1)) add('family', `ourlet ${n} ${h.toFixed(3)} H hors de la famille [${h0.toFixed(3)}, ${h1.toFixed(3)}]`);
   if (!(D.asym <= BOB_BOUNDS.asym)) add('family', `asymétrie d'ourlet ${D.asym.toFixed(3)} H > ${BOB_BOUNDS.asym.toFixed(3)} H`);

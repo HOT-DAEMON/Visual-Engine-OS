@@ -32,7 +32,7 @@ import { ROI, headContent, png, save, sheetSvg, viewAt, type Panel } from './eng
  *  07 une même mèche en trois tons, paliers | lisse : lisibilité sur ton clair, absence d'ombre sur ton sombre.
  */
 const OUT = 'artefacts/hair-engine-pass8'; const H = DEFAULT_HEAD;
-const meas = JSON.parse(readFileSync('artefacts/hair-engine-pass7/measures-ref60.json', 'utf8'));
+const meas = JSON.parse(readFileSync('src/hair-grammar/measures-ref60.json', 'utf8'));
 const board = (name: string, panels: Panel[], cols: number, title: string): void => save(`${OUT}/${name}.png`, png(sheetSvg(panels, cols, title, 3)));
 const metrics: Record<string, unknown> = {};
 const LIGHTS: readonly { name: string; dir: ReturnType<typeof norm> }[] = [

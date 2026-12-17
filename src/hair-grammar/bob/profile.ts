@@ -34,10 +34,10 @@ export function napeRing(B: SleekBuild): P2[] {
   const S = B.S; const hem = Math.min(...B.curt.filter((c) => c.k === 0).map((c) => (at(c.clump, 1) as P2)[1])) - 0.03; const t0 = S.jawT - 0.06; const N = 10; const cap = S.rD + 0.025 + (S.sideFlare ?? 0) - 0.02;
   const polys = B.curt.map((c) => ({ sg: c.sg, ring: slice(c.clump, 0, 1, 1, 0, 0) }));
   const ext = (sg: 1 | -1, t: number): number => { let m = 0; for (const q of polys) if (q.sg === sg) for (const x of crossings(q.ring, t)) m = Math.max(m, Math.abs(x)); return m > 0 ? Math.min(cap, m - 0.035) : cap * 0.9; };
-  const rnd = (t: number): number => (S.wavy ? 1 - 0.14 * Math.pow(Math.max(0, (t - (hem - 0.16)) / 0.16), 2) : 1);   // ondulés : coins du bas ARRONDIS (un panneau à angle droit se lit comme un drapeau)
+  const rnd = (t: number): number => (S.wavy || S.finish ? 1 - 0.14 * Math.pow(Math.max(0, (t - (hem - 0.16)) / 0.16), 2) : 1);   // ondulés : coins du bas ARRONDIS (un panneau à angle droit se lit comme un drapeau)
   const L: P2[] = []; const R: P2[] = []; for (let i = 0; i <= N; i++) { const t = lerp(t0, hem, i / N); L.push([-ext(-1, t) * rnd(t), t]); R.push([ext(1, t) * rnd(t), t]); }
   const out: P2[] = [...L]; const xl = (L[N] as P2)[0]; const xr = (R[N] as P2)[0]; const M = 12;
-  if (S.wavy) { const off = napeHemOffset(S); const MM = 96; for (let i = 1; i < MM; i++) { const a = i / MM; out.push([lerp(xl, xr, a), hem + 0.025 * Math.sin(Math.PI * a) + off(a)]); } return [...out, ...R.reverse()]; }
+  if (S.wavy || S.finish) { const off = napeHemOffset(S); const MM = 96; for (let i = 1; i < MM; i++) { const a = i / MM; out.push([lerp(xl, xr, a), hem + 0.025 * Math.sin(Math.PI * a) + off(a)]); } return [...out, ...R.reverse()]; }
   for (let i = 1; i < M; i++) { const a = i / M; out.push([lerp(xl, xr, a), hem + 0.025 * Math.sin(Math.PI * a)]); }
   return [...out, ...R.reverse()];
 }
@@ -52,7 +52,7 @@ export const napeBackingOf = (B: SleekBuild): (readonly [number, number])[] => n
 export interface NapeBand { readonly ring: readonly (readonly [number, number])[]; readonly gray: number; readonly t0: number }
 export function napeBandsOf(B: SleekBuild, P: RibbonProfile): { readonly base: number; readonly panel: number; readonly bands: readonly NapeBand[] } {
   const ring = napeRing(B); const ts = ring.map((p) => p[1]); const top = Math.min(...ts); const hem = Math.max(...ts);
-  if (B.S.wavy) return strandNape(B, P, ring, top, hem);
+  if (B.S.wavy || B.S.finish) return strandNape(B, P, ring, top, hem);   // passe 37 : le carré droit reçoit aussi la nuque en mèches (le « drapeau » à trois marches horizontales est resté pour le rejeu)
   const bodies = (P.accessories ?? []).filter((a) => a.kind === 'curtain-band').map((a) => a.gray ?? 0); const panel = bodies.length ? bodies.reduce((a, b) => a + b, 0) / bodies.length : 60;
   const base = Math.max(30, panel - 16); const levels = [{ t: top + 0.32 * (hem - top), g: base + 9 }, { t: top + 0.62 * (hem - top), g: base + 18 }, { t: hem - 0.03, g: base + 28 }];
   const bands = levels.map((l): NapeBand | null => {
@@ -77,8 +77,13 @@ function strandNape(B: SleekBuild, P: RibbonProfile, ring: readonly P2[], top: n
     const L: P2[] = []; const Rr: P2[] = []; const K = 9;
     for (let j = 0; j <= K; j++) { const f = j / K; const t = lerp(ta, tb, f); const sp = span(Math.min(t, hem - 0.05)); if (!sp) continue; const tp   // bords lus au-dessus de la zone des pointes : dans les creux de l'ourlet, `crossings` ne rend plus les bords latéraux
        = Math.pow(Math.sin(Math.PI * f), 0.6); const c = fc + amp * Math.sin(2 * Math.PI * cyc * f + ph); const w = fw * tp;
-      L.push([lerp(sp[0], sp[1], Math.max(0.01, c - w)), t]); Rr.push([lerp(sp[0], sp[1], Math.min(0.99, c + w)), t]); }
-    if (L.length < 4) continue; const poly = [...L, ...Rr.reverse()]; bands.push({ ring: poly.map((p) => toUV(p[0], p[1])), gray, t0: ta });
+      // passe 37 : pour la mèche du bord, l'onde pousse `c` près de 0 (ou 1) ; borner séparément les deux bords les INVERSAIT (bord gauche à droite du bord droit : recoupement, 66 graines sur 200). On borne le CENTRE, puis on en déduit les bords. Ondulés : inchangé (octets de la passe 36).
+      const cc = S.finish && !S.wavy ? Math.min(0.99 - w, Math.max(0.01 + w, c)) : c;
+      L.push([lerp(sp[0], sp[1], Math.max(0.01, cc - w)), t]); Rr.push([lerp(sp[0], sp[1], Math.min(0.99, cc + w)), t]); }
+    if (L.length < 4) continue; const back = Rr.reverse();
+    // passe 37 : à la racine la largeur est NULLE, donc le premier point du bord gauche et le dernier du bord droit coïncident : sommet dupliqué que `selfCrossings` compte comme un contact (66 graines sur 200 avaient une bande « non simple » sans défaut visible). Retiré pour le carré droit ; les ondulés gardent le sommet (octets de la passe 36).
+    const dup = B.S.finish && !B.S.wavy && back.length > 0 && Math.hypot((back[back.length - 1] as P2)[0] - (L[0] as P2)[0], (back[back.length - 1] as P2)[1] - (L[0] as P2)[1]) < 1e-9;
+    const poly = [...L, ...(dup ? back.slice(0, -1) : back)]; bands.push({ ring: poly.map((p) => toUV(p[0], p[1])), gray, t0: ta });
   }
   return { base: Math.round(base), panel, bands };
 }

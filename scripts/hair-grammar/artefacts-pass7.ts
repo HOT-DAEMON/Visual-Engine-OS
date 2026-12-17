@@ -28,7 +28,7 @@ import { ROI, headContent, png, save, sheetSvg, viewAt, type Panel } from './eng
  *  07 EFFET ISOLÉ sur les cheveux : intensité de scène fixée à 1, seule `light.influence.hair` varie (1 / 0,5 / 0,15) — la planche 03 de la passe 6 faisait varier TOUTE la scène.
  */
 const OUT = 'artefacts/hair-engine-pass7'; const H = DEFAULT_HEAD;
-const meas = JSON.parse(readFileSync(`${OUT}/measures-ref60.json`, 'utf8'));
+const meas = JSON.parse(readFileSync('src/hair-grammar/measures-ref60.json', 'utf8'));
 const board = (name: string, panels: Panel[], cols: number, title: string): void => save(`${OUT}/${name}.png`, png(sheetSvg(panels, cols, title, 3)));
 const metrics: Record<string, unknown> = {};
 const LIGHTS: readonly { name: string; dir: ReturnType<typeof norm> }[] = [

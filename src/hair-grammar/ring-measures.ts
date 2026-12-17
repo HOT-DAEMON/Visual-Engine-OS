@@ -1,6 +1,6 @@
 /**
  * MESURES de `references/hair/60.jpg` (tutoriel « reflets qui suivent la direction des mèches ») — SOURCE UNIQUE des constantes du reflet transversal.
- * Produites par `scripts/hair-grammar/measure-ref60.py` (→ `artefacts/hair-engine-pass7/measures-ref60.json`) ; `tests/hair-engine-ring-measures.test.ts` vérifie que ce fichier
+ * Produites par `scripts/hair-grammar/measure-ref60.py` (→ `src/hair-grammar/measures-ref60.json`) ; `tests/hair-engine-ring-measures.test.ts` vérifie que ce fichier
  * reste à moins de 3 % du JSON et que `RING` (spec-ring.ts) reste dans ces plages. Longueurs en fraction de la longueur L du ruban (ou du rayon R de l'éventail, panneau C).
  * Panneaux : A ruban horizontal, B ruban vertical, C éventail (mèches rayonnant d'un sommet), tête = illustration complète à gauche.
  * Les trois panneaux s'accordent sur l'ombre aval (creux −34 / −36 / −33 %, mi-retour +0,28 / +0,27 / +0,30 L) : la passe 6, qui avait relevé 0,20 L, mesurait autre chose (la poche sombre seule).
