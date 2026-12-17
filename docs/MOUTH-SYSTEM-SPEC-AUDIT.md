@@ -1,8 +1,8 @@
 # Mouth System — spécification consolidée et audit de l'existant
 
-- Dépôt : \`HOT-DAEMON/Visual-Engine-OS\`
-- Branche auditée : \`feat/hair-grammar\`
-- Révision auditée : \`c5c20604e2b692926b4e794dbd1902ab84260912\`
+- Dépôt : `HOT-DAEMON/Visual-Engine-OS`
+- Branche auditée : `feat/hair-grammar`
+- Révision auditée : `c5c20604e2b692926b4e794dbd1902ab84260912`
 - Portée : spécification, cartographie et audit documentaire/code. Aucun générateur n'est ajouté par ce document.
 - Statut d'exécution : les sources et tests ont été inspectés ; les commandes de tests, le typecheck et les rendus n'ont pas été exécutés pendant cet audit.
 
@@ -464,17 +464,17 @@ Frontal, latéral gauche/droit, supérieur, inférieur, contre-jour, diffus, dur
 ### 10.1 Contrat et géométrie 2D structurée
 
 Fichiers inspectés :
-- \`src/schema/face.ts\`
-- \`src/face/mouth/geometry.ts\`
-- \`src/face/mouth/types.ts\`
-- \`src/face/deform/skin.ts\`
-- \`src/face/deform/expression.ts\`
-- \`src/render/face/structure/mouth.ts\`
-- \`src/render/face/structure/index.ts\`
+- `src/schema/face.ts`
+- `src/face/mouth/geometry.ts`
+- `src/face/mouth/types.ts`
+- `src/face/deform/skin.ts`
+- `src/face/deform/expression.ts`
+- `src/render/face/structure/mouth.ts`
+- `src/render/face/structure/index.ts`
 
 Constats :
 - **IMPLEMENTED** — lèvres supérieure et inférieure comme polygones séparés.
-- **IMPLEMENTED** — paramètres de plénitude séparés \`mouth.upperLip\` et \`mouth.lowerLip\`.
+- **IMPLEMENTED** — paramètres de plénitude séparés `mouth.upperLip` et `mouth.lowerLip`.
 - **IMPLEMENTED** — arc de Cupidon et tubercule contrôlables.
 - **IMPLEMENTED** — commissures gauche/droite et asymétrie.
 - **IMPLEMENTED** — largeur, adaptation à la largeur faciale, courbure de fermeture et ondulation.
@@ -482,17 +482,17 @@ Constats :
 - **IMPLEMENTED** — lèvre inférieure et dents inférieures déplacées par le modèle de skinning mandibulaire ; dents supérieures fixes dans le repère supérieur.
 - **PARTIAL** — relation avec les joues et le menton via landmarks, contour, plis et champ de tissus ; pas encore une simulation complète de continuité de surface.
 - **PARTIAL** — ouverture mandibulaire par déplacements pondérés ; pas de pivot condylien complet démontré.
-- **PARTIAL** — expressions : huit axes existent (\`smile\`, \`grimace\`, \`anger\`, \`surprise\`, \`disgust\`, \`disdain\`, \`ooh\`, \`caricature\`) mais pas une grammaire exhaustive de toutes les expressions et de la parole.
+- **PARTIAL** — expressions : huit axes existent (`smile`, `grimace`, `anger`, `surprise`, `disgust`, `disdain`, `ooh`, `caricature`) mais pas une grammaire exhaustive de toutes les expressions et de la parole.
 - **PARTIAL** — visibilité de certains groupes via paramètres de cavité, dents, gencives et langue ; pas de visibilité/intensité indépendante pour tous les sous-éléments.
 - **ABSENT dans les fichiers inspectés** — géométrie indépendante des reliefs bilatéraux sous la lèvre inférieure.
 - **ABSENT dans les fichiers inspectés** — paramètres indépendants de courbure locale de chaque commissure et de la forme complète de la fente.
 - **ABSENT dans les fichiers inspectés** — grammaire complète des bords vermillon, densité des sillons et microrelief.
 
-Point d'attention : \`mouthGeometry\` construit une lèvre supérieure et une lèvre inférieure, mais la lèvre inférieure est définie autour de la ligne de fermeture et d'une épaisseur globale ; cela ne suffit pas à représenter toutes les formes locales demandées.
+Point d'attention : `mouthGeometry` construit une lèvre supérieure et une lèvre inférieure, mais la lèvre inférieure est définie autour de la ligne de fermeture et d'une épaisseur globale ; cela ne suffit pas à représenter toutes les formes locales demandées.
 
 ### 10.2 Rendu 2D structuré
 
-Fichier : \`src/render/face/structure/mouth.ts\`
+Fichier : `src/render/face/structure/mouth.ts`
 
 Constats :
 - **PARTIAL** — dégradé vertical simple pour chaque lèvre.
@@ -505,11 +505,11 @@ Constats :
 - **PARTIAL** — ombres aux commissures, mais pas un modèle complet d'occlusion de la cavité et de ses éléments internes.
 - **ABSENT dans ce renderer** — modes explicites « un trait », « trait long + trait court », contours partiels paramétrables.
 
-Les matériaux génériques existent dans \`src/materials/\` (surface, specular, gloss), mais le renderer de bouche inspecté ne les applique pas aux lèvres comme des surfaces matérielles dédiées. L'existence du système générique ne prouve donc pas son intégration au Mouth.
+Les matériaux génériques existent dans `src/materials/` (surface, specular, gloss), mais le renderer de bouche inspecté ne les applique pas aux lèvres comme des surfaces matérielles dédiées. L'existence du système générique ne prouve donc pas son intégration au Mouth.
 
 ### 10.3 Dents
 
-Fichiers : \`src/face/mouth/geometry.ts\`, \`src/face/mouth/types.ts\`, \`src/render/face/structure/mouth.ts\`
+Fichiers : `src/face/mouth/geometry.ts`, `src/face/mouth/types.ts`, `src/render/face/structure/mouth.ts`
 
 - **PARTIAL** — deux groupes géométriques : dents supérieures et inférieures.
 - **ABSENT dans les fichiers inspectés** — dents individuelles avec identité, forme, dimensions, position et orientation.
@@ -523,19 +523,19 @@ La géométrie actuelle produit des bandes/polygones dentaires simplifiés. Elle
 ### 10.4 Rotation et tête 3D
 
 Fichiers :
-- \`src/schema/face-pose.ts\`
-- \`src/head-turntable/types.ts\`
-- \`src/head-turntable/math.ts\`
-- \`src/head-turntable/engines/nose-mouth.ts\`
-- \`src/head-turntable/engines/face-parts.ts\`
-- \`src/head-turntable/face-tex.ts\`
-- \`src/head-turntable/parts.ts\`
-- \`docs/HEAD-TURNTABLE.md\`
-- \`docs/HEAD-TURNTABLE-REMAINING.md\`
+- `src/schema/face-pose.ts`
+- `src/head-turntable/types.ts`
+- `src/head-turntable/math.ts`
+- `src/head-turntable/engines/nose-mouth.ts`
+- `src/head-turntable/engines/face-parts.ts`
+- `src/head-turntable/face-tex.ts`
+- `src/head-turntable/parts.ts`
+- `docs/HEAD-TURNTABLE.md`
+- `docs/HEAD-TURNTABLE-REMAINING.md`
 
 Constats :
-- **PARTIAL** — \`FaceHeadPose\` expose seulement \`yawDeg\`, borné à −75°…+75°.
-- **PARTIAL** — head-turntable possède un lacet de tête, un roulis via \`roll\` et un tangage de caméra via \`pitch\`. Ce dernier n'est pas un tangage anatomique indépendant de la tête.
+- **PARTIAL** — `FaceHeadPose` expose seulement `yawDeg`, borné à −75°…+75°.
+- **PARTIAL** — head-turntable possède un lacet de tête, un roulis via `roll` et un tangage de caméra via `pitch`. Ce dernier n'est pas un tangage anatomique indépendant de la tête.
 - **PARTIAL** — la tête complète tourne en 3D et le profil de bouche est converti en bosse sur la surface.
 - **PARTIAL** — la bouche 3D utilise une bosse de lèvres et une texture peinte sur la surface de tête ; les polygones de cavité, dents et langue sont projetés dans cette texture.
 - **ABSENT dans l'architecture inspectée** — cavité buccale entièrement volumétrique avec palais, langue et dents tridimensionnels.
@@ -547,21 +547,21 @@ Important : le turntable documente un lacet de 0° à 360° pour la tête entiè
 
 ### 10.5 Lumière et ombrage
 
-Fichiers : \`src/render/face/structure/mouth.ts\`, \`src/schema/face-lighting.ts\`, \`src/head-turntable/paint.ts\`, \`src/head-turntable/face-tex.ts\`
+Fichiers : `src/render/face/structure/mouth.ts`, `src/schema/face-lighting.ts`, `src/head-turntable/paint.ts`, `src/head-turntable/face-tex.ts`
 
 - **PARTIAL** — ombrage et dégradés simples dans le renderer structuré.
 - **PARTIAL** — la tête tournée utilise un pipeline général de profondeur, normales, peinture et ombrage.
-- **PARTIAL** — le schéma de lumière du visage déclare des rim lights et ombres de contact pour \`mouth\`.
+- **PARTIAL** — le schéma de lumière du visage déclare des rim lights et ombres de contact pour `mouth`.
 - **ABSENT / NON DÉMONTRÉ** — éclairage propre à chaque région de la cavité, ombres dynamiques des dents sur la langue et les gencives, occlusion détaillée qui évolue avec l'ouverture.
 - **ABSENT / NON DÉMONTRÉ** — matériaux labiaux dont roughness, humidité, gloss et reflets sont reliés à la normale de surface.
-- **PARTIAL** — palette du turntable comprend \`lip\` et \`mouthIn\`, mais ne constitue pas un matériau de lèvres par région.
+- **PARTIAL** — palette du turntable comprend `lip` et `mouthIn`, mais ne constitue pas un matériau de lèvres par région.
 
 ### 10.6 Variété et génération combinatoire
 
-Fichier : \`docs/FACE-VARIETY.md\` et générateur \`src/generation/face-variety.ts\`.
+Fichier : `docs/FACE-VARIETY.md` et générateur `src/generation/face-variety.ts`.
 
 - **PARTIAL** — les axes de bouche existants sont composés avec des facteurs de largeur, chair et taille des traits.
-- **PARTIAL** — la documentation de variété indique des axes de bouche figés et des paramètres visibles non tirés ; \`mouth.fit\`, \`mouth.gums\` et \`mouth.tongue\` sont notamment signalés comme non échantillonnés dans cette campagne.
+- **PARTIAL** — la documentation de variété indique des axes de bouche figés et des paramètres visibles non tirés ; `mouth.fit`, `mouth.gums` et `mouth.tongue` sont notamment signalés comme non échantillonnés dans cette campagne.
 - **ABSENT** — générateur combinatoire des familles de lèvres, styles graphiques, textures et matériaux définis dans cette spécification.
 - **UNVERIFIED** — diversité visuelle de toutes les combinaisons demandées.
 
@@ -569,7 +569,7 @@ Il faut éviter d'augmenter simplement le nombre de seeds. Les tests doivent mes
 
 ### 10.7 Tests existants
 
-Fichier : \`tests/face-mouth.test.ts\`.
+Fichier : `tests/face-mouth.test.ts`.
 
 Tests présents dans le code :
 - présence des composants lorsque la bouche est ouverte ;
@@ -700,10 +700,10 @@ La campagne de validation doit être factorisée : toutes les combinaisons exhau
 
 À lancer depuis la racine du dépôt :
 
-\`\`\`bash
+```bash
 npm test
 npm run typecheck
-\`\`\`
+```
 
 Puis lancer les scripts d'artefacts pertinents pour :
 - diversité faciale et visibilité des paramètres ;
