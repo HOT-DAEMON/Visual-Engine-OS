@@ -12,6 +12,7 @@ import { check, type Check } from '../verify-types';
 import { noseVolume } from './mesh';
 import { volumeMetrics, volumeOverflow } from './metrics';
 import { nostrilWall } from './cavity';
+import { noseVolumeCast, noseVolumeTones } from './verify-lit';
 
 /**
  * VÉRIFICATION DU NEZ VOLUMÉTRIQUE en trois couches (`docs/NOSE-VOLUME-VERIFY.md`). Les bornes sont des CHOIX de canon et de style calibrés sur les rendus de ce moteur,
@@ -28,6 +29,7 @@ export function noseVolumeGeometry(s: HeadTurnSpec): Check[] {
     check(G, 'vol.nose.cavity-inside', 'Fond des narines devant la peau du visage : plus petite hauteur (U ; ≤ 0 = la joue apparaît dans la narine)', m.cavityFloor, 0.001, 1),
     check(G, 'vol.nose.nostril-wall', 'Paroi la plus fine autour des narines (U ; ≤ 0 = la cavité perce l\'aile ou la pointe)', Math.min(...noseVolume(s).field.nostrils.map((n) => nostrilWall(noseVolume(s).field.body, n))), 0.0012, 1),
     check(G, 'vol.nose.contour', 'Ailes dans le contour de la joue à 30° : débordement (U)', volumeOverflow(s, 30), 0, 0.02),
+    ...noseVolumeCast(s),
   ];
 }
 
@@ -76,5 +78,6 @@ export function noseVolumeStyle(s: HeadTurnSpec, at: RenderAt): Check[] {
     check(S, 'vol.nose.front-nostrils', 'De face, les narines restent des amorces (pas de groin) : part des pixels du nez', (front.left + front.right) / Math.max(1, front.nose), 0, 0.12),
     check(S, 'vol.nose.front-read', 'De face, part de pixels d\'ombre dans le cadre du nez (le nez se lit sans être noyé)', shade / Math.max(1, tot), 0.02, 0.55),
     check(S, 'vol.nose.crumbs', 'Miettes : îlots de pixels de nez détachés (< 2 % du nez) à 0° et 45°', front.crumbs + quarter.crumbs, 0, 4),
+    ...noseVolumeTones(s),
   ];
 }

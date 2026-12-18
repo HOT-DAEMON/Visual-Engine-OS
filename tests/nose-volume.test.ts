@@ -28,7 +28,10 @@ describe('opt-in et schéma', () => {
     expect(buildParts(specOf(volumeCase('droit'))).filter((m) => m.id === PART.nose)).toHaveLength(1);
   });
   it('valeurs par défaut et bornes', () => {
-    expect(NoseVolume.parse({})).toEqual({ skin: 0.5, depth: 0.55, septum: 0, gloss: 0.5, shadow: 0.35, depthSkew: 0, columella: { thickness: 0.5 } });
+    expect(NoseVolume.parse({})).toEqual({ skin: 0.5, depth: 0.55, septum: 0, gloss: 0.5, shadow: 0.24, depthSkew: 0, columella: { thickness: 0.5 }, vault: { bone: 0, cartilage: 0 }, alarRim: 0, material: { bounce: 0.5, roughness: { tip: 0.35, alae: 0.7 } } });
+    expect(() => NoseVolume.parse({ vault: { bone: 2 } })).toThrow();
+    expect(() => NoseVolume.parse({ alarRim: -2 })).toThrow();
+    expect(() => NoseVolume.parse({ material: { roughness: { bridge: 0.5 } } })).toThrow();   // retiré : aucun effet visible
     expect(() => NoseVolume.parse({ depthSkew: 2 })).toThrow();
     expect(() => NoseVolume.parse({ columella: { thickness: -1 } })).toThrow();
     expect(() => NoseVolume.parse({ septum: 2 })).toThrow();

@@ -63,8 +63,9 @@ export function volumeOverflow(spec: HeadTurnSpec, yawDeg: number): number {
     return v;
   };
   let out = 0;
+  const front = Math.max(...field.anchors.wings.map((g) => g.c.z + g.ez));   // au-delà : c'est le lobule, dont la saillie hors de la joue à 30° est voulue
   for (const p of mesh.P) {
-    if (p.y < field.anchors.wings[0]!.c.y - 0.02 || Math.abs(p.x) < field.anchors.tipHalf) continue;
+    if (p.y < field.anchors.wings[0]!.c.y - 0.02 || Math.abs(p.x) < field.anchors.tipHalf || p.z > front) continue;
     out = Math.max(out, cheek(p.y) - (-Math.abs(p.x) * c - p.z * s));
   }
   return out;

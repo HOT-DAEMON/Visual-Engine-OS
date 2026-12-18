@@ -1,6 +1,7 @@
 # Nez volumétrique : état de `TODO-NOSE-RENFORCEMENT-2.md`, point par point
 
 « Fait » = présent et vérifié sur le nez volumétrique (opt-in). L'ancien nez par défaut n'a pas changé.
+Mis à jour le 18 déc. (lumière et matière : `NOSE-VOLUME-LIGHT.md` ; vérification : `NOSE-VOLUME-LIGHT-VERIFY.md`).
 
 ## §2.1 Cavités : fait
 Profondeur, paroi interne, ouverture géométrique, transition de lèvre, séparation, cloison, relation à la columelle.
@@ -10,21 +11,24 @@ Reste : la cloison est la matière entre les cavités, sans relief propre.
 ## §2.2 Columelle : partiel
 Fait : largeur (géométrie 2D), projection (`columella.drop`, `hang`), courbe, pieds, raccord aux ailes, déviation, vues de dessous et de profil.
 Passe du 16 déc. : épaisseur de profil **réglable** (`volume.columella.thickness`, 4 à 5 % en gros plan). Courbure de profil = `morph.columella.drop` (une courbure séparée a été essayée et retirée : doublon).
-Reste : asymétrie propre hors `septum`.
+Reste : asymétrie propre hors `septum`. Des pieds de columelle inégaux ont été essayés le 18 déc. puis **retirés** : 2 % de pixels en gros plan, indiscernable à l'œil.
 
 ## §2.3 Cartilages et tissus : partiel
 Fait : lobule et dômes, ailes, pyramide, jonction os-cartilage (ressaut), peau comme épaisseur.
-Reste : os, cartilages latéraux supérieurs et septum dorsal sont **un seul volume** ; cartilages accessoires absents ;
+Passe du 18 déc. : la largeur des **os propres** et celle des **cartilages latéraux supérieurs** se règlent séparément (`volume.vault.bone` 0,34 %, `.cartilage` 1,19 % en gros plan : l'os est faible).
+Reste : os, cartilages et septum dorsal restent un seul champ de distance, seule leur largeur est séparée ; septum dorsal sans levier propre ; cartilages accessoires absents (aucun effet visible possible : non faits) ;
 pas de champs de tissus séparés (anatomie → os → cartilage → tissu → peau) ; pas d'épaisseur de peau par région.
 
 ## §2.4 Asymétrie : partiel
 Fait : hauteur, projection, largeur des ailes ; taille et angle de chaque narine.
 Passe du 16 déc. : l'arc alaire suit l'asymétrie par côté ; règles vérifiées sur 14 familles (294 combinaisons asymétriques, `NOSE-VOLUME-CAMPAIGN.md`).
-Reste : forme du contour alaire par côté (seul l'arc suit) ; **preuve visuelle** sur plusieurs familles : non faite (la preuve visuelle des leviers est sur charnu, droit et epate).
+Passe du 18 déc. : rétraction d'**un seul rebord alaire**, indépendante de l'asymétrie (`volume.alarRim`, 2,1 % en gros plan, prouvée sur fin).
+Reste : forme du contour alaire par côté hors rebord ; **preuve visuelle** sur plusieurs familles : non faite (leviers prouvés sur charnu, droit, epate et fin).
 
 ## §2.5 Petites morphologies : partiel
 Fait : loi d'adaptation (contour renforcé et trait sur les petites pointes, relief et dômes sur les grandes).
-Reste : `tip.point` et `tip.cleft` restent discrets (0,6 à 0,7 %), invisibles à la taille d'une tête entière.
+Passe du 18 déc. : le **reflet** de pointe suit `tip.point` (losange / rectangle) et `tip.cleft` (un reflet par dôme) : 1,5 à 2,2 % de pixels en gros plan.
+Reste : `tip.point` et `tip.cleft` restent invisibles à la taille d'une tête entière (0,03 à 0,04 %).
 
 ## §2.6 et Lot 5 Rotation : partiel
 Fait : lacet × tangage × roulis sur 14 familles.
@@ -33,7 +37,7 @@ Reste : autres graines, balayage fin, mesure de l'asymétrie en rotation, occult
 ## §3 et Lot 1 Défauts connus : partiel
 | Défaut | État |
 |---|---|
-| 9 cas extrêmes hors règles 3D | **fermés** sur les deux nez `sculpted` (`NOSE-AILES.md`) |
+| 9 cas extrêmes hors règles 3D | **fermés** sur les deux nez `sculpted` (`NOSE-AILES.md`) ; **fermés aussi sur le volume** (18 déc.) |
 | 7 % de cas extrêmes rejetés par `verifyFace` | non traité |
 | Projection qui dépasse le canon du crâne | à arbitrer par toi |
 | `dorsum.deviation` et `nostrils.visibility` non tirés par la grammaire | non traité (le volume déduit la visibilité de `tip.rotation`) |
@@ -41,19 +45,21 @@ Reste : autres graines, balayage fin, mesure de l'asymétrie en rotation, occult
 | Croisements de la silhouette `veil` | à arbitrer : toute correction change les anciens rendus |
 | `dorsum.curvature` n'agit que sur le profil ; plancher de longueur 0,17 | non traité |
 | `nostrils.opening` discret | creusé dans le volume (1,1 %) ; inchangé ailleurs |
-| Limites du volume à l'amplitude `extreme` (pointe, profil, contour) | **non traité** : 9 têtes sur 98, dont 7 échouent aussi en réglage de base (`NOSE-VOLUME-CAMPAIGN.md`) |
-| Pied de la pyramide plus large que la silhouette 2D (wide/9 epate : 1,1757 pour 1,15) | **non traité** : largeur du pied à tirer de la hauteur et de l'angle du flanc, pour tous les nez |
-| Morceau détaché avec `skin` faible (extreme/16 ensellure, `skin` 0,33) | **non traité** |
+| Limites du volume à l'amplitude `extreme` (pointe, profil, contour) | **fermées** (18 déc.) : 70 têtes `extreme` (graines 15 à 19) sans échec ; les graines 14, 20 et 21 ne sont pas relancées |
+| Pied de la pyramide plus large que la silhouette 2D (wide/9 epate : 1,1757 pour 1,15) | **fermé** (18 déc.) : chaque flanc s'arrête au bord externe de l'aile ; ferme aussi devie/5 (1,162) |
+| Morceau détaché avec `skin` faible (extreme/16 ensellure, `skin` 0,33) | **fermé** (18 déc.) : fragment enfoui retiré (`dropBuried`) |
 
 ## §4 et Lot 4 Matières
 | Point demandé | État |
 |---|---|
-| Rugosité par région, textures différentes, microreliefs | non fait |
-| Brillance, reflets suivant la courbure | partiel : un reflet à la pointe, un sur l'arête |
+| Rugosité par région | **partiel** : pointe et ailes (`volume.material.roughness`), visibles en gros plan seulement (0,06 % et 0,10 %) ; arête retirée (0 %) |
+| Textures différentes, microreliefs | non fait (la règle « pas de points aléatoires » est maintenue) |
+| Brillance, reflets suivant la courbure | **fait** : pointe (forme suivant `tip.point`, fendue = deux reflets), ailes |
+| Rebond de lumière dans l'ombre | **fait** (`volume.material.bounce`, 3,2 %) |
 | Transitions peau-cartilage | partiel (congés liés à `skin`) |
-| Translucidité | non fait |
+| Translucidité | **essayée et retirée** : aucune paroi assez mince pour changer de ton |
 | Ombres de contact et de cavité | fait |
-| Matières selon le style graphique | non fait (style cel seulement) |
+| Matières selon le style graphique | partiel : bords élargis en style `soft`, **non évalué visuellement** ; style cel seul vérifié |
 
 ## Lot 3 Richesse : partiel
 Reste : courbures dorsales plus riches, combinaisons complexes, configuration indépendante plus poussée de la pointe, des ailes et de la base.
@@ -64,18 +70,21 @@ Reste : ces leviers sont imperceptibles à l'échelle de la tête entière (< 0,
 | Campagne demandée | Réalisé |
 |---|---|
 | 14 familles | 14 |
-| 1 000 graines par amplitude, 3 amplitudes | 7 graines × 14 familles par amplitude (98), 3 amplitudes |
+| 1 000 graines par amplitude, 3 amplitudes | 7 graines × 14 familles par amplitude (98), 3 amplitudes ; **18 déc. : 168 têtes relancées** (natural 70, extreme 70, wide asym 28), 0 échec |
 | 300 combinaisons asymétriques | 294 (0 échec en `natural`, 1 en `wide`, 9 en `extreme`) |
 | 48 identités de tête | non fait |
 | 7 vues et angles intermédiaires | faits au pas de 15° |
-| Régression de tous les nez existants | tests existants du nez seulement |
+| Régression de tous les nez existants | tests du nez volumétrique et 8 fichiers voisins (95 tests) ; suite complète non lancée |
 | Comparaison aux planches de référence | non fait |
 | Jugement esthétique | **le tien** |
 
 ## Limites visuelles connues
-- De face et éclairé, l'ombre des grosses pointes reste irrégulière.
-- Vu de dessous sur la tête entière, le nez forme une tache sombre assez lourde.
-- L'ombre portée sur la joue vient de l'espace écran : approximative sous fort tangage.
-- Sous l'éclairage par défaut, la sous-face du nez est une seule teinte d'ombre plate : les formes fines n'y sont lisibles que sans lumière ou avec un éclairage par dessous.
+- **Peaux foncées** : le nez est presque noir (ton d'ombre du modèle de lumière partagé, déjà ainsi avant). Non traité, à arbitrer.
+- À l'échelle de la tête entière les gains de cette passe sont discrets (nez plus net, ombre portée plus compacte) ; l'essentiel se lit en gros plan.
+- Une miette sombre résiduelle subsiste à la racine de certains nez vus de dessous (sliver du flanc).
+- Les éclats de ton vus de dessous n'ont pas diminué (0,069 pour droit, comme avant) ; la propreté des aplats est seulement maintenue.
+- `cast-whole` a une borne 2× plus lâche que la première (voir `NOSE-VOLUME-LIGHT-VERIFY.md`).
+- Le reflet d'aile est à peine perceptible (0,10 %).
+- Le style `soft` n'a pas été regardé.
 - Les leviers d'anatomie ne se lisent qu'en gros plan.
 - Le volume n'est pas le rendu par défaut, et il est ignoré avec `finish: 'veil'`.

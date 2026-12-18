@@ -1,5 +1,6 @@
 # Nez volumétrique : vérification et preuves
 
+Suite (18 déc.) : règles du rendu éclairé (ombre portée, tons) dans `NOSE-VOLUME-LIGHT-VERIFY.md`.
 Les bornes sont des **choix de canon et de style** calibrés sur les rendus de ce moteur, pas des mesures sur des sujets réels.
 
 ## Règles (`nose-volume/verify.ts`, branchées dans les vérifications du moteur)

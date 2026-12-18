@@ -15,6 +15,17 @@ export const SEAM_H = -0.0016;
 export interface NoseVolumeMesh { readonly mesh: Mesh; readonly field: NoseField; readonly sample: (x: number, y: number, z: number) => number }
 const MEMO = new WeakMap<object, { sig: string; out: NoseVolumeMesh }>();
 
+/** Hauteur (U) sous laquelle un fragment détaché est invisible (affleurant sous la peau). */
+export const BURIED_H = 0.0005;
+/** Retire les fragments DÉTACHÉS entièrement enfouis (racine d'une ensellure : le pied de la pyramide s'y coupe sous la peau). Un morceau qui dépasse reste, et la règle `vol.nose.parts` le signale. */
+export function dropBuried(T: readonly [number, number, number][], n: number, height: (i: number) => number): [number, number, number][] {
+  const parent = Int32Array.from({ length: n }, (_, i) => i), find = (i: number): number => { while (parent[i] !== i) { parent[i] = parent[parent[i]!]!; i = parent[i]!; } return i; };
+  for (const t of T) { parent[find(t[0])] = find(t[1]); parent[find(t[1])] = find(t[2]); }
+  const top = new Map<number, number>();
+  for (const t of T) for (const i of t) { const r = find(i); top.set(r, Math.max(top.get(r) ?? -Infinity, height(i))); }
+  return T.filter((t) => top.get(find(t[0]))! > BURIED_H);
+}
+
 /**
  * Surface unique du nez volumétrique. Attributs par sommet : normale = gradient du champ (lisse, exacte) ; `uv[0]` = profondeur DANS une cavité narinaire
  * (0 = peau, → 1 au fond) ; `uv[1]` = ouverture au ciel (occlusion ambiante calculée sur le champ : 1 = dégagé, sillons et jonctions < 1).
@@ -26,7 +37,7 @@ export function noseVolume(spec: HeadTurnSpec): NoseVolumeMesh {
   const above = (i: number): boolean => iso.P[3 * i + 2]! - field.face(iso.P[3 * i]!, iso.P[3 * i + 1]!) > SEAM_H;
   // seuls les sommets des triangles gardés sont conservés (normales et occlusion calculées une fois chacun)
   const map = new Int32Array(iso.P.length / 3).fill(-1), keep: number[] = [];
-  const T = iso.T.filter((t) => above(t[0]) || above(t[1]) || above(t[2])).map((t) => t.map((i) => { if (map[i]! < 0) { map[i] = keep.length; keep.push(i); } return map[i]!; }) as [number, number, number]);
+  const T = dropBuried(iso.T.filter((t) => above(t[0]) || above(t[1]) || above(t[2])), iso.P.length / 3, (i) => iso.P[3 * i + 2]! - field.face(iso.P[3 * i]!, iso.P[3 * i + 1]!)).map((t) => t.map((i) => { if (map[i]! < 0) { map[i] = keep.length; keep.push(i); } return map[i]!; }) as [number, number, number]);
   const P: V3[] = [], N: V3[] = [], UV: [number, number][] = [], e = VOXEL * 0.6;
   for (const s of keep) {
     const x = iso.P[3 * s]!, y = iso.P[3 * s + 1]!, z = iso.P[3 * s + 2]!;

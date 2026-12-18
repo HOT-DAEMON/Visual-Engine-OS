@@ -1,0 +1,6 @@
+volume.vault.bone | droit | lacet 0 tangage 0 | 0.34 % | silhouette 0.00 %
+volume.vault.cartilage | droit | lacet 30 tangage 0 | 1.19 % | silhouette 0.00 %
+volume.alarRim | fin | lacet 0 tangage 25 | 2.13 % | silhouette 0.00 %
+volume.material.bounce | charnu | lacet 0 tangage 40 | 3.23 % | silhouette 0.00 %
+volume.material.roughness.tip | droit | lacet 0 tangage 0 | 0.06 % | silhouette 0.00 %
+volume.material.roughness.alae | droit | lacet 35 tangage 15 | 0.10 % | silhouette 0.00 %

@@ -60,6 +60,9 @@ Tests du nez volumétrique : 27 sur 27. Tests voisins (`nose-lit-verify`, `nose-
 Le chemin par défaut n'est pas modifié : seuls le schéma (deux champs à valeur neutre) et le chemin `nose.volume` changent.
 Les têtes volumétriques déjà générées changent légèrement : `alae.thickness` et `alae.attachment`, auparavant ignorés, sont lus.
 
+## 6. Suite du 18 déc.
+Cette campagne date d'avant la passe lumière / géométrie : ses échecs `extreme` et `wide` sont fermés, les résultats relancés sont dans `NOSE-VOLUME-LIGHT-VERIFY.md` (168 têtes, 0 échec). Les 294 combinaisons asymétriques ne sont pas relancées.
+
 ## 5. Écart avec la campagne demandée (`NOSE-VOLUME-REMAINING.md` §7)
 | Demandé | Réalisé |
 |---|---|

@@ -14,14 +14,28 @@ export const NoseVolume = z
     depth: Unit.default(0.55),
     /** Déviation de la cloison : −1 … +1 ; déplace columelle et cloison, rend les deux narines inégales. */
     septum: z.number().min(-1).max(1).default(0),
-    /** Brillance sébacée (pointe et arête) : 0 = mat. */
+    /** Brillance sébacée (pointe, ailes) : 0 = mat. */
     gloss: Unit.default(0.5),
     /** Longueur de l'ombre portée du nez sur la joue (choix de STYLE) : 0 = aucune, 1 = ombre physique complète. */
-    shadow: Unit.default(0.35),
+    shadow: Unit.default(0.24),
     /** Profondeur inégale des deux narines : approfondit la gauche (−1, jusqu'à ×1,6) ou la droite (+1) ; l'autre garde sa profondeur (0 = égales). Jamais de narine plus courte que prévu : une cavité peu profonde se lit moins bien de dessous et sa paroi est plus mince près de l'ouverture. */
     depthSkew: z.number().min(-1).max(1).default(0),
     /** Colonne (crus médiaux) : épaisseur vue de profil, perpendiculaire à son axe (0,5 = section ronde). Sa largeur est celle de la géométrie 2D ; sa courbure de profil est `morph.columella.drop`. */
     columella: z.object({ thickness: Unit.default(0.5) }).strict().default({}),
+    /** Voûte : os propres (tiers haut) et cartilages latéraux supérieurs (tiers moyen), réglables séparément. −1 = pincé, +1 = large. */
+    vault: z.object({ bone: z.number().min(-1).max(1).default(0), cartilage: z.number().min(-1).max(1).default(0) }).strict().default({}),
+    /** Rétraction d'un seul rebord alaire : −1 = le gauche remonte (narine découverte), +1 = le droit. Indépendante de `morph.alae.asymmetry`. */
+    alarRim: z.number().min(-1).max(1).default(0),
+    /** Matière (`nose-volume/matter.ts`). */
+    material: z
+      .object({
+        /** Lumière renvoyée par en dessous dans l'ombre (lisière de columelle, rebords, sous-pointe) : 0 = ombre à plat. */
+        bounce: Unit.default(0.5),
+        /** Rugosité par région : 0 = reflet petit et net, 1 = mat. Défauts : pointe brillante, ailes plus mates (choix de style). */
+        roughness: z.object({ tip: Unit.default(0.35), alae: Unit.default(0.7) }).strict().default({}),
+      })
+      .strict()
+      .default({}),
   })
   .strict();
 export type NoseVolume = z.infer<typeof NoseVolume>;

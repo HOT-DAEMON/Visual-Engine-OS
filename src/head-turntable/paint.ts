@@ -14,7 +14,8 @@ import { bounceAt, shadeAt, tonesOf, type LightModel, type Shade, type Tones } f
 import { hairSheen, hairTones, sheenScreen } from './hair-light';
 import { strandColor } from './hair-strands';
 import { bounceAo, litDepth, wingLighter } from './nose-light';
-import { noseProxy, noseCastDepth, noseOccluderless, noseReliefWeight, noseSelfShadow, shadeNose } from './nose-volume/paint';
+import { shadeNose } from './nose-volume/paint';
+import { noseProxy, noseOccluderless, noseReliefWeight, noseSelfShadow, noseSmoothNormal, noseFaceShadow, noseSeamNormal } from './nose-volume/light';
 import { parseHex } from '../core/color';
 
 /** Lumière de la PLANCHE DE RÉFÉRENCE (mode sans `light`), en repère CAMÉRA (haut-gauche, de face) : elle ne tourne pas avec la tête. Avec `PaintOpts.light`, c'est le `LightModel` de `src/relief` qui la remplace. */
@@ -41,9 +42,10 @@ export interface PaintOpts { readonly lineU: number; readonly ppuHi: number; rea
 export function reliefLight(spec: HeadTurnSpec, g: GBuf, o: PaintOpts, model: LightModel, view?: View): { cast: Float32Array; ao: Float32Array; aoBounce: Float32Array; tones: Tones; hair: Tones } {
   const W = 2 * Math.max(...spec.rows.map((r) => r.a)), grid = { x0: 0, y0: 0, ppu: o.ppuHi, w: g.w, h: g.h };
   const lit0 = view ? litDepth(spec, g, view) : g.depth, vol = view ? spec.nose.regions?.volume : undefined;
-  const depth = vol ? noseCastDepth(spec, g, lit0, view!, vol.v.shadow) : lit0;   // ailes du nez allégées (nose-light.ts) ; sans vue : profondeur brute
+  const depth = vol ? noseOccluderless(g, lit0) : lit0;   // nez volumétrique : retiré des occulteurs écran, son ombre vient de son champ (`noseFaceShadow`)   // ailes du nez allégées (nose-light.ts) ; sans vue : profondeur brute
   const cast = castShadowScaled(grid, depth, model.dir, { reach: 0.42 * W, penumbra: 0.08 + 0.5 * model.soft }, 4);
-  const ao = ambientOcclusion(grid, vol ? noseOccluderless(g, lit0) : depth, 0.035 * W, 0.05 * W);
+  if (vol) { const shade = noseFaceShadow(spec, view!, model, vol.v.shadow); for (let k = 0; k < cast.length; k++) if (g.id[k] === PART.head || g.id[k] === PART.nose) cast[k] = Math.max(cast[k]!, shade({ x: g.P[3 * k]!, y: g.P[3 * k + 1]!, z: g.P[3 * k + 2]! })); }
+  const ao = ambientOcclusion(grid, depth, 0.035 * W, 0.05 * W);
   return { cast, ao, aoBounce: view ? bounceAo(spec, g, ao, Math.round(0.06 * o.ppuHi)) : ao, tones: tonesOf(spec.palette.skin, model, { shadow: o.shadowTint ?? null }), hair: hairTones(spec, model) };
 }
 /** Couleur `c` (déjà « pleine lumière ») éclairée : multiplicateurs par canal ombre → lumière (`lit`) puis → cœur (`core`), comme la couche `multiply` de la tête de face. */
@@ -66,18 +68,19 @@ export function paint(spec: HeadTurnSpec, g: GBuf, view: View, o: PaintOpts): Pa
   const R = spec.hairline.region, RF = R ? regionField(R) : null;   // champ de distance de la lisière : résolu UNE fois (et non par pixel)
   const lumA = (c: RGB): number => 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2];
   const rgba = new Float32Array(n * 4), region = new Uint8Array(n), hairShade = hex(spec.palette.hairShade), L = o.light, rl = L ? reliefLight(spec, g, o, L, view) : null, wing = L ? wingLighter(spec, view, L) : null;
-  const self = L && spec.nose.regions?.volume ? noseSelfShadow(spec, view, L) : null, relief = self ? noseReliefWeight(spec) : null, proxy = self ? noseProxy(spec, view!, L!.dir) : null;
+  const self = L && spec.nose.regions?.volume ? noseSelfShadow(spec, view, L) : null, relief = self ? noseReliefWeight(spec) : null, proxy = self ? noseProxy(spec, view!, L!.dir) : null, round = self ? noseSmoothNormal(spec) : null, seam = self ? noseSeamNormal(spec) : null;
   for (let k = 0; k < n; k++) {
     const id = g.id[k]!;
     if (!id) continue;
     const p = { x: g.P[3 * k]!, y: g.P[3 * k + 1]!, z: g.P[3 * k + 2]! }, nh = norm({ x: g.N[3 * k]!, y: g.N[3 * k + 1]!, z: g.N[3 * k + 2]! });
     const nc = dirToCam(nh, view, id === PART.neck || id === PART.neckCut ? 'neck' : 'head', p.y), lam = nc.x * LIGHT.x + nc.y * LIGHT.y + nc.z * LIGHT.z, t = smooth((lam - 0.02) / 0.22);
     const kw = Math.min(1.4, 1 / Math.max(0.7, nc.z));                         // compensation du raccourcissement des traits sur les faces obliques
-    const flat = proxy && id === PART.nose ? proxy(p, nh, g.uv[2 * k]!) : null;
+    const nr = round && id === PART.nose && g.uv[2 * k]! <= 0.02 ? seam!(p, round(p, nh)) : nh;   // nez volumétrique : tons décidés sur la FORME lissée (pas dans les cavités)
+    const flat = proxy && id === PART.nose ? proxy(p, nr, g.uv[2 * k]!) : null;
     const ncL = wing && id === PART.bump ? wing(p, nh) : flat ? dirToCam(flat.n, view, 'head', p.y) : nc;   // ailes du nez : normale ramenée vers la face (pas de disque clair) puis continuité du terminateur (pas d'ovale clair à 60°), éclairage seul
     // nez volumétrique : ombre propre et occlusion lues sur son champ de distance (et non sur la profondeur écran) ; le reste de la tête est inchangé
     const own = self && id === PART.nose, wR = own ? relief!(p) : 0, aoK = !rl ? 1 : own ? rl.ao[k]! + (Math.min(1, Math.max(0, 1 - g.uv[2 * k + 1]!)) - rl.ao[k]!) * wR : rl.ao[k]!;
-    const sh = L && rl ? shadeAt(L, ncL, own ? Math.max(rl.cast[k]! + (self(p, nh) * (1 - flat!.w) - rl.cast[k]!) * wR, flat!.shade * wR) : rl.cast[k]!, aoK) : null, litB = sh && L && rl ? sh.lit + (1 - sh.lit) * bounceAt(L, ncL, own ? aoK : rl.aoBounce[k]!) : 0;   // litB : part éclairée AVEC la lumière de rebond (seconde lumière, par en dessous)
+    const sh = L && rl ? shadeAt(L, ncL, own ? Math.max(rl.cast[k]! + (self(p, nr) * (1 - flat!.w) - rl.cast[k]!) * wR, flat!.shade * wR) : rl.cast[k]!, aoK) : null, litB = sh && L && rl ? sh.lit + (1 - sh.lit) * bounceAt(L, ncL, own ? aoK : rl.aoBounce[k]!) : 0;   // litB : part éclairée AVEC la lumière de rebond (seconde lumière, par en dessous)
     let ink = false, col = lightOf(sh, rl, litB, t, pal.skin, pal.shade), reg: number = REGION.skin;
     if (id === PART.neckCut) { const sd = rl ? hex(rl.tones.shadow) : pal.shade; col = [sd[0] * NECK_CUT_K[0], sd[1] * NECK_CUT_K[1], sd[2] * NECK_CUT_K[2]]; reg = REGION.neck; ink = true; }
     else if (id === PART.neck) {
@@ -111,7 +114,7 @@ export function paint(spec: HeadTurnSpec, g: GBuf, view: View, o: PaintOpts): Pa
         else { const a = blushAlpha(p, spec); if (a > 0) col = mix(col, pal.blush, a); }
       }
     }
-    if (id === PART.nose && !ink) col = shadeNose(spec, col, p, view, g.uv[2 * k]!, g.uv[2 * k + 1]!, pal, L && rl && sh ? { L, tones: rl.tones, sh: sh.lit } : null);
+    if (id === PART.nose && !ink) col = shadeNose(spec, col, p, view, g.uv[2 * k]!, g.uv[2 * k + 1]!, pal, L && rl && sh ? { L, tones: rl.tones, sh: sh.lit } : null, round ? round(p, nh) : nh);
     if (sh && L && !ink && id !== PART.nose) col = rimScreen(col, sh, L);   // le nez volumétrique pose ses propres reflets (`shadeNose`)   // contour de lumière et reflet : jamais sur un trait d'encre, ni sur le cou (coupe)
     rgba[4 * k] = col[0]; rgba[4 * k + 1] = col[1]; rgba[4 * k + 2] = col[2]; rgba[4 * k + 3] = 1; region[k] = reg;
   }

@@ -1,6 +1,6 @@
 # Nez volumétrique (tête 3D)
 
-Suite de `NOSE-3D-REGIONS.md`. Vérification : `NOSE-VOLUME-VERIFY.md`. Restes : `NOSE-VOLUME-REMAINING.md`.
+Suite de `NOSE-3D-REGIONS.md`. Vérification : `NOSE-VOLUME-VERIFY.md`. Lumière et matière : `NOSE-VOLUME-LIGHT.md` (vérification : `NOSE-VOLUME-LIGHT-VERIFY.md`). Restes : `NOSE-VOLUME-REMAINING.md`.
 
 ## Activation
 
