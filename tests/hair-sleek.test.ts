@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { CUT_RAISE } from '../src/hair-grammar/sleek/cut';
 import { REF60 } from '../src/hair-grammar/sleek/sleek-data';
 import { SAMPLES, SLEEK_MEASURED } from '../src/hair-grammar/sleek/refs';
 import { SLEEK_RANGES, sampleSleek } from '../src/hair-grammar/sleek/spec';
@@ -45,7 +46,7 @@ describe('famille « longs lisses à mèches fuselées » (passe 30)', () => {
     const white = { ...P, accessories: (P.accessories ?? []).map((a, i) => (i === 0 ? { ...a, gray: 250 } : a)) }; expect(verifySleek(S, white).some((i) => i.layer === 'style')).toBe(true) ;
   });
   it('descripteurs MESURÉS sur la sortie, dans les bornes de la famille (60 graines)', () => {
-    for (let s = 1; s <= 60; s++) { const D = sleekDescriptors(sampleSleek(s)); expect(D.bangH).toBeGreaterThanOrEqual(SLEEK_BOUNDS.bangH[0]); expect(D.bangH).toBeLessThanOrEqual(SLEEK_BOUNDS.bangH[1]); expect(D.nFront).toBeGreaterThanOrEqual(SLEEK_BOUNDS.minFront); for (const t of D.tails) { expect(t).toBeGreaterThanOrEqual(SLEEK_BOUNDS.tail[0]); expect(t).toBeLessThanOrEqual(SLEEK_BOUNDS.tail[1]); } }
+    for (let s = 1; s <= 60; s++) { const S0 = sampleSleek(s); const D = sleekDescriptors(S0); expect(D.bangH).toBeGreaterThanOrEqual(SLEEK_BOUNDS.bangH[0] - (S0.p39?.cut ? CUT_RAISE : 0)); expect(D.bangH).toBeLessThanOrEqual(SLEEK_BOUNDS.bangH[1]); expect(D.nFront).toBeGreaterThanOrEqual(SLEEK_BOUNDS.minFront); for (const t of D.tails) { if (S0.p39?.cut) { expect(t).toBeGreaterThanOrEqual(0.02 - 1e-9); expect(t).toBeLessThanOrEqual(0.3 + 1e-9); continue; } /* passe 40 : en coupe franche la queue est CALCULÉE pour tenir la fente tirée (cut.ts), bornée [0,02 ; 0,3] ; la borne de la passe 30 vaut pour les mèches fuselées */ expect(t).toBeGreaterThanOrEqual(SLEEK_BOUNDS.tail[0]); expect(t).toBeLessThanOrEqual(SLEEK_BOUNDS.tail[1]); } }
   });
   it('une mèche fuselée : pointe franche, largeur max au corps, queue de longueur ABSOLUE (même pointe longue ou courte)', () => {
     for (const len of [0.25, 0.6]) { const cl = makeLock({ root: [0, 0.1], tip: [0, 0.1 + len], fanTop: 0, fanTip: 0, peakW: 0.04, tail: 0.15 }); expect(widthAt(cl, 1)).toBeLessThan(0.0045); expect(widthAt(cl, 0.45)).toBeGreaterThan(0.034); expect(lockLength(cl)).toBeCloseTo(len, 1); }

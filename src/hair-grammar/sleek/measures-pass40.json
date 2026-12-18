@@ -1,0 +1,134 @@
+{
+ "state": "observed",
+ "source": "60.jpg, même masque et même bord plat que measure-pass39.py ; UNE image ; n = 9 fentes",
+ "n": 9,
+ "slits": [
+  {
+   "depth_H": 0.04,
+   "w10_H": 0.012,
+   "w50_H": 0.007,
+   "ratio": 0.6
+  },
+  {
+   "depth_H": 0.049,
+   "w10_H": 0.031,
+   "w50_H": 0.012,
+   "ratio": 0.385
+  },
+  {
+   "depth_H": 0.018,
+   "w10_H": 0.009,
+   "w50_H": 0.005,
+   "ratio": 0.5
+  },
+  {
+   "depth_H": 0.002,
+   "w10_H": 0.009,
+   "w50_H": 0.007,
+   "ratio": 0.75
+  },
+  {
+   "depth_H": 0.002,
+   "w10_H": 0.014,
+   "w50_H": 0.012,
+   "ratio": 0.833
+  },
+  {
+   "depth_H": 0.02,
+   "w10_H": 0.033,
+   "w50_H": 0.014,
+   "ratio": 0.429
+  },
+  {
+   "depth_H": 0.01,
+   "w10_H": 0.014,
+   "w50_H": 0.009,
+   "ratio": 0.667
+  },
+  {
+   "depth_H": 0.004,
+   "w10_H": 0.021,
+   "w50_H": 0.009,
+   "ratio": 0.444
+  },
+  {
+   "depth_H": 0.016,
+   "w10_H": 0.017,
+   "w50_H": 0.009,
+   "ratio": 0.571
+  }
+ ],
+ "width_at_10pct_H": {
+  "min": 0.009,
+  "median": 0.014,
+  "max": 0.033
+ },
+ "width_at_50pct_H": {
+  "min": 0.005,
+  "median": 0.009,
+  "max": 0.014
+ },
+ "shape_w50_over_w10": {
+  "median": 0.556,
+  "note": "V parfait ≈ 0,5 ; U à bords parallèles ≈ 1"
+ },
+ "aspect_depth_over_width": {
+  "min": 0.143,
+  "median": 0.714,
+  "max": 3.333
+ },
+ "edge_grain": {
+  "hf_residual_std_H": 0.005,
+  "hf_residual_p90_H": 0.006,
+  "slow_wave_std_H": 0.007,
+  "note": "hf : hors fentes (colonnes à 3 px des fentes écartées) ; slow : bord plat − sa version lissée (σ = 20 px), la grandeur de la passe 39 (0,007 H)"
+ },
+ "bootstrap_ci90": {
+  "cv_depth": [
+   0.538,
+   1.17
+  ],
+  "depth_median_H": [
+   0.004,
+   0.02
+  ],
+  "width_at_10pct_median_H": [
+   0.012,
+   0.021
+  ],
+  "shape_w50_over_w10_median": [
+   0.429,
+   0.643
+  ],
+  "note": "n = 9, une image : intervalles LARGES ; ils bornent ce que la 60 permet d'affirmer"
+ },
+ "real_slits_ge_0_01H": {
+  "n": 6,
+  "width_at_10pct_median_H": 0.015,
+  "width_at_10pct_range_H": [
+   0.009,
+   0.033
+  ],
+  "depth_median_H": 0.019,
+  "note": "3 des 9 fentes ont 0,002-0,004 H (bruit JPEG, seuil de détection à 2 px) : la largeur à 10 % de leur profondeur n'a pas de sens ; la comparaison moteur / 60 se fait sur ces fentes-là"
+ },
+ "edge_share_in_slits": 0.179,
+ "span_H": 0.554,
+ "slits_per_H": 16.248,
+ "unknown": [
+  "largeur des fentes de moins de 2 px (bruit JPEG et lissage gaussien σ = 1 px les écrasent) : la largeur est un MAJORANT",
+  "une seule image : le bord est franc ici ; rien ne dit qu’une autre coupe (pointue, dégradée) n’existe pas dans la famille"
+ ],
+ "cross_check_visual": {
+  "state": "observed (relecture visuelle, NON chiffrée)",
+  "refs": [
+   "02",
+   "21",
+   "28",
+   "47",
+   "50"
+  ],
+  "finding": "bord bas franc, quasi horizontal, séparé en paquets par des fentes fines ; aucune rangée de dents régulières",
+  "why_not_measured": "50 : gros plan en 3/4, visage coupé (pas d’échelle H) ; 21 : profil 3/4, traits d’encre épais ; 02 / 28 / 47 : lumière rasante ou fond non segmentable sans échelle"
+ }
+}

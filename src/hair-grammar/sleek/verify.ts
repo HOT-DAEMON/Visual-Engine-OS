@@ -11,6 +11,8 @@ import { buildSleek } from './build';
 import { sleekProfileOf } from './profile';
 import { hlContinuity } from './continuity';
 import { verifyPass39 } from './verify39';
+import { verifyPass40 } from './verify40';
+import { CUT_RAISE } from './cut';
 import { verifyPass38 } from './verify38';
 
 /**
@@ -82,16 +84,18 @@ export function verifySleek(S: SleekSpec, P: RibbonProfile = sleekProfileOf(buil
   // — FAMILLE (espace des descripteurs) —
   const D = sleekDescriptors(S); const K = SLEEK_BOUNDS;
   if (D.nFront < K.minFront) add('family', `${D.nFront} mèche(s) de frange avant : au moins ${K.minFront}`);
-  if (!S.sweep && !(D.bangH >= K.bangH[0] && D.bangH <= K.bangH[1]))   // frange rideau (passe 33) : sa hauteur est un profil (open → edge), vérifié par `wavy/verify.ts`
+  if (!S.sweep && !(D.bangH >= K.bangH[0] - (S.p39?.cut ? CUT_RAISE : 0) && D.bangH <= K.bangH[1]))   // passe 40 : la coupe franche remonte la ligne de pointes de CUT_RAISE pour que le bord garde la hauteur de la passe 39 ; la borne basse du descripteur suit   // frange rideau (passe 33) : sa hauteur est un profil (open → edge), vérifié par `wavy/verify.ts`
     add('family', `hauteur de frange ${D.bangH.toFixed(3)} H hors de la famille [${K.bangH[0].toFixed(3)}, ${K.bangH[1].toFixed(3)}]`);
   if (!S.sweep && !(D.tipGap >= K.tipGap[0] && D.tipGap <= K.tipGap[1])) add('family', `écart moyen entre pointes ${D.tipGap.toFixed(3)} H hors de la famille [${K.tipGap[0].toFixed(3)}, ${K.tipGap[1].toFixed(3)}]`);
   if (S.p39 && !S.sweep && !(S.bangTail >= MS.tail[0] * 0.6 * 0.85 && S.bangTail <= MS.tail[1] * 1.6 * 1.15)) add('family', `queue nominale ${S.bangTail.toFixed(3)} H hors de la famille`);   // passe 39 : la queue de chaque mèche est tirée à queue lourde (fentes mesurées, verify39) : on borne le descripteur NOMINAL, la sortie l'est par les fentes
   if (!S.p39) D.tails.forEach((t, i) => { if (!(t >= K.tail[0] && t <= K.tail[1])) add('family', `queue de la mèche ${i} : ${t.toFixed(3)} H hors de la famille [${K.tail[0].toFixed(3)}, ${K.tail[1].toFixed(3)}]`); });
-  D.tipRatios.forEach((r, i) => { if (r > K.tipRatio) add('family', `mèche ${i} : pointe à ${(r * 100).toFixed(0)} % de la largeur max (> ${K.tipRatio * 100} %) : pas une pointe franche`); });
+  // passe 40 : le plafond « pointe franche » (≤ 15 %) venait de mèches isolées effilées, pas du bord de la frange (réf. 60 : bout coupé, largeur à 0,3-0,9 de la mèche) ; en coupe franche il ne vaut plus que pour les mèches qui restent effilées et la couche verify40 contrôle la part de bouts francs
+  D.tipRatios.forEach((r, i) => { if (!S.p39?.cut && r > K.tipRatio) add('family', `mèche ${i} : pointe à ${(r * 100).toFixed(0)} % de la largeur max (> ${K.tipRatio * 100} %) : pas une pointe franche`); });
   const m = S.mat; const chk = (name: string, v: number, r: readonly [number, number]): void => { if (v < r[0] - 1e-9 || v > r[1] + 1e-9) add('family', `matière ${name} ${v.toFixed(3)} hors de la plage ${r[0].toFixed(3)}…${r[1].toFixed(3)}`); };
   chk('hlU', m.hlU, MS.hlU); chk('hlW', m.hlW, MS.hlW); chk('troughAfter', m.troughAfter, MS.troughAfter); chk('recovery', m.recovery, MS.recovery); chk('trough', 1 - m.trough, MS.troughRatio);
   if (S.finish) { chk('finish.len', S.finish.len, SLEEK_RANGES.finLen); chk('finish.kw', S.finish.kw, SLEEK_RANGES.finKw); chk('finish.step', S.finish.step, SLEEK_RANGES.finStep); }
   const R = SLEEK_RANGES; for (const k of ['rD', 'tSide', 'jawT', 'fringeT', 'bangHalf', 'partOff'] as const) { const v = S[k]; const [a, b] = R[k] as readonly [number, number]; if (v < a - 1e-9 || v > b + 1e-9) add('family', `${k} ${v.toFixed(3)} hors de la plage ${a}…${b}`); }
+  out.push(...verifyPass40(S, B, D.tipRatios));   // passe 40 : coupe franche de la frange (verify40.ts)
   out.push(...verifyPass39(S, B, P));   // passe 39 : fentes de frange, fragmentation du reflet, ombre sur la peau, plages p39 (verify39.ts)
   out.push(...verifyPass38(S, B, P));   // passe 38 : modelé continu et retombée fourchue (verify38.ts)
   void lockLength; return out;

@@ -15,6 +15,7 @@ export interface LockOpts {
   readonly uPeak?: number;     // fraction de la longueur où la largeur max est atteinte (défaut 0,3)
   readonly rootK?: number;     // largeur à la racine / largeur max (défaut 0,62 : mesuré 0,34-1,0, médiane 0,74 à 0,28 W de la pointe)
   readonly taperExp?: number; readonly wave?: number; readonly wavePhase?: number; readonly hook?: number; readonly n?: number;
+  readonly tipW?: number;      // passe 40 : bout COUPÉ — largeur conservée à la pointe (fraction de `peakW`, défaut 0 = pointe franche, mêmes octets que les passes 30-39)
   readonly swing?: SwingOpts;  // passe 33 : ondulation de GRANDE amplitude (absente = mèche des passes 30-32, mêmes octets)
 }
 /**
@@ -28,7 +29,7 @@ export const maxSwingAmp = (len: number, cycles: number, halfW: number): number 
 const smooth01 = (x: number): number => { const k = clamp(x, 0, 1); return k * k * (3 - 2 * k); };
 export function makeLock(o: LockOpts): Clump {
   const L = Math.hypot(o.tip[0] - o.root[0], o.tip[1] - o.root[1]); const uT = clamp(1 - o.tail / Math.max(L, 1e-6), 0.3, 0.92);
-  const base = makeClump({ root: o.root, tip: o.tip, fanTop: o.fanTop, fanTip: o.fanTip, w0: o.peakW, wave: o.wave, wavePhase: o.wavePhase, uTaper: uT, taperExp: o.taperExp ?? 1.05, rootRamp: Math.min(o.uPeak ?? 0.3, uT - 0.05), rootK: o.rootK ?? 0.62, n: o.n ?? 28 });
+  const base = makeClump({ root: o.root, tip: o.tip, fanTop: o.fanTop, fanTip: o.fanTip, w0: o.peakW, wave: o.wave, wavePhase: o.wavePhase, uTaper: uT, taperExp: o.taperExp ?? 1.05, tipW: o.tipW, rootRamp: Math.min(o.uPeak ?? 0.3, uT - 0.05), rootK: o.rootK ?? 0.62, n: o.n ?? 28 });
   if (!o.hook && !o.swing) return base;
   const n = base.c.length - 1; const sw = o.swing; const from = sw?.from ?? 0.1;
   const A = sw ? Math.min(Math.abs(sw.amp), maxSwingAmp(L, sw.cycles, o.peakW / 2)) * Math.sign(sw.amp || 1) : 0;   // amplitude bornée par la courbure

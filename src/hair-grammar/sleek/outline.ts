@@ -7,7 +7,8 @@ import { FAN_TIP, FAN_TOP } from '../hime/refs';
 import { makeLock, type SwingOpts } from '../strand/geometry';
 import { selfCrossings } from '../buns/verify';
 import type { SleekSpec, SweepSpec } from './spec';
-import { slitTail, swayOuter } from './rough';
+import { slitDepth, slitTailOf, smoothNoise, swayOuter } from './rough';
+import { CUT_RAISE, cutGauss, cutRow } from './cut';
 
 /**
  * GÉOMÉTRIE DE LA FAMILLE « LONGS LISSES À MÈCHES FUSELÉES » (passe 30), repère (s, t) de la tête. Ce qui change par rapport à la hime (passe 29) :
@@ -30,25 +31,36 @@ export interface Lock { readonly clump: Clump; readonly layer: 0 | 1; readonly s
 /** Mèches de frange, deux plans : `layer` 1 = arrière (plus larges, pointes plus HAUTES de `backUp`), 0 = avant (pointes dentées de `edgeJit`, une mèche longue de temps en temps). Racine près de la raie, éventail mesuré (hime/refs). */
 /** Réduction de l'écart entre paquets de mèches de frange (passe 39), étalonnée sur la profondeur de fente de la sortie (cf. docs/HAIR-PASS39.md). */
 export const GAP39 = 0.75;
+export const WISP_KEEP = 0.3;   // part des « mèches longues » conservées en mode coupe (passe 40)
+interface BangPlan { readonly s: number; readonly sg: 1 | -1; readonly root: P2; readonly tip: P2; readonly fanTop: number; readonly fanTip: number; readonly peakW: number; readonly tail: number; readonly tail0: number; readonly wave: number; readonly wavePhase: number; readonly hook: number; readonly same: boolean; readonly d: number; readonly D: number; readonly wisp: boolean }
 export function bangLocks(S: SleekSpec): Lock[] {
   if (S.sweep) return sweepLocks(S);   // passe 33 : frange rideau (le tirage `seed × 211 + 5` n'est pas touché : les graines sans `sweep` gardent leurs octets)
   const g = prng(S.seed * 211 + 5); const out: Lock[] = []; const gf = S.p39 ? prng(S.seed * 8191 + 53) : null;   // passe 39 : flux NEUF pour la profondeur des fentes (aucun tirage de `g` n'est déplacé)
+  const C = S.p39?.cut; const gc = C ? prng(S.seed * 9173 + 811) : null; const slow = C ? smoothNoise(S.seed * 31 + 17, 0.35) : null;   // passe 40 : flux NEUF pour le bout coupé ; `C` absent ⇒ sortie de la passe 39 octet pour octet
   for (const layer of [1, 0] as const) {
     const sp = S.tipSp * (layer ? 1.2 : 1); let s = -S.bangHalf + g() * sp * 0.5;
     // GROUPES (déduit : sur la réf. 60 les pointes sont plus nombreuses que les mèches larges ; une frange réelle se sépare en paquets de 2-4 pointes) : écart serré dans un paquet, large entre paquets, longueur de queue et hauteur de pointe communes au paquet + petit écart propre
-    let inGroup = 0; let gTail = 1; let gDrop = 0; let spPrev = sp * 1.8;   // passe 39 : écart nominal avec la voisine de gauche (aucun tirage)
+    let inGroup = 0; let gTail = 1; let gDrop = 0; let spPrev = sp * 1.8;    // passe 39 : écart nominal avec la voisine de gauche (aucun tirage)
+    const plans: BangPlan[] = [];
     while (s < S.bangHalf) {
       if (inGroup <= 0) { inGroup = 2 + Math.floor(g() * 3); gTail = 0.7 + 0.7 * g(); gDrop = (g() - 0.4) * S.edgeJit * 1.6; }
       inGroup--;
       const sg: 1 | -1 = Math.sign(s - S.partOff) < 0 ? -1 : 1; const k = clamp(Math.abs(s - S.partOff) / S.bangHalf, 0.2, 1);
       const rootS = S.partOff + (s - S.partOff) * 0.35; const rootT = domeAt(S, rootS) + 0.03 + 0.02 * g(); const tipS = s + S.asym * 0.012;
-      const tooth = layer ? -S.backUp * (0.7 + 0.6 * g()) : g() < 0.08 ? (S.p39 ? 0.45 : 1) * (0.03 + 0.025 * g()) : gDrop + S.edgeJit * 0.5 * g();
-      const tipT = clamp(baseEdge(S, tipS) + tooth, S.domeTop + 0.1, Math.abs(tipS) < SIDE_FREE ? EDGE_MAX + 0.012 : 0.5);
+      let wisp = false;
+      const tooth = layer ? -S.backUp * (0.7 + 0.6 * g()) : ((): number => { if (g() < 0.08) { wisp = true; return (S.p39 ? 0.45 : 1) * (0.03 + 0.025 * g()); } return gDrop + S.edgeJit * 0.5 * g(); })();
+      if (gc && wisp && gc() >= WISP_KEEP) wisp = false;   // passe 40 : les mèches longues (8 % : DÉDUIT en passe 30) sont absentes du bord de la réf. 60 (bord plat à ≤ 0,005 H hors fentes) : on n'en garde que WISP_KEEP, la mèche perd sa sortie de ligne
+      const toothC = gc && C && slow && !layer && !wisp ? (C.flat / 0.4) * slow(tipS) + C.jit * cutGauss(gc) - CUT_RAISE : tooth;   // passe 40 : coupe FRANCHE = ondulation lente (observé 0,007 H) + grain (≤ 0,005 H), au lieu de pointes à hauteurs aléatoires ni de marches par paquet
+      const tipT = clamp(baseEdge(S, tipS) + toothC, S.domeTop + 0.1, Math.abs(tipS) < SIDE_FREE ? EDGE_MAX + 0.012 : 0.5);
       const peakW = S.tipSp * S.bangPeak * (layer ? 1.25 : 1) * (0.85 + 0.3 * g()); const tail0 = S.bangTail * (layer ? 1.1 : 1) * gTail * (0.85 + 0.3 * g());
-      const spNext = sp * (inGroup > 0 ? 0.77 : 1.8); const tail = gf && S.p39 ? slitTail(S.p39.fringe, gf, tail0, peakW, (spPrev + spNext) / 2) : tail0; spPrev = spNext;   // passe 39 : fentes à queue lourde (mesuré sur 60) au lieu de dents toutes semblables
-      out.push({ layer, s, sg, clump: makeLock({ root: [rootS, rootT], tip: [tipS, tipT], fanTop: sg * FAN_TOP * k, fanTip: -sg * FAN_TIP * k * (0.6 + 0.4 * g()), peakW, tail, uPeak: 0.28, rootK: 0.62, wave: 0.004 * (g() - 0.5), wavePhase: g() * 6.28, hook: layer ? 0 : (g() - 0.5) * 0.014 }) });
-      s += sp * (inGroup > 0 ? 0.62 + 0.3 * g() : (1.5 + 0.6 * g()) * (S.p39 ? GAP39 : 1));   // passe 39 : l'écart entre paquets (déduit) laissait voir le plan arrière sur 0,08-0,2 H : bien plus profond que les fentes mesurées sur 60 (max 0,049 H)
+      const spNext = sp * (inGroup > 0 ? 0.77 : 1.8); const D = gf && S.p39 ? slitDepth(S.p39.fringe, gf) : 0; const tail = gf && S.p39 ? slitTailOf(D, tail0, peakW, (spPrev + spNext) / 2) : tail0; spPrev = spNext;   // passe 39 : fentes à queue lourde (mesuré sur 60) au lieu de dents toutes semblables
+      const fanTip = -sg * FAN_TIP * k * (0.6 + 0.4 * g()); const wave = 0.004 * (g() - 0.5); const wavePhase = g() * 6.28; const hook = layer ? 0 : (g() - 0.5) * 0.014;   // mêmes tirages, même ordre qu'avant (ils étaient dans l'appel de `makeLock`)
+      const step = sp * (inGroup > 0 ? 0.62 + 0.3 * g() : (1.5 + 0.6 * g()) * (S.p39 ? GAP39 : 1));   // passe 39 : l'écart entre paquets (déduit) laissait voir le plan arrière sur 0,08-0,2 H : bien plus profond que les fentes mesurées sur 60 (max 0,049 H)
+      plans.push({ s, sg, root: [rootS, rootT], tip: [tipS, tipT], fanTop: sg * FAN_TOP * k, fanTip, peakW, tail, tail0, wave, wavePhase, hook, same: inGroup > 0, d: step, D, wisp }); s += step;
     }
+    // passe 40 : bouts coupés. Les largeurs de bout dépendent de l'écart aux voisines : on les résout une fois toute la rangée planifiée (même rangée, mêmes tirages de `g`).
+    const cuts = C && gc ? cutRow(plans.map((p, i) => ({ peakW: p.peakW, tail0: p.tail0, d: i < plans.length - 1 ? p.d : null, same: p.same, D: p.D, wisp: p.wisp })), C, gc) : null;
+    plans.forEach((p, i) => { const ct = cuts?.[i]; out.push({ layer, s: p.s, sg: p.sg, clump: makeLock({ root: p.root, tip: p.tip, fanTop: p.fanTop, fanTip: p.fanTip, peakW: p.peakW, tail: ct ? ct.tail : p.tail, uPeak: 0.28, rootK: 0.62, wave: p.wave, wavePhase: p.wavePhase, hook: p.hook, ...(ct && ct.tipW > 0 ? { tipW: ct.tipW } : {}) }) }); });
   }
   return out;
 }

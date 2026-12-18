@@ -22,11 +22,15 @@ const cvOf = (a: readonly number[]): number => { const m = mean(a); return m > 1
 
 export interface SlitStats { readonly n: number; readonly max: number; readonly med: number; readonly cv: number; readonly maxOffPart: number; readonly spacingCv: number }
 /** Fentes du bord haut de l'ouverture (même méthode que `measure-pass39.py` : bord plat = percentile 85 glissant sur 0,24 H, fente = bord plat − bord, pic > 0,0066 H). */
-export function slitStats(op: readonly (readonly number[])[], partOff = 0): SlitStats {
+export function slitSeries(op: readonly (readonly number[])[]): { xs: number[]; ts: number[]; depth: number[]; pk: number[] } {   // passe 40 : série factorisée pour mesurer aussi la largeur et la forme des fentes (verify40.ts) ; mêmes valeurs qu'avant
   const pts = op.filter((p) => Math.abs(p[0] as number) < 0.3).sort((a, b) => (a[0] as number) - (b[0] as number)); const xs: number[] = []; const ts: number[] = [];
   for (let s = -0.28; s <= 0.28; s += 0.004) { let best = -9; for (let i = 0; i + 1 < pts.length; i++) { const a = pts[i] as readonly number[]; const b = pts[i + 1] as readonly number[]; if (s >= (a[0] as number) && s <= (b[0] as number) && (b[0] as number) > (a[0] as number)) { const t = (a[1] as number) + ((s - (a[0] as number)) / ((b[0] as number) - (a[0] as number))) * ((b[1] as number) - (a[1] as number)); if (t > best) best = t; } } if (best > -9) { xs.push(s); ts.push(best); } }
   const win = 30; const depth = ts.map((t, i) => { const w = ts.slice(Math.max(0, i - win), i + win + 1).sort((a, b) => a - b); return (w[Math.floor(w.length * 0.85)] as number) - t; });
   const pk: number[] = []; for (let i = 2; i < depth.length - 2; i++) if ((depth[i] as number) > 0.0066 && (depth[i] as number) >= (depth[i - 1] as number) && (depth[i] as number) > (depth[i + 1] as number) && (pk.length === 0 || i - (pk[pk.length - 1] as number) >= 3)) pk.push(i);
+  return { xs, ts, depth, pk };
+}
+export function slitStats(op: readonly (readonly number[])[], partOff = 0): SlitStats {
+  const { xs, depth, pk } = slitSeries(op);
   const d = pk.map((i) => depth[i] as number); const off = pk.filter((i) => Math.abs((xs[i] as number) - partOff) > SLIT39.partZone).map((i) => depth[i] as number); const sorted = [...d].sort((a, b) => a - b);
   const sp = pk.slice(1).map((i, k) => (xs[i] as number) - (xs[pk[k] as number] as number));
   return { n: d.length, max: Math.max(0, ...d), med: sorted[Math.floor(sorted.length / 2)] ?? 0, cv: cvOf(d), maxOffPart: Math.max(0, ...off), spacingCv: cvOf(sp) };

@@ -4,6 +4,7 @@ import { normalAt } from '../strand/geometry';
 import type { Clump } from '../hime/clump';
 import type { CastSpec } from './cast';
 import M from './measures-pass39.json';
+import M40 from './measures-pass40.json';   // passe 40 : largeur et forme des fentes (observé sur 60)
 
 /**
  * IRRÉGULARITÉ ORGANISÉE DES FAMILLES LISSES (passe 39). Les quatre signes « mécaniques » restants de la passe 38 (HAIR-PASS38-REMAINING §1) avaient une cause COMMUNE : des descripteurs à variation légère (cv ≈ 0,2) là où la référence en a une forte et STRUCTURÉE.
@@ -19,7 +20,9 @@ export interface FringeRough { readonly slitMax: number; readonly deep: number; 
 export interface EdgeRough { readonly amp: number; readonly cycles: number; readonly from: number }
 export interface SkinCast { readonly s2: number; readonly a1: number; readonly a2: number; readonly gray: number }
 export interface DepthRough { readonly cast: CastSpec; readonly plane: number; readonly skin: SkinCast }
-export interface RoughSpec { readonly cap: CapRough; readonly fringe: FringeRough; readonly edge: EdgeRough; readonly depth: DepthRough }
+/** Passe 40 : BOUT COUPÉ de la frange. `gapMed` : largeur médiane (H) du jour entre deux paquets, au bord (observé : 0,014) ; `gapSig` : étalement log-normal de ce jour (observé : min / méd. 0,64, max / méd. 2,4) ; `flat` : écart-type (H) de l'ondulation LENTE de la ligne de coupe (observé : 0,007, longueur d'onde ≈ 0,35 H déduite) ; `jit` : grain de la coupe d'une mèche à l'autre (observé : ≤ 0,005, borne : le JPEG y contribue). */
+export interface CutRough { readonly gapMed: number; readonly gapSig: number; readonly flat: number; readonly jit: number }
+export interface RoughSpec { readonly cap: CapRough; readonly fringe: FringeRough; readonly edge: EdgeRough; readonly depth: DepthRough; readonly cut?: CutRough }   // `cut` absent ⇒ sortie de la passe 39 octet pour octet
 
 const A06 = ((M.outer_silhouette_06.left.resid_std_H + M.outer_silhouette_06.right.resid_std_H) / 2) * Math.SQRT2;   // amplitude crête d'un contour ondulé (06) : borne haute d'un carré lisse
 const CAP = M.cap_highlight; const SL = M.fringe_slits;
@@ -32,6 +35,10 @@ export const ROUGH_RANGES = {
   deep: [SL.heavy_tail.share_deep_ge_0_8 * 0.7, SL.heavy_tail.share_deep_ge_0_8 * 1.35] as const, tiny: [SL.heavy_tail.share_tiny_le_0_2 * 0.75, SL.heavy_tail.share_tiny_le_0_2 * 1.2] as const,
   edgeAmp: [A06 * 0.35, A06 * 0.7] as const, edgeCycles: [0.8, 1.5] as const, edgeFrom: [0.04, 0.14] as const,   // amplitude : DÉDUITE (fraction de la borne haute observée sur 06, ondulée) ; cycles, départ : DÉDUITS
   castD: [0.02, 0.036] as const, castA: [0.42, 0.58] as const, castGray: [14, 30] as const, castMax: [2, 3] as const, plane: [6, 14] as const,   // mêmes plages que les ondulés (compatibles avec 0,031 H observé sur 06)
+  gapMed: [M40.width_at_10pct_H.median * 0.7, M40.width_at_10pct_H.median * 1.35] as const,   // OBSERVÉ 0,014 H (60, n = 9) × facteur déclaré
+  gapSig: [0.4, 0.7] as const,                                                                  // DÉDUIT de l'étalement observé des 9 jours (min / méd. 0,64 ; max / méd. 2,4 → σ ≈ 0,55)
+  flat: [M.fringe_slits.edge_flatness.base_residual_std_H * 0.6, M.fringe_slits.edge_flatness.base_residual_std_H * 1.5] as const,   // OBSERVÉ 0,007 H (passe 39) × facteur déclaré
+  jit: [M40.edge_grain.hf_residual_std_H * 0.2, M40.edge_grain.hf_residual_std_H * 0.6] as const,   // OBSERVÉ ≤ 0,005 H (BORNE haute : le bruit JPEG et l'échantillon à 2 px y contribuent) × facteur déclaré 0,2-0,6 ; le 0,4-1,0 de la 1re version fabriquait des creux larges peu profonds (largeur au bord 0,032 H contre 0,012-0,021 observé)
   skinS2: [0.014, 0.022] as const, skinA1: [0.18, 0.28] as const, skinA2: [0.08, 0.14] as const, skinGray: [14, 28] as const,   // OBSERVÉ 35/06 : ×0,66 au bord, ×0,89 à 0,009 H, ×0,98 à 0,018 H → deux couches (0,009 H : 0,23 ; 0,018 H : 0,11)
 } as const;
 type R = readonly [number, number];
@@ -41,7 +48,9 @@ export function sampleRough(seed: number): RoughSpec {
   const fringe: FringeRough = { slitMax: u(K.slitMax), deep: u(K.deep), tiny: u(K.tiny) };
   const edge: EdgeRough = { amp: u(K.edgeAmp), cycles: u(K.edgeCycles), from: u(K.edgeFrom) };
   const depth: DepthRough = { cast: { d: u(K.castD), a: u(K.castA), gray: u(K.castGray), max: Math.round(u(K.castMax)) }, plane: u(K.plane), skin: { s2: u(K.skinS2), a1: u(K.skinA1), a2: u(K.skinA2), gray: u(K.skinGray) } };
-  return { cap, fringe, edge, depth };
+  const gc = prng(seed * 7919 + 4217); const uc = (r: R): number => r[0] + gc() * (r[1] - r[0]);   // passe 40 : flux NEUF, tirages APRÈS tous les autres : cap, fringe, edge, depth restent ceux de la passe 39
+  const cut: CutRough = { gapMed: uc(K.gapMed), gapSig: uc(K.gapSig), flat: uc(K.flat), jit: uc(K.jit) };
+  return { cap, fringe, edge, depth, cut };
 }
 
 /** Bruit lisse déterministe de moyenne 0 et d'amplitude ≈ ±1 (trois sinus, longueurs d'onde wl, wl/2,3, wl/4,1). */
@@ -55,10 +64,12 @@ const sm = (x: number): number => { const k = clamp(x, 0, 1); return k * k * (3 
  * Tirage de PROFONDEUR DE FENTE d'une mèche de frange (queue lourde observée) : part `deep` de fentes profondes (0,8-1 × max), part `tiny` de fentes minuscules (0,04-0,2 × max), le reste entre 0,2 et 0,8 × max.
  * Rend la LONGUEUR DE QUEUE qui produit cette profondeur (fente ≈ queue × écart / largeur de la mèche voisine ; `peakW / sp` mesure ce rapport), jamais plus longue que la queue de la passe 38.
  */
-export function slitTail(F: FringeRough, g: () => number, nominal: number, peakW: number, sp: number): number {
+export function slitDepth(F: FringeRough, g: () => number): number {   // passe 40 : le tirage seul (deux appels de `g` au plus, comme avant)
   const q = g(); const dk = q < F.deep ? 0.8 + 0.2 * g() : q < F.deep + F.tiny ? 0.04 + 0.16 * g() : 0.2 + 0.6 * g();
-  return clamp(F.slitMax * dk * (peakW / Math.max(0.02, sp)) * SLIT_CAL, 0.012, nominal);
+  return F.slitMax * dk;
 }
+export const slitTailOf = (D: number, nominal: number, peakW: number, sp: number): number => clamp(D * (peakW / Math.max(0.02, sp)) * SLIT_CAL, 0.012, nominal);
+export function slitTail(F: FringeRough, g: () => number, nominal: number, peakW: number, sp: number): number { return slitTailOf(slitDepth(F, g), nominal, peakW, sp); }
 /** Largeur maximale d'une mèche de rideau après balancement : sous la limite « un paquet, pas une mèche » (0,2 H) du vérificateur d'anatomie (`verify38`). */
 const MAX_W = 0.185;
 export const SLIT_CAL = 0.6;   // facteur d'étalonnage fente / queue, mesuré sur la sortie du moteur (docs/HAIR-PASS39.md)
