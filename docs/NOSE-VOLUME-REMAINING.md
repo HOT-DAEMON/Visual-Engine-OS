@@ -23,7 +23,8 @@ pas de champs de tissus séparés (anatomie → os → cartilage → tissu → p
 Fait : hauteur, projection, largeur des ailes ; taille et angle de chaque narine.
 Passe du 16 déc. : l'arc alaire suit l'asymétrie par côté ; règles vérifiées sur 14 familles (294 combinaisons asymétriques, `NOSE-VOLUME-CAMPAIGN.md`).
 Passe du 18 déc. : rétraction d'**un seul rebord alaire**, indépendante de l'asymétrie (`volume.alarRim`, 2,1 % en gros plan, prouvée sur fin).
-Reste : forme du contour alaire par côté hors rebord ; **preuve visuelle** sur plusieurs familles : non faite (leviers prouvés sur charnu, droit, epate et fin).
+Passe du 18 déc. (2) : **preuve visuelle sur plusieurs familles faite** pour `alarRim` (14 familles, 2,4 à 3,5 % en gros plan, discret) et `morph.alae.asymmetry` (11 familles, 9 à 10,7 %, net) ; **invisibles en tête entière** (0,21 à 0,26 %). Voir `NOSE-VOLUME-ASYMMETRY.md`.
+Reste : forme du contour alaire par côté hors rebord ; contour en dents de scie de `alarRim` à +1 (bifide) ; `morph.alae.asymmetry` sur charnu, epate, fin et `depthSkew` sur 13 familles non rendus.
 
 ## §2.5 Petites morphologies : partiel
 Fait : loi d'adaptation (contour renforcé et trait sur les petites pointes, relief et dômes sur les grandes).
@@ -79,7 +80,7 @@ Reste : ces leviers sont imperceptibles à l'échelle de la tête entière (< 0,
 | Jugement esthétique | **le tien** |
 
 ## Limites visuelles connues
-- **Peaux foncées** : le nez est presque noir (ton d'ombre du modèle de lumière partagé, déjà ainsi avant). Non traité, à arbitrer.
+- **Peaux foncées** : le nez est presque noir (ton d'ombre du modèle de lumière partagé, déjà ainsi avant). Non traité, à arbitrer. Mesuré le 18 déc. : ombre ÷ peau = 0,52 (claire) → 0,15 (graine 4) → 0,10 ; la joue dans l'ombre l'est aussi ; ce n'est pas un artefact du banc (`shadowTint` nul). Voir `NOSE-VOLUME-ASYMMETRY.md`.
 - À l'échelle de la tête entière les gains de cette passe sont discrets (nez plus net, ombre portée plus compacte) ; l'essentiel se lit en gros plan.
 - Une miette sombre résiduelle subsiste à la racine de certains nez vus de dessous (sliver du flanc).
 - Les éclats de ton vus de dessous n'ont pas diminué (0,069 pour droit, comme avant) ; la propreté des aplats est seulement maintenue.

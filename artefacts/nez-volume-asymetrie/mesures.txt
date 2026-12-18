@@ -1,0 +1,24 @@
+alarRim | grec | 2.36 % | silhouette 0.00 %
+alarRim | aquilin | 2.43 % | silhouette 0.00 %
+alarRim | busque | 2.37 % | silhouette 0.00 %
+alarRim | retrousse | 3.36 % | silhouette 0.00 %
+alarRim | ensellure | 2.60 % | silhouette 0.00 %
+alarRim | bouton | 2.83 % | silhouette 0.00 %
+alarRim | tombant | 2.75 % | silhouette 0.00 %
+alarRim | bifide | 3.49 % | silhouette 0.00 %
+alarRim | devie | 2.48 % | silhouette 0.00 %
+alarRim | cabosse | 2.42 % | silhouette 0.00 %
+asymmetry | grec | 9.72 % | silhouette 0.00 %
+asymmetry | aquilin | 9.22 % | silhouette 0.00 %
+asymmetry | busque | 9.36 % | silhouette 0.00 %
+asymmetry | retrousse | 10.71 % | silhouette 0.00 %
+asymmetry | ensellure | 9.70 % | silhouette 0.00 %
+asymmetry | bouton | 9.06 % | silhouette 0.00 %
+asymmetry | tombant | 8.97 % | silhouette 0.00 %
+asymmetry | bifide | 9.92 % | silhouette 0.00 %
+asymmetry | devie | 9.67 % | silhouette 0.00 %
+asymmetry | cabosse | 9.48 % | silhouette 0.00 %
+tete entière | droit | 0.22 % | silhouette 0.00 %
+tete entière | retrousse | 0.26 % | silhouette 0.00 %
+tete entière | bouton | 0.22 % | silhouette 0.00 %
+tete entière | aquilin | 0.21 % | silhouette 0.00 %
