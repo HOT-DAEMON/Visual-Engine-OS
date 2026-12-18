@@ -13,7 +13,7 @@ import { selfCrossings } from '../src/hair-grammar/buns/verify';
 
 const h = (o: unknown): string => createHash('sha1').update(JSON.stringify(o)).digest('hex').slice(0, 10);
 /** Spécification « passe 37 » : les descripteurs de la passe 38 retirés (`finish.smooth`, `fall`). */
-const as37 = (S: SleekSpec): SleekSpec => ({ ...S, finish: S.finish ? { len: S.finish.len, kw: S.finish.kw, step: S.finish.step } : undefined, fall: undefined });
+const as37 = (S: SleekSpec): SleekSpec => ({ ...S, finish: S.finish ? { len: S.finish.len, kw: S.finish.kw, step: S.finish.step } : undefined, fall: undefined, p39: undefined });
 const median = (v: number[]): number => [...v].sort((a, b) => a - b)[Math.floor(v.length / 2)] as number;
 
 describe('passe 38 — modelé continu, ourlet de nuque lissé, retombée fourchue', () => {
@@ -47,7 +47,7 @@ describe('passe 38 — modelé continu, ourlet de nuque lissé, retombée fourch
   it('paroi de calotte rognée aux mèches : aucun sommet de la paroi au-delà de l\'enveloppe des rideaux + 0,013 H ; anneau toujours simple ; aire réduite (graine 9 : bloc noir derrière l\'oreille)', () => {
     let shrunk = 0;
     for (let s = 1; s <= 40; s++) {
-      const S = sampleSleek(s); const B = buildSleek(S); const raw = buildSleek(as37(S)).ring;
+      const S = sampleSleek(s); const B = buildSleek(S); const raw = buildSleek({ ...as37(S), p39: S.p39 }).ring;   // même `p39` des deux côtés : on compare la paroi rognée à la paroi brute, pas deux jeux de rideaux
       expect(selfCrossings(B.ring), `graine ${s}`).toBe(0);
       const area = (r: readonly P2[]): number => Math.abs(r.reduce((a, p, i) => { const q = r[(i + 1) % r.length] as P2; return a + (p[0] * q[1] - q[0] * p[1]) / 2; }, 0));
       if (area(B.ring) < area(raw) - 1e-6) shrunk++; expect(area(B.ring)).toBeLessThanOrEqual(area(raw) + 1e-9);

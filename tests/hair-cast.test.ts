@@ -23,7 +23,7 @@ const shadowsOf = (P: RibbonProfile): Accessory[] => (P.accessories ?? []).filte
 
 describe('passe 34 — ombre portée entre mèches', () => {
   it('sans ombre, aucune balise de découpage ni d\'opacité : les familles antérieures gardent leurs octets', () => {
-    const P = sleekProfileOf(buildSleek(sampleSleek(5))); expect(shadowsOf(P)).toHaveLength(0);
+    const P = sleekProfileOf(buildSleek({ ...sampleSleek(5), p39: undefined })); expect(shadowsOf(P)).toHaveLength(0);   // passe 39 : `p39` donne l'ombre à `sleek` ; sans lui, rien
     expect(accessoryDefs(P)).toBe(''); const m = accessoryMarkup(P); expect(m).not.toContain('clip-path'); expect(m).not.toContain('fill-opacity');
     expect(ribbonScene(P, { w: 150, h: 170, px: 2 })).not.toContain('clipPath');
   });

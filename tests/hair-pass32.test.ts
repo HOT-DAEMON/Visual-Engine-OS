@@ -65,7 +65,7 @@ describe('descripteur de continuité du reflet de calotte — passe 32', () => {
   });
   it('moins de 4 morceaux : alignement indéfini (NaN), jamais « parfait par défaut »', () => { expect(Number.isNaN(hlContinuity(S, profileOf([0, 0, 0])).alignment)).toBe(true); });
   it('AVANT / APRÈS sur 40 graines : la bande commune est ≥ 5× mieux alignée que la lentille par mèche (médianes)', () => {
-    const band: number[] = []; const old: number[] = []; for (let s = 1; s <= 40; s++) { const a = alignOf(sampleSleek(s)); const b = alignOf(legacyOf(sampleSleek(s))); if (Number.isFinite(a)) band.push(a); if (Number.isFinite(b)) old.push(b); }
+    const band: number[] = []; const old: number[] = []; for (let s = 1; s <= 40; s++) { const a = alignOf({ ...sampleSleek(s), p39: undefined }); const b = alignOf(legacyOf({ ...sampleSleek(s), p39: undefined })); if (Number.isFinite(a)) band.push(a); if (Number.isFinite(b)) old.push(b); }
     expect(med(old)).toBeGreaterThan(5 * med(band)); expect(Math.max(...band)).toBeLessThan(SLEEK_BOUNDS.hlAlign);
   });
   it('le vérificateur MORD : des lentilles par mèche désalignées sont refusées en style ; aucune bande commune ne l\'est (60 graines)', () => {
@@ -82,7 +82,7 @@ describe('descripteur de continuité du reflet de calotte — passe 32', () => {
 
 describe('modelé de la nuque du carré — passe 32', () => {
   it('REJEU (sans `finish`, passe 37) — 60 graines : nuque jamais plus claire que le corps des panneaux ; marches du plus sombre au plus clair ; anneaux simples et dans la nuque', () => {
-    for (let s = 1; s <= 60; s++) { const S = { ...bobToSleek(sampleBob(s)), finish: undefined }; const K = buildSleek(S); const P = bobProfileOf(K); const n = napeBandsOf(K, P);
+    for (let s = 1; s <= 60; s++) { const S = { ...bobToSleek(sampleBob(s)), finish: undefined, p39: undefined }; const K = buildSleek(S); const P = bobProfileOf(K); const n = napeBandsOf(K, P);
       expect(n.base, `graine ${s}`).toBeLessThanOrEqual(n.panel); expect(n.bands.length).toBe(3); n.bands.forEach((b, i) => { expect(b.gray).toBeGreaterThan(i === 0 ? n.base : n.bands[i - 1]!.gray); expect(selfCrossings(b.ring.map((q) => [q[0], q[1]] as [number, number]))).toBe(0); });
       expect(n.bands.map((b) => b.t0)).toEqual([...n.bands.map((b) => b.t0)].sort((a, b) => a - b)); }
   });

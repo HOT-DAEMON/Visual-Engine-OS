@@ -12,7 +12,9 @@ import { sleekProfileOf } from '../src/hair-grammar/sleek/profile';
 
 /** Empreinte des pièces peintes + du profil (nuque comprise) de 12 graines. */
 const fp = (mk: (s: number) => SleekSpec): string => { const h = createHash('sha256'); for (let s = 1; s <= 12; s++) { const B = buildSleek(mk(s)); h.update(JSON.stringify(sleekLook(B))); h.update(JSON.stringify(bobProfileOf(B))); } return h.digest('hex').slice(0, 16); };
-const noFinish = (S: SleekSpec): SleekSpec => ({ ...S, finish: undefined });
+const noFinish = (S: SleekSpec): SleekSpec => ({ ...S, finish: undefined, p39: undefined });
+/** Sans `finish` SEULEMENT (les descripteurs de la passe 39 restent) : pour vérifier que `finish` n'agit pas sur la géométrie / la calotte. */
+const onlyNoFinish = (S: SleekSpec): SleekSpec => ({ ...S, finish: undefined });
 /** Rapport largeur / hauteur moyen des reflets de rideau : une lentille posée en travers de la mèche est plus large que haute (> 1), un filet qui suit la mèche est plus haut que large (< 1). */
 const aspect = (S: SleekSpec): { n: number; asp: number } => { const hl = sleekLook(buildSleek(S)).accessories.filter((a) => a.kind === 'curtain-hl'); const r = hl.map((a) => { const x = a.ring.map((p) => p[0]); const y = a.ring.map((p) => p[1]); return (Math.max(...x) - Math.min(...x)) / Math.max(1e-9, Math.max(...y) - Math.min(...y)); }); return { n: hl.length, asp: r.reduce((a, b) => a + b, 0) / Math.max(1, r.length) }; };
 /** Ourlet de nuque : amplitude verticale au centre (H) et nombre de pointes (maxima locaux) sur la bande basse. */
@@ -34,7 +36,7 @@ describe('passe 37 — finition des rideaux droits (sleek, bob) : reflet en ruba
   it('descripteurs `finish` dans leurs plages (80 graines) ; la géométrie des mèches ne dépend pas d\'eux (tirés APRÈS les anciens dans un flux séparé)', () => {
     const R = SLEEK_RANGES;
     for (let s = 1; s <= 80; s++) { const F = sampleSleek(s).finish!; for (const [v, [a, b]] of [[F.len, R.finLen], [F.kw, R.finKw], [F.step, R.finStep]] as const) { expect(v).toBeGreaterThanOrEqual(a); expect(v).toBeLessThanOrEqual(b); } }
-    const S = bobToSleek(sampleBob(7)); const a = buildSleek(S); const b = buildSleek({ ...S, finish: { len: 0.3, kw: 0.25, step: 4 } }); const c = buildSleek(noFinish(S));
+    const S = bobToSleek(sampleBob(7)); const a = buildSleek(S); const b = buildSleek({ ...S, finish: { len: 0.3, kw: 0.25, step: 4 } }); const c = buildSleek(onlyNoFinish(S));
     expect(JSON.stringify(a.curt.map((x) => x.clump))).toBe(JSON.stringify(b.curt.map((x) => x.clump))); expect(JSON.stringify(a.curt.map((x) => x.clump))).toBe(JSON.stringify(c.curt.map((x) => x.clump)));
   });
   it('reflets de rideau : filets qui suivent la mèche (plus hauts que larges) au lieu de lentilles en travers (mesuré sur 60 carrés : 2,36 → 0,19) ; pièces halo / hl / core présentes', () => {
@@ -43,7 +45,7 @@ describe('passe 37 — finition des rideaux droits (sleek, bob) : reflet en ruba
     expect(a0 / N).toBeGreaterThan(1.5); expect(a1 / N).toBeLessThan(0.6); expect(n1 / N).toBeGreaterThan(2);
   });
   it('la calotte garde son anneau : les reflets de couronne et de frange restent en bande commune (octets de la passe 36 sur ces pièces)', () => {
-    for (let s = 1; s <= 12; s++) { const S = bobToSleek(sampleBob(s)); const cap = (X: SleekSpec): string => JSON.stringify(sleekLook(buildSleek(X)).accessories.filter((a) => /^(crown|bang-back|bang)-(hl|core|halo)$/.test(a.kind) && true)); const a = cap(S); const b = cap(noFinish(S)); expect(a.length).toBeGreaterThan(0); expect(a.replace(/"gray":\d+/g, '')).toBe(b.replace(/"gray":\d+/g, '')); }
+    for (let s = 1; s <= 12; s++) { const S = bobToSleek(sampleBob(s)); const cap = (X: SleekSpec): string => JSON.stringify(sleekLook(buildSleek(X)).accessories.filter((a) => /^(crown|bang-back|bang)-(hl|core|halo)$/.test(a.kind) && true)); const a = cap(S); const b = cap(onlyNoFinish(S)); expect(a.length).toBeGreaterThan(0); expect(a.replace(/"gray":\d+/g, '')).toBe(b.replace(/"gray":\d+/g, '')); }
   });
   it('nuque du carré : en mèches (≥ 8) à ourlet irrégulier (amplitude ≥ 0,03 H, ≥ 4 pointes ; avant : 0,005 H et 1) et jamais plus bas que les côtés', () => {
     let r0 = 0; let r1 = 0; let m1 = 0; const N = 40;

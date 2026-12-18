@@ -10,6 +10,7 @@ import { SLEEK_RANGES, type SleekSpec } from './spec';
 import { buildSleek } from './build';
 import { sleekProfileOf } from './profile';
 import { hlContinuity } from './continuity';
+import { verifyPass39 } from './verify39';
 import { verifyPass38 } from './verify38';
 
 /**
@@ -49,6 +50,7 @@ export const SLEEK_BOUNDS = {
   tail: [MS.tail[0] * 0.6 * 0.85, MS.tail[1] * 1.6 * 1.15] as const,
   tipRatio: 0.15, maxLockW: 0.2, minFront: 6,
   curtainHlAspect: 1.0,   // passe 37 : rapport largeur / hauteur moyen des reflets de rideau (finition). MESURÉ sur 120 graines par famille : rubans 0,05-0,70 (sleek) et 0,06-0,49 (carré) ; lentille en travers 1,52-5,01 (sleek) et 1,56-4,59 (carré). Borne = 1,0 : plus large que haut = en travers de la mèche
+  hlAlign39: 0.34,   // passe 39 : même descripteur, bornes élargies par l'ondulation voulue de la bande (`cap.wobble`). MESURÉ sur 80 graines : max 0,273 (médiane 0,095) ; lentilles par mèche médiane 0,282. Borne = max mesuré + 0,07.
   hlAlign: 0.28,   // passe 32 : alignement des morceaux de reflet de calotte (écart à une parabole / épaisseur). MESURÉ sur 60 graines : bande commune max 0,247 (médiane 0,031) ; lentilles par mèche médiane 0,317, min 0,080. Borne = max mesuré + 0,03.
 } as const;
 
@@ -75,20 +77,22 @@ export function verifySleek(S: SleekSpec, P: RibbonProfile = sleekProfileOf(buil
     const cur = acc.filter((a) => a.kind === 'curtain-hl'); const ar = cur.map((a) => { const xs = a.ring.map((q) => q[0]); const ys = a.ring.map((q) => q[1]); return (Math.max(...xs) - Math.min(...xs)) / Math.max(1e-9, Math.max(...ys) - Math.min(...ys)); });
     if (ar.length && mean(ar) > SLEEK_BOUNDS.curtainHlAspect) add('style', `reflets de rideau en travers de la mèche : rapport largeur / hauteur moyen ${mean(ar).toFixed(2)} (> ${SLEEK_BOUNDS.curtainHlAspect})`);
   }
-  const hc = hlContinuity(S, P); if (!S.wavy && Number.isFinite(hc.alignment) && hc.alignment > SLEEK_BOUNDS.hlAlign)   // ondulés (passe 33) : pas de bande commune, chaque mèche porte son filet de reflet (look.ts) : l'alignement en bande n'a plus de sens
-    add('style', `reflets de calotte désalignés : écart ${hc.alignment.toFixed(2)} × l'épaisseur (> ${SLEEK_BOUNDS.hlAlign}) : un chapelet de pastilles, pas une bande`);
+  const hc = hlContinuity(S, P); if (!S.wavy && Number.isFinite(hc.alignment) && hc.alignment > (S.p39 ? SLEEK_BOUNDS.hlAlign39 : SLEEK_BOUNDS.hlAlign))   // ondulés (passe 33) : pas de bande commune, chaque mèche porte son filet de reflet (look.ts) : l'alignement en bande n'a plus de sens
+    add('style', `reflets de calotte désalignés : écart ${hc.alignment.toFixed(2)} × l'épaisseur (> ${S.p39 ? SLEEK_BOUNDS.hlAlign39 : SLEEK_BOUNDS.hlAlign}) : un chapelet de pastilles, pas une bande`);
   // — FAMILLE (espace des descripteurs) —
   const D = sleekDescriptors(S); const K = SLEEK_BOUNDS;
   if (D.nFront < K.minFront) add('family', `${D.nFront} mèche(s) de frange avant : au moins ${K.minFront}`);
   if (!S.sweep && !(D.bangH >= K.bangH[0] && D.bangH <= K.bangH[1]))   // frange rideau (passe 33) : sa hauteur est un profil (open → edge), vérifié par `wavy/verify.ts`
     add('family', `hauteur de frange ${D.bangH.toFixed(3)} H hors de la famille [${K.bangH[0].toFixed(3)}, ${K.bangH[1].toFixed(3)}]`);
   if (!S.sweep && !(D.tipGap >= K.tipGap[0] && D.tipGap <= K.tipGap[1])) add('family', `écart moyen entre pointes ${D.tipGap.toFixed(3)} H hors de la famille [${K.tipGap[0].toFixed(3)}, ${K.tipGap[1].toFixed(3)}]`);
-  D.tails.forEach((t, i) => { if (!(t >= K.tail[0] && t <= K.tail[1])) add('family', `queue de la mèche ${i} : ${t.toFixed(3)} H hors de la famille [${K.tail[0].toFixed(3)}, ${K.tail[1].toFixed(3)}]`); });
+  if (S.p39 && !S.sweep && !(S.bangTail >= MS.tail[0] * 0.6 * 0.85 && S.bangTail <= MS.tail[1] * 1.6 * 1.15)) add('family', `queue nominale ${S.bangTail.toFixed(3)} H hors de la famille`);   // passe 39 : la queue de chaque mèche est tirée à queue lourde (fentes mesurées, verify39) : on borne le descripteur NOMINAL, la sortie l'est par les fentes
+  if (!S.p39) D.tails.forEach((t, i) => { if (!(t >= K.tail[0] && t <= K.tail[1])) add('family', `queue de la mèche ${i} : ${t.toFixed(3)} H hors de la famille [${K.tail[0].toFixed(3)}, ${K.tail[1].toFixed(3)}]`); });
   D.tipRatios.forEach((r, i) => { if (r > K.tipRatio) add('family', `mèche ${i} : pointe à ${(r * 100).toFixed(0)} % de la largeur max (> ${K.tipRatio * 100} %) : pas une pointe franche`); });
   const m = S.mat; const chk = (name: string, v: number, r: readonly [number, number]): void => { if (v < r[0] - 1e-9 || v > r[1] + 1e-9) add('family', `matière ${name} ${v.toFixed(3)} hors de la plage ${r[0].toFixed(3)}…${r[1].toFixed(3)}`); };
   chk('hlU', m.hlU, MS.hlU); chk('hlW', m.hlW, MS.hlW); chk('troughAfter', m.troughAfter, MS.troughAfter); chk('recovery', m.recovery, MS.recovery); chk('trough', 1 - m.trough, MS.troughRatio);
   if (S.finish) { chk('finish.len', S.finish.len, SLEEK_RANGES.finLen); chk('finish.kw', S.finish.kw, SLEEK_RANGES.finKw); chk('finish.step', S.finish.step, SLEEK_RANGES.finStep); }
   const R = SLEEK_RANGES; for (const k of ['rD', 'tSide', 'jawT', 'fringeT', 'bangHalf', 'partOff'] as const) { const v = S[k]; const [a, b] = R[k] as readonly [number, number]; if (v < a - 1e-9 || v > b + 1e-9) add('family', `${k} ${v.toFixed(3)} hors de la plage ${a}…${b}`); }
+  out.push(...verifyPass39(S, B, P));   // passe 39 : fentes de frange, fragmentation du reflet, ombre sur la peau, plages p39 (verify39.ts)
   out.push(...verifyPass38(S, B, P));   // passe 38 : modelé continu et retombée fourchue (verify38.ts)
   void lockLength; return out;
 }

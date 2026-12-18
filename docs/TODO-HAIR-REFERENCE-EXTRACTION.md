@@ -96,3 +96,7 @@ Hair Rendering Engine : Dessine les masses, les rubans, les mèches, les fibres,
 
 Le moteur possède déjà plusieurs briques intéressantes de génération et de rendu. Par exemple, LockSpec contient déjà des paramètres 3D de racine, de direction, de longueur, de courbure, de torsion, de largeur et de décollement. lock.ts et paint.ts montrent donc que nous avons des fondations procédurales.
 Mais le pont entre l'extraction fidèle et cette représentation procédurale reste incomplet : hybrid.ts indique explicitement que la racine et la profondeur sont encore inconnues.
+
+
+## Suite — passe 39
+Méthode appliquée sur les références 60 et 06 : `HAIR-PASS39-MEASURE.md` (mesures observé / déduit / inconnu, méthodes écartées). Reste : `HAIR-PASS39-REMAINING.md`.

@@ -11,7 +11,7 @@ import { createHash } from 'node:crypto';
 
 /** Dépassement du crâne (H) au-dessus de l'équateur : le haut des rideaux ne doit pas sortir de l'ellipse (coin carré aux tempes). */
 const overshoot = (S: SleekSpec): number => { const B = buildSleek(S); let o = 0; for (const c of B.curt) for (const p of slice(c.clump, 0, 1, 1, 0, 0)) { if (p[1] >= S.tSide) continue; const half = S.rD * Math.sqrt(Math.max(0, 1 - ((S.tSide - p[1]) / (S.tSide - S.domeTop)) ** 2)); o = Math.max(o, Math.abs(p[0]) - half); } return o; };
-const fp = (mk: (s: number) => SleekSpec, legacy: boolean): string => { const h = createHash('sha256'); for (let s = 1; s <= 12; s++) { const S = mk(s); h.update(JSON.stringify(sleekLook(buildSleek(legacy ? { ...S, rootFit: undefined, finish: undefined } : S)))); } return h.digest('hex').slice(0, 16); };
+const fp = (mk: (s: number) => SleekSpec, legacy: boolean): string => { const h = createHash('sha256'); for (let s = 1; s <= 12; s++) { const S = mk(s); h.update(JSON.stringify(sleekLook(buildSleek(legacy ? { ...S, rootFit: undefined, finish: undefined, p39: undefined } : S)))); } return h.digest('hex').slice(0, 16); };
 
 describe('passe 36 — racine accrochée (sleek, bob), reflets en rubans le long de la mèche, fils de repli', () => {
   it('REJEU : sans `rootFit`, `sleek` et `bob` redonnent les octets de la passe 35 (empreinte mesurée sur le code d\'avant, pièces peintes de 12 graines)', () => {
@@ -23,7 +23,7 @@ describe('passe 36 — racine accrochée (sleek, bob), reflets en rubans le long
   });
   it('racine accrochée : dépassement moyen du crâne aux tempes divisé par ≥ 2 sur sleek et bob (40 graines ; avant 0,042 / 0,037, après 0,015 / 0,016 mesurés)', () => {
     for (const mk of [(s: number) => sampleSleek(s), (s: number) => bobToSleek(sampleBob(s))]) {
-      let a = 0; let b = 0; for (let s = 1; s <= 40; s++) { const S = mk(s); a += overshoot({ ...S, rootFit: undefined, finish: undefined }); b += overshoot(S); }
+      let a = 0; let b = 0; for (let s = 1; s <= 40; s++) { const S = mk(s); a += overshoot({ ...S, rootFit: undefined, finish: undefined, p39: undefined }); b += overshoot(S); }
       expect(b / 40).toBeLessThan(0.02); expect(b).toBeLessThan(a / 2);
     }
   });

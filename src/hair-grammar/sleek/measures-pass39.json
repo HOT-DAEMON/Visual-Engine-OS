@@ -1,0 +1,121 @@
+{
+ "frame": {
+  "W_px": 280.0,
+  "H_px": 424.242,
+  "axis_x_px": 341.0,
+  "top_y_px": 206,
+  "state": "observed"
+ },
+ "cap_highlight": {
+  "state": "observed",
+  "source": "60.jpg, excès local de luminance (L − médiane 31×31 > 22), composantes >= 10 px, hors halo, validé par recouvrement visuel",
+  "n_fragments": 41,
+  "n_noise_dropped": 9,
+  "major_H": {
+   "p10": 0.014,
+   "median": 0.025,
+   "p90": 0.043
+  },
+  "minor_H": {
+   "p10": 0.006,
+   "median": 0.009,
+   "p90": 0.019
+  },
+  "aspect": {
+   "p10": 1.369,
+   "median": 2.357,
+   "p90": 3.816
+  },
+  "gain_gray": {
+   "p10": 26.173,
+   "median": 45.895,
+   "p90": 67.333,
+   "cv": 0.395
+  },
+  "orientation_deg_std": 45.739,
+  "arc_residual_std_H": 0.128,
+  "arc_residual_p90_H": 0.189,
+  "arc_fit": {
+   "t0_H": 0.194,
+   "k_H": 0.807
+  },
+  "cover_along_span": 0.922,
+  "span_H": 0.742,
+  "gap_H": {
+   "median": 0.012,
+   "cv": 0.974
+  },
+  "width_cv": 0.688,
+  "note": "le moteur actuel pose UN anneau : résidu à l'arc ≈ 0, recouvrement 0,72-0,95, largeur constante (cv ≈ 0), gain constant. Mesuré ici : fragments irréguliers."
+ },
+ "fringe_slits": {
+  "state": "observed",
+  "n": 9,
+  "source": "60.jpg : composante claire reliée au mannequin, bord plat = médiane 61 px, validé par recouvrement visuel ; UNE image, n petit",
+  "depth_H": {
+   "min": 0.002,
+   "median": 0.016,
+   "max": 0.049,
+   "cv": 0.872
+  },
+  "depth_over_max": [
+   1.0,
+   0.81,
+   0.41,
+   0.356,
+   0.332,
+   0.202,
+   0.085,
+   0.047,
+   0.044
+  ],
+  "heavy_tail": {
+   "share_deep_ge_0_8": 0.222,
+   "share_mid_0_2_0_8": 0.444,
+   "share_tiny_le_0_2": 0.333
+  },
+  "spacing_H": {
+   "median": 0.046,
+   "cv": 0.461,
+   "min": 0.021,
+   "max": 0.104
+  },
+  "lag1_depth": 0.455,
+  "edge_flatness": {
+   "base_residual_std_H": 0.007,
+   "note": "le bord plat varie de moins de 0,01 H hors fentes"
+  },
+  "interpretation": "bord bas presque plat + quelques fentes étroites à profondeur à QUEUE LOURDE (cv ≈ 0,9 : peu de fentes profondes, la plupart ≤ 0,02 H), corrélation modérée entre voisines (lag-1 0,46 sur n = 9 : non significative). Le moteur : dents de profondeur ≈ égale (cv ≈ 0,2), toutes de 0,06-0,12 H."
+ },
+ "outer_silhouette_06": {
+  "state": "observed",
+  "source": "06.jpg, contour extérieur par ligne (fond clair saturation < 22), médiane 11 lignes, y 200-440, ajustement quadratique",
+  "left": {
+   "resid_std_H": 0.038,
+   "resid_p90_H": 0.052,
+   "vs_line_std_H": 0.048,
+   "vertical_share": 0.1
+  },
+  "right": {
+   "resid_std_H": 0.025,
+   "resid_p90_H": 0.033,
+   "vs_line_std_H": 0.034,
+   "vertical_share": 0.042
+  },
+  "note": "06 est ondulée : borne HAUTE du balancement d'un carré lisse ; l'amplitude du carré lisse est DÉDUITE (fraction de cette borne), pas observée. Part « verticale » faible ici, mais le moteur donne ≈ 60 % : écart réel."
+ },
+ "unknown": [
+  {
+   "prop": "reflet de calotte vu de dessus / de trois quarts",
+   "why": "une seule vue de face, mannequin blanc : la position du reflet par rapport à la lumière ne se lit que dans le plan image"
+  },
+  {
+   "prop": "ombre portée de la frange sur la peau",
+   "why": "60 : le mannequin est blanc uniforme (halo), aucune peau à assombrir ; 06 (rendu 3D) mesure déjà ×0,66 au bord, 0,01-0,02 H (passe 35)"
+  },
+  {
+   "prop": "épaisseur / ordre de recouvrement des mèches de strate",
+   "why": "les traits noirs fins séparent les mèches, mais l'ordre devant / derrière n'est pas lisible dans une vue unique"
+  }
+ ]
+}

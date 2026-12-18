@@ -42,7 +42,7 @@ export function bobToSleek(B: BobSpec): SleekSpec {
   };
   const S0: SleekSpec = { ...base, sideFlare: B.flare, curtains: [cur(0), cur(1)], mat: { ...base.mat, tipShade: B.tipShade } };
   // `flare` est une BORNE demandée : l'évasement du crâne ne doit pas dépasser le bord extérieur réel des rideaux à la mâchoire (sinon son angle saille en pointe aux tempes : constaté au rendu, 6 graines sur 6)
-  const outer = Math.min(...[-1, 1].map((sg) => { let m = 0; for (const c of curtainLocks(S0)) if (c.sg === sg) for (const dt of [-0.04, 0, 0.04]) for (const x of crossings(slice(c.clump, 0, 1, 1, 0, 0), S0.jawT + dt)) m = Math.max(m, Math.abs(x)); return m; }));
+  const outer = Math.min(...[-1, 1].map((sg) => { let m = 0; for (const c of curtainLocks({ ...S0, p39: undefined })) if (c.sg === sg) for (const dt of [-0.04, 0, 0.04]) for (const x of crossings(slice(c.clump, 0, 1, 1, 0, 0), S0.jawT + dt)) m = Math.max(m, Math.abs(x)); return m; }));
   const S: SleekSpec = { ...S0, sideFlare: Math.max(0, Math.min(B.flare, outer - 0.04 - S0.rD - 0.025)) };
   CACHE.set(B, S); return S;
 }

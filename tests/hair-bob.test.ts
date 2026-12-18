@@ -53,7 +53,7 @@ describe('famille « carré » (bob) — passe 31', () => {
     expect(Math.min(...a)).toBeLessThan(-8); expect(Math.max(...a)).toBeGreaterThan(8); expect(Math.max(...h) - Math.min(...h)).toBeGreaterThan(0.12);
   });
   it('GARDE-FOU : le rejeu de `sleek` (sans `rootFit`, passe 36) est inchangé — calotte, masses pleines et tons des 30 premières graines (empreinte figée avant le carré)', () => {
-    const h = createHash('sha256'); for (let s = 1; s <= 30; s++) { const P = sleekProfileOf(buildSleek({ ...sampleSleek(s), rootFit: undefined, finish: undefined })); h.update(JSON.stringify({ s: P.solids, t: P.tones })); }
+    const h = createHash('sha256'); for (let s = 1; s <= 30; s++) { const P = sleekProfileOf(buildSleek({ ...sampleSleek(s), rootFit: undefined, finish: undefined, p39: undefined })); h.update(JSON.stringify({ s: P.solids, t: P.tones })); }
     expect(h.digest('hex').slice(0, 16)).toBe('944b3cbef656a2ad');
   });
   it('rubans : géométrie, anatomie, style du moteur de rubans (avec les limites du carré)', () => {
