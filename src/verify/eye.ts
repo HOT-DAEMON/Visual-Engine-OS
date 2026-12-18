@@ -19,6 +19,7 @@ import { checkAnatomy40 } from './eye-anatomy40';
 import { checkIrisConstellation } from './eye-iris-style41';
 import { checkScleraTexture } from './eye-sclera-texture42';
 import { checkPupilFollow } from './eye-pupil-follow43';
+import { checkFeatureVariation } from './eye-variation45';
 import { checkCompression, checkInnerVisibility, checkOrbit } from './eye-compression-orbit';
 import { checkMargin } from './eye-margin';
 import { checkCanthiAndFold, checkCreaseAndEdges, checkLidTension, checkPeriocular } from './eye-lids-canthi';
@@ -112,7 +113,8 @@ export function verifyEye(input: unknown, light: LightVector = lightVector(REFER
     out.push(check('geometry', 'vessels-outside-iris', '==', inIris, 0, 'des vaisseaux traversent l’iris'));
   }
   out.push(...checkPupilFollow(raw, eye, irisRx));   // passe 43 : suivi de la pupille (iris.pupilFollow) : géométrie, anatomie, style
-  out.push(...checkScleraTexture(eye, g, c, irisRx, irisRy));   // passe 42 : texture de la sclère (07I) : géométrie, anatomie, style
+  out.push(...checkScleraTexture(eye, g, c, irisRx, irisRy));
+  out.push(...checkFeatureVariation(eye, irisRx, irisRx * eye.pupil.size));   // passe 45 : variation couplée (décentrage nasal, cohérence usure / humidité, fini) : geometry / anatomy / style   // passe 42 : texture de la sclère (07I) : géométrie, anatomie, style
   if (turned) out.push(check('geometry', 'eye-facing-camera', '>=', turned.facing, 0.05, 'l’œil est passé derrière le crâne (rotation trop forte pour sa position)'));
 
   out.push(...checkEyeCornea(raw, eye, g0, light.intensity)); // cornée (réfraction) et bords palpébraux irréguliers : geometry / anatomy / style (eye-cornea.ts)

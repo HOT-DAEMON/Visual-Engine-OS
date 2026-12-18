@@ -1,0 +1,41 @@
+{
+ "wear0-moist0": {
+  "retire": []
+ },
+ "wear0-moist0.5": {
+  "retire": []
+ },
+ "wear0-moist1": {
+  "retire": []
+ },
+ "wear0.5-moist0": {
+  "retire": [
+   "skin-line-parallel-to-lid"
+  ]
+ },
+ "wear0.5-moist0.5": {
+  "retire": [
+   "skin-line-parallel-to-lid"
+  ]
+ },
+ "wear0.5-moist1": {
+  "retire": [
+   "skin-line-parallel-to-lid"
+  ]
+ },
+ "wear1-moist0": {
+  "retire": [
+   "skin-line-parallel-to-lid"
+  ]
+ },
+ "wear1-moist0.5": {
+  "retire": [
+   "skin-line-parallel-to-lid"
+  ]
+ },
+ "wear1-moist1": {
+  "retire": [
+   "skin-line-parallel-to-lid"
+  ]
+ }
+}

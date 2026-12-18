@@ -7,6 +7,7 @@ import { EyeSpec, FaceParams, type SceneInput } from '../schema';
 import { applyEyeAxes, type BrowLash, type EyelidFold } from './random-axes';
 import { lidDetailPatch, type LidDetailMode } from './eye-lid-detail';
 import { pruneLidDetail } from './eye-lid-prune';
+import { featureVariationPatch, type FeatureVariationMode } from './eye-feature-variation';
 import { LashFamilyId, applyLashFamily, lashFamilyForSeed } from './eye-lash-families';
 import { LOWER_PEAK_RANGE } from './eye-gallery-ext4';
 import { EXTENDED_IDENTITIES, EXTENDED2_IDENTITIES, EXTENDED3_IDENTITIES, EXTENDED4_IDENTITIES, extended2Pair, extended3Pair, extended4Pair, extendedPair, galleryPair, GALLERY_IDENTITIES } from './eye-pool';
@@ -73,6 +74,11 @@ export interface RandomFaceOptions extends ExtrasOverride {
    * tirées dans un flux DÉRIVÉ et adaptées au fini des yeux (aplats : pas de dégradés inertes). Absent ou `null` : visages identiques, octet pour octet. Voir `eye-lid-detail.ts`.
    */
   readonly eyeLidDetail?: LidDetailMode;
+  /**
+   * Variation couplée des paramètres d'yeux que la génération ne faisait jamais bouger (passe 45) : microdétails de la sclère et des tissus, pupille (décentrage nasal, irrégularité, bord), cils (dispersion, arc du bas), ligne humide, relief de la caroncule.
+   * Deux latents (`wear` ← `persona.age`, `moist`) pilotent les feuilles de même nature : un œil fatigué cumule vaisseaux, ridules et marbrures. `'auto'` ; absent ou `null` : visages identiques, octet pour octet. Voir `eye-feature-variation.ts`.
+   */
+  readonly eyeFeatureVariation?: FeatureVariationMode;
   /**
    * Teinte d'ombre des yeux accordée à celle de la tête (passe 38 ; ADOPTÉE PAR DÉFAUT en passe 39). `'head'` (défaut, absent) : chaque œil reçoit `appearance.light.shadow` = l'ombre résolue de la peau de l'hôte (`skinAppearance`, la même que lisent le nez, la peau et les cheveux), ramenée à la TEINTE de l'aplat d'ombre de la tête (`cel().shade`) ; luminosité et saturation de l'ombre inchangées.
    * Sans cela, un œil sans `appearance` teinte ses ombres (paupières, pli, canthus, ombre portée) par `darken(peau, 0,5)` : écart de teinte avec l'ombre de la tête 10,8° en médiane, 25° au maximum (60 graines, passe 37).
@@ -201,11 +207,13 @@ export function generateRandomFace(seed: number, options: RandomFaceOptions = {}
   const [big, small] = fits.left.scale >= fits.right.scale ? (['left', 'right'] as const) : (['right', 'left'] as const);
   if (fits[big].scale > fits[small].scale * PAIR_SCALE_MAX) fits[big] = fitEyeToFace(withAxes(pair[big]), big, lm, { ...fitOpts, maxScale: fits[small].scale * PAIR_SCALE_MAX });
   // Détail palpébral / périoculaire (passe 30) : APRÈS l'ajustement (la taille réelle de l'œil en pixels décide des détails fins), même tirage pour les deux yeux, adapté au FINI effectif.
-  if (options.eyeLidDetail === 'auto') for (const side of sides) {
+  if (options.eyeLidDetail === 'auto' || options.eyeFeatureVariation === 'auto') for (const side of sides) {
     const e = fits[side].eye; if (e.kind !== 'eye') continue;
     const fin = (e as { finish?: 'shaded' | 'flat' | 'cel' }).finish ?? 'shaded'; const px = (e as { shape: { width: number } }).shape.width * fits[side].scale * Math.abs(t.scale ?? 1);
     const sq = squeezeOf(applyExpression(applyArchetype(EyeSpec.parse({ ...e, id: 'probe' }))).shape);   // fermeture de l'œil par l'expression (comme `resolveEye`)
-    fits[side] = { ...fits[side], eye: pruneLidDetail({ ...e, ...lidDetailPatch(seed, fin, e as never, px, sq) } as EyeInput, { transform: fits[side].transform }).eye };
+    const withLid = options.eyeLidDetail === 'auto' ? { ...e, ...lidDetailPatch(seed, fin, e as never, px, sq) } : e;
+    const withFeat = options.eyeFeatureVariation === 'auto' ? { ...withLid, ...featureVariationPatch(seed, fin, withLid as never, px, options.persona?.age) } : withLid;   // passe 45 : APRÈS le détail palpébral (lit ses `lids` / `canthi`)
+    fits[side] = { ...fits[side], eye: pruneLidDetail(withFeat as EyeInput, { transform: fits[side].transform }).eye };
   }
   // Teinte d'ombre des yeux accordée à celle de la tête (passe 38, opt-in) : seule `light.shadow` est transmise (aucun étalonnage ni effet).
   if (options.eyeShade !== null) {   // passe 39 : adopté par défaut (absent = 'head') ; `null` = ancien comportement, octet pour octet

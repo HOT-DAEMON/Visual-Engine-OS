@@ -1,0 +1,46 @@
+{
+ "yeuxApres": 120,
+ "regleEnEchecAvant": {
+  "warn:iris-visible-fraction": 15,
+  "warn:iris-over-opening-height-max": 14,
+  "warn:lower-peak-max": 4,
+  "warn:envelope-vs-reference-profile": 8,
+  "warn:pupil-darker-than-iris": 16,
+  "warn:lash-ink-dark": 6,
+  "warn:upper-peak-max": 4,
+  "error:inner-lake-inside-opening": 10,
+  "warn:lower-peak-min": 4,
+  "warn:secondary-clear-of-pupil": 2,
+  "warn:pupil-to-iris": 6,
+  "warn:iris-over-opening-height-min": 6,
+  "warn:lower-crease-between-canthi": 4,
+  "error:outer-corner-inside-opening": 2
+ },
+ "regleEnEchecApres": {
+  "warn:iris-visible-fraction": 14,
+  "warn:iris-over-opening-height-max": 14,
+  "warn:lower-peak-max": 4,
+  "warn:envelope-vs-reference-profile": 8,
+  "warn:pupil-darker-than-iris": 16,
+  "warn:lash-ink-dark": 6,
+  "warn:upper-peak-max": 4,
+  "error:inner-lake-inside-opening": 8,
+  "warn:lower-peak-min": 4,
+  "warn:secondary-clear-of-pupil": 2,
+  "warn:pupil-to-iris": 6,
+  "warn:iris-over-opening-height-min": 6,
+  "warn:lower-crease-between-canthi": 4,
+  "error:outer-corner-inside-opening": 2
+ },
+ "feuillesAZeroOuNullApresVerification": {
+  "scleraTexture.mottling": 3,
+  "canthusLines": 17,
+  "skinRelief.lines": 7,
+  "skinRelief.pores": 9,
+  "scleraTexture.grain": 2
+ },
+ "latents200graines": {
+  "wearMoyen": 0.366,
+  "moistMoyen": 0.524
+ }
+}

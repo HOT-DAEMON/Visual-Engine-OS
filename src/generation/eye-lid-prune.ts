@@ -15,6 +15,11 @@ export const PRUNE: Readonly<Record<string, readonly (readonly [string, unknown]
   'outer-tension-visible': [['canthi.outer.tension', 0]], 'outer-tension-human-range': [['canthi.outer.tension', 0]], 'outer-corner-visible': [['canthi.outer.visibility', 0]], 'outer-corner-flat-inert': [['canthi.outer.visibility', 0]],
   'inner-lake-visible': [['canthi.inner.depth', 0]], 'inner-lake-flat-inert': [['canthi.inner.depth', 0]], 'inner-visibility-has-target': [['canthi.inner.visibility', null]], 'inner-visibility-visible': [['canthi.inner.visibility', null]],
   'margin-visible': [['periocular.orbit.margin', 0]], 'margin-readable-size': [['periocular.orbit.margin', 0]], 'margin-flat-inert': [['periocular.orbit.margin', 0]],
+  // passe 45 : feuilles de `microdetail` posées par `eye-feature-variation.ts` (une règle en échec, d'erreur ou d'avertissement, remet la feuille à sa valeur historique)
+  'canthus-lines-visible': [['microdetail.canthusLines', null]], 'skin-line-parallel-to-lid': [['microdetail.skinRelief.lines', 0]], 'skin-pore-visible': [['microdetail.skinRelief.pores', 0]], 'tear-ridge-inside-opening': [['microdetail.tearFilm.ridge', 0]],
+  'sclera-grain-visible': [['microdetail.scleraTexture.grain', 0]], 'sclera-mottling-visible': [['microdetail.scleraTexture.mottling', 0]], 'lid-contact-upper-visible': [['microdetail.lidContact.depth', 0]], 'lid-contact-lower-visible': [['microdetail.lidContact.lower', 0]], 'gloss-arc-visible-px': [['microdetail.surface.gloss', 0]], 'gloss-arc-visible': [['microdetail.surface.gloss', 0]],
+  'canthus-lines-outside-opening': [['microdetail.canthusLines', null]], 'edge-deviation-bounded': [['microdetail.edge', null]], 'lower-crease-between-canthi': [['microdetail.edge', null]],   // l'irrégularité du bord libre élargit la boîte de l'ouverture : le pli inférieur déborde alors des canthi 'sclera-stays-white': [['microdetail.scleraTexture.grain', 0]],
+  'lashes-point-away-from-eye': [['lashes.lower.arch.peak', 0.72], ['lashes.lower.arch.width', 0.32], ['lashes.lower.arch.strength', 0.6]],   // retour à l'arc par défaut du schéma
   'epicanthus-curvature-visible': [['epicanthicFold.curvature', 0.5]], 'epicanthus-curvature-has-fold': [['epicanthicFold.curvature', 0.5]],
 };
 const setPath = (o: Obj, path: string, v: unknown): Obj => { const [k, ...rest] = path.split('.'); const cur = (o[k!] && typeof o[k!] === 'object' ? o[k!] : {}) as Obj; return { ...o, [k!]: rest.length ? setPath(cur, rest.join('.'), v) : v }; };
@@ -25,8 +30,8 @@ export function pruneLidDetail(eye: EyeInput, probe: Obj = {}): { readonly eye: 
   let cur = eye as unknown as Obj; const pruned: string[] = [];
   for (let pass = 0; pass < 3; pass++) {
     const spec = EyeSpec.safeParse({ ...cur, ...probe, id: 'prune-probe' }); if (!spec.success) break;
-    const hits = verifyEye(spec.data).warnings.filter((c) => PRUNE[c.id]); let changed = false;
-    for (const c of hits) for (const [path, v] of PRUNE[c.id]!) if (JSON.stringify(getPath(cur, path)) !== JSON.stringify(v)) { cur = setPath(cur, path, v); changed = true; if (!pruned.includes(c.id)) pruned.push(c.id); }
+    const rep = verifyEye(spec.data); const hits = [...rep.failures, ...rep.warnings].filter((c) => PRUNE[c.id]); let changed = false;   // passe 45 : les erreurs aussi (tear-ridge-inside-opening)
+    for (const c of hits) for (const [path, v] of PRUNE[c.id]!) if (!(path.startsWith('microdetail.') && cur.microdetail == null) && JSON.stringify(getPath(cur, path)) !== JSON.stringify(v)) { cur = setPath(cur, path, v); changed = true; if (!pruned.includes(c.id)) pruned.push(c.id); }   // jamais de `microdetail` partiel sur un œil qui n'en porte pas (garde `cur.microdetail == null`)
     if (!changed) break;
   }
   return { eye: cur as unknown as EyeInput, pruned };
