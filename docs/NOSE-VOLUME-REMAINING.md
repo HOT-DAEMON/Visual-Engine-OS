@@ -1,7 +1,7 @@
 # Nez volumétrique : état de `TODO-NOSE-RENFORCEMENT-2.md`, point par point
 
 « Fait » = présent et vérifié sur le nez volumétrique (opt-in). L'ancien nez par défaut n'a pas changé.
-Mis à jour le 18 déc. (lumière et matière : `NOSE-VOLUME-LIGHT.md` ; vérification : `NOSE-VOLUME-LIGHT-VERIFY.md`).
+Mis à jour le 18 déc. (rebord alaire : `NOSE-VOLUME-RIM-DIAG.md` ; lumière et matière : `NOSE-VOLUME-LIGHT.md` ; vérification : `NOSE-VOLUME-LIGHT-VERIFY.md`).
 
 ## §2.1 Cavités : fait
 Profondeur, paroi interne, ouverture géométrique, transition de lèvre, séparation, cloison, relation à la columelle.
@@ -24,7 +24,8 @@ Fait : hauteur, projection, largeur des ailes ; taille et angle de chaque narine
 Passe du 16 déc. : l'arc alaire suit l'asymétrie par côté ; règles vérifiées sur 14 familles (294 combinaisons asymétriques, `NOSE-VOLUME-CAMPAIGN.md`).
 Passe du 18 déc. : rétraction d'**un seul rebord alaire**, indépendante de l'asymétrie (`volume.alarRim`, 2,1 % en gros plan, prouvée sur fin).
 Passe du 18 déc. (2) : **preuve visuelle sur plusieurs familles faite** pour `alarRim` (14 familles, 2,4 à 3,5 % en gros plan, discret) et `morph.alae.asymmetry` (11 familles, 9 à 10,7 %, net) ; **invisibles en tête entière** (0,21 à 0,26 %). Voir `NOSE-VOLUME-ASYMMETRY.md`.
-Reste : forme du contour alaire par côté hors rebord ; contour en dents de scie de `alarRim` à +1 (bifide) ; `morph.alae.asymmetry` sur charnu, epate, fin et `depthSkew` sur 13 familles non rendus.
+Passe du 18 déc. (3) : le contour en dents de scie de `alarRim` est **diagnostiqué, non corrigé** (`NOSE-VOLUME-RIM-DIAG.md`) : paroi alaire trop mince à ±1, présente sur plusieurs familles ; trois essais de correction négatifs ou partiels ; la colonne « silhouette 0,00 % » des preuves ci-dessus **ne prouvait rien** (elle compare le fond blanc de la tête entière).
+Reste : forme du contour alaire par côté hors rebord ; paroi minimale autour de la narine à ±1 ; `morph.alae.asymmetry` sur charnu, epate, fin et `depthSkew` sur 13 familles non rendus.
 
 ## §2.5 Petites morphologies : partiel
 Fait : loi d'adaptation (contour renforcé et trait sur les petites pointes, relief et dômes sur les grandes).
@@ -87,5 +88,6 @@ Reste : ces leviers sont imperceptibles à l'échelle de la tête entière (< 0,
 - `cast-whole` a une borne 2× plus lâche que la première (voir `NOSE-VOLUME-LIGHT-VERIFY.md`).
 - Le reflet d'aile est à peine perceptible (0,10 %).
 - Le style `soft` n'a pas été regardé.
+- Deux défauts du rendu éclairé, présents sans aucun levier : tache blanche (fond visible) dans l'aile du tombant à 30°, pointe sombre en haut à droite du retroussé à 30° (`NOSE-VOLUME-RIM-DIAG.md`).
 - Les leviers d'anatomie ne se lisent qu'en gros plan.
 - Le volume n'est pas le rendu par défaut, et il est ignoré avec `finish: 'veil'`.

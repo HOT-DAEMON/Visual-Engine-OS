@@ -1,0 +1,35 @@
+Diagnostic du rebord alaire (volume.alarRim) — famille bifide, graine 102, 18 déc. 2026. Aucun code de src/ modifié.
+Les essais « gain » et « raccord » ont été produits avec un interrupteur temporaire du moteur, retiré avant le commit (src/ identique à b734875).
+
+1. Maillage fidèle au champ
+alarRim 0  : 1 composante, 151 603 triangles, écart max sommet/champ 0,00057 U
+alarRim +1 : 1 composante, 152 595 triangles, écart max sommet/champ 0,00066 U  -> le défaut est dans le champ, pas dans le mailleur
+
+2. Où le champ change entre 0 et +1 (grille 0,002 U)
+voxels pleins : 178 057 (0) / 173 370 (+1) ; ajoutés 116, retirés 4 803
+tous dans la base de l'aile droite, y de 0,72 à 0,76 (baseY 0,764), z de 0,45 à 0,60 ; rien au-dessus de y 0,72
+
+3. Pixels changés 0 -> +1 (gros plan 3,6x, tangage 25°)
+éclairé 5,22 % ; non éclairé 5,83 % : le changement n'est donc pas un effet de lumière ou d'ombre portée
+
+4. Coupe z = 0,50 : voir coupe-z050.txt. À +1 la zone creuse commence 3 voxels plus haut, et il ne reste de l'aile qu'une paroi externe mince plus une lamelle près de la columelle.
+
+5. Parties fines (ouverture 3D par un cube de 3 voxels, y > 0,69) : voxels pleins qui disparaissent
+                       aile G    aile D
+alarRim -1  (2,3)      2 879     2 166
+alarRim  0  (2,3)      1 512     2 166
+alarRim +1  (2,3)      1 512     2 508
+Même mesure, essais :
+raccord +0,006         2 596 / 2 212 (G(-1) / D(+1))
+raccord +0,012         2 303 / 2 024
+raccord +0,020         2 025 / 1 833
+l'aile suit le surplus de rétraction (déformation de domaine, 1,0) : 3 373 / 3 135  -> PIRE
+Jugement : cette mesure compte aussi les arêtes vives de toute coupe ; elle ne sépare pas la « couronne » d'un bord net. Elle n'est PAS un critère de réussite.
+
+6. Gain de rétraction RIM_GAIN (actuel 2,3), volume modifié entre le réglage ±1 et 0, bifide, rapporté au volume alaire
+2,3 : 11,02 %   1,6 : 7,96 %   1,2 : 5,92 %   0,8 : 3,89 %
+(raccord +0,006 : 12,91 % ; +0,012 : 15,45 %, mais le raccord change aussi la forme de lissage entre les deux réglages comparés)
+
+7. Remontée du rebord à +1 / hauteur d'aile (ey), côté droit, 14 familles
+droit 1,53 ; grec 1,54 ; aquilin 1,52 ; busque 1,53 ; retrousse 1,80 ; ensellure 1,46 ; bouton 1,74 ; epate 1,54 ; charnu 1,20 ; fin 1,57 ; tombant 1,91 ; bifide 1,39 ; devie 1,54 ; cabosse 1,54
+-> le bifide n'est pas le plus extrême : la couronne dépend de la forme, pas seulement de l'amplitude.
