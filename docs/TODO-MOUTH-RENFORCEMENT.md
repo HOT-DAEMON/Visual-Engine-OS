@@ -149,19 +149,11 @@ Ainsi, un profil « dents de requin » serait une combinaison de règles réutil
 ### 5. Les interactions entre dents, mâchoire, ouverture et expressions
 Les dents ne peuvent pas être évaluées indépendamment de la cavité.
 Il faut notamment vérifier :
-- Que les dents supérieures restent rattachées au maxillaire.
-- Que les dents inférieures suivent la mandibule.
-- Que les dents ne traversent pas les lèvres, les gencives ou les arcades opposées de manière incohérente.
-- Que les canines restent visibles ou disparaissent correctement selon l'expression et l'orientation.
-- Que l'ouverture progressive révèle progressivement la cavité, la langue et les dents.
-- Que les dents ne deviennent pas de simples bandes blanches lorsque la bouche est vue de trois-quarts ou de profil.
+- Que les dents supérieures restent rattachées au maxillaire;- Que les dents inférieures suivent la mandibule;- Que les dents ne traversent pas les lèvres, les gencives ou les arcades opposées de manière incohérente;- Que les canines restent visibles ou disparaissent correctement selon l'expression et l'orientation;- Que l'ouverture progressive révèle progressivement la cavité, la langue et les dents;- Que les dents ne deviennent pas de simples bandes blanches lorsque la bouche est vue de trois-quarts ou de profil.
 Une expression de colère avec dents serrées, un sourire carnassier, un rire avec bouche largement ouverte et une expression de surprise ne doivent pas seulement changer la forme extérieure des lèvres : ils doivent modifier la visibilité et les relations internes de la cavité.
 # C. Langue et cavité buccale sont partiellement implémenté
-La langue est actuellement une ellipse.La cavité est un polygone sombre.
-C'est fonctionnel pour une première représentation, mais insuffisant pour une bouche expressive et riche.
-Il manque :- La pointe de la langue;- Le corps de la langue;- Les bords latéraux;- Le dos de la langue;- Le sillon médian;- La courbure;- La torsion;- Les positions contre les dents et le palais;- La relation langue / mandibule;- La profondeur de la cavité;- Le palais dur et le voile du palais;- Les transitions entre gencives et cavité.
-Il faut également éviter que la langue ressemble systématiquement à une forme rose posée au fond de la bouche.
-Il faut créer dans le systeme de composition de la richesse visuelle en variant les valeurs des parametres et leur combinaison entre elles ...
+La langue est actuellement une ellipse.La cavité est un polygone sombre.C'est fonctionnel pour une première représentation, mais insuffisant pour une bouche expressive et riche.
+Il manque :- La pointe de la langue;- Le corps de la langue;- Les bords latéraux;- Le dos de la langue;- Le sillon médian;- La courbure;- La torsion;- Les positions contre les dents et le palais;- La relation langue / mandibule;- La profondeur de la cavité;- Le palais dur et le voile du palais;- Les transitions entre gencives et cavité.Il faut également éviter que la langue ressemble systématiquement à une forme rose posée au fond de la bouche.Il faut créer dans le systeme de composition de la richesse visuelle en variant les valeurs des parametres et leur combinaison entre elles ...
 ## Relation anatomique entre la bouche, la mâchoire, le menton et le visage
 La bouche ne doit pas être un objet simplement posé sur la tête. Elle doit être intégrée à une structure anatomique avec des dépendances réciproques.
 Élément	Relations à prendre en charge
