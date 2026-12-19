@@ -96,3 +96,61 @@ Le document HEAD-TURNTABLE-REMAINING.md confirme d'ailleurs plusieurs défauts v
 - Lèvre inférieure trop épaisse;- Sourire en croissant trop étroit;- Dents insuffisamment visibles;- Cavité peinte sur les lèvres plutôt que creusée;- Absence d'expressions sur les têtes tournantes;- Bouche fermée trop simplifiée sur les têtes générées.
 C'est un point essentiel : la rotation de la tête ne prouve pas la rotation anatomiquement cohérente de tous les composants de la bouche.
 Il faut construire cette capacité au niveau du moteur de bouche, pas simplement corriger les textures du turntable.
+## 4. Vérification : les tests prouvent-ils réellement la qualité de la bouche ?
+Pas complètement.
+Les tests existants sont intéressants, mais ils vérifient surtout les relations mathématiques et géométriques.Le problème des tests actuels est qu'une bouche peut satisfaire toutes les contraintes numériques et rester visuellement médiocre.
+Par exemple, les tests peuvent confirmer que :
+- Les deux lèvres sont présentes;- La lèvre inférieure descend correctement;- Les dents restent dans la cavité;- Le volume est conservé.
+Mais ils ne prouvent pas que la bouche ressemble à une véritable bouche, que les lèvres sont belles, que le sourire est convaincant ou que les expressions sont suffisamment variées.
+C'est exactement la distinction entre fonctionnalité mathématique et fonctionnalité artistique que nous devons préserver dans Visual-Engine-OS.
+# 5. Ce qu'il faut concrètement construire pour compléter le moteur
+Je recommande de ne pas recommencer le moteur. Il faut conserver mouthGeometry(), MouthGeo, le schéma existant et les relations mandibulaires, puis les étendre.
+
+Voici les chantiers que je considère nécessaires.
+## T1 — Anatomie avancée des lèvres (À construire)
+- Régions anatomiques indépendantes des lèvres.
+- Bord vermillon et transition peau/vermillon.
+- Sillons, tubercules et reliefs.
+- Philtrum et colonnes philtrales.
+- Lèvres roulées, retroussées et fendues.
+- Asymétrie locale et épaisseur variable.
+## T2 — Système dentaire (À construire)
+- Dents individuelles et anatomiquement différenciées.
+- Position, rotation, taille et inclinaison.
+- Espacement, chevauchement et irrégularités.
+- Gencives individualisées.
+- Dents manquantes, cassées et déformées.
+- Interactions avec les lèvres et la mâchoire.
+## T3 — Cavité et langue (À construire)
+- Langue anatomiquement décomposée.
+- Palais et plancher buccal.
+- Profondeur réelle de la cavité.
+- Déformations et positions articulatoires.
+- Occlusion cohérente avec les dents.
+  T4 — Grammaire expressive (À approfondir)
+- Expressions combinables.
+- Déformations locales et asymétriques.
+- Intensité et exagération contrôlées.
+- Corrélation bouche, joues, menton et mandibule.
+- Formes phonétiques et préparation au lip-sync.
+  T5 — Matériaux et rendu (À approfondir)
+- Pigmentation par région.
+- Dégradés et variations de couleur.
+- Humidité et brillance localisées.
+- Rugosité et relief.
+- Ombres entre les lèvres.
+- Occlusion et ombres de contact.
+- Reflets dépendant de l'éclairage.
+  T6 — Géométrie volumétrique 3D (À construire)
+- Lèvres avec véritable épaisseur.
+- Cavité creusée.
+- Dents et langue volumétriques.
+- Rotation X/Y/Z.
+- Vues frontales, 3/4, profil et angles extrêmes.
+- Déformations cohérentes avec la tête.
+  T7 — Articulation et animation (À construire)
+- Rotation de la mandibule autour du condyle.
+- Ouverture et fermeture temporelles.
+- Compression et étirement des lèvres.
+- Interpolation entre expressions.
+- Visèmes et synchronisation labiale.
