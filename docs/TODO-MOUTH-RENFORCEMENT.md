@@ -1,7 +1,7 @@
 # RENFORCEMENT DU MOTEUR DE BOUCHE COMPLET
 ## TRES IMPORTANT
 Ce moteur vise l'universalité par implémentation des composant atomiques puis la composition des composants atomique en variant les valeurs des parametres,
-chaqu'une de leur visibilité, la combinaison de chaqu'une d'entre elle entre elles avec des contracts claires, des contraintes flexibles, des relations entre composant atomique claire et l'exploitation de toute la chaine de construction geométrique, anatomique, artistique
+chaqu'une de leur visibilité, la combinaison de chaqu'une d'entre elle entre elles avec des contracts claires, des contraintes flexibles, des relations entre composant atomique claire et l'exploitation de toute la chaine de construction geométrique, anatomique, artistique..Tu dois ecrire un code propre, professionnel, maintenable..Tu ne dois pas codé des fonctionnalités qui existe deja donc tu dois t'assurer qu'ils existent avant de les implémenté ou de les renforcer s'ils existent deja
 # Ce qui reste incomplet dans la bouche
 C'est ici que l'audit devient plus intéressant.
 La documentation FACE-STRUCTURE-STATUS.md est relativement honnête : elle distingue déjà ce qui est terminé de ce qui reste partiel.
@@ -30,26 +30,12 @@ Il manque notamment :
 11. Variations de teinte et de transparence.
 12. Gencive individualisée autour des dents.
 Cela limite fortement les expressions où la dentition est très visible.
-
 Un grand sourire anime, une grimace, un sourire asymétrique ou une bouche de personnage âgé ne devraient pas tous afficher une simple bande blanche.
 # C. Langue et cavité buccale sont partiellement implémenté
-La langue est actuellement une ellipse.
-
-La cavité est un polygone sombre.
+La langue est actuellement une ellipse.La cavité est un polygone sombre.
 C'est fonctionnel pour une première représentation, mais insuffisant pour une bouche expressive et riche.
 Il manque :
-- La pointe de la langue.
-- Le corps de la langue.
-- Les bords latéraux.
-- Le dos de la langue.
-- Le sillon médian.
-- La courbure.
-- La torsion.
-- Les positions contre les dents et le palais.
-- La relation langue / mandibule.
-- La profondeur de la cavité.
-- Le palais dur et le voile du palais.
-- Les transitions entre gencives et cavité.
+- La pointe de la langue;- Le corps de la langue;- Les bords latéraux;- Le dos de la langue;- Le sillon médian;- La courbure;- La torsion;- Les positions contre les dents et le palais;- La relation langue / mandibule;- La profondeur de la cavité;- Le palais dur et le voile du palais;- Les transitions entre gencives et cavité.
 Il faut également éviter que la langue ressemble systématiquement à une forme rose posée au fond de la bouche.
 Il faut créer dans le systeme de composition de la richesse visuelle en variant les valeurs des parametres et leur combinaison entre elles ...
 ## D. Expressions : le système est encore trop limité
@@ -105,52 +91,25 @@ Mais ils ne prouvent pas que la bouche ressemble à une véritable bouche, que l
 C'est exactement la distinction entre fonctionnalité mathématique et fonctionnalité artistique que nous devons préserver dans Visual-Engine-OS.
 # 5. Ce qu'il faut concrètement construire pour compléter le moteur
 Je recommande de ne pas recommencer le moteur. Il faut conserver mouthGeometry(), MouthGeo, le schéma existant et les relations mandibulaires, puis les étendre.
-
 Voici les chantiers que je considère nécessaires.
 ## T1 — Anatomie avancée des lèvres (À construire)
-- Régions anatomiques indépendantes des lèvres.
-- Bord vermillon et transition peau/vermillon.
-- Sillons, tubercules et reliefs.
-- Philtrum et colonnes philtrales.
-- Lèvres roulées, retroussées et fendues.
-- Asymétrie locale et épaisseur variable.
+- Régions anatomiques indépendantes des lèvres;- Bord vermillon et transition peau/vermillon;- Sillons, tubercules et reliefs;- Philtrum et colonnes philtrales;- Lèvres roulées, retroussées et fendues;- Asymétrie locale et épaisseur variable.
 ## T2 — Système dentaire (À construire)
-- Dents individuelles et anatomiquement différenciées.
-- Position, rotation, taille et inclinaison.
-- Espacement, chevauchement et irrégularités.
-- Gencives individualisées.
-- Dents manquantes, cassées et déformées.
-- Interactions avec les lèvres et la mâchoire.
+- Dents individuelles et anatomiquement différenciées;- Position, rotation, taille et inclinaison;- Espacement, chevauchement et irrégularités;- Gencives individualisées;- Dents manquantes, cassées et déformées;- Interactions avec les lèvres et la mâchoire.
 ## T3 — Cavité et langue (À construire)
-- Langue anatomiquement décomposée.
-- Palais et plancher buccal.
-- Profondeur réelle de la cavité.
-- Déformations et positions articulatoires.
-- Occlusion cohérente avec les dents.
-  T4 — Grammaire expressive (À approfondir)
-- Expressions combinables.
-- Déformations locales et asymétriques.
-- Intensité et exagération contrôlées.
-- Corrélation bouche, joues, menton et mandibule.
-- Formes phonétiques et préparation au lip-sync.
-  T5 — Matériaux et rendu (À approfondir)
-- Pigmentation par région.
-- Dégradés et variations de couleur.
-- Humidité et brillance localisées.
-- Rugosité et relief.
-- Ombres entre les lèvres.
-- Occlusion et ombres de contact.
-- Reflets dépendant de l'éclairage.
-  T6 — Géométrie volumétrique 3D (À construire)
-- Lèvres avec véritable épaisseur.
-- Cavité creusée.
-- Dents et langue volumétriques.
-- Rotation X/Y/Z.
-- Vues frontales, 3/4, profil et angles extrêmes.
-- Déformations cohérentes avec la tête.
-  T7 — Articulation et animation (À construire)
-- Rotation de la mandibule autour du condyle.
-- Ouverture et fermeture temporelles.
-- Compression et étirement des lèvres.
-- Interpolation entre expressions.
-- Visèmes et synchronisation labiale.
+- Langue anatomiquement décomposée;- Palais et plancher buccal;- Profondeur réelle de la cavité;- Déformations et positions articulatoires;- Occlusion cohérente avec les dents.
+## T4 — Grammaire expressive (À approfondir)
+- Expressions combinables;- Déformations locales et asymétriques;- Intensité et exagération contrôlées;- Corrélation bouche, joues, menton et mandibule;- Formes phonétiques et préparation au lip-sync.
+## T5 — Matériaux et rendu (À approfondir)
+- Pigmentation par région;- Dégradés et variations de couleur;- Humidité et brillance localisées;- Rugosité et relief;- Ombres entre les lèvres;- Occlusion et ombres de contact;- Reflets dépendant de l'éclairage.
+## T6 — Géométrie volumétrique 3D (À construire)
+- Lèvres avec véritable épaisseur;- Cavité creusée;- Dents et langue volumétriques;- Rotation X/Y/Z;- Vues frontales, 3/4, profil et angles extrêmes;- Déformations cohérentes avec la tête.
+## T7 — Articulation et animation (À construire)
+- Rotation de la mandibule autour du condyle;- Ouverture et fermeture temporelles;- Compression et étirement des lèvres;- Interpolation entre expressions;- Visèmes et synchronisation labiale.
+# 6. Les planches visuelles qu'il faut produire
+Je ne voudrais surtout pas que nous considérions ces tâches comme terminées simplement parce que les tests unitaires passent.
+Il faut construire un véritable banc de validation visuelle.
+01. Anatomie (Lèvres, philtrum, tubercules, reliefs et transitions).
+02. Dentition (Chaque dent, ses variations et ses rapports).
+03. Expressions (Variations naturelles, extrêmes et caricaturales).
+04. Volume 3D (Front, trois-quarts, profil et rotation).
