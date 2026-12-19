@@ -18,6 +18,7 @@ export interface ClumpOpts {
   readonly wave?: number; readonly wavePhase?: number;  // ondulation latérale (H) et phase
   readonly uTaper?: number; readonly taperExp?: number; // début de l'effilement (fraction de la longueur) et exposant (1 = droit, > 1 = convexe)
   readonly tipW?: number;                               // passe 40 : largeur CONSERVÉE à la pointe (fraction de la largeur max, 0 = pointe franche, défaut) ; > 0 = bout COUPÉ (coupe franche aux ciseaux). Absent : mêmes octets qu'avant
+  readonly tipShape?: number;                           // passe 41 : exposant p d'une SUPER-ELLIPSE pour le bout (largeur = (1 − x^p)^(1/p), x = progression dans la queue) : 2 = bout rond (quart de cercle), > 2 = bout carré aux angles adoucis ; absent = effilement des passes 30-40, mêmes octets
   readonly rootRamp?: number; readonly rootK?: number;  // fraction de longueur sur laquelle la racine s'évase ; largeur de départ (fraction de w0, 0,72 par défaut)
   readonly n?: number;
 }
@@ -33,7 +34,7 @@ export function makeClump(o: ClumpOpts): Clump {
   for (let i = 0; i <= n; i++) {
     const u = i / n; const p = bez(u); const wv = (o.wave ?? 0) * Math.sin((o.wavePhase ?? 0) + u * Math.PI * 2) * Math.sin(Math.PI * u) ** 0.8;
     c.push([p[0] + wv, p[1]]);
-    const root = lerp(o.rootK ?? 0.72, 1, smooth(u / ramp)); const tap0 = u <= uT ? 1 : (1 - ((u - uT) / (1 - uT)) ** ex); const tap = o.tipW ? o.tipW + (1 - o.tipW) * tap0 : tap0;
+    const root = lerp(o.rootK ?? 0.72, 1, smooth(u / ramp)); const tap0 = u <= uT ? 1 : o.tipShape ? (1 - ((u - uT) / (1 - uT)) ** o.tipShape) ** (1 / o.tipShape) : (1 - ((u - uT) / (1 - uT)) ** ex); const tap = o.tipW ? o.tipW + (1 - o.tipW) * tap0 : tap0;
     w.push(Math.max(0, o.w0 * root * Math.max(0, tap)));
   }
   return { c, w, len: L };

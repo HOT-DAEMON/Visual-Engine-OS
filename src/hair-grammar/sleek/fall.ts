@@ -20,7 +20,7 @@ const MIN_LONG = 0.28;   // la mère doit descendre de ≥ 0,28 H sous la mâcho
 const angleAt = (cl: Clump, u: number): number => { const a = at(cl, Math.max(0, u - 0.04)); const b = at(cl, Math.min(1, u + 0.04)); return (Math.atan2(b[0] - a[0], b[1] - a[1]) * 180) / Math.PI; };
 
 export function forkLocks(S: SleekSpec, curt: readonly (Lock & { k: number })[]): Lock[] {
-  const F = S.fall; if (!F || !S.finish || S.wavy) return [];   // rejeu : sans `fall` (ou ondulés) aucune fourche
+  const F = S.fall; if (!F || !S.finish || S.wavy || S.hem) return [];   // rejeu : sans `fall` (ou ondulés) aucune fourche ; passe 41 : pas non plus sur un carré à ourlet (`S.hem`) : un carré est COUPÉ net, la retombée fourchue est celle des longs (elle y faisait les pointes aiguës du bas : 47 % d'aigus mesurés)
   const g = prng(S.seed * 7919 + 211); const out: Lock[] = [];
   for (const par of curt) {
     const root0 = at(par.clump, 0) as P2; const tip0 = at(par.clump, 1) as P2; if (tip0[1] < S.jawT + MIN_LONG) continue;

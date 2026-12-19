@@ -37,7 +37,7 @@ export function verifyPass38(S: SleekSpec, B: SleekBuild, P: RibbonProfile): Sle
     chk('finish.smooth.glide', sm.glide, R.finGlide);
     const step = maxToneStep(P.accessories ?? []); if (step > TONE_STEP_MAX) add('style', `saut de ton de ${step} gris entre deux morceaux d'un rideau (> ${TONE_STEP_MAX}) : coupe franche dans le modelé`);
   }
-  const F = S.fall; if (!F || !S.finish || S.wavy) return out;
+  const F = S.fall; if (!F || !S.finish || S.wavy || S.hem) return out;   // passe 41 : même prédicat que `forkLocks` (carré à ourlet : pas de fourche, donc pas d'exigence de fourche)
   chk('fall.split', F.split, R.fallSplit); chk('fall.spread', F.spread, R.fallSpread); chk('fall.drop', F.drop, R.fallDrop); chk('fall.childW', F.childW, R.fallW); chk('fall.two', F.two, R.fallTwo);
   for (const sg of [-1, 1] as const) {
     const long = B.curt.some((c) => c.sg === sg && (at(c.clump, 1) as P2)[1] >= S.jawT + MIN_LONG);

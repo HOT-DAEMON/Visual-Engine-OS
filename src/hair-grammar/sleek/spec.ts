@@ -4,6 +4,7 @@ import { BUNS_RANGES } from '../buns/buns';
 import { SLEEK_MEASURED as MS } from './refs';
 import type { CastSpec } from './cast';
 import { sampleRough, type RoughSpec } from './rough';
+import type { HemSpec } from './hem';
 
 /**
  * SPÉCIFICATION DE LA FAMILLE « LONGS LISSES À MÈCHES FUSELÉES » (passe 30). Les contrôles sont des GRANDEURS (mesurées sur la référence 60 quand c'est écrit « mesuré ») : hauteur de frange, écart entre pointes, effilage, matière du reflet ;
@@ -53,6 +54,7 @@ export interface SmoothSpec { readonly glide: number }
  */
 export interface FallSpec { readonly split: number; readonly spread: number; readonly drop: number; readonly childW: number; readonly two: number }
 export interface SleekSpec {
+  readonly hem?: HemSpec;   // passe 41 : ourlet des rideaux du carré / des ondulés (bout arrondi, paquets de longueurs : voir `hem.ts`) ; absent = passe 40 octet pour octet
   readonly p39?: RoughSpec;   // passe 39 : irrégularité organisée (reflets en fragments, fentes de frange à queue lourde, contour extérieur vivant, profondeur) ; absent = passe 38 octet pour octet (voir `rough.ts`)
   readonly fall?: FallSpec;   // passe 38 : retombée fourchue des longs (voir `FallSpec`) ; sans `finish` ou sur les ondulés : ignorée
   readonly finish?: FinishSpec;   // passe 37 : finition des rideaux (reflet en rubans, modelé fin, nuque en mèches) ; absent = rejeu de la passe 36

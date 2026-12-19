@@ -7,6 +7,7 @@ import { FAN_TIP, FAN_TOP } from '../hime/refs';
 import { makeLock, type SwingOpts } from '../strand/geometry';
 import { selfCrossings } from '../buns/verify';
 import type { SleekSpec, SweepSpec } from './spec';
+import { hemRetreat } from './hem';
 import { slitDepth, slitTailOf, smoothNoise, swayOuter } from './rough';
 import { CUT_RAISE, cutGauss, cutRow } from './cut';
 
@@ -114,15 +115,17 @@ export function curtainLocks(S: SleekSpec): (Lock & { k: number })[] {
   const g = prng(S.seed * 317 + 11); const gw = prng(S.seed * 5003 + 177); const out: (Lock & { k: number })[] = []; const ge = S.p39 ? prng(S.seed * 6007 + 3511) : null;   // passe 39 : flux NEUF pour le contour extérieur
   ([-1, 1] as const).forEach((sg, side) => {
     const C = S.curtains[side] as SleekSpec['curtains'][number];
+    // passe 41 : ourlet en paquets (`hem.ts`) ; sans `S.hem` aucune de ces valeurs n'est lue (octets de la passe 40)
+    const hemFull = Array.from({ length: C.n }, (_, k) => Math.min(1.62, S.jawT + C.len * (1 + (C.lenStep ?? 0.1) * k))); const hemOff = S.hem ? hemRetreat(S.hem, side as 0 | 1, hemFull) : null;
     for (let k = C.n - 1; k >= 0; k--) {
       const w = C.w * (1 - 0.12 * k); const rootT = S.tSide - 0.1 + k * 0.025; const rootS0 = S.rD - 0.045 - k * (C.rootStep ?? 0.05);
       // passe 35 : RACINE ACCROCHÉE AU CRÂNE (ondulés) ; passe 36 : étendue à `sleek` et `bob` via `rootFit` (même coin carré aux tempes, constaté au rendu, graine 3 ; `rootFit` absent = rejeu de la passe 30). Le centre de la racine de la mèche externe était à rD − 0,045 alors que sa demi-largeur (rootK·w/2 = 0,041 H) dépasse encore : coin carré qui sortait du crâne de ≈ 0,024 H
       // aux tempes (constaté au rendu, seed 3). Le bord EXTÉRIEUR de la racine doit rester dans l'ellipse du crâne à sa hauteur (marge 0,006 H) ; sous l'équateur la mèche s'évase librement, comme les cheveux réels.
       const domeHalf = S.rD * Math.sqrt(Math.max(0, 1 - ((S.tSide - rootT) / Math.max(0.05, S.tSide - S.domeTop)) ** 2));
-      const rootS = S.wavy || S.rootFit ? Math.min(rootS0, domeHalf - (0.7 * w) / 2 - 0.006) : rootS0; const tipT = Math.min(1.62, S.jawT + C.len * (1 + (C.lenStep ?? 0.1) * k));
-      let tipS = Math.max(faceHalfAt(Math.min(1, tipT)) + 0.05 + w * 0.35, rootS + C.drift * (1 + 0.5 * k) + (g() - 0.5) * 0.03); const dTop = 4 + 6 * g(); const dTip = 3 + 6 * g(); const fanTop = sg * (C.fanTop === undefined ? dTop : C.fanTop + (dTop - 7) * 0.5); const fanTip = sg * (C.fanTip === undefined ? -dTip : C.fanTip + (dTip - 6) * 0.5); const wave = sg * C.wave * (0.7 + 0.6 * g()); const phase = g() * 6.28; const tail0 = lerp(0.2, 0.42, g()); const tail = C.tail ?? tail0; const hook = sg * (g() - 0.3) * 0.03;
+      const rootS = S.wavy || S.rootFit ? Math.min(rootS0, domeHalf - (0.7 * w) / 2 - 0.006) : rootS0; const tipT = hemOff ? (hemFull[k] as number) - (hemOff[k] as number) : Math.min(1.62, S.jawT + C.len * (1 + (C.lenStep ?? 0.1) * k));
+      let tipS = Math.max(faceHalfAt(Math.min(1, tipT)) + 0.05 + w * 0.35, rootS + C.drift * (1 + 0.5 * k) + (g() - 0.5) * 0.03); const dTop = 4 + 6 * g(); const dTip = 3 + 6 * g(); const fanTop = sg * (C.fanTop === undefined ? dTop : C.fanTop + (dTop - 7) * 0.5); const fanTip = sg * (C.fanTip === undefined ? -dTip : C.fanTip + (dTip - 6) * 0.5); const wave = sg * C.wave * (0.7 + 0.6 * g()); const phase = g() * 6.28; const tail0 = lerp(0.2, 0.42, g()); const tail = S.hem ? S.hem.tail : (C.tail ?? tail0); const hook = sg * (g() - 0.3) * 0.03;
       const swing = swingFor(S, gw, sg, sg * rootS);   // tiré UNE fois par mèche : la boucle de repoussage de la pointe ci-dessous refait la mèche avec les MÊMES ondes
-      const mk = (ts: number): Clump => makeLock({ root: [sg * rootS, rootT], tip: [sg * ts, tipT], fanTop, fanTip, peakW: w, tail, uPeak: 0.3, rootK: 0.7, wave, wavePhase: phase, hook, swing, n: swing ? 44 : 28 });
+      const mk = (ts: number): Clump => makeLock({ root: [sg * rootS, rootT], tip: [sg * ts, tipT], fanTop, fanTip, peakW: w, tail, tipShape: S.hem?.cap, uPeak: 0.3, rootK: 0.7, wave, wavePhase: phase, hook, swing, n: swing ? 44 : 28 });
       let clump = mk(tipS);
       for (let it = 0; it < 6; it++) {
         let need = 0; for (let i = 8; i <= 28; i++) { const u = i / 28; const q = at(clump, u); if (q[1] < S.jawT) continue; const inner = Math.abs(q[0]) - widthAt(clump, u) / 2; need = Math.max(need, q[1] <= 1 ? 0.8 * faceHalfAt(q[1]) - inner : NECK_CLEAR - inner); }
