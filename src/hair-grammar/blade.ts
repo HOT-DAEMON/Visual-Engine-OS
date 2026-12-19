@@ -77,6 +77,33 @@ export function makeBlade(L: LockSpec, samples: Sample[], view: View, ray: { x: 
   return { spine, half, left, right, facing: f, t: rs.map((r) => r.k), depth: rs.map((r) => lerpAt(depthArr, r.k)), twist: rs.map((r) => twistAt(r.k)), thick: half.map((w) => (RIBBON_K * 2 * w) / view.s) };
 }
 
+/**
+ * Chemin SVG lissé À COINS VIFS (passe 42) : Catmull-Rom partout SAUF aux sommets dont l'angle de virage dépasse `cornerDeg` — là, les deux tangentes sont nulles (le segment arrive et repart droit, le coin reste un coin).
+ * Pourquoi : une TRANCHE de mèche (`slice`) est un anneau fin dont la coupe transversale a deux coins à ~90°. `smoothPath` les arrondit ET les fait déborder (le Catmull-Rom dépasse le sommet) : chaque tranche devient une perle à bouts ronds
+ * et la mèche, empilée de 20 à 40 tranches, une chenille (constaté à 8× sur la frange du carré, graine 3). Mesure : voir docs/HAIR-PASS42-CRISP.md. `smoothPath` est inchangé (ses octets servent au rejeu fidèle, testés).
+ */
+export function crispPath(pts: V2[], close = false, cornerDeg = 50): string {
+  const n = pts.length;
+  if (n < 2) return '';
+  const at = (i: number): V2 => (close ? (pts[((i % n) + n) % n] as V2) : (pts[clamp(i, 0, n - 1)] as V2));
+  const f = (v: number): string => (Math.round(v * 100) / 100).toString();
+  const cosCut = Math.cos((cornerDeg * Math.PI) / 180);
+  const corner = (i: number): boolean => {
+    if (!close && (i <= 0 || i >= n - 1)) return true;
+    const a = at(i - 1); const b = at(i); const c = at(i + 1); const ux = b.x - a.x; const uy = b.y - a.y; const vx = c.x - b.x; const vy = c.y - b.y; const m = Math.hypot(ux, uy) * Math.hypot(vx, vy);
+    return m > 1e-9 && (ux * vx + uy * vy) / m < cosCut;
+  };
+  let d = `M${f((pts[0] as V2).x)} ${f((pts[0] as V2).y)}`;
+  const last = close ? n : n - 1;
+  for (let i = 0; i < last; i++) {
+    const p0 = at(i - 1); const p1 = at(i); const p2 = at(i + 1); const p3 = at(i + 2);
+    const k1 = corner(i); const k2 = corner(i + 1);
+    const c1x = k1 ? p1.x : p1.x + (p2.x - p0.x) / 6; const c1y = k1 ? p1.y : p1.y + (p2.y - p0.y) / 6; const c2x = k2 ? p2.x : p2.x - (p3.x - p1.x) / 6; const c2y = k2 ? p2.y : p2.y - (p3.y - p1.y) / 6;
+    d += `C${f(c1x)} ${f(c1y)} ${f(c2x)} ${f(c2y)} ${f(p2.x)} ${f(p2.y)}`;
+  }
+  return close ? `${d}Z` : d;
+}
+
 /** Chemin SVG lissé (Catmull-Rom → Bézier cubique) d'une polyligne, fermé ou non. */
 export function smoothPath(pts: V2[], close = false): string {
   const n = pts.length;

@@ -23,6 +23,8 @@ import { skinCastOnto } from './skin-cast';
  */
 const r4 = (x: number): number => Math.round(x * 1e4) / 1e4;
 const ctx = { toUV };
+const ctxCrisp = { toUV, crisp: true };   // passe 42
+const WAVY_GLIDE = 1.7;   // gris par marche le long de la mèche (milieu de 1,2-2,2)
 /** Arc de l'anneau (t en fonction de s) : plus HAUT sur les côtés, jamais sous le dôme + 0,05 (même règle que la hime). */
 export const ringT = (S: SleekSpec, x: number): number => Math.max(domeAt(S, x) + 0.05, S.domeTop + (S.fringeT - S.domeTop) * (S.arcT - S.arcAmp * (x / S.bangHalf) ** 2));
 /** Fraction u de la mèche où elle coupe l'arc de l'anneau ; null si elle ne le coupe pas. L'arc donne la position A PRIORI commune à toutes les mèches de la calotte (une bande continue) ; Kajiya-Kay l'affine et la valide (`strand/shade3d.ts`). */
@@ -57,14 +59,14 @@ function lockAcc(S: SleekSpec, L: Lock, g: () => number, kind: string, onArc: bo
   if (band) {
     const grid = bandGrid(L.clump); const P = profileOf(S, L); const ctr = bandCenterU(grid, band.curve); const on = !!ctr && kkAt(P, ctr.u) >= KK_MIN;
     const M = materialFor(S, g, on && ctr ? ctr.u : null, L.sg, true, planeOf(kind), gk);
-    const C: CelSpec = { M, P, diff: S.mat.diff, step: S.finish?.step ?? S.mat.step ?? 8, hlSpan: 1, streaks: S.mat.streaks, shadow: S.mat.shadow, minTooth: 0.006, hlSpread: 0.12, band: { curve: band.curve, comb: band.comb, grid } };
-    return celLayers(L.clump, C, g, ctx, kind, 0.006);
+    const C: CelSpec = { M, P, diff: S.mat.diff, step: S.finish?.step ?? S.mat.step ?? 8, ...(S.crisp && S.finish?.smooth ? { glide: S.finish.smooth.glide } : {}), hlSpan: 1, streaks: S.mat.streaks, shadow: S.mat.shadow, minTooth: 0.006, hlSpread: 0.12, band: { curve: band.curve, comb: band.comb, grid } };
+    return celLayers(L.clump, C, g, S.crisp ? ctxCrisp : ctx, kind, 0.006);
   }
   const arc = onArc ? uOnArc(S, L.clump) : null; const prior = arc ?? clamp(S.mat.hlU + (g() - 0.5) * 2 * S.mat.spread, 0.2, 0.6); const M = materialFor(S, g, prior, L.sg, false, planeOf(kind), gk);
   const fin = S.finish && kind === 'curtain' ? { len: S.finish.len, kw: S.finish.kw } : undefined;   // passe 37 : les rideaux (pas la calotte) ont un reflet en rubans qui suit la mèche
-  const sm = S.finish?.smooth;   // passe 38 : modelé continu — ton qui glisse le long de la mèche (partout) et pas de creux derrière un reflet en ruban (rideaux seulement : la calotte garde son reflet transversal mesuré)
-  const C: CelSpec = { M, P: profileOf(S, L), diff: S.mat.diff, step: S.finish?.step ?? S.mat.step ?? 8, ...(sm ? { glide: sm.glide, ...(kind === 'curtain' ? { flat: true } : {}) } : {}), along: S.mat.along ?? fin, hlSpan: S.wavy ? 0.3 : onArc ? 0.86 : 0.8, streaks: S.mat.streaks, shadow: S.mat.shadow, minTooth: 0.006, hlSpread: arc === null ? 0.3 : 0.12 };
-  return celLayers(L.clump, C, g, ctx, kind, 0.006);
+  const sm = S.finish?.smooth; const wavyGlide = !sm && S.crisp && S.wavy ? { glide: WAVY_GLIDE } : {};   // passe 42 : les ondulés n'ont pas de `finish` ; leur modelé glisse aussi (valeur DÉDUITE, milieu de la plage des autres familles : `SLEEK_RANGES.finGlide`)   // passe 38 : modelé continu — ton qui glisse le long de la mèche (partout) et pas de creux derrière un reflet en ruban (rideaux seulement : la calotte garde son reflet transversal mesuré)
+  const C: CelSpec = { M, P: profileOf(S, L), diff: S.mat.diff, step: S.finish?.step ?? S.mat.step ?? 8, ...(sm ? { glide: sm.glide, ...(kind === 'curtain' ? { flat: true } : {}) } : wavyGlide), along: S.mat.along ?? fin, hlSpan: S.wavy ? 0.3 : onArc ? 0.86 : 0.8, streaks: S.mat.streaks, shadow: S.mat.shadow, minTooth: 0.006, hlSpread: arc === null ? 0.3 : 0.12 };
+  return celLayers(L.clump, C, g, S.crisp ? ctxCrisp : ctx, kind, 0.006);
 }
 
 /** Mèches folles : courtes, effilées jusqu'à une pointe, qui quittent le contour en tangente (jamais d'antenne dressée). Largeur 0,0085 → 0,0015 H. */

@@ -1,4 +1,4 @@
-import { smoothPath } from './blade';
+import { crispPath, smoothPath } from './blade';
 import type { EyeSlot } from './eye-slot';
 import type { V2 } from './vec';
 
@@ -35,7 +35,9 @@ export interface RibbonProfile { readonly frame: HeadFrame & { readonly cell: nu
 /** Pièce peinte par-dessus les rubans : un contour fermé (repère u, v du profil) ; `fill` = couleur PROPRE (lien : indépendante des cheveux) OU `gray` = gris 0-255 passé par la palette des cheveux (reflet : c'est de la LUMIÈRE, il suit la teinte) ; liseré facultatif (largeur en unité de tête). */
 export interface Accessory { readonly kind: string; readonly ring: readonly (readonly [number, number])[]; readonly fill?: string; readonly gray?: number; readonly edge?: string; readonly edgeW?: number;
   // passe 34 — OMBRE PORTÉE : une pièce peut être découpée par un autre anneau (`clip`) et semi-transparente (`opacity` ∈ ]0, 1]). Absents = pièce opaque non découpée, mêmes octets qu'avant.
-  readonly clip?: readonly (readonly [number, number])[]; readonly opacity?: number }
+  readonly clip?: readonly (readonly [number, number])[]; readonly opacity?: number;
+  // passe 42 — COINS VIFS : tracé `crispPath` (les coins de la coupe d'une tranche de mèche restent des coins). Absent = `smoothPath` d'avant, mêmes octets.
+  readonly crisp?: boolean }
 /** Couleur médiane observée par gris d'extraction (croissant) et couleur de l'encre. */
 export interface ObservedPalette { readonly ink: string; readonly lut: readonly (readonly [number, string])[] }
 
@@ -67,6 +69,8 @@ export function ribbonOutline(r: Ribbon, f: HeadFrame, widthScale = 1, minW = 0.
 const polyPath = (pts: V2[]): string => { const f = (v: number): string => (Math.round(v * 10) / 10).toString(); let d = `M${f((pts[0] as V2).x)} ${f((pts[0] as V2).y)}`; for (let i = 1; i < pts.length; i++) d += `L${f((pts[i] as V2).x)} ${f((pts[i] as V2).y)}`; return `${d}Z`; };
 export const ribbonPath = (r: Ribbon, f: HeadFrame, widthScale = 1, minW = 0.5): string => (r.p.length < 2 ? '' : polyPath(ribbonOutline(r, f, widthScale, minW)));
 export const ringPath = (ring: readonly (readonly [number, number])[], f: HeadFrame): string => smoothPath(ring.map(([u, v]) => toCell(f, u, v)), true);
+/** Contour d'une tranche de mèche : lissé sur les bords longs, coins vifs aux coupes (`crispPath`). */
+export const ringPathCrisp = (ring: readonly (readonly [number, number])[], f: HeadFrame): string => crispPath(ring.map(([u, v]) => toCell(f, u, v)), true);
 export const tonePath = (t: ToneMass, f: HeadFrame): string => t.rings.map((r) => ringPath(r, f)).join(' ');
 export const solidPath = (sm: SolidMass, f: HeadFrame): string => ringPath(sm.ring, f);
 

@@ -23,13 +23,13 @@ export interface StrandMaterial {
 }
 /** Facteur de contraste à la fraction u : 1 à la racine, `cgrow` à la pointe (mesuré sur 06 : ×1,7). Absent : 1 partout. */
 export const contrastAt = (M: { readonly cgrow?: number }, u: number): number => 1 + ((M.cgrow ?? 1) - 1) * clamp(u, 0, 1);
-export interface PaintCtx { readonly toUV: (s: number, t: number) => readonly [number, number] }
+export interface PaintCtx { readonly toUV: (s: number, t: number) => readonly [number, number]; /** passe 42 : tranches à COINS VIFS (`crispPath`) ; absent = contour lissé d'avant, mêmes octets */ readonly crisp?: boolean }
 const r4 = (x: number): number => Math.round(x * 1e4) / 1e4;
 export const sm = (x: number): number => { const k = clamp(x, 0, 1); return k * k * (3 - 2 * k); };
 const STEP = 6;   // niveaux de gris par marche de la postérisation
 export const quant = (g: number): number => Math.round(g / STEP) * STEP;
 /** Une pièce dont le contour se recoupe (courbure forte d'une mèche : ~1 pièce sur 10⁵, graine 85 de la passe 30) est ÉCARTÉE : un polygone non simple se remplit de travers (règle pair-impair), pire qu'un trou de 0,012 de mèche (les bandes se recouvrent et les masses pleines sont dessous). */
-export const acc = (ctx: PaintCtx, kind: string, ring: readonly P2[], gray: number): Accessory[] => { if (ring.length < 3) return []; const uv = ring.map((p) => ctx.toUV(p[0], p[1])).map(([u, v]) => [r4(u), r4(v)] as const); return selfCrossings(uv as unknown as P2[]) > 0 ? [] : [{ kind, ring: uv, gray: Math.round(clamp(gray, 25, 235)) }]; };
+export const acc = (ctx: PaintCtx, kind: string, ring: readonly P2[], gray: number): Accessory[] => { if (ring.length < 3) return []; const uv = ring.map((p) => ctx.toUV(p[0], p[1])).map(([u, v]) => [r4(u), r4(v)] as const); return selfCrossings(uv as unknown as P2[]) > 0 ? [] : [{ kind, ring: uv, gray: Math.round(clamp(gray, 25, 235)), ...(ctx.crisp ? { crisp: true } : {}) }]; };
 
 /**
  * BOUCLE FERMÉE gris → luminance (passe 30). Les rapports mesurés sur la référence 60 (creux derrière le reflet = 0,62-0,70 de la LUMINANCE du corps) sont des rapports de luminance ; la palette de l'hôte (`hairPalette`) n'est pas linéaire en gris. Sur les cheveux foncés (#2a1d18 : 50 → 30, 74 → 40, 120 → 58, 200 → 86, 235 → 97) elle est
