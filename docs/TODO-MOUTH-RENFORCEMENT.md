@@ -31,11 +31,56 @@ Il manque notamment :
 12. Gencive individualisée autour des dents.
 Cela limite fortement les expressions où la dentition est très visible.
 Un grand sourire anime, une grimace, un sourire asymétrique ou une bouche de personnage âgé ne devraient pas tous afficher une simple bande blanche.
+## 4. Morphologie des dents : une grammaire à part entière
+C'est probablement l'une des lacunes les plus importantes. Les dents ne doivent pas être générées comme une simple bande blanche uniforme.Le moteur doit permettre de construire des dentitions très différentes, y compris des dentitions humaines stylisées typiques de l'anime.
+### A. Les grandes familles morphologiques
+Famille	Caractéristiques
+Famille	: Dents humaines naturelles -	Caractéristiques (	Incisives, canines, prémolaires et molaires différenciées)
+Famille	: Dents carrées -	Caractéristiques (Incisives larges, angles marqués, aspect géométrique)
+Famille	: Dents arrondies -	Caractéristiques (Couronnes douces, angles peu marqués)
+Famille	: Dents triangulaires -	Caractéristiques (Couronnes pointues ou effilées)
+Famille	: Dents de requin -	Caractéristiques (Plusieurs dents très pointues, souvent canines exagérées)
+Famille	: Dents continues -	Caractéristiques (Dentition serrée, sans espaces visibles entre les dents)
+Famille	: Dents espacées -	Caractéristiques (Diastèmes et espaces irréguliers ou réguliers)
+Famille	: Dents irrégulières -	Caractéristiques (Inclinaisons, chevauchements, tailles et hauteurs différentes)
+Famille	: Dents exagérées -	Caractéristiques (Canines démesurées, incisives dominantes, proportions caricaturales)
+Il faut pouvoir également varié les valeurs de leurs parametres avec une large plage et combiner ca entre eux pour créer une veritable richesse visuellement réellement original et varié..
+### B. Les paramètres indépendants de chaque dent
+Chaque dent devrait posséder une géométrie et une identité propres.
+Paramètres morphologiques d'une dent
+Dimensions :- Hauteur de couronne;- Largeur mésio-distale;- Épaisseur / profondeur;- Longueur visible
+Forme:- Carrée, ronde, triangulaire;- Pointue ou plate;- Bords droits ou arrondis;- Courbure de la couronne
+Implantation:- Position sur l'arcade;- Inclinaison;- Rotation locale;- Enfoncement dans la gencive
+Relations:- Espacement;- Chevauchement;- Contact avec les voisines;- Occlusion avec l'arcade opposée
+Paramètres à l'échelle de la dentition:- Densité générale et nombre de dents visibles;- Largeur et profondeur des arcades;- Régularité ou irrégularité;- Continuité visuelle entre les dents;- Différence de taille entre les incisives, canines et dents postérieures;- Symétrie ou asymétrie;- Proportion de dents visibles selon l'ouverture et l'angle.
+Il faut surtout éviter de confondre trois paramètres :
+1. La densité anatomique : nombre et disposition des dents sur l'arcade.
+2. L'espacement géométrique : distance entre deux couronnes.
+3. La continuité visuelle : présence ou absence de lignes séparant les dents dans le style graphique.
+Une dentition sans espace visible ne signifie pas nécessairement que les dents sont fusionnées géométriquement. Le moteur peut conserver des dents indépendantes et contrôler la manière dont leurs contours, leurs ombres et leurs séparations sont rendus.
+### C. Une architecture hiérarchique pour les dentitions
+Je recommande de distinguer :
+- DentalArchSpec : forme globale de l'arcade supérieure ou inférieure.
+- ToothSpec : géométrie d'une dent individuelle.
+- ToothFamilySpec : règles morphologiques partagées par une famille de dents.
+- DentalSpacingSpec : espaces, contacts et chevauchements.
+- DentalStyleSpec : style graphique, continuité des contours et exagération.
+- DentalOcclusionSpec : relation entre les deux arcades.
+Ainsi, un profil « dents de requin » serait une combinaison de règles réutilisables, et non un générateur spécial qui dessine une bouche différente.
+### 5. Les interactions entre dents, mâchoire, ouverture et expressions
+Les dents ne peuvent pas être évaluées indépendamment de la cavité.
+Il faut notamment vérifier :
+- Que les dents supérieures restent rattachées au maxillaire.
+- Que les dents inférieures suivent la mandibule.
+- Que les dents ne traversent pas les lèvres, les gencives ou les arcades opposées de manière incohérente.
+- Que les canines restent visibles ou disparaissent correctement selon l'expression et l'orientation.
+- Que l'ouverture progressive révèle progressivement la cavité, la langue et les dents.
+- Que les dents ne deviennent pas de simples bandes blanches lorsque la bouche est vue de trois-quarts ou de profil.
+Une expression de colère avec dents serrées, un sourire carnassier, un rire avec bouche largement ouverte et une expression de surprise ne doivent pas seulement changer la forme extérieure des lèvres : ils doivent modifier la visibilité et les relations internes de la cavité.
 # C. Langue et cavité buccale sont partiellement implémenté
 La langue est actuellement une ellipse.La cavité est un polygone sombre.
 C'est fonctionnel pour une première représentation, mais insuffisant pour une bouche expressive et riche.
-Il manque :
-- La pointe de la langue;- Le corps de la langue;- Les bords latéraux;- Le dos de la langue;- Le sillon médian;- La courbure;- La torsion;- Les positions contre les dents et le palais;- La relation langue / mandibule;- La profondeur de la cavité;- Le palais dur et le voile du palais;- Les transitions entre gencives et cavité.
+Il manque :- La pointe de la langue;- Le corps de la langue;- Les bords latéraux;- Le dos de la langue;- Le sillon médian;- La courbure;- La torsion;- Les positions contre les dents et le palais;- La relation langue / mandibule;- La profondeur de la cavité;- Le palais dur et le voile du palais;- Les transitions entre gencives et cavité.
 Il faut également éviter que la langue ressemble systématiquement à une forme rose posée au fond de la bouche.
 Il faut créer dans le systeme de composition de la richesse visuelle en variant les valeurs des parametres et leur combinaison entre elles ...
 ## Relation anatomique entre la bouche, la mâchoire, le menton et le visage
