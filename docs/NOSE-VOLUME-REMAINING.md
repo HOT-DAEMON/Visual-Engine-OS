@@ -1,7 +1,7 @@
 # Nez volumétrique : état de `TODO-NOSE-RENFORCEMENT-2.md`, point par point
 
 « Fait » = présent et vérifié sur le nez volumétrique (opt-in). L'ancien nez par défaut n'a pas changé.
-Mis à jour le 19 déc. (rebord alaire : `NOSE-VOLUME-RIM-DIAG.md` ; défauts de rendu et contour : `NOSE-VOLUME-RENDER.md` ; lumière et matière : `NOSE-VOLUME-LIGHT.md` ; vérification : `NOSE-VOLUME-LIGHT-VERIFY.md`).
+Mis à jour le 19 déc. (rebord alaire : `NOSE-VOLUME-RIM-DIAG.md`, plafond de la remontée : `NOSE-VOLUME-RIM-CAP.md` ; défauts de rendu et contour : `NOSE-VOLUME-RENDER.md` ; lumière et matière : `NOSE-VOLUME-LIGHT.md` ; vérification : `NOSE-VOLUME-LIGHT-VERIFY.md`).
 
 ## §2.1 Cavités : fait
 Profondeur, paroi interne, ouverture géométrique, transition de lèvre, séparation, cloison, relation à la columelle.
@@ -26,7 +26,8 @@ Passe du 18 déc. : rétraction d'**un seul rebord alaire**, indépendante de l'
 Passe du 18 déc. (2) : **preuve visuelle sur plusieurs familles faite** pour `alarRim` (14 familles, 2,4 à 3,5 % en gros plan, discret) et `morph.alae.asymmetry` (11 familles, 9 à 10,7 %, net) ; **invisibles en tête entière** (0,21 à 0,26 %). Voir `NOSE-VOLUME-ASYMMETRY.md`.
 Passe du 18 déc. (3) : le contour en dents de scie de `alarRim` est **diagnostiqué, non corrigé** (`NOSE-VOLUME-RIM-DIAG.md`) : paroi alaire trop mince à ±1, présente sur plusieurs familles ; trois essais de correction négatifs ou partiels ; la colonne « silhouette 0,00 % » des preuves ci-dessus **ne prouvait rien** (elle compare le fond blanc de la tête entière).
 Passe du 19 déc. : **mesure de contour propre au nez faite** (`scripts/nose-volume/contour-nez.ts`, masque du nez) : `alarRim` ne change **pas** le contour de face (0,0 % sur 14 familles), le change à 30° à −1 (jusqu'à 15,1 %) et de dessous (jusqu'à 25,8 %) ; epate : 0,0 % partout ; `alae.asymmetry` change le contour de façon nette, de face aussi. Voir `NOSE-VOLUME-RENDER.md` §4.
-Reste : forme du contour alaire par côté hors rebord ; paroi minimale autour de la narine à ±1 ; `morph.alae.asymmetry` sur charnu, epate, fin et `depthSkew` sur 13 familles non rendus.
+Passe du 19 déc. (2) : **plafond de la remontée du rebord** (`RIM_LIFT_MAX` = 0,8 demi-hauteur d'aile, part de rétraction seulement ; `alarRim = 0` inchangé) : couronne du bifide, encoche du tombant et tache du charnu nettoyées, aucune règle en échec sur 14 familles × (−1, 0, +1), mais levier plus faible (effet en gros plan 1,2 à 3,0 % au lieu de 2,4 à 3,5 % ; contour de dessous à +1 nul sur tombant et charnu). **Arbitrage à toi** ; aucun critère d'épaisseur de paroi n'a séparé le défaut (voir `NOSE-VOLUME-RIM-CAP.md`).
+Reste : forme du contour alaire par côté hors rebord ; contour de dessous de `alarRim` à rejouer avec la forme finale du plafond ; `morph.alae.asymmetry` sur charnu, epate, fin et `depthSkew` sur 13 familles non rendus.
 
 ## §2.5 Petites morphologies : partiel
 Fait : loi d'adaptation (contour renforcé et trait sur les petites pointes, relief et dômes sur les grandes).

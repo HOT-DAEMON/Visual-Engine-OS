@@ -1,0 +1,15 @@
+Effet de volume.alarRim en gros plan : part de pixels changés entre −1 et +1 (tangage 25°, 300 × 260, graine 102).
+droit      1.68 %
+grec       1.74 %
+aquilin    1.73 %
+busque     1.71 %
+retrousse  1.62 %
+ensellure  2.00 %
+bouton     1.36 %
+epate      1.91 %
+charnu     2.99 %
+fin        1.51 %
+tombant    1.21 %
+bifide     2.49 %
+devie      1.65 %
+cabosse    1.71 %

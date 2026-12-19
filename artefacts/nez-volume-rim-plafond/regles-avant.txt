@@ -1,0 +1,15 @@
+Règles de géométrie et d'anatomie du nez volumétrique et montée des narines à volume.alarRim −1 / 0 / +1 (graine 102). « montée » = (hauteur de la narine à 0 − hauteur à ±1) ÷ demi-hauteur de l'aile, côté réglé ; « échecs » = règles bloquantes ou souples en échec.
+droit      -1 : montée 0.35 échecs aucun  |  +0 : montée 0.00 échecs aucun  |  +1 : montée 0.31 échecs aucun
+grec       -1 : montée 0.31 échecs aucun  |  +0 : montée 0.00 échecs aucun  |  +1 : montée 0.30 échecs aucun
+aquilin    -1 : montée 0.33 échecs aucun  |  +0 : montée 0.00 échecs aucun  |  +1 : montée 0.30 échecs aucun
+busque     -1 : montée 0.35 échecs aucun  |  +0 : montée 0.00 échecs aucun  |  +1 : montée 0.31 échecs aucun
+retrousse  -1 : montée 0.11 échecs aucun  |  +0 : montée 0.00 échecs aucun  |  +1 : montée 0.08 échecs aucun
+ensellure  -1 : montée 0.36 échecs aucun  |  +0 : montée 0.00 échecs aucun  |  +1 : montée 0.29 échecs aucun
+bouton     -1 : montée 0.12 échecs aucun  |  +0 : montée 0.00 échecs aucun  |  +1 : montée 0.10 échecs aucun
+epate      -1 : montée 0.45 échecs aucun  |  +0 : montée 0.00 échecs aucun  |  +1 : montée 0.29 échecs aucun
+charnu     -1 : montée 0.36 échecs aucun  |  +0 : montée 0.00 échecs aucun  |  +1 : montée 0.50 échecs aucun
+fin        -1 : montée 0.25 échecs aucun  |  +0 : montée 0.00 échecs aucun  |  +1 : montée 0.23 échecs aucun
+tombant    -1 : montée 0.31 échecs aucun  |  +0 : montée 0.00 échecs aucun  |  +1 : montée 0.30 échecs aucun
+bifide     -1 : montée 0.41 échecs aucun  |  +0 : montée 0.00 échecs aucun  |  +1 : montée 0.38 échecs aucun
+devie      -1 : montée 0.30 échecs aucun  |  +0 : montée 0.00 échecs aucun  |  +1 : montée 0.27 échecs aucun
+cabosse    -1 : montée 0.31 échecs aucun  |  +0 : montée 0.00 échecs aucun  |  +1 : montée 0.26 échecs aucun

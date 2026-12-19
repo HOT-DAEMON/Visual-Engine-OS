@@ -1,6 +1,7 @@
 # Nez volumétrique : diagnostic du rebord alaire rétracté (`volume.alarRim`, 18 déc., 3e passe)
 
 Suite de `NOSE-VOLUME-ASYMMETRY.md` (reste : « contour en dents de scie de `alarRim` à +1 (bifide) »).
+**Suite (19 déc.)** : un plafond de la remontée du rebord a été gardé, voir `NOSE-VOLUME-RIM-CAP.md` ; les « restes » ci-dessous y sont mis à jour.
 **Cette passe diagnostique et n'a corrigé rien** : aucun code de `src/` n'a changé (identique à `b734875`). Un correctif n'a été gardé que s'il corrigeait, preuve à l'appui ; aucun n'y est parvenu.
 Preuves : `artefacts/nez-volume-rim-diagnostic/` (planches, `mesures.txt`, `coupe-z050.txt`). Script : `scripts/nose-volume/rim-vues.ts`.
 

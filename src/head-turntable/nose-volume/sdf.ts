@@ -33,8 +33,14 @@ export interface NoseField {
 const DOME_PROUD = 0.0065, SUPRA_PROUD = 0.005, CONTOUR_SLACK = 0.0192;
 /** Demi-écart maximal (U) entre le bord interne d'une narine et le plan médian (cloison crédible, `vol.nose.septum` ≤ 0,08). */
 const SEPTUM_HALF = 0.037;
-/** Remontée du rebord rétracté (`volume.alarRim` = ±1), en multiples de l'arc de base. */
+/** Remontée du rebord rétracté (`volume.alarRim` = ±1), en multiples de l'arc de base (avant plafond, voir `RIM_LIFT_MAX`). */
 const RIM_GAIN = 2.3;
+/**
+ * Plafond de la remontée du rebord (arc + rétraction), en multiples de la demi-hauteur de l'aile : le plan de base ne monte pas au-delà du centre de l'aile (0,8 < 0,92, son centre).
+ * Il ne borne que la part de RÉTRACTION : à `alarRim` = 0 (arc, asymétrie) le nez est identique à avant.
+ * Sans lui, ±1 relevait le plan de 1,2 à 1,9 fois cette hauteur (`docs/NOSE-VOLUME-RIM-DIAG.md` §7) : il ne restait de l'aile qu'une paroi mince, que le style cel durcissait en couronne de pointes.
+ */
+const RIM_LIFT_MAX = 0.8;
 
 /** Gain de largeur de la voûte pour `volume.vault` = ±1 : l'os est étroit dès le départ, il lui faut un gain plus grand pour se lire. */
 const VAULT_BONE = 0.95, VAULT_CARTILAGE = 0.55;
@@ -89,8 +95,7 @@ export function noseField(spec: HeadTurnSpec, r: NoseRegions3d, D: NoseVolumeDat
   const floor = (z: number): number => baseY - rise * clamp((z - zb) / Math.max(1e-4, zFront - zb), 0, 1.15);
 
   // ARC DU REBORD ALAIRE : le bord bas monte au-dessus de chaque narine (columelle et pied d'aile restent bas) — le contour de face devient courbe et les narines s'amorcent.
-  const archBase = 0.006 + 0.006 * clamp(D.arch + 0.5, 0, 1.5) + 0.002 * D.visibility, archSide = [1 - 0.45 * D.asym + RIM_GAIN * Math.max(0, -v.alarRim), 1 + 0.45 * D.asym + RIM_GAIN * Math.max(0, v.alarRim)], archX = D.alae.map((a) => a.crest * 0.52);
-  const archAt = (x: number, z: number): number => { const s = x < tip.x ? 0 : 1, u = (Math.abs(x - tip.x) - archX[s]!) / (archX[s]! * 0.62); return Math.abs(u) >= 1 ? 0 : archBase * archSide[s]! * (1 - u * u) ** 2 * clamp((z - zb) / Math.max(1e-4, zc - zb) * 1.6, 0, 1); };
+  const archBase = 0.006 + 0.006 * clamp(D.arch + 0.5, 0, 1.5) + 0.002 * D.visibility, archSide = [1 - 0.45 * D.asym, 1 + 0.45 * D.asym], rimSide = [RIM_GAIN * Math.max(0, -v.alarRim), RIM_GAIN * Math.max(0, v.alarRim)], archX = D.alae.map((a) => a.crest * 0.52);
   // ASYMÉTRIE DE HAUTEUR : l'aile dominante remonte AVEC son plan de base (sinon son ouverture flottait sous la surface).
   const liftAt = (x: number): number => { const s = x < tip.x ? 0 : 1; return D.alae[s]!.lift * clamp((Math.abs(x - tip.x) - 0.006) / 0.018, 0, 1); };
   // Lobules alaires et rebord narinaire.
@@ -110,6 +115,8 @@ export function noseField(spec: HeadTurnSpec, r: NoseRegions3d, D: NoseVolumeDat
     const back = v3(a.side * (a.crest - rimR * 1.1), baseY - rimR - a.lift * 0.3, face(a.side * a.crest, baseY) + depth * 0.25);
     return { a, c: v3(x, y, z), ex, ey, ez: depth, front, mid, back };
   });
+
+  const archAt = (x: number, z: number): number => { const s = x < tip.x ? 0 : 1, u = (Math.abs(x - tip.x) - archX[s]!) / (archX[s]! * 0.62); return Math.abs(u) >= 1 ? 0 : (archBase * archSide[s]! + Math.min(archBase * rimSide[s]!, Math.max(0, RIM_LIFT_MAX * alae[s]!.ey - archBase * archSide[s]!))) * (1 - u * u) ** 2 * clamp((z - zb) / Math.max(1e-4, zc - zb) * 1.6, 0, 1); };
 
   // Massif de la base (triangle vu de dessous : ailes au pied, pointe au sommet) : il porte les narines et les parois alaires.
   const wedge = (x: number, y: number, z: number): number => {
