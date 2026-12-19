@@ -22,4 +22,65 @@ Par exemple, une lèvre supérieure ne devrait pas être uniquement un polygone 
 - Une surface interne.
 - Des variations de relief et de tension.
 Même principe pour la lèvre inférieure.
-Et surtout on doit varier les valeurs de ses parametres dans leurs plages et entre elles avec de la combinaison et la visibilité de chaque parametre pour créer de la richesse visuelle et cohérante
+Et surtout on doit varier les valeurs de ses parametres dans leurs plages et entre elles avec de la combinaison et la visibilité de chaque parametre pour créer de la richesse visuelle et cohérante..
+# B. Dents : représentation beaucoup trop simplifiée
+C'est une limitation importante.
+
+Actuellement, les dents supérieures et inférieures sont essentiellement représentées par des bandes polygonales.
+
+Le moteur ne possède pas une véritable anatomie dentaire.
+
+Il manque notamment :
+1. Incisives centrales individualisées.
+2. Incisives latérales.
+3. Canines.
+4. Prémolaires.
+5. Molaires.
+6. Formes et tailles indépendantes.
+7. Espacement et chevauchement.
+8. Inclinaison des dents.
+9. Dents manquantes.
+10. Dents cassées ou irrégulières.
+11. Variations de teinte et de transparence.
+12. Gencive individualisée autour des dents.
+Cela limite fortement les expressions où la dentition est très visible.
+
+Un grand sourire anime, une grimace, un sourire asymétrique ou une bouche de personnage âgé ne devraient pas tous afficher une simple bande blanche.
+# C. Langue et cavité buccale sont partiellement implémenté
+La langue est actuellement une ellipse.
+
+La cavité est un polygone sombre.
+C'est fonctionnel pour une première représentation, mais insuffisant pour une bouche expressive et riche.
+Il manque :
+- La pointe de la langue.
+- Le corps de la langue.
+- Les bords latéraux.
+- Le dos de la langue.
+- Le sillon médian.
+- La courbure.
+- La torsion.
+- Les positions contre les dents et le palais.
+- La relation langue / mandibule.
+- La profondeur de la cavité.
+- Le palais dur et le voile du palais.
+- Les transitions entre gencives et cavité.
+Il faut également éviter que la langue ressemble systématiquement à une forme rose posée au fond de la bouche.
+Il faut créer dans le systeme de composition de la richesse visuelle en variant les valeurs des parametres et leur combinaison entre elles ...
+## D. Expressions : le système est encore trop limité
+C'est probablement l'un des chantiers les plus importants.
+Le système possède plusieurs déformations expressives, mais il ne dispose pas encore d'une grammaire complète de la bouche.
+Il faut notamment distinguer :
+Famille	Variations à supporter
+Famille : Sourire - Variations à implémenter (Léger, large, asymétrique, forcé, retenu)
+Famille : Rire - Variations à implémenter (	Ouverture, tension, remontée des joues, exposition dentaire)
+Famille : Tristesse - Variations à implémenter (	Commissures descendantes, lèvre inférieure tendue)
+Famille : Colère - Variations à implémenter (	Compression, tension, dents serrées)
+Famille : Mépris - Variations à implémenter (	Commissure unilatérale, asymétrie)
+Famille : Surprise - Variations à implémenter (	Ouverture verticale, lèvres étirées)
+Famille : Peur - Variations à implémenter (	Étirement horizontal et vertical)
+Famille : Dégoût - Variations à implémenter (	Lèvre supérieure relevée, asymétrie)
+Famille : Défiance - Variations à implémenter (	Compression et tension localisée)
+Famille : Parole - Variations à implémenter (	Formes articulatoires distinctes)
+Famille : Douleur - Variations à implémenter (	Contraction, étirement, tremblement)
+Famille : Caricature - Variations à implémenter (	Exagération contrôlée de toutes ces structures)
+Il existe aussi une dette technique identifiée dans FACE-STRUCTURE-STATUS.md :
