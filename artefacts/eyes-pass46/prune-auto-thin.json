@@ -1,0 +1,115 @@
+{
+ "N": 30,
+ "MODE": "auto",
+ "FIN": "shaded",
+ "eyes": 58,
+ "withCanthus": 58,
+ "canthusPruned": 8,
+ "byRule": {
+  "sclera-mottling-visible": 1,
+  "gloss-arc-visible": 4,
+  "canthus-lines-outside-opening": 1,
+  "skin-line-parallel-to-lid": 5,
+  "lower-crease-between-canthi": 1,
+  "canthus-lines-visible": 8,
+  "skin-pore-visible": 3
+ },
+ "byClass": {
+  "≥ 0,42": {
+   "eyes": 58,
+   "canthus": 8
+  }
+ },
+ "cases": [
+  {
+   "seed": 16,
+   "id": "f-eye-left",
+   "ratio": 0.684,
+   "pruned": [
+    "canthus-lines-visible"
+   ],
+   "outer": 0.28,
+   "inner": 0.33,
+   "px": 238
+  },
+  {
+   "seed": 16,
+   "id": "f-eye-right",
+   "ratio": 0.684,
+   "pruned": [
+    "canthus-lines-visible"
+   ],
+   "outer": 0.28,
+   "inner": 0.33,
+   "px": 234
+  },
+  {
+   "seed": 20,
+   "id": "f-eye-left",
+   "ratio": 0.573,
+   "pruned": [
+    "canthus-lines-visible"
+   ],
+   "outer": 0.15,
+   "inner": 0.21,
+   "px": 280
+  },
+  {
+   "seed": 20,
+   "id": "f-eye-right",
+   "ratio": 0.573,
+   "pruned": [
+    "canthus-lines-visible"
+   ],
+   "outer": 0.15,
+   "inner": 0.21,
+   "px": 291
+  },
+  {
+   "seed": 25,
+   "id": "f-eye-left",
+   "ratio": 0.796,
+   "pruned": [
+    "canthus-lines-visible"
+   ],
+   "outer": 0.31,
+   "inner": 0.36,
+   "px": 216
+  },
+  {
+   "seed": 25,
+   "id": "f-eye-right",
+   "ratio": 0.796,
+   "pruned": [
+    "canthus-lines-visible"
+   ],
+   "outer": 0.31,
+   "inner": 0.36,
+   "px": 212
+  },
+  {
+   "seed": 27,
+   "id": "f-eye-left",
+   "ratio": 0.8,
+   "pruned": [
+    "canthus-lines-visible",
+    "gloss-arc-visible"
+   ],
+   "outer": 0.16,
+   "inner": 0.17,
+   "px": 219
+  },
+  {
+   "seed": 27,
+   "id": "f-eye-right",
+   "ratio": 0.8,
+   "pruned": [
+    "canthus-lines-visible",
+    "gloss-arc-visible"
+   ],
+   "outer": 0.16,
+   "inner": 0.17,
+   "px": 223
+  }
+ ]
+}

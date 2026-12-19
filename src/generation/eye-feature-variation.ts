@@ -2,6 +2,8 @@ import { mix } from '../core/color';
 import { mulberry32 } from '../core/prng';
 import { microLod } from '../geometry/eye';
 import { agingOf } from './persona';
+import { WEAR_JITTER, WEAR_RANGES } from './eye-wear-ranges';
+import { richFeaturePatch } from './eye-feature-variation-rich';
 import type { EyeInput } from './random-eye-helpers';
 
 /**
@@ -16,7 +18,7 @@ import type { EyeInput } from './random-eye-helpers';
  * `eyeFeatureVariation` absent ou `null` → yeux inchangés octet pour octet. Fini : seuls les microdétails que le rendu dessine dans ce fini sont posés (probe passe 45 : en `cel` et `flat`, seules les ridules des canthi).
  * LOD : les feuilles que `microLod(eyePx)` retirerait ne sont pas posées (paramètres orphelins) ; `pruneLidDetail` remet à zéro ce que `verifyEye` déclare encore invisible.
  */
-export type FeatureVariationMode = 'auto' | null;
+export type FeatureVariationMode = 'auto' | 'rich' | null;   // 'rich' (passe 46) = 'auto' + plages élargies + leviers ajoutés (`eye-feature-variation-rich.ts`)
 export const FEATURE_VARIATION_SALT = 0x5ea71c45;
 type Obj = Record<string, unknown>;
 const obj = (v: unknown): Obj => (v && typeof v === 'object' ? (v as Obj) : {});
@@ -24,7 +26,7 @@ const r2 = (n: number): number => Math.round(n * 100) / 100;
 const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
 const clamp01 = (v: number): number => Math.min(1, Math.max(0, v));
 /** Plages (bas, haut) des feuilles pilotées par `wear` : partagées avec la vérification (`eye-variation45.ts`), qui lit la cohérence inverse. */
-export const WEAR_RANGES = { vesselDensity: [0.1, 0.55], canthusOuter: [0.15, 0.7], skinLines: [0.15, 0.7], mottling: [0.15, 0.6] } as const;
+export { WEAR_RANGES };
 export interface EyeLatents { readonly wear: number; readonly moist: number }
 
 /** Latents d'une paire : même graine, même âge → mêmes valeurs. Exportée pour les preuves (tests, artefacts). */
@@ -33,15 +35,15 @@ export function eyeLatents(seed: number, age?: number): EyeLatents {
   return { wear: age === undefined ? uw : clamp01(0.6 * agingOf(age) + 0.4 * uw), moist };
 }
 
-export function featureVariationPatch(seed: number, finish: 'shaded' | 'flat' | 'cel', eye: Pick<EyeInput, 'kind'> & Obj, eyePx: number, age?: number, latentsOverride?: Partial<EyeLatents>): Obj {
+export function featureVariationPatch(seed: number, finish: 'shaded' | 'flat' | 'cel', eye: Pick<EyeInput, 'kind'> & Obj, eyePx: number, age?: number, latentsOverride?: Partial<EyeLatents>, mode: FeatureVariationMode = 'auto'): Obj {
   const rnd = mulberry32((seed ^ FEATURE_VARIATION_SALT) >>> 0); rnd(); rnd();   // 2 premiers tirages = latents (voir eyeLatents)
-  const { wear, moist } = { ...eyeLatents(seed, age), ...latentsOverride };
+  const lat = { ...eyeLatents(seed, age), ...latentsOverride }; const { wear, moist } = lat;
   const j = Array.from({ length: 16 }, () => rnd() - 0.5);   // jitters des feuilles pilotées par les latents, ordre FIXE
   const u = Array.from({ length: 24 }, () => rnd());         // tirages indépendants (un indice par feuille : aucune corrélation fortuite), ordre FIXE
   const I = { thick: 0, branch: 1, chroma: 2, imp: 3, edgeGrain: 4, contact: 5, bump: 6, count: 7, spread: 8, sign: 9, nasal: 10, inferior: 11, skew: 12, tilt: 13, soft: 14, softAmt: 15, irr: 16, irrAmt: 17, lashThick: 18, lashCurl: 19, peak: 20, archW: 21, archS: 22, relief: 23 } as const;
   if (eye.kind !== 'eye') return {};
   const shaded = finish === 'shaded'; const lod = microLod(eyePx); const jit = (i: number, amp: number): number => j[i]! * 2 * amp;
-  const lerpR = (r: readonly [number, number], t: number, i: number): number => r2(clamp01(lerp(r[0], r[1], clamp01(t)) + jit(i, 0.1 * (r[1] - r[0]))));
+  const lerpR = (r: readonly [number, number], t: number, i: number): number => r2(clamp01(lerp(r[0], r[1], clamp01(t)) + jit(i, WEAR_JITTER * (r[1] - r[0]))));
   const patch: Obj = {};
 
   // --- 07 Microdétails (si l'identité n'en porte pas déjà) ---
@@ -96,5 +98,5 @@ export function featureVariationPatch(seed: number, finish: 'shaded' | 'flat' | 
     const canthi = obj(eye.canthi); const inner = obj(canthi.inner);
     if (Number(inner.caruncle ?? 0.5) > 0.2 && lod.fine >= 0.3) patch.canthi = { ...canthi, inner: { ...inner, relief: r2(lerp(0.15, 0.6, u[I.relief]!)) } };
   }
-  return patch;
+  return mode === 'rich' ? richFeaturePatch(seed, finish, eye, eyePx, lat, patch) : patch;
 }

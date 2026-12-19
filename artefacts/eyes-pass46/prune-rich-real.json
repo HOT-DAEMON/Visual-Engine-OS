@@ -1,0 +1,24 @@
+{
+ "N": 30,
+ "MODE": "rich",
+ "FIN": "shaded",
+ "eyes": 58,
+ "withCanthus": 58,
+ "canthusPruned": 0,
+ "byRule": {
+  "tear-ridge-inside-opening": 2,
+  "sclera-mottling-visible": 1,
+  "gloss-arc-visible": 4,
+  "canthus-lines-outside-opening": 7,
+  "skin-line-parallel-to-lid": 8,
+  "lower-crease-between-canthi": 1,
+  "pupil-follow-shift-visible": 6
+ },
+ "byClass": {
+  "≥ 0,42": {
+   "eyes": 58,
+   "canthus": 0
+  }
+ },
+ "cases": []
+}

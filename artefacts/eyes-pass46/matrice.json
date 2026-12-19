@@ -1,0 +1,67 @@
+{
+ "rich-w0-m0": {
+  "retire": [
+   "pupil-follow-shift-visible"
+  ]
+ },
+ "rich-w0-m0.5": {
+  "retire": [
+   "pupil-follow-shift-visible"
+  ]
+ },
+ "rich-w0-m1": {
+  "retire": [
+   "pupil-follow-shift-visible"
+  ]
+ },
+ "rich-w0.5-m0": {
+  "retire": [
+   "skin-line-parallel-to-lid"
+  ]
+ },
+ "rich-w0.5-m0.5": {
+  "retire": [
+   "skin-line-parallel-to-lid"
+  ]
+ },
+ "rich-w0.5-m1": {
+  "retire": [
+   "skin-line-parallel-to-lid"
+  ]
+ },
+ "rich-w1-m0": {
+  "retire": [
+   "pupil-follow-shift-visible",
+   "skin-line-parallel-to-lid"
+  ]
+ },
+ "rich-w1-m0.5": {
+  "retire": [
+   "pupil-follow-shift-visible",
+   "skin-line-parallel-to-lid"
+  ]
+ },
+ "rich-w1-m1": {
+  "retire": [
+   "tear-ridge-inside-opening",
+   "pupil-follow-shift-visible",
+   "skin-line-parallel-to-lid"
+  ]
+ },
+ "auto-w0-m0": {
+  "retire": []
+ },
+ "auto-w0-m1": {
+  "retire": []
+ },
+ "auto-w1-m0": {
+  "retire": [
+   "skin-line-parallel-to-lid"
+  ]
+ },
+ "auto-w1-m1": {
+  "retire": [
+   "skin-line-parallel-to-lid"
+  ]
+ }
+}

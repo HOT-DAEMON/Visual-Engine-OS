@@ -1,5 +1,5 @@
 import { svgCostMs, svgFeatures, SVG_COST_MAX_MS } from './eye-cost';
-import { pointInPolygon, irisShareInOpening, IRIS_FIT, applyTurnAbout, turnedHalfExtents, apparentWidthRatio, edgeFrames, edgePolygon, eyeEdges, eyeTurn, openingPolygon, eyeLashSet, upperFrame, lowerFrame, placeHighlights, pupilKeepOut, pupilContoursAll, pupilOccludedByStar, pupilContours, scleraVessels, microLod, type Vec } from '../geometry/eye';
+import { pointInPolygon, irisShareInOpening, IRIS_FIT, applyTurnAbout, turnedHalfExtents, apparentWidthRatio, edgeFrames, edgePolygon, eyeEdges, eyeTurn, openingPolygon, eyeLashSet, upperFrame, lowerFrame, placeHighlights, pupilKeepOut, pupilContoursAll, pupilOccludedByStar, pupilContours, scleraVessels, microLod, effectivePupilSize, type Vec } from '../geometry/eye';
 import { halfVectorXY, lightVector, toLocal, type LightVector } from '../lighting/light';
 import { rotateLightForHeadTurn } from '../lighting/head-turn';
 import { compileEye, resolveEye, withAutoLod } from '../render/eye/eye';
@@ -20,6 +20,7 @@ import { checkIrisConstellation } from './eye-iris-style41';
 import { checkScleraTexture } from './eye-sclera-texture42';
 import { checkPupilFollow } from './eye-pupil-follow43';
 import { checkFeatureVariation } from './eye-variation45';
+import { checkRichVariation } from './eye-variation46';
 import { checkCompression, checkInnerVisibility, checkOrbit } from './eye-compression-orbit';
 import { checkMargin } from './eye-margin';
 import { checkCanthiAndFold, checkCreaseAndEdges, checkLidTension, checkPeriocular } from './eye-lids-canthi';
@@ -114,6 +115,7 @@ export function verifyEye(input: unknown, light: LightVector = lightVector(REFER
   }
   out.push(...checkPupilFollow(raw, eye, irisRx));   // passe 43 : suivi de la pupille (iris.pupilFollow) : géométrie, anatomie, style
   out.push(...checkScleraTexture(eye, g, c, irisRx, irisRy));
+  out.push(...checkRichVariation(eye, effectivePupilSize(eye.pupil)));   // passe 46 : leviers du mode 'rich' (réponse pupillaire, cils du bas, reflets, ombre)
   out.push(...checkFeatureVariation(eye, irisRx, irisRx * eye.pupil.size));   // passe 45 : variation couplée (décentrage nasal, cohérence usure / humidité, fini) : geometry / anatomy / style   // passe 42 : texture de la sclère (07I) : géométrie, anatomie, style
   if (turned) out.push(check('geometry', 'eye-facing-camera', '>=', turned.facing, 0.05, 'l’œil est passé derrière le crâne (rotation trop forte pour sa position)'));
 

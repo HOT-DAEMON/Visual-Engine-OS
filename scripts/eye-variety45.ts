@@ -4,7 +4,7 @@ import { writeFileSync } from 'node:fs';
 import { generateRandomFace } from '../src';
 import { EyeSpec } from '../src/schema';
 
-const N = Number(process.argv[2] ?? 120); const OUT = process.argv[3] ?? 'variety45.json'; const FEAT = process.argv[4] === 'auto' ? 'auto' : null; const SCALE = Number(process.argv[5] ?? 3);
+const N = Number(process.argv[2] ?? 120); const OUT = process.argv[3] ?? 'variety45.json'; const FEAT = process.argv[4] === 'auto' || process.argv[4] === 'rich' ? process.argv[4] : null; const SCALE = Number(process.argv[5] ?? 3);
 type Leaf = Map<string, string>;
 const flat = (v: unknown, p: string, out: Leaf): void => {
   if (v === null || v === undefined) { out.set(p, 'null'); return; }

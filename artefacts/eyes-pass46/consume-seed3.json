@@ -1,0 +1,112 @@
+{
+ "pupil.response": {
+  "shaded": 11.22,
+  "flat": 3.16,
+  "cel": 2.98
+ },
+ "appearance.reflection.intensity": {
+  "shaded": 11.94,
+  "flat": 9.72,
+  "cel": 9.18
+ },
+ "appearance.shading.castShadow": {
+  "shaded": 8.14,
+  "flat": 0,
+  "cel": 21.59
+ },
+ "appearance.shading.highlightBand": {
+  "shaded": 10.67,
+  "flat": 12.3,
+  "cel": 11.59
+ },
+ "appearance.opacity": {
+  "shaded": 76.85,
+  "flat": 88.22,
+  "cel": 85.62
+ },
+ "appearance.reflection.size": {
+  "shaded": 18.34,
+  "flat": 8.5,
+  "cel": 8.02
+ },
+ "appearance.reflection.tint": {
+  "shaded": 8.44,
+  "flat": 0,
+  "cel": 0
+ },
+ "appearance.contrast": {
+  "shaded": 20.68,
+  "flat": 2.35,
+  "cel": 2.22
+ },
+ "appearance.saturation": {
+  "shaded": 4.9,
+  "flat": 2.47,
+  "cel": 2.31
+ },
+ "appearance.brightness": {
+  "shaded": 22.11,
+  "flat": 2.45,
+  "cel": 2.26
+ },
+ "iris.material.roughness": {
+  "shaded": 0,
+  "flat": 0,
+  "cel": 0
+ },
+ "iris.material.clearcoat": {
+  "shaded": 0,
+  "flat": 0,
+  "cel": 0
+ },
+ "cornea": {
+  "shaded": null,
+  "flat": null,
+  "cel": null
+ },
+ "lashes.lower.length": {
+  "shaded": 0.8,
+  "flat": 0.87,
+  "cel": 0.82
+ },
+ "lashes.lower.thickness": {
+  "shaded": 1.13,
+  "flat": 1.27,
+  "cel": 1.2
+ },
+ "lashes.lower.count": {
+  "shaded": 1.65,
+  "flat": 1.86,
+  "cel": 1.75
+ },
+ "lashes.lower.positionDispersion": {
+  "shaded": 0.84,
+  "flat": 0.96,
+  "cel": 0.9
+ },
+ "lashes.lower.orientationVariation": {
+  "shaded": 0.04,
+  "flat": 0.05,
+  "cel": 0.04
+ },
+ "lashes.lower.lengthVariation": {
+  "shaded": 0.24,
+  "flat": 0.24,
+  "cel": 0.23
+ },
+ "lashes.lower.curl": {
+  "shaded": 0.04,
+  "flat": 0.03,
+  "cel": 0.03
+ },
+ "lashes.lower.sweep": {
+  "shaded": 0.16,
+  "flat": 0.17,
+  "cel": 0.16
+ },
+ "lids.liner": {
+  "shaded": 11.37,
+  "flat": 11.01,
+  "cel": 10
+ }
+}

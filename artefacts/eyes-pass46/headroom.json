@@ -1,0 +1,1693 @@
+{
+ "eyes": 4,
+ "summary": [
+  {
+   "leaf": "microdetail.vessels.density",
+   "headroom": 1,
+   "series": [
+    {
+     "v": 0.1,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.213,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.325,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.438,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.55,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.663,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.775,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.888,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 1,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    }
+   ]
+  },
+  {
+   "leaf": "microdetail.vessels.visibility",
+   "headroom": 1,
+   "series": [
+    {
+     "v": 0.3,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.387,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.475,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.563,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.65,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.738,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.825,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.912,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 1,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    }
+   ]
+  },
+  {
+   "leaf": "microdetail.vessels.thickness",
+   "headroom": 1,
+   "series": [
+    {
+     "v": 0.25,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.344,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.438,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.531,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.625,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.719,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.813,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.906,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 1,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    }
+   ]
+  },
+  {
+   "leaf": "microdetail.chroma.warm",
+   "headroom": 1,
+   "series": [
+    {
+     "v": 0.15,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.256,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.363,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.469,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.575,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.681,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.788,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.894,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 1,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    }
+   ]
+  },
+  {
+   "leaf": "microdetail.chroma.cool",
+   "headroom": 1,
+   "series": [
+    {
+     "v": 0.15,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.256,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.363,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.469,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.575,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.681,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.788,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.894,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 1,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    }
+   ]
+  },
+  {
+   "leaf": "microdetail.occlusion",
+   "headroom": 1,
+   "series": [
+    {
+     "v": 0.3,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.387,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.475,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.563,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.65,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.738,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.825,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.912,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 1,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    }
+   ]
+  },
+  {
+   "leaf": "microdetail.tearFilm.wetness",
+   "headroom": 1,
+   "series": [
+    {
+     "v": 0.3,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.387,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.475,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.563,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.65,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.738,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.825,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.912,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 1,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    }
+   ]
+  },
+  {
+   "leaf": "microdetail.tearFilm.meniscus",
+   "headroom": 1,
+   "series": [
+    {
+     "v": 0.3,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.387,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.475,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.563,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.65,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.738,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.825,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.912,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 1,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    }
+   ]
+  },
+  {
+   "leaf": "microdetail.tearFilm.ridge",
+   "headroom": 1,
+   "series": [
+    {
+     "v": 0.15,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.256,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.363,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.469,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.575,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.681,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.788,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.894,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 1,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    }
+   ]
+  },
+  {
+   "leaf": "microdetail.edge.irregularity",
+   "headroom": 1,
+   "series": [
+    {
+     "v": 0.15,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.256,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.363,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.469,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.575,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.681,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.788,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.894,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 1,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    }
+   ]
+  },
+  {
+   "leaf": "microdetail.edge.grain",
+   "headroom": 1,
+   "series": [
+    {
+     "v": 0.3,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.387,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.475,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.563,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.65,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.738,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.825,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.912,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 1,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    }
+   ]
+  },
+  {
+   "leaf": "microdetail.canthusLines.outer",
+   "headroom": 1,
+   "series": [
+    {
+     "v": 0.15,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.256,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.363,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.469,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.575,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.681,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.788,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.894,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 1,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    }
+   ]
+  },
+  {
+   "leaf": "microdetail.canthusLines.inner",
+   "headroom": 1,
+   "series": [
+    {
+     "v": 0.2,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.3,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.4,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.5,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.6,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.7,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.8,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.9,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 1,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    }
+   ]
+  },
+  {
+   "leaf": "microdetail.canthusLines.spread",
+   "headroom": 1,
+   "series": [
+    {
+     "v": 0.3,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.387,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.475,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.563,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.65,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.738,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.825,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.912,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 1,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    }
+   ]
+  },
+  {
+   "leaf": "microdetail.lidContact.depth",
+   "headroom": 1,
+   "series": [
+    {
+     "v": 0.3,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.387,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.475,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.563,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.65,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.738,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.825,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.912,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 1,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    }
+   ]
+  },
+  {
+   "leaf": "microdetail.lidContact.lower",
+   "headroom": 1,
+   "series": [
+    {
+     "v": 0.15,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.256,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.363,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.469,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.575,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.681,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.788,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.894,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 1,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    }
+   ]
+  },
+  {
+   "leaf": "microdetail.lidContact.softness",
+   "headroom": 1,
+   "series": [
+    {
+     "v": 0.3,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.387,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.475,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.563,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.65,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.738,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.825,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.912,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 1,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    }
+   ]
+  },
+  {
+   "leaf": "microdetail.surface.gloss",
+   "headroom": 1,
+   "series": [
+    {
+     "v": 0.4,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.475,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.55,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.625,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.7,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.775,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.85,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.925,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 1,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    }
+   ]
+  },
+  {
+   "leaf": "microdetail.surface.wear",
+   "headroom": 1,
+   "series": [
+    {
+     "v": 0,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.125,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.25,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.375,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.5,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.625,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.75,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.875,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 1,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    }
+   ]
+  },
+  {
+   "leaf": "microdetail.skinRelief.pores",
+   "headroom": 1,
+   "series": [
+    {
+     "v": 0.25,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.344,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.438,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.531,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.625,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.719,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.813,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.906,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 1,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    }
+   ]
+  },
+  {
+   "leaf": "microdetail.skinRelief.lines",
+   "headroom": 1,
+   "series": [
+    {
+     "v": 0.15,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.256,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.363,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.469,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.575,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.681,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.788,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.894,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 1,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    }
+   ]
+  },
+  {
+   "leaf": "microdetail.skinRelief.bump",
+   "headroom": 1,
+   "series": [
+    {
+     "v": 0.3,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.387,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.475,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.563,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.65,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.738,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.825,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.912,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 1,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    }
+   ]
+  },
+  {
+   "leaf": "microdetail.scleraTexture.grain",
+   "headroom": 0.6,
+   "series": [
+    {
+     "v": 0.2,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.3,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.4,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.5,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.6,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.7,
+     "bad": 1,
+     "of": 4,
+     "rules": {
+      "sclera-stays-white": 1
+     }
+    },
+    {
+     "v": 0.8,
+     "bad": 1,
+     "of": 4,
+     "rules": {
+      "sclera-stays-white": 1
+     }
+    },
+    {
+     "v": 0.9,
+     "bad": 1,
+     "of": 4,
+     "rules": {
+      "sclera-stays-white": 1
+     }
+    },
+    {
+     "v": 1,
+     "bad": 1,
+     "of": 4,
+     "rules": {
+      "sclera-stays-white": 1
+     }
+    }
+   ]
+  },
+  {
+   "leaf": "microdetail.scleraTexture.mottling",
+   "headroom": 1,
+   "series": [
+    {
+     "v": 0.15,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.256,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.363,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.469,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.575,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.681,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.788,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.894,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 1,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    }
+   ]
+  },
+  {
+   "leaf": "lids.waterline",
+   "headroom": 1,
+   "series": [
+    {
+     "v": 0.28,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.37,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.46,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.55,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.64,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.73,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.82,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.91,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 1,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    }
+   ]
+  },
+  {
+   "leaf": "canthi.inner.relief",
+   "headroom": 1,
+   "series": [
+    {
+     "v": 0.15,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.256,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.363,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.469,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.575,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.681,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.788,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.894,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 1,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    }
+   ]
+  },
+  {
+   "leaf": "pupil.deform.irregularity",
+   "headroom": 0.6,
+   "series": [
+    {
+     "v": 0.05,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.119,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.188,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.256,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.325,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.394,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.462,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.531,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    },
+    {
+     "v": 0.6,
+     "bad": 0,
+     "of": 4,
+     "rules": {}
+    }
+   ]
+  },
+  {
+   "leaf": "pupil.edge.softness",
+   "headroom": 0.8,
+   "series": [
+    {
+     "v": 0.12,
+     "bad": 0,
+     "of": 3,
+     "rules": {}
+    },
+    {
+     "v": 0.205,
+     "bad": 0,
+     "of": 3,
+     "rules": {}
+    },
+    {
+     "v": 0.29,
+     "bad": 0,
+     "of": 3,
+     "rules": {}
+    },
+    {
+     "v": 0.375,
+     "bad": 0,
+     "of": 3,
+     "rules": {}
+    },
+    {
+     "v": 0.46,
+     "bad": 0,
+     "of": 3,
+     "rules": {}
+    },
+    {
+     "v": 0.545,
+     "bad": 0,
+     "of": 3,
+     "rules": {}
+    },
+    {
+     "v": 0.63,
+     "bad": 0,
+     "of": 3,
+     "rules": {}
+    },
+    {
+     "v": 0.715,
+     "bad": 0,
+     "of": 3,
+     "rules": {}
+    },
+    {
+     "v": 0.8,
+     "bad": 0,
+     "of": 3,
+     "rules": {}
+    }
+   ]
+  }
+ ]
+}

@@ -207,19 +207,19 @@ export function generateRandomFace(seed: number, options: RandomFaceOptions = {}
   const [big, small] = fits.left.scale >= fits.right.scale ? (['left', 'right'] as const) : (['right', 'left'] as const);
   if (fits[big].scale > fits[small].scale * PAIR_SCALE_MAX) fits[big] = fitEyeToFace(withAxes(pair[big]), big, lm, { ...fitOpts, maxScale: fits[small].scale * PAIR_SCALE_MAX });
   // Détail palpébral / périoculaire (passe 30) : APRÈS l'ajustement (la taille réelle de l'œil en pixels décide des détails fins), même tirage pour les deux yeux, adapté au FINI effectif.
-  if (options.eyeLidDetail === 'auto' || options.eyeFeatureVariation === 'auto') for (const side of sides) {
+  if (options.eyeLidDetail === 'auto' || options.eyeFeatureVariation === 'auto' || options.eyeFeatureVariation === 'rich') for (const side of sides) {
     const e = fits[side].eye; if (e.kind !== 'eye') continue;
     const fin = (e as { finish?: 'shaded' | 'flat' | 'cel' }).finish ?? 'shaded'; const px = (e as { shape: { width: number } }).shape.width * fits[side].scale * Math.abs(t.scale ?? 1);
     const sq = squeezeOf(applyExpression(applyArchetype(EyeSpec.parse({ ...e, id: 'probe' }))).shape);   // fermeture de l'œil par l'expression (comme `resolveEye`)
     const withLid = options.eyeLidDetail === 'auto' ? { ...e, ...lidDetailPatch(seed, fin, e as never, px, sq) } : e;
-    const withFeat = options.eyeFeatureVariation === 'auto' ? { ...withLid, ...featureVariationPatch(seed, fin, withLid as never, px, options.persona?.age) } : withLid;   // passe 45 : APRÈS le détail palpébral (lit ses `lids` / `canthi`)
-    fits[side] = { ...fits[side], eye: pruneLidDetail(withFeat as EyeInput, { transform: fits[side].transform }).eye };
+    const withFeat = options.eyeFeatureVariation ? { ...withLid, ...featureVariationPatch(seed, fin, withLid as never, px, options.persona?.age, undefined, options.eyeFeatureVariation) } : withLid;   // passe 45 : APRÈS le détail palpébral (lit ses `lids` / `canthi`)
+    fits[side] = { ...fits[side], eye: pruneLidDetail(withFeat as EyeInput, { transform: fits[side].transform }).eye }; // la sonde juge l'œil à la taille de l'ajustement (échelle de la scène non incluse : choix conservateur, cohérent avec `verifyEye(objet)`)
   }
   // Teinte d'ombre des yeux accordée à celle de la tête (passe 38, opt-in) : seule `light.shadow` est transmise (aucun étalonnage ni effet).
   if (options.eyeShade !== null) {   // passe 39 : adopté par défaut (absent = 'head') ; `null` = ancien comportement, octet pour octet
     const ra = skinAppearance(skin, params);
     const shadow = fromHsl(pullHue(toHsl(ra.shadow), toHsl(ra.cel().shade).h, 1));   // luminosité et saturation de l'ombre, TEINTE de l'ombre visible de la tête (aplat cel)
-    for (const side of sides) { const e = fits[side].eye; if (e.kind !== 'eye' || (e as { appearance?: unknown }).appearance) continue; fits[side] = { ...fits[side], eye: { ...e, appearance: { light: { shadow, rimStrength: 0 } } } as EyeInput }; }
+    for (const side of sides) { const e = fits[side].eye; const ap = (e as { appearance?: { light?: unknown } }).appearance; if (e.kind !== 'eye' || ap?.light) continue; fits[side] = { ...fits[side], eye: { ...e, appearance: { ...(ap ?? {}), light: { shadow, rimStrength: 0 } } } as EyeInput }; }   // passe 46 : l'apparence posée par la variation (reflets, ombre) est conservée, seule `light` est ajoutée }
   }
   const eyes = sides.map((side): SceneInput['objects'][number] => {
     const fit = fits[side];

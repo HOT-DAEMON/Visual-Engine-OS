@@ -1,0 +1,79 @@
+{
+ "visages": 12,
+ "yeuxParMode": 24,
+ "reglesEnEchec": {
+  "avant": {
+   "warn:iris-visible-fraction": 4,
+   "warn:iris-over-opening-height-max": 4,
+   "warn:lower-peak-max": 2,
+   "warn:envelope-vs-reference-profile": 2,
+   "warn:pupil-darker-than-iris": 2,
+   "warn:lash-ink-dark": 2
+  },
+  "auto": {
+   "warn:iris-visible-fraction": 4,
+   "warn:iris-over-opening-height-max": 4,
+   "warn:lower-peak-max": 2,
+   "warn:envelope-vs-reference-profile": 2,
+   "warn:pupil-darker-than-iris": 2,
+   "warn:lash-ink-dark": 2
+  },
+  "rich": {
+   "warn:iris-visible-fraction": 4,
+   "warn:iris-over-opening-height-max": 4,
+   "warn:lower-peak-max": 2,
+   "warn:envelope-vs-reference-profile": 2,
+   "warn:pupil-darker-than-iris": 2,
+   "warn:lash-ink-dark": 2
+  }
+ },
+ "partPixelsDifferentsMedianePct": {
+  "avant→auto": 21.38,
+  "avant→rich": 47.88,
+  "auto→rich": 30.54
+ },
+ "partPixelsDifferents": {
+  "avant→auto": [
+   0.2533597066212353,
+   0.13038603651120295,
+   0.137450464647401,
+   0.24310006502252565,
+   0.23019590024989953,
+   0.17811652289814806,
+   0.19735659294201416,
+   0.1604077222219012,
+   0.23407819463320587,
+   0.18925371840171434,
+   0.3037853913462034,
+   0.2576707134248508
+  ],
+  "avant→rich": [
+   0.5588634460454506,
+   0.5220341132458309,
+   0.513893073161688,
+   0.36674446147415357,
+   0.3021628832229465,
+   0.24397470675289648,
+   0.261290848946049,
+   0.5027071692313027,
+   0.5588011343882263,
+   0.4119552460199244,
+   0.45499189172153365,
+   0.5201122901907758
+  ],
+  "auto→rich": [
+   0.3396137065174392,
+   0.40343183160685214,
+   0.44877326908151566,
+   0.14188230583770706,
+   0.05351568869528757,
+   0.07541591846183686,
+   0.05918593751853917,
+   0.387434554973822,
+   0.368782077439897,
+   0.27391060916798904,
+   0.12871216222797052,
+   0.33691919607681725
+  ]
+ }
+}

@@ -1,0 +1,119 @@
+{
+ "N": 30,
+ "MODE": "rich",
+ "FIN": "shaded",
+ "eyes": 58,
+ "withCanthus": 58,
+ "canthusPruned": 8,
+ "byRule": {
+  "tear-ridge-inside-opening": 3,
+  "sclera-mottling-visible": 1,
+  "gloss-arc-visible": 4,
+  "canthus-lines-outside-opening": 1,
+  "skin-line-parallel-to-lid": 8,
+  "lower-crease-between-canthi": 1,
+  "pupil-follow-shift-visible": 6,
+  "skin-pore-visible": 4,
+  "canthus-lines-visible": 8
+ },
+ "byClass": {
+  "≥ 0,42": {
+   "eyes": 58,
+   "canthus": 8
+  }
+ },
+ "cases": [
+  {
+   "seed": 16,
+   "id": "f-eye-left",
+   "ratio": 0.684,
+   "pruned": [
+    "canthus-lines-visible"
+   ],
+   "outer": 0.3,
+   "inner": 0.39,
+   "px": 238
+  },
+  {
+   "seed": 16,
+   "id": "f-eye-right",
+   "ratio": 0.684,
+   "pruned": [
+    "canthus-lines-visible"
+   ],
+   "outer": 0.3,
+   "inner": 0.39,
+   "px": 234
+  },
+  {
+   "seed": 20,
+   "id": "f-eye-left",
+   "ratio": 0.573,
+   "pruned": [
+    "canthus-lines-visible"
+   ],
+   "outer": 0.1,
+   "inner": 0.17,
+   "px": 280
+  },
+  {
+   "seed": 20,
+   "id": "f-eye-right",
+   "ratio": 0.573,
+   "pruned": [
+    "canthus-lines-visible"
+   ],
+   "outer": 0.1,
+   "inner": 0.17,
+   "px": 291
+  },
+  {
+   "seed": 25,
+   "id": "f-eye-left",
+   "ratio": 0.796,
+   "pruned": [
+    "canthus-lines-visible"
+   ],
+   "outer": 0.35,
+   "inner": 0.45,
+   "px": 216
+  },
+  {
+   "seed": 25,
+   "id": "f-eye-right",
+   "ratio": 0.796,
+   "pruned": [
+    "canthus-lines-visible"
+   ],
+   "outer": 0.35,
+   "inner": 0.45,
+   "px": 212
+  },
+  {
+   "seed": 27,
+   "id": "f-eye-left",
+   "ratio": 0.8,
+   "pruned": [
+    "pupil-follow-shift-visible",
+    "canthus-lines-visible",
+    "gloss-arc-visible"
+   ],
+   "outer": 0.12,
+   "inner": 0.09,
+   "px": 219
+  },
+  {
+   "seed": 27,
+   "id": "f-eye-right",
+   "ratio": 0.8,
+   "pruned": [
+    "pupil-follow-shift-visible",
+    "canthus-lines-visible",
+    "gloss-arc-visible"
+   ],
+   "outer": 0.12,
+   "inner": 0.09,
+   "px": 223
+  }
+ ]
+}

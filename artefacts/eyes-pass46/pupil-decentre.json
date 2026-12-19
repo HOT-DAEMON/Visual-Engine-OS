@@ -1,0 +1,43 @@
+{
+ "n": 10,
+ "ids": [
+  "03",
+  "05",
+  "06",
+  "09",
+  "04",
+  "07",
+  "08a",
+  "08b",
+  "10a",
+  "10b"
+ ],
+ "abs_dx": {
+  "median": 0.048,
+  "ic95": [
+   0.025,
+   0.107
+  ],
+  "dans_0.02_0.07": 6,
+  "sous_0.10": 8
+ },
+ "dy_bas_positif": {
+  "median": -0.088,
+  "ic95": [
+   -0.162,
+   0.036
+  ],
+  "vers_le_haut": 6,
+  "vers_le_bas": 2,
+  "centre": 2
+ },
+ "signe_dx": {
+  "negatif": 6,
+  "positif": 4,
+  "note": "paire 08a / 08b : même signe pour les DEUX yeux (tête tournée) : le côté nasal ne peut pas se lire sur des références dont on ignore l'œil"
+ },
+ "decision": {
+  "abs_dx": "conservé : 6 / 10 références dans 0,02–0,07, médiane 0,048 au centre de la plage",
+  "dy": "NON adopté : médiane vers le haut (−0,089) mais IC95 de largeur > 100 % de la médiane (signe instable : 6 haut, 2 bas, 2 centre) — le limbe est tronqué par la paupière, centre estimé biaisé"
+ }
+}
