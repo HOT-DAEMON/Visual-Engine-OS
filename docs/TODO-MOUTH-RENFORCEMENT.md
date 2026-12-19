@@ -214,7 +214,6 @@ Il faut construire un véritable banc de validation visuelle.
 03. Expressions (Variations naturelles, extrêmes et caricaturales).
 04. Volume 3D (Front, trois-quarts, profil et rotation).
 # Les planches à produire devraient comprendre :
-Campagne	Couverture
 Campagne : Anatomie - Couverture (48 morphologies)
 Campagne : Variété - Couverture (	1 000 graines fixes)
 Campagne : Expressions - Couverture (	20 familles et combinaisons)
@@ -224,3 +223,14 @@ Campagne : Rotation - Couverture (	0°, 15°, 30°, 45°, 60°, 75°, 90° et an
 Campagne : Intégration - Couverture (	Plusieurs visages complets)
 Campagne : Régression - Couverture (	Toutes les anciennes morphologies)...
 Les nombres sont des objectifs de validation proposés, pas des fonctionnalités déjà présentes.Les couvertures doivent être explicitement pris en charge.
+# 6. La matrice de validation visuelle à ajouter
+Il faut maintenant une campagne qui croise les systèmes plutôt que de les tester séparément.
+Dimension	Cas à générer
+Dimension: Morphologie faciale - Cas à générer (Menton court/long, mâchoire étroite/large, visage rond/anguleux)
+Dimension: Articulation - Cas à générer (	Fermeture, ouverture faible, moyenne, maximale)
+Dimension: Expressions - Cas à générer (	Sourire, rire, colère, peur, surprise, douleur, mépris, grimace)
+Dimension: Rotation	X, Y, Z de −90° à +90° par pas de 10°)
+Dimension: Dentition - Cas à générer (	Naturelle, carrée, requin, continue, espacée, irrégulière)
+Dimension: Lumière - Cas à générer (	Frontale, latérale, supérieure, inférieure, dramatique)
+Dimension: Rendu - Cas à générer (	Face entière, trois-quarts, profil et vues intermédiaires)
+Il faut des rendus avec des seeds fixes et des identifiants reproductibles. Les tests doivent pouvoir détecter les régressions, les collisions, les dents qui disparaissent, les cavités qui se déforment mal et les expressions qui deviennent illisibles.
