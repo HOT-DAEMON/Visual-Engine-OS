@@ -1,7 +1,7 @@
 # RENFORCEMENT DU MOTEUR DE BOUCHE COMPLET
 ## TRES IMPORTANT
 Ce moteur vise l'universalité par implémentation des composant atomiques puis la composition des composants atomique en variant les valeurs des parametres,
-chaqu'une de leur visibilité, la combinaison de chaqu'une d'entre elle entre elles avec des contracts claires, des contraintes flexibles, des relations entre composant atomique claire et l'exploitation de toute la chaine de construction geométrique, anatomique, artistique..Tu dois ecrire un code propre, professionnel, maintenable..Tu ne dois pas codé des fonctionnalités qui existe deja donc tu dois t'assurer qu'ils existent avant de les implémenté ou de les renforcer s'ils existent deja
+chaqu'une de leur visibilité, la combinaison de chaqu'une d'entre elle entre elles avec des contracts claires, des contraintes flexibles, des relations entre composant atomique claire et l'exploitation de toute la chaine de construction géométrique, anatomique, artistique..Tu dois ecrire un code propre, professionnel, maintenable..Tu ne dois pas codé des fonctionnalités qui existe déja donc tu dois t'assurer qu'ils existent avant de les implémenté ou de les renforcer s'ils existent deja..Le moteur doit être traité avec toute la rigeur possible et dans une véritable chef d'oeuvre
 # Ce qui reste incomplet dans la bouche
 C'est ici que l'audit devient plus intéressant.
 La documentation FACE-STRUCTURE-STATUS.md est relativement honnête : elle distingue déjà ce qui est terminé de ce qui reste partiel.
@@ -38,6 +38,15 @@ Il manque :
 - La pointe de la langue;- Le corps de la langue;- Les bords latéraux;- Le dos de la langue;- Le sillon médian;- La courbure;- La torsion;- Les positions contre les dents et le palais;- La relation langue / mandibule;- La profondeur de la cavité;- Le palais dur et le voile du palais;- Les transitions entre gencives et cavité.
 Il faut également éviter que la langue ressemble systématiquement à une forme rose posée au fond de la bouche.
 Il faut créer dans le systeme de composition de la richesse visuelle en variant les valeurs des parametres et leur combinaison entre elles ...
+## Relation anatomique entre la bouche, la mâchoire, le menton et le visage
+La bouche ne doit pas être un objet simplement posé sur la tête. Elle doit être intégrée à une structure anatomique avec des dépendances réciproques.
+Élément	Relations à prendre en charge
+Élément	:Maxillaire supérieur - Relations à prendre en charge (Position des dents supérieures, arcade, palais, lèvre supérieure)
+Élément	:Mandibule - Relations à prendre en charge (	Dents inférieures, lèvre inférieure, ouverture et fermeture)
+Élément	:Menton - Relations à prendre en charge (	Projection, largeur, hauteur, plis mentonniers, déformation à l'ouverture)
+Élément	:Joues - Relations à prendre en charge (	Compression, étirement, sillons nasogéniens, volume lors du sourire)
+Élément	:Région péribuccale - Relations à prendre en charge (	Philtrum, commissures, plis, transitions vers les joues)
+Élément	:Visage - Relations à prendre en charge (	Largeur, hauteur, profondeur, asymétrie, position de la bouche)
 ## D. Expressions : le système est encore trop limité
 C'est probablement l'un des chantiers les plus importants.
 Le système possède plusieurs déformations expressives, mais il ne dispose pas encore d'une grammaire complète de la bouche.
@@ -113,3 +122,15 @@ Il faut construire un véritable banc de validation visuelle.
 02. Dentition (Chaque dent, ses variations et ses rapports).
 03. Expressions (Variations naturelles, extrêmes et caricaturales).
 04. Volume 3D (Front, trois-quarts, profil et rotation).
+# Les planches à produire devraient comprendre :
+Campagne	Couverture
+Campagne : Anatomie - Couverture (48 morphologies)
+Campagne : Variété - Couverture (	1 000 graines fixes)
+Campagne : Expressions - Couverture (	20 familles et combinaisons)
+Campagne : Dentition - Couverture (	100 configurations)
+Campagne : Matériaux - Couverture (	Différents pigments, brillances et éclairages)
+Campagne : Rotation - Couverture (	0°, 15°, 30°, 45°, 60°, 75°, 90° et angles supplémentaires)
+Campagne : Intégration - Couverture (	Plusieurs visages complets)
+Campagne : Régression - Couverture (	Toutes les anciennes morphologies)...
+
+Les nombres sont des objectifs de validation proposés, pas des fonctionnalités déjà présentes.Les couvertures doivent être explicitement pris en charge.
