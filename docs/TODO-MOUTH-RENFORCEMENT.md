@@ -84,3 +84,19 @@ Famille : Parole - Variations à implémenter (	Formes articulatoires distinctes
 Famille : Douleur - Variations à implémenter (	Contraction, étirement, tremblement)
 Famille : Caricature - Variations à implémenter (	Exagération contrôlée de toutes ces structures)
 Il existe aussi une dette technique identifiée dans FACE-STRUCTURE-STATUS.md :
+Les anciens systèmes mouthFor et les nouvelles déformations structurées coexistent sans être complètement reliés.
+
+Cela signifie que les expressions de l'ancien générateur et celles du nouveau moteur ne constituent pas encore une grammaire expressive unifiée.
+## E. Liberté artistique : le générateur n'exploite pas encore suffisamment les possibilités
+C'est un problème différent de l'anatomie.
+Le document FACE-VARIETY.md indique que la génération aléatoire ne tire volontairement pas certains paramètres :- mouth.fit;- mouth.gums;- mouth.tongue.
+Les deux derniers sont écartés parce que leur visibilité n'a pas été suffisamment démontrée dans la campagne de mesure.
+La couverture de variété de la bouche passe néanmoins de 12 axes figés historiquement à 3 axes figés dans le mode wide.C'est une amélioration réelle.
+Mais il faut distinguer trois niveaux :
+1. Un paramètre possède une plage.
+2. Le générateur explore cette plage.
+3. Le résultat produit une différence artistique réellement visible et intéressante.
+Le troisième niveau n'est pas démontré par le simple rapport de couverture.
+Il faut notamment vérifier que le moteur peut produire des bouches réellement différentes : très charnues, extrêmement fines, larges, étroites, asymétriques, exagérées, anguleuses, douces, etc.
+Pas seulement des variations de quelques pixels.
+## 3. Le problème majeur : la véritable 3D de la bouche
