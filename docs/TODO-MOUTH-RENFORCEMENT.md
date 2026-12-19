@@ -92,6 +92,47 @@ Finition	:Très brillante - Propriétés:	Points lumineux concentrés
 Finition	:Humide - Propriétés:	Reflets localisés et surface irrégulière
 Finition	:Veloutée - Propriétés:	Réflexion douce, contraste modéré
 Finition	:Métallisée / fantaisie - Propriétés:	Réflexion stylisée, effets de couleur
+#### C. Pigmentation et rouges à lèvres
+Le système de couleur doit permettre :
+- Rose pâle, rose naturel, rose soutenu.
+- Rouge clair, rouge vif, rouge profond.
+- Bordeaux, grenat, prune.
+- Corail, pêche, orange.
+- Brun, chocolat, nude.
+- Violet, bleu, noir et couleurs fantastiques.
+- Dégradés entre plusieurs couleurs.
+- Contours plus foncés ou plus clairs.
+- Pigmentation centrale ou périphérique.
+- Couleur différente entre lèvre supérieure et inférieure.
+Il faut distinguer la couleur de base, la pigmentation, le matériau, la luminosité et la brillance. Modifier la brillance ne doit pas automatiquement modifier la couleur de base.
+#### 7. Architecture proposée pour le moteur des lèvres (tu dois critiquer sa pertinence avant d'implémenter auquel cas tu peux choisir une autre architecture
+Je recommande une architecture qui sépare les responsabilités plutôt que de multiplier les paramètres dans un seul objet.
+LipSystem:Composition et contraintes globales
+LipMorphologySpec:Épaisseur, largeur, densité, projection, asymétrie
+LipContourSpec :Bords, commissures, courbures, fente labiale
+LipVisibilitySpec :Visibilité et intensité de chaque élément
+LipReliefSpec : Vermillon, tubercules, sillons, reliefs sous-labiaux
+LipSurfaceSpec:Texture, microrelief, rugosité et humidité
+LipMaterialSpec:Pigmentation, couleur, brillance, luminosité
+LipStyleSpec : Trait manga, contour partiel, rendu détaillé, hybride
+Ces contrats sont des propositions d'architecture, pas des noms de fichiers dont l'existence serait vérifiée.
+### Variations combinatoires : le véritable enjeu d'un moteur universel
+Tu as particulièrement raison sur ce point. Il ne suffit pas d'avoir 20 paramètres réglables. Il faut que leurs combinaisons produisent une diversité réellement visible.
+Par exemple :
+- Lèvres fines + commissures relevées + trait minimaliste.
+- Lèvres épaisses + lèvre inférieure dominante + finition mate.
+- Lèvres asymétriques + commissures abaissées + sillons visibles.
+- Lèvres volumineuses + fente étroite + brillance élevée.
+- Lèvres peu volumineuses + contour marqué + pigmentation sombre.
+- Lèvres naturelles + relief sous-labial bilatéral + lumière latérale.
+- Lèvres très détaillées anatomiquement + représentation manga minimaliste.
+Il faut aussi tester des combinaisons extrêmes, des combinaisons inhabituelles et des combinaisons contradictoires en apparence, afin de vérifier que le moteur ne s'autolimite pas à quelques archétypes.
+Je propose trois niveaux de génération :
+1. Variation contrôlée : les paramètres restent dans des plages cohérentes.
+2. Variation combinatoire : les paramètres indépendants sont recombinés pour produire de nouvelles identités.
+3. Variation expérimentale : le moteur explore les limites, puis les contraintes anatomiques et visuelles détectent les résultats incohérents.
+Il faudra mesurer la diversité obtenue dans les images, pas uniquement le nombre de valeurs distinctes dans les objets de configuration.
+#### Une dernière exigence importante : ne pas appliquer une variation uniforme à tous les paramètres. Les lèvres doivent pouvoir avoir une épaisseur très différente entre le haut et le bas, une brillance localisée, des sillons irréguliers, une asymétrie indépendante et des contours partiellement visibles. C'est cette indépendance combinée à des relations anatomiques cohérentes qui donnera la richesse recherchée.
 # B. Dents : représentation beaucoup trop simplifiée
 C'est une limitation importante.Actuellement, les dents supérieures et inférieures sont essentiellement représentées par des bandes polygonales.
 Le moteur ne possède pas une véritable anatomie dentaire.
