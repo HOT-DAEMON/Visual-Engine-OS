@@ -13,6 +13,85 @@ Le document reconnaît notamment trois absences : lèvres roulées, dents de tra
 Une bouche doit pouvoir être construite à partir de structures anatomiques indépendantes, puis composée.
 Par exemple, une lèvre supérieure ne devrait pas être uniquement un polygone dont on modifie l'épaisseur. Elle devrait pouvoir posséder :
 - Une région centrale;- Deux régions latérales;- Des volumes tuberculaires;- Des transitions vers les commissures;- Un bord vermillon;- Une surface interne;- Des variations de relief et de tension.Même principe pour la lèvre inférieure.Et surtout on doit varier les valeurs de ses parametres dans leurs plages et entre elles avec de la combinaison et la visibilité de chaque parametre pour créer de la richesse visuelle et cohérante..
+## Morphologie et volume des lèvres
+un moteur universel ne doit pas seulement savoir produire plusieurs tailles de lèvres. Il doit pouvoir produire des identités visuelles très différentes, depuis des lèvres anatomiquement détaillées jusqu'à une représentation minimaliste typique du manga.
+Il faut distinguer les paramètres suivants :
+Paramètre	Variations nécessaires
+Paramètre	: Épaisseur supérieure - Variations nécessaires (Très fine, fine, moyenne, épaisse, très épaisse)
+Paramètre	: Épaisseur inférieure	- Variations nécessaires (Très fine à extrêmement volumineuse)
+Paramètre	: Rapport supérieur / inférieur - Variations nécessaires (	Supérieure dominante, équilibre, inférieure dominante)
+Paramètre	: Densité volumétrique - Variations nécessaires (	Plate, légèrement volumétrique, bombée, très charnue)
+Paramètre	: Largeur des lèvres - Variations nécessaires (	Étroite, moyenne, large, extrême)
+Paramètre	: Hauteur du vermillon - Variations nécessaires (	Faible, moyenne, importante)
+Paramètre	: Projection - Variations nécessaires (	Rentrée, neutre, projetée)
+Paramètre	: Asymétrie - Variations nécessaires (	Faible à extrême)
+Paramètre	: Affaissement inférieur - Variations nécessaires (	Aucun, léger, modéré, prononcé)
+Paramètre	: Relief sous-labial - Variations nécessaires (	Absent, discret, bilatéral, fortement marqué)
+Il faut notamment pouvoir générer des combinaisons comme :
+- Lèvre supérieure très fine et lèvre inférieure volumineuse.
+- Lèvre supérieure volumineuse et lèvre inférieure fine.
+- Deux lèvres fines, presque plates.
+- Deux lèvres épaisses avec un volume inférieur dominant.
+- Lèvre inférieure légèrement affaissée.
+- Lèvres asymétriques, avec un côté plus volumineux.
+- Lèvres projetées vers l'avant ou au contraire rentrées.
+La variation doit être perceptible sur les rendus, pas seulement enregistrée dans les paramètres.
+## Commissures et ouverture de la fente labiale
+Les commissures méritent leur propre système géométrique.
+Paramètres à contrôler :- Courbure positive : commissures relevées;- Courbure négative : commissures abaissées;- Commissures neutres;- Commissures horizontales.
+- Courbure asymétrique gauche/droite;- Commissures pincées, étirées ou relâchées;- Profondeur des plis aux extrémités.
+La fente labiale doit également être indépendante de la largeur globale de la bouche.
+Il faut pouvoir régler :
+- Sa largeur;- Sa hauteur centrale;- Sa hauteur latérale;- Son ouverture locale;- Sa courbure;- Son épaisseur apparente;- Son irrégularité;- Sa visibilité.
+Cela permettra de créer des bouches très étroites, des sourires étirés, des ouvertures triangulaires, des ouvertures en ellipse ou des ouvertures asymétriques.
+### 3. Visibilité et intensité à tous les niveaux
+C'est une exigence fondamentale : chaque élément ne doit pas être simplement activé ou désactivé.
+Je recommande un système de visibilité à plusieurs niveaux.
+Échelle de visibilité
+0 % :Invisible
+10–20 % :À peine perceptible
+30–40 % : Très discret
+50–60 % : Modérément visible
+70–80 % : Clairement visible
+90–100 % :Très marqué à extrême
+Échelle conceptuelle de contrôle, à adapter selon le paramètre concerné.
+Il faut distinguer trois notions :
+1. Visibilité géométrique : présence et importance du relief.
+2. Visibilité graphique : intensité du trait, du contour ou de la séparation.
+3. Visibilité lumineuse : perception par les contrastes, reflets et ombres.
+Chaque composant doit avoir son propre contrôle : contour supérieur, contour inférieur, vermillon, sillons, commissures, relief sous-labial, brillance, pigmentation, etc.L'intensité doit aussi être indépendante de la visibilité. Un relief peut être présent mais très subtil, ou présent et fortement accentué.
+### 4. Représentation graphique des lèvres : du réalisme au manga minimaliste
+Il faut intégrer plusieurs modes de représentation, sans les confondre avec la morphologie réelle.
+Mode	Représentation
+Mode	: Minimaliste -  Représentation :Un seul trait
+Mode	: Minimaliste asymétrique -  Représentation :	Un trait long et un trait court inférieur
+Mode	: Ligne de fermeture -  Représentation :	Une ligne sans contour complet des lèvres
+Mode	: Contour partiel -  Représentation :	Quelques segments seulement
+Mode	: Contour complet -  Représentation :	Lèvre supérieure et inférieure dessinées
+Mode	: Volumétrique -  Représentation :	Relief, ombres, dégradés et reflets
+Mode	: Illustratif -  Représentation :	Traits stylisés, accentuations et simplifications
+Mode	: Hybride -  Représentation :	Géométrie volumétrique avec représentation graphique réduite
+La règle importante : la géométrie anatomique et sa représentation graphique doivent être deux couches distinctes.
+Une lèvre peut avoir un volume réel important, tout en étant représentée par un seul trait dans un style manga. Inversement, une lèvre peu volumineuse peut recevoir un contour graphique très marqué.
+### 5. Reliefs sous la lèvre inférieure
+Il faut ajouter une région anatomique spécifique sous la lèvre inférieure :
+- Sillon mentolabial;- Relief central sous-labial;- Deux reliefs latéraux pouvant apparaître comme deux petites bosses;- Transition entre lèvre inférieure et menton;- Ombres de contact;- Variations selon la projection du menton et la contraction des muscles.
+Les deux reliefs latéraux doivent pouvoir être indépendants : absents, discrets, asymétriques, arrondis ou fortement bombés.
+Ils ne doivent pas être confondus avec une simple ombre peinte : le moteur doit pouvoir produire une variation géométrique et ensuite lui appliquer un traitement lumineux.
+### 6. Surface, textures et matériaux des lèvres
+C'est un sous-système à part entière.
+#### A. Microstructure et texture
+- Surface lisse;- Surface légèrement granuleuse;- Texture fine et régulière;- Texture irrégulière;- Sillons verticaux fins;- Sillons profonds;- Sillons courts ou longs;- Sillons denses ou espacés;- Reliefs et petites irrégularités;- Zones plus sèches ou plus humides.
+Les sillons doivent posséder leur propre intensité, profondeur, largeur, orientation, densité et visibilité.
+#### B. Finitions et matériaux (non exhaustifs a compléter)
+Finition	:Naturelle - Propriétés:	Brillance modérée, texture visible
+Finition	:Mate - Propriétés:	Réflexion spéculaire faible
+Finition	:Satinée - Propriétés:Reflets doux et diffus
+Finition	:Gloss - Propriétés:Reflets intenses et larges
+Finition	:Très brillante - Propriétés:	Points lumineux concentrés
+Finition	:Humide - Propriétés:	Reflets localisés et surface irrégulière
+Finition	:Veloutée - Propriétés:	Réflexion douce, contraste modéré
+Finition	:Métallisée / fantaisie - Propriétés:	Réflexion stylisée, effets de couleur
 # B. Dents : représentation beaucoup trop simplifiée
 C'est une limitation importante.Actuellement, les dents supérieures et inférieures sont essentiellement représentées par des bandes polygonales.
 Le moteur ne possède pas une véritable anatomie dentaire.
