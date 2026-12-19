@@ -47,6 +47,52 @@ La bouche ne doit pas être un objet simplement posé sur la tête. Elle doit ê
 Élément	:Joues - Relations à prendre en charge (	Compression, étirement, sillons nasogéniens, volume lors du sourire)
 Élément	:Région péribuccale - Relations à prendre en charge (	Philtrum, commissures, plis, transitions vers les joues)
 Élément	:Visage - Relations à prendre en charge (	Largeur, hauteur, profondeur, asymétrie, position de la bouche)
+Il faut notamment tester ces comportements :
+- Une mâchoire qui s'ouvre doit entraîner la partie inférieure de la bouche, mais pas déplacer artificiellement la lèvre supérieure.
+- Le menton doit suivre la mandibule tout en conservant sa propre morphologie.
+- Un sourire large doit modifier les commissures, les joues, les lèvres et les plis environnants.
+- Une bouche très ouverte doit modifier la silhouette du bas du visage.
+- Une mâchoire avancée, reculée ou asymétrique doit avoir des conséquences visibles sur la bouche.
+- Une bouche doit rester correctement intégrée à des mentons courts, longs, larges, étroits, projetés ou reculés.
+Critère d'acceptation : générer des têtes entières, pas uniquement des bouches isolées, avec différentes morphologies et différentes expressions. Vérifier que les transitions anatomiques restent cohérentes.
+# Rotation sur les trois axes : X, Y et Z
+Tu demandes une véritable couverture angulaire, et non une simple simulation visuelle de rotation.
+Pour chaque axe, il faut pouvoir tester les angles positifs et négatifs, avec des incréments de 10°.
+Matrice de rotation exigée
+Chaque ligne représente une rotation indépendante, les deux autres axes restant à 0°.
+### Axe X : −90° à +90°
+Inclinaison verticale : haut / bas
+−90, −80, −70, −60, −50, −40, −30, −20, −10, 0, +10, +20, +30, +40, +50, +60, +70, +80, +90°
+### Axe Y : −90° à +90°
+Orientation horizontale : gauche / droite
+−90, −80, −70, −60, −50, −40, −30, −20, −10, 0, +10, +20, +30, +40, +50, +60, +70, +80, +90°..
+### Axe Z : −90° à +90°
+Inclinaison latérale de la tête
+−90, −80, −70, −60, −50, −40, −30, −20, −10, 0, +10, +20, +30, +40, +50, +60, +70, +80, +90°..
+Mais il ne suffit pas de tourner la tête. Il faut vérifier les déformations et les relations de la bouche à chaque angle.
+La matrice doit combiner :
+- rotation de la tête ;- ouverture de la mâchoire ;- sourire, grimace, colère, surprise, tristesse, mépris, peur, douleur ;- bouche fermée, entrouverte, largement ouverte ;- morphologies différentes ;- asymétries et déformations.
+Il faut aussi vérifier les rotations composées : X+Y, X+Z, Y+Z et X+Y+Z. Les rotations indépendantes ne suffisent pas à démontrer que le système fonctionne correctement dans l'espace.
+Point architectural important : une rotation de tête ne doit pas être confondue avec une rotation locale de la bouche. La bouche doit suivre le référentiel du visage, tandis que la mandibule, les lèvres, la langue et les dents conservent leurs propres transformations relatives.
+## 3. Lumière et ombrage de toute la cavité buccale
+C'est un point que mon précédent audit n'a pas suffisamment approfondi.
+Il faut considérer la cavité buccale comme un environnement visuel complet, pas comme une surface sombre sur laquelle on dessine des dents.
+Zone	Comportement visuel attendu
+Zone	: Cavité profonde - Comportement visuel attendu(Ombre intérieure, profondeur et occlusion)
+Zone	: Palais - Comportement visuel attendu(	Variation lumineuse et ombrage selon l'ouverture)
+Zone	: Langue - Comportement visuel attendu(	Volume, humidité, reflets, ombres de contact)
+Zone	: Gencives - Comportement visuel attendu(	Transition de couleur, relief et ombres)
+Zone	: Dents supérieures - Comportement visuel attendu(	Lumière, ombre portée et occlusion)
+Zone	: Dents inférieures - Comportement visuel attendu(	Lumière et ombres dépendant de leur position)
+Zone	: Lèvres - Comportement visuel attendu(	Dégradés, relief, brillance et ombre de contact)
+Zone	: Commissures - Comportement visuel attendu(	Ombres de fermeture et plis)
+Zone	: Menton et mâchoire - Comportement visuel attendu(	Ombres induites par l'ouverture et la position de la mandibule)
+## Il faut tester deux états distincts et leurs transitions :
+- Bouche fermée : lèvres en contact, ligne de fermeture, ombre de contact, disparition de la cavité visible, cohérence des commissures.
+- Bouche ouverte : profondeur intérieure, dents, langue, palais, gencives, ombres portées et occlusions.
+Il faut aussi tester plusieurs conditions d'éclairage : frontal, latéral, supérieur, inférieur, contre-jour et lumière dramatique.
+
+Un point essentiel : les ombres doivent évoluer avec la géométrie. Une cavité qui change d'ouverture sans que ses ombres et ses occlusions changent n'est pas un système de rendu suffisamment intégré.
 ## D. Expressions : le système est encore trop limité
 C'est probablement l'un des chantiers les plus importants.
 Le système possède plusieurs déformations expressives, mais il ne dispose pas encore d'une grammaire complète de la bouche.
@@ -132,5 +178,4 @@ Campagne : Matériaux - Couverture (	Différents pigments, brillances et éclair
 Campagne : Rotation - Couverture (	0°, 15°, 30°, 45°, 60°, 75°, 90° et angles supplémentaires)
 Campagne : Intégration - Couverture (	Plusieurs visages complets)
 Campagne : Régression - Couverture (	Toutes les anciennes morphologies)...
-
 Les nombres sont des objectifs de validation proposés, pas des fonctionnalités déjà présentes.Les couvertures doivent être explicitement pris en charge.
