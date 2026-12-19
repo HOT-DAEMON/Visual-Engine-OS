@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { buildParts } from '../src/head-turntable/parts';
 import { PART } from '../src/head-turntable/mesh';
+import type { GBuf } from '../src/head-turntable/raster';
 import { v3 } from '../src/head-turntable/math';
 import { noseVolume } from '../src/head-turntable/nose-volume/mesh';
 import { topology } from '../src/head-turntable/nose-volume/metrics';
 import { fitNostrils, nostrilWall, WALL, type Nostril3d } from '../src/head-turntable/nose-volume/cavity';
 import { distToProfile } from '../src/head-turntable/nose-volume/metrics';
-import { noseVisibility, noseVolumeAnatomy, noseVolumeGeometry } from '../src/head-turntable/nose-volume/verify';
+import { enclosedHoles, noseVisibility, noseVolumeAnatomy, noseVolumeGeometry } from '../src/head-turntable/nose-volume/verify';
 import { NoseVolume } from '../src/schema/face-nose-volume';
 import { caseSpec, visibleDiff } from '../scripts/nose-3d/kit';
 import { noseShot, specOf, volumeCase } from '../scripts/nose-volume/kit';
@@ -100,9 +101,17 @@ describe('effet visible et rotations', () => {
       expect(visibleDiff(shot(p.lo), shot(p.hi))).toBeGreaterThan(0.004);
     }, 60_000);
   }
+  it('trou du rendu : un îlot enfermé dans le nez est compté, un îlot ouvert ou d\'un pixel ne l\'est pas', () => {
+    const W = 9, buf = (nose: (x: number, y: number) => boolean): GBuf => { const id = new Uint8Array(W * W); for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) if (nose(x, y)) id[y * W + x] = PART.nose; return { w: W, h: W, id } as unknown as GBuf; };
+    const disc = (x: number, y: number): boolean => x >= 1 && x <= 7 && y >= 1 && y <= 7;
+    expect(enclosedHoles(buf((x, y) => disc(x, y) && !(x >= 3 && x <= 4 && y >= 3 && y <= 4)))).toBe(1);   // 4 pixels de tête vus à travers le nez
+    expect(enclosedHoles(buf((x, y) => disc(x, y) && !(x >= 3 && x <= 4 && y >= 1 && y <= 4)))).toBe(0);   // la même ouverture rejoint le bord : une échancrure, pas un trou
+    expect(enclosedHoles(buf((x, y) => disc(x, y) && !(x === 4 && y === 4)))).toBe(0);                    // un pixel isolé (couture de rastérisation) ne compte pas
+    expect(enclosedHoles(buf(() => false))).toBe(0);
+  });
   it('aucune miette détachée sur la grille lacet × tangage', () => {
     const spec = specOf(volumeCase('droit'));
-    for (const yaw of [-60, -30, 0, 30, 60]) for (const pitch of [-30, 0, 40]) expect(noseVisibility(spec, yaw, pitch).crumbs, `${yaw}/${pitch}`).toBe(0);
+    for (const yaw of [-60, -30, 0, 30, 60]) for (const pitch of [-30, 0, 40]) { const v = noseVisibility(spec, yaw, pitch); expect(v.crumbs, `miettes ${yaw}/${pitch}`).toBe(0); expect(v.holes, `trous ${yaw}/${pitch}`).toBe(0); }
   }, 60_000);
   it('déterministe', () => {
     const a = noseVolume(specOf(volumeCase('aquilin'))).mesh, b = noseVolume(specOf(volumeCase('aquilin'))).mesh;

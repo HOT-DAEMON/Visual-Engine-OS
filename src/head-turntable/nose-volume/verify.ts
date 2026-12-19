@@ -48,7 +48,7 @@ export function noseVolumeAnatomy(s: HeadTurnSpec): Check[] {
 }
 
 /** Pixels du nez et pixels de cavité visibles, par côté, à une rotation donnée (rastérisation seule : aucune peinture). */
-export function noseVisibility(s: HeadTurnSpec, yaw: number, pitch: number, roll = 0): { nose: number; left: number; right: number; crumbs: number } {
+export function noseVisibility(s: HeadTurnSpec, yaw: number, pitch: number, roll = 0): { nose: number; left: number; right: number; crumbs: number; holes: number } {
   const view = withRig({ yaw, pitch, roll }, s), g: GBuf = rasterize(buildParts(s), view, defaultFrame(600)), mid = noseVolume(s).field.anchors.columella[2].x;
   let nose = 0, left = 0, right = 0; const seen = new Uint8Array(g.id.length); const sizes: number[] = [];
   for (let k = 0; k < g.id.length; k++) {
@@ -58,7 +58,30 @@ export function noseVisibility(s: HeadTurnSpec, yaw: number, pitch: number, roll
     while (st.length) { const q = st.pop()!; n++; for (const d of [1, -1, g.w, -g.w, g.w + 1, g.w - 1, -g.w + 1, -g.w - 1]) { const j = q + d; if (g.id[j] === PART.nose && !seen[j]) { seen[j] = 1; st.push(j); } } }
     sizes.push(n);
   }
-  return { nose, left, right, crumbs: sizes.filter((n) => n < 0.02 * nose).length };
+  return { nose, left, right, crumbs: sizes.filter((n) => n < 0.02 * nose).length, holes: enclosedHoles(g) };
+}
+
+/**
+ * TROUS DU RENDU : îlots de pixels qui ne sont pas du nez et que le nez entoure de toutes parts (≥ 3 pixels) — la tête, le cou ou le fond vus À TRAVERS le nez.
+ * Un îlot est « dehors » s'il rejoint le bord de la boîte englobante du nez par des pixels non-nez ; une narine n'en est pas un (la cavité fait partie de la surface du nez).
+ */
+export function enclosedHoles(g: GBuf): number {
+  const W = g.w, H = g.h; let x0 = W, x1 = -1, y0 = H, y1 = -1;
+  for (let k = 0; k < g.id.length; k++) if (g.id[k] === PART.nose) { const x = k % W, y = (k / W) | 0; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  if (x1 < 0) return 0;
+  x0 = Math.max(0, x0 - 1); y0 = Math.max(0, y0 - 1); x1 = Math.min(W - 1, x1 + 1); y1 = Math.min(H - 1, y1 + 1);
+  const out = new Uint8Array(g.id.length), st: number[] = [], free = (k: number): boolean => !out[k] && g.id[k] !== PART.nose;
+  const mark = (x: number, y: number): void => { const k = y * W + x; if (free(k)) { out[k] = 1; st.push(k); } };
+  for (let x = x0; x <= x1; x++) { mark(x, y0); mark(x, y1); } for (let y = y0; y <= y1; y++) { mark(x0, y); mark(x1, y); }
+  while (st.length) { const k = st.pop()!, x = k % W, y = (k / W) | 0; if (x > x0) mark(x - 1, y); if (x < x1) mark(x + 1, y); if (y > y0) mark(x, y - 1); if (y < y1) mark(x, y + 1); }
+  let holes = 0; const seen = new Uint8Array(g.id.length);
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+    const k = y * W + x; if (!free(k) || seen[k]) continue;
+    let a = 0; const q = [k]; seen[k] = 1;
+    while (q.length) { const j = q.pop()!; a++; for (const d of [1, -1, W, -W]) { const m = j + d; if (free(m) && !seen[m]) { seen[m] = 1; q.push(m); } } }
+    if (a >= 3) holes++;
+  }
+  return holes;
 }
 
 const luma = (c: readonly number[]): number => 0.299 * c[0]! + 0.587 * c[1]! + 0.114 * c[2]!;
@@ -78,6 +101,7 @@ export function noseVolumeStyle(s: HeadTurnSpec, at: RenderAt): Check[] {
     check(S, 'vol.nose.front-nostrils', 'De face, les narines restent des amorces (pas de groin) : part des pixels du nez', (front.left + front.right) / Math.max(1, front.nose), 0, 0.12),
     check(S, 'vol.nose.front-read', 'De face, part de pixels d\'ombre dans le cadre du nez (le nez se lit sans être noyé)', shade / Math.max(1, tot), 0.02, 0.55),
     check(S, 'vol.nose.crumbs', 'Miettes : îlots de pixels de nez détachés (< 2 % du nez) à 0° et 45°', front.crumbs + quarter.crumbs, 0, 4),
+    check(S, 'vol.nose.render-holes', 'Trous du rendu : îlots non-nez enfermés dans le nez (la tête ou le fond vus à travers) à 0°, 30° et 45°', front.holes + noseVisibility(s, 30, 0).holes + quarter.holes, 0, 0),
     ...noseVolumeTones(s),
   ];
 }

@@ -1,7 +1,7 @@
 # Nez volumétrique : état de `TODO-NOSE-RENFORCEMENT-2.md`, point par point
 
 « Fait » = présent et vérifié sur le nez volumétrique (opt-in). L'ancien nez par défaut n'a pas changé.
-Mis à jour le 18 déc. (rebord alaire : `NOSE-VOLUME-RIM-DIAG.md` ; lumière et matière : `NOSE-VOLUME-LIGHT.md` ; vérification : `NOSE-VOLUME-LIGHT-VERIFY.md`).
+Mis à jour le 19 déc. (rebord alaire : `NOSE-VOLUME-RIM-DIAG.md` ; défauts de rendu et contour : `NOSE-VOLUME-RENDER.md` ; lumière et matière : `NOSE-VOLUME-LIGHT.md` ; vérification : `NOSE-VOLUME-LIGHT-VERIFY.md`).
 
 ## §2.1 Cavités : fait
 Profondeur, paroi interne, ouverture géométrique, transition de lèvre, séparation, cloison, relation à la columelle.
@@ -25,6 +25,7 @@ Passe du 16 déc. : l'arc alaire suit l'asymétrie par côté ; règles vérifi�
 Passe du 18 déc. : rétraction d'**un seul rebord alaire**, indépendante de l'asymétrie (`volume.alarRim`, 2,1 % en gros plan, prouvée sur fin).
 Passe du 18 déc. (2) : **preuve visuelle sur plusieurs familles faite** pour `alarRim` (14 familles, 2,4 à 3,5 % en gros plan, discret) et `morph.alae.asymmetry` (11 familles, 9 à 10,7 %, net) ; **invisibles en tête entière** (0,21 à 0,26 %). Voir `NOSE-VOLUME-ASYMMETRY.md`.
 Passe du 18 déc. (3) : le contour en dents de scie de `alarRim` est **diagnostiqué, non corrigé** (`NOSE-VOLUME-RIM-DIAG.md`) : paroi alaire trop mince à ±1, présente sur plusieurs familles ; trois essais de correction négatifs ou partiels ; la colonne « silhouette 0,00 % » des preuves ci-dessus **ne prouvait rien** (elle compare le fond blanc de la tête entière).
+Passe du 19 déc. : **mesure de contour propre au nez faite** (`scripts/nose-volume/contour-nez.ts`, masque du nez) : `alarRim` ne change **pas** le contour de face (0,0 % sur 14 familles), le change à 30° à −1 (jusqu'à 15,1 %) et de dessous (jusqu'à 25,8 %) ; epate : 0,0 % partout ; `alae.asymmetry` change le contour de façon nette, de face aussi. Voir `NOSE-VOLUME-RENDER.md` §4.
 Reste : forme du contour alaire par côté hors rebord ; paroi minimale autour de la narine à ±1 ; `morph.alae.asymmetry` sur charnu, epate, fin et `depthSkew` sur 13 familles non rendus.
 
 ## §2.5 Petites morphologies : partiel
@@ -77,6 +78,7 @@ Reste : ces leviers sont imperceptibles à l'échelle de la tête entière (< 0,
 | 48 identités de tête | non fait |
 | 7 vues et angles intermédiaires | faits au pas de 15° |
 | Régression de tous les nez existants | tests du nez volumétrique et 8 fichiers voisins (95 tests) ; suite complète non lancée |
+| Trous du rendu (têtes vues à travers le nez) | **règle `vol.nose.render-holes` + test de défaut injecté** (19 déc.) ; 14 familles × 5 graines × 5 vues : 1 trou ; amplitudes `wide` / `extreme` non rejouées |
 | Comparaison aux planches de référence | non fait |
 | Jugement esthétique | **le tien** |
 
@@ -88,6 +90,6 @@ Reste : ces leviers sont imperceptibles à l'échelle de la tête entière (< 0,
 - `cast-whole` a une borne 2× plus lâche que la première (voir `NOSE-VOLUME-LIGHT-VERIFY.md`).
 - Le reflet d'aile est à peine perceptible (0,10 %).
 - Le style `soft` n'a pas été regardé.
-- Deux défauts du rendu éclairé, présents sans aucun levier : tache blanche (fond visible) dans l'aile du tombant à 30°, pointe sombre en haut à droite du retroussé à 30° (`NOSE-VOLUME-RIM-DIAG.md`).
+- Défauts du rendu éclairé relevés sans levier, **relus le 19 déc.** (`NOSE-VOLUME-RENDER.md`) : la « tache blanche » du tombant n'est **pas** du fond visible (peau éclairée du flanc de la columelle, jugement de style à toi) ; la pointe sombre du retroussé est une forme d'ombrage, pas une ombre portée (origine de la découpe non isolée). Un seul vrai trou de rendu sur 350 vues (devie, graine 200, 30°/25°, 3 px en ombre).
 - Les leviers d'anatomie ne se lisent qu'en gros plan.
 - Le volume n'est pas le rendu par défaut, et il est ignoré avec `finish: 'veil'`.

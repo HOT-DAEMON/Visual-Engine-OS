@@ -1,0 +1,15 @@
+Campagne des trous du rendu (îlots non-nez enfermés dans le nez, ≥ 3 px), graines 102,7,31,55,200, vues lacet/tangage 0/0 30/0 45/0 30/25 0/40
+droit : 25 vues, 0 trou(s)
+grec : 25 vues, 0 trou(s)
+aquilin : 25 vues, 0 trou(s)
+busque : 25 vues, 0 trou(s)
+retrousse : 25 vues, 0 trou(s)
+ensellure : 25 vues, 0 trou(s)
+bouton : 25 vues, 0 trou(s)
+epate : 25 vues, 0 trou(s)
+charnu : 25 vues, 0 trou(s)
+fin : 25 vues, 0 trou(s)
+tombant : 25 vues, 0 trou(s)
+bifide : 25 vues, 0 trou(s)
+devie : 25 vues, 1 trou(s) — graine 200 30/25 : 1
+cabosse : 25 vues, 0 trou(s)

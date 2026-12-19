@@ -2,6 +2,9 @@ import { caseSpec, type NoseCase } from '../nose-3d/kit';
 import { renderHead, defaultFrame } from '../../src/head-turntable';
 import { project, toCam, v3 } from '../../src/head-turntable/math';
 import { withRig } from '../../src/head-turntable/roll';
+import { rasterize } from '../../src/head-turntable/raster';
+import { buildParts } from '../../src/head-turntable/parts';
+import { PART } from '../../src/head-turntable/mesh';
 import { lightModelOfSpec, patternById } from '../../src/relief';
 import type { HeadTurnSpec } from '../../src/head-turntable/types';
 
@@ -41,4 +44,21 @@ export function sheet(rows: readonly (readonly Img[])[]): Img {
   const W = cw * Math.max(...rows.map((r) => r.length)), H = ch * rows.length, out = new Uint8ClampedArray(W * H * 4).fill(255);
   rows.forEach((r, i) => r.forEach((im, j) => { for (let y = 0; y < ch; y++) out.set(im.rgba.subarray(4 * y * cw, 4 * (y + 1) * cw), 4 * ((i * ch + y) * W + j * cw)); }));
   return { w: W, h: H, rgba: out };
+}
+
+/** Masque du NEZ seul (rastérisation, aucune peinture) à une vue donnée : 1 = pixel du nez. Sert à comparer le contour du nez, ce que `silhouetteDiff` (fond blanc de la tête entière) ne peut pas faire. */
+export function noseMask(spec: HeadTurnSpec, yaw: number, pitch: number): { w: number; h: number; mask: Uint8Array } {
+  const g = rasterize(buildParts(spec), withRig({ yaw, pitch, roll: 0 }, spec), defaultFrame(600)), mask = new Uint8Array(g.id.length);
+  for (let k = 0; k < mask.length; k++) if (g.id[k] === PART.nose) mask[k] = 1;
+  return { w: g.w, h: g.h, mask };
+}
+/** Écart de deux masques de nez : surface changée ÷ réunion (`area`), et pixels de CONTOUR (pixel du nez voisin d'un pixel hors nez) changés ÷ contour de A (`contour`). */
+export function maskDiff(a: { w: number; mask: Uint8Array }, b: { w: number; mask: Uint8Array }): { area: number; contour: number } {
+  const W = a.w, edge = (m: Uint8Array, k: number): boolean => m[k] === 1 && (!m[k - 1] || !m[k + 1] || !m[k - W] || !m[k + W]);
+  let xor = 0, uni = 0, cx = 0, ca = 0;
+  for (let k = W + 1; k < a.mask.length - W - 1; k++) {
+    const p = a.mask[k]!, q = b.mask[k]!; if (p | q) uni++; if (p !== q) xor++;
+    const ea = edge(a.mask, k), eb = edge(b.mask, k); if (ea) ca++; if (ea !== eb) cx++;
+  }
+  return { area: xor / Math.max(1, uni), contour: cx / Math.max(1, ca) };
 }
