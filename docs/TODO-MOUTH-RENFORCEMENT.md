@@ -9,27 +9,13 @@ La documentation FACE-STRUCTURE-STATUS.md est relativement honnête : elle disti
 Le moteur actuel représente les lèvres comme deux polygones.
 Il possède leur épaisseur, leur plénitude, leur courbure et leur arc de Cupidon. Mais cela ne signifie pas qu'il maîtrise toute leur anatomie.
 Voici les éléments à ajouter ou approfondir : le Vermillon supérieur (présent),Vermillon inférieur(présent), l'arc de cupidon (présent), Tubercule médian (présent), les Sillons des lèvres ne sont pas explicitement individualité, le Bord du vermillon n'a aucune structure indépendante, il reste a approfondir véritablement la Jonction peau / vermillon, le Philtrum gauche et droit ne sont pas encore intégré comme anatomie complète de la bouche, les colonnes philtrales sont absentes comme structure autonomes,le Relief des commissures n'a que qu'une ombre simplifié au lieu d'avoir des ombres complexe et bien explicites, les Lèvres roulées vers l'intérieur ne sont pas implémenté par le moteur, les Lèvres retroussées vers l'extérieur ne sont pas implémenté par le moteur, la Lèvre fendue n'est pas implémenté par le moteur.
-Le document reconnaît notamment trois absences : lèvres roulées, dents de travers et lèvre fendue.
-Il faut aller plus loin que ces trois éléments.
+Le document reconnaît notamment trois absences : lèvres roulées, dents de travers et lèvre fendue.Il faut aller plus loin que ces trois éléments.
 Une bouche doit pouvoir être construite à partir de structures anatomiques indépendantes, puis composée.
-
 Par exemple, une lèvre supérieure ne devrait pas être uniquement un polygone dont on modifie l'épaisseur. Elle devrait pouvoir posséder :
-- Une région centrale.
-- Deux régions latérales.
-- Des volumes tuberculaires.
-- Des transitions vers les commissures.
-- Un bord vermillon.
-- Une surface interne.
-- Des variations de relief et de tension.
-Même principe pour la lèvre inférieure.
-Et surtout on doit varier les valeurs de ses parametres dans leurs plages et entre elles avec de la combinaison et la visibilité de chaque parametre pour créer de la richesse visuelle et cohérante..
+- Une région centrale;- Deux régions latérales;- Des volumes tuberculaires;- Des transitions vers les commissures;- Un bord vermillon;- Une surface interne;- Des variations de relief et de tension.Même principe pour la lèvre inférieure.Et surtout on doit varier les valeurs de ses parametres dans leurs plages et entre elles avec de la combinaison et la visibilité de chaque parametre pour créer de la richesse visuelle et cohérante..
 # B. Dents : représentation beaucoup trop simplifiée
-C'est une limitation importante.
-
-Actuellement, les dents supérieures et inférieures sont essentiellement représentées par des bandes polygonales.
-
+C'est une limitation importante.Actuellement, les dents supérieures et inférieures sont essentiellement représentées par des bandes polygonales.
 Le moteur ne possède pas une véritable anatomie dentaire.
-
 Il manque notamment :
 1. Incisives centrales individualisées.
 2. Incisives latérales.
@@ -100,3 +86,13 @@ Le troisième niveau n'est pas démontré par le simple rapport de couverture.
 Il faut notamment vérifier que le moteur peut produire des bouches réellement différentes : très charnues, extrêmement fines, larges, étroites, asymétriques, exagérées, anguleuses, douces, etc.
 Pas seulement des variations de quelques pixels.
 ## 3. Le problème majeur : la véritable 3D de la bouche
+Le projet possède un moteur head-turntable qui utilise les moteurs anatomiques existants.C'est une bonne chose : face-model.ts appelle effectivement mouthGeometry().Cependant, il faut regarder ce qui arrive ensuite.
+Dans HEAD-TURNTABLE.md, la bouche est décrite comme un ensemble de bosses demi-elliptiques placées sur la surface de la tête.
+Dans face-tex.ts, la cavité, les dents, la langue et les lèvres sont peintes comme des textures sur la surface frontale.
+Cela permet de faire tourner une tête complète, mais ce n'est pas encore une véritable bouche volumétrique en 3D.
+Les limitations sont importantes :
+- Les lèvres ne possèdent pas encore un volume 3D anatomique complet;- La cavité n'est pas véritablement creusée dans la tête;- Les dents ne sont pas des objets 3D indépendants;- La langue ne possède pas une géométrie volumétrique;- Les interactions entre les lèvres et les dents ne sont pas démontrées sous toutes les perspectives;- Les déformations articulatoires ne constituent pas encore un rig 3D complet.
+Le document HEAD-TURNTABLE-REMAINING.md confirme d'ailleurs plusieurs défauts visuels :
+- Lèvre inférieure trop épaisse;- Sourire en croissant trop étroit;- Dents insuffisamment visibles;- Cavité peinte sur les lèvres plutôt que creusée;- Absence d'expressions sur les têtes tournantes;- Bouche fermée trop simplifiée sur les têtes générées.
+C'est un point essentiel : la rotation de la tête ne prouve pas la rotation anatomiquement cohérente de tous les composants de la bouche.
+Il faut construire cette capacité au niveau du moteur de bouche, pas simplement corriger les textures du turntable.
