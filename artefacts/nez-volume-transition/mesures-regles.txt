@@ -1,0 +1,17 @@
+graines 102,7,31,55,200,13 : 756 règles évaluées, 0 échecs
+droit     nouveau  ok | wall 0.0026 tip 0.0027 profile 0.0006
+grec      nouveau  ok | wall 0.0027 tip 0.0027 profile 0.0019
+aquilin   nouveau  ok | wall 0.0024 tip 0.0014 profile 0.001
+busque    nouveau  ok | wall 0.0027 tip 0.0024 profile 0.0011
+retrousse nouveau  ok | wall 0.0021 tip 0.0035 profile 0.0006
+ensellure nouveau  ok | wall 0.0026 tip 0.0027 profile 0.0063
+bouton    nouveau  ok | wall 0.0024 tip 0.0031 profile 0.0001
+graine 102 : 280 règles, 0 échecs
+epate     nouveau  ok | wall 0.0024 tip 0.0029 profile 0.0008
+charnu    nouveau  ok | wall 0.0122 tip 0.0016 profile 0.0007
+fin       nouveau  ok | wall 0.002 tip 0.0023 profile 0.0007
+tombant   nouveau  ok | wall 0.0022 tip 0.0009 profile 0.0007
+bifide    nouveau  ok | wall 0.005 tip 0.0011 profile 0.0006
+devie     nouveau  ok | wall 0.0018 tip 0.0028 profile 0.0007
+cabosse   nouveau  ok | wall 0.0022 tip 0.0027 profile 0.0007
+graine 102 : 280 règles, 0 échecs

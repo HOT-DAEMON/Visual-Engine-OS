@@ -26,6 +26,10 @@ export const NoseVolume = z
     vault: z.object({ bone: z.number().min(-1).max(1).default(0), cartilage: z.number().min(-1).max(1).default(0) }).strict().default({}),
     /** Rétraction d'un seul rebord alaire : −1 = le gauche remonte (narine découverte), +1 = le droit. Indépendante de `morph.alae.asymmetry`. */
     alarRim: z.number().min(-1).max(1).default(0),
+    /** Cassure sous la pointe (`nose-volume/sdf.ts`, `docs/NOSE-VOLUME-BREAK.md`) : creux de profil entre le lobule qui pend et la columelle (angle columelle-lobule) : 0 = dessous droit, sans inflexion (ancien rendu, défaut), 0,5 = valeur recommandée, 1 = lobule en crochet. Défaut 0 : à 0,5 la règle `vol.nose.shards` passe de 0,1186 à 0,1211 (borne 0,12) sur droit, graine 102 de la campagne. */
+    infratip: Unit.default(0),
+    /** Seuil narinaire (`nose-volume/sdf.ts`) : rebord en croissant derrière et du côté de la columelle de chaque ouverture (le plancher de la narine ; le bord alaire, devant et dehors, garde `nostrils.rim`) : 0 = ouverture à bord fondu (ancien rendu), 1 = seuil net (le maximum est celui qui se lit comme un plancher de narine). Défaut 0 (ancien rendu) ; valeur recommandée 0,8 ; elle ajoute des éclats de ton vus de dessous (+0,008 sur `vol.nose.shards`, borne 0,12 déjà à 0,1186). */
+    sill: Unit.default(0),
     /** Matière (`nose-volume/matter.ts`). */
     material: z
       .object({

@@ -1,0 +1,3 @@
+droit tête entière, pixels changés (profil, 35°, dessous) : 0.0 % (>40 : 0.0 %) | 0.0 % (>40 : 0.0 %) | 0.0 % (>40 : 0.0 %)
+charnu tête entière, pixels changés (profil, 35°, dessous) : 0.0 % (>40 : 0.0 %) | 0.0 % (>40 : 0.0 %) | 0.0 % (>40 : 0.0 %)
+fin tête entière, pixels changés (profil, 35°, dessous) : 0.0 % (>40 : 0.0 %) | 0.0 % (>40 : 0.0 %) | 0.0 % (>40 : 0.0 %)

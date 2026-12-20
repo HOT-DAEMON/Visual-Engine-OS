@@ -1,0 +1,6 @@
+droit cassure, 0,5 contre 0 : profil 4.2 % (>40 : 3.4 %) dessous-3/4 2.6 % (>40 : 0.0 %) ; 1 contre 0 : 6.3 % (>40 : 5.4 %) 3.7 % (>40 : 0.0 %)
+droit contour du nez à 90° : 0,5 contre 0 {"area":0.004725897920604915,"contour":0.1016949152542373} ; 1 contre 0 {"area":0.008034026465028356,"contour":0.11864406779661017}
+charnu cassure, 0,5 contre 0 : profil 4.9 % (>40 : 4.3 %) dessous-3/4 2.3 % (>40 : 0.0 %) ; 1 contre 0 : 6.0 % (>40 : 5.4 %) 4.0 % (>40 : 0.0 %)
+charnu contour du nez à 90° : 0,5 contre 0 {"area":0.005973120955699353,"contour":0.11235955056179775} ; 1 contre 0 {"area":0.007964161274265804,"contour":0.12359550561797752}
+fin cassure, 0,5 contre 0 : profil 4.0 % (>40 : 3.4 %) dessous-3/4 2.7 % (>40 : 0.1 %) ; 1 contre 0 : 5.6 % (>40 : 4.9 %) 2.8 % (>40 : 0.1 %)
+fin contour du nez à 90° : 0,5 contre 0 {"area":0.0046210720887245845,"contour":0.11235955056179775} ; 1 contre 0 {"area":0.0073937153419593345,"contour":0.11797752808988764}

@@ -37,6 +37,22 @@ export function noseShot(spec: HeadTurnSpec, s: Shot, w: number, h: number): Img
   }
   return { w, h, rgba: out };
 }
+/**
+ * Plusieurs recadrages d'UN SEUL rendu (un rendu de 900 px coûte ≈ 15 s) : `at` = point de la tête (repère de la tête, U) au centre de la cellule, `zoom` = grossissement.
+ * Sert aux preuves de la transition sous la pointe : le même point (sous la pointe, seuil des narines) suivi sous plusieurs vues.
+ */
+export function noseCrops(spec: HeadTurnSpec, s: Shot, crops: readonly { readonly at: readonly [number, number, number]; readonly zoom: number }[], w: number, h: number): Img[] {
+  const view = { yaw: s.yaw ?? 0, pitch: s.pitch ?? 0, roll: s.roll ?? 0 }, r = renderHead(view, spec, { frame: defaultFrame(900), ss: 2, background: '#ffffff', ...(s.lit === false ? {} : { light: s.light ? lightOf(s.light) : LIT }) });
+  const rig = withRig(view, spec);
+  return crops.map(({ at, zoom }) => {
+    const c = project(toCam(v3(at[0], at[1], at[2]), rig, 'head'), rig), out = new Uint8ClampedArray(w * h * 4).fill(255), X = r.originX + c.x * r.ppu, Y = r.originY + c.y * r.ppu;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const sx = Math.round(X + (x - w / 2) / zoom), sy = Math.round(Y + (y - h / 2) / zoom); if (sx < 0 || sy < 0 || sx >= r.w || sy >= r.h) continue;
+      out.set(r.rgba.subarray(4 * (sy * r.w + sx), 4 * (sy * r.w + sx) + 4), 4 * (y * w + x));
+    }
+    return { w, h, rgba: out };
+  });
+}
 /** Assemble des cellules de même taille en planche (lignes × colonnes). */
 export function sheet(rows: readonly (readonly Img[])[]): Img {
   const cw = rows[0]![0]!.w, ch = rows[0]![0]!.h;

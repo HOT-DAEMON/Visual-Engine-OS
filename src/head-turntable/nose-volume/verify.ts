@@ -15,6 +15,7 @@ import { nostrilWall } from './cavity';
 import { noseVolumeCast, noseVolumeTones } from './verify-lit';
 import { noseVolumeLights } from './verify-lights';
 import { noseVolumeViews } from './verify-views';
+import { noseVolumeTransition } from './verify-transition';
 
 /**
  * VÉRIFICATION DU NEZ VOLUMÉTRIQUE en trois couches (`docs/NOSE-VOLUME-VERIFY.md`). Les bornes sont des CHOIX de canon et de style calibrés sur les rendus de ce moteur,
@@ -32,6 +33,7 @@ export function noseVolumeGeometry(s: HeadTurnSpec): Check[] {
     check(G, 'vol.nose.nostril-wall', 'Paroi la plus fine autour des narines (U ; ≤ 0 = la cavité perce l\'aile ou la pointe)', Math.min(...noseVolume(s).field.nostrils.map((n) => nostrilWall(noseVolume(s).field.body, n))), 0.0012, 1),
     check(G, 'vol.nose.contour', 'Ailes dans le contour de la joue à 30° : débordement (U)', volumeOverflow(s, 30), 0, 0.02),
     ...noseVolumeCast(s),
+    ...noseVolumeTransition(s),
   ];
 }
 

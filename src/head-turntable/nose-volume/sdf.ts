@@ -26,7 +26,7 @@ export interface NoseField {
   readonly box: { x0: number; x1: number; y0: number; y1: number; z0: number; z1: number };
   /** Hauteur du plan de base à la profondeur z. */
   readonly floor: (z: number) => number;
-  readonly anchors: { tip: V3; wings: readonly { side: -1 | 1; c: V3; ex: number; ey: number; ez: number }[]; tipHalf: number; tipRy: number; tipExp: number; cleft: number; columella: readonly [V3, V3, V3]; ridgeX: (y: number) => number; ridgeHalf: (y: number) => number };
+  readonly anchors: { tip: V3; wings: readonly { side: -1 | 1; c: V3; ex: number; ey: number; ez: number }[]; tipHalf: number; tipRy: number; tipExp: number; cleft: number; /** Cuvette sous la pointe : profondeur z de son bord avant, longueur de profil et profondeur commandée (U). */ bowl: { z: number; length: number; depth: number }; columella: readonly [V3, V3, V3]; ridgeX: (y: number) => number; ridgeHalf: (y: number) => number };
 }
 
 /** Débord admis (U) d'un dôme au-delà de la pronasale, du lobule au-delà du profil au-dessus de la pointe, et d'une aile hors du contour de la joue à 30°. Sous les tolérances de `verify.ts`. */
@@ -41,6 +41,19 @@ const RIM_GAIN = 2.3;
  * Sans lui, ±1 relevait le plan de 1,2 à 1,9 fois cette hauteur (`docs/NOSE-VOLUME-RIM-DIAG.md` §7) : il ne restait de l'aile qu'une paroi mince, que le style cel durcissait en couronne de pointes.
  */
 const RIM_LIFT_MAX = 0.8;
+
+/**
+ * CASSURE SOUS LA POINTE (`volume.infratip`, `docs/NOSE-VOLUME-BREAK.md`) : le dessous du nez était une pente droite du lobule à la base (aucune inflexion : mesuré sur 5 familles).
+ * Une CUVETTE creusée sous la columelle, juste derrière le lobule, la rompt : le lobule pend (bord avant net), puis le dessous de la columelle remonte et reprend sa pente en s'amincissant vers l'arrière
+ * (un creux elliptique se refermait par une marche verticale : une dent, pas un angle columelle-lobule). `BREAK_DEPTH` = profondeur à `infratip` = 1 (U) ; `BREAK_LENGTH` = longueur de profil (U) ;
+ * `BREAK_FRONT` = position du bord avant derrière le centre du lobule (en profondeurs de lobule) ; `BREAK_PEAK` = part de la longueur où la cuvette est la plus profonde ; largeur = celle de la columelle.
+ */
+export const SILL_R = 0.003;
+/** Recul (U) du centre du seuil hors du bord de l'ouverture : la cavité est creusée avec un congé (`rim`) qui rongeait la moitié du tube posé sur l'arête (mesuré : à `sill` = 0,5 il ne restait rien à l'extrémité arrière). */
+export const sillOffset = (rim: number, r: number): number => 0.0008 + 0.0021 * rim + 0.6 * r;
+/** Plafond de la cassure en part de la hauteur du lobule : à 1, un lobule petit se faisait mordre (mesuré : 0,35 à 0,43 de sa hauteur sur 4 nez de 56). */
+export const BREAK_BITE_MAX = 0.25;
+export const BREAK_DEPTH = 0.007, BREAK_LENGTH = 0.034, BREAK_FRONT = 0.2, BREAK_PEAK = 0.12;
 
 /** Gain de largeur de la voûte pour `volume.vault` = ±1 : l'os est étroit dès le départ, il lui faut un gain plus grand pour se lire. */
 const VAULT_BONE = 0.95, VAULT_CARTILAGE = 0.55;
@@ -132,6 +145,12 @@ export function noseField(spec: HeadTurnSpec, r: NoseRegions3d, D: NoseVolumeDat
   // épaisseur de profil : section étirée perpendiculairement à l'axe pointe → pied (le long de y, l'axe étant presque horizontal)
   const colK = 0.45 + 1.1 * v.columella.thickness;
   const c1 = v3(tip.x * 0.4 + sx * 0.7, floor(midZ) - colR * 0.35 + 0.0095 * D.columella.drop, midZ);
+  // cassure sous la pointe : la cuvette entame le dessous de la columelle de `brk` au plus profond, derrière le lobule
+  const brk = Math.min(BREAK_DEPTH * v.infratip, BREAK_BITE_MAX * ry), bowlZ = zc + rz * BREAK_FRONT, bowlRx = colR * 1.5 + 0.003;
+  /** Profondeur de la cuvette à la profondeur z : nulle devant le bord avant, maximale à `BREAK_PEAK`, nulle à `BREAK_LENGTH` derrière lui. */
+  const bowl = (z: number): number => { const u = (bowlZ - z) / BREAK_LENGTH; return u <= 0 || u >= 1 ? 0 : smooth01(u / 0.02) * (1 - smooth01((u - BREAK_PEAK) / (1 - BREAK_PEAK))); };
+  /** Dessous de la columelle (axe c0 → c1 + rayon vertical) à la profondeur z. */
+  const underside = (z: number): number => { const t = clamp((c0.z - z) / Math.max(1e-4, c0.z - c1.z), 0, 1); return c0.y + (c1.y - c0.y) * t + colR * colK * (1.05 - 0.05 * t); };
   const c2 = v3(sx, baseY - colR * 1.05 + 0.0025 * D.columella.drop, zb + 0.012);
 
   // Narines : ouvertures allongées dans le plan de base, grand axe convergent vers la pointe, cavité montante.
@@ -204,11 +223,27 @@ export function noseField(spec: HeadTurnSpec, r: NoseRegions3d, D: NoseVolumeDat
     const d = solid(x, y, z);
     const col = Math.min(sdCapsuleAP(x, y, z, c0, c1, colR * 1.05, colR, colK), sdCapsuleAP(x, y, z, c1, c2, colR, colR * 1.02, colK));
     const feet = Math.min(sdEllipsoid(x - c2.x - colR * 0.75, y - c2.y, z - c2.z, colR, colR * 0.9, colR * 1.3), sdEllipsoid(x - c2.x + colR * 0.75, y - c2.y, z - c2.z, colR, colR * 0.9, colR * 1.3));
-    return smin(d, smin(col, feet, 0.005), 0.0085);
+    const joined = smin(d, smin(col, feet, 0.005), 0.0085);
+    if (brk <= 0) return joined;
+    const u = bowl(z);
+    return u <= 0 ? joined : smax(joined, -smax(underside(z) - brk * u - y, Math.abs(x - c0.x) - bowlRx, 0.002), 0.004);
   };
   nostrils = fitNostrils(body, nostrils, (x, z) => v3(x, floor(z) - archAt(x, z) - liftAt(x), z), (x) => face(x, baseY) + 0.004, (side, short) => side * (colR + short * 0.95 + 0.0015) + sx * 0.5);
+  /**
+   * SEUIL NARINAIRE : tube posé sur le bord de l'ouverture (ellipse du plan de la narine, un cran plus large), de rayon nul devant et du côté de l'aile, maximal derrière (vers la lèvre) et du côté de la columelle.
+   * Le tube dépasse le plan de la base d'environ la moitié de son rayon ; la cavité est creusée ensuite, le seuil n'obture donc jamais l'ouverture.
+   */
+  const sillR = SILL_R * v.sill;
+  const sill = (n: Nostril3d, x: number, y: number, z: number): number => {
+    const px = x - n.c.x, py = y - n.c.y, pz = z - n.c.z, a = px * n.u.x + py * n.u.y + pz * n.u.z, b = px * n.w.x + py * n.w.y + pz * n.w.z, t = px * n.d.x + py * n.d.y + pz * n.d.z;
+    const L = n.long, S = n.short, rho = Math.sqrt((a / L) ** 2 + (b / S) ** 2);
+    const behind = smooth01((0.25 - a / L) / 0.9), medial = smooth01((-n.side * px) / (S * 0.9)), r = sillR * Math.max(behind, 0.7 * medial);
+    if (r < 0.0005) return Infinity;
+    return Math.sqrt(((rho - 1) * Math.min(L, S) - sillOffset(D.rim, r)) ** 2 + (t + 0.3 * r) ** 2) - r;
+  };
   const sdf = (x: number, y: number, z: number): number => {
     let d = body(x, y, z);
+    if (sillR > 0) for (const n of nostrils) { const q = sill(n, x, y, z); if (q < Infinity) d = smin(d, q, 0.0018); }
     const cav = cavity(x, y, z).d;
     d = smax(d, -cav, 0.0016 + 0.0042 * D.rim);
     // raccord à la joue : la dalle affleure SOUS la peau (0,004 U) ; son congé fait la transition des tissus
@@ -221,7 +256,7 @@ export function noseField(spec: HeadTurnSpec, r: NoseRegions3d, D: NoseVolumeDat
   return {
     sdf, cavity, body, face, nostrils, floor,
     box: { x0: -xm, x1: xm, y0: rootY - 0.018, y1, z0: zmin - 0.018, z1: Math.max(tipZ, zFront) + 0.018 },
-    anchors: { tip: v3(tip.x, l.y, zc + rz), wings: alae.map((g) => ({ side: g.a.side, c: g.c, ex: g.ex, ey: g.ey, ez: g.ez })), tipHalf: rx, tipRy: ry, tipExp: e, cleft: l.cleft, columella: [c0, c1, c2], ridgeX: (y) => interp(r.knots, y, 3), ridgeHalf: (y) => interp(r.knots, y, 2) * vaultAt(y) },
+    anchors: { tip: v3(tip.x, l.y, zc + rz), wings: alae.map((g) => ({ side: g.a.side, c: g.c, ex: g.ex, ey: g.ey, ez: g.ez })), tipHalf: rx, tipRy: ry, tipExp: e, cleft: l.cleft, bowl: { z: bowlZ, length: BREAK_LENGTH, depth: brk }, columella: [c0, c1, c2], ridgeX: (y) => interp(r.knots, y, 3), ridgeHalf: (y) => interp(r.knots, y, 2) * vaultAt(y) },
   };
 }
 

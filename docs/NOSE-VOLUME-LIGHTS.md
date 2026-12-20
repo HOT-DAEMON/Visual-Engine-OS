@@ -72,7 +72,7 @@ Lecture critique :
 - Fin n'a pas de planche gros plan, seulement les chiffres.
 
 ## 6. Reste à faire
-- Transition ailes / pointe / cloison : **non résolue**. `crease` rend le sillon alaire lisible sous toute lumière, mais la cassure sous la pointe, le seuil narinaire et la cloison restent comme dans `NOSE-VOLUME-SHADOW.md` §5.
+- Transition ailes / pointe / cloison : cassure sous la pointe et seuil narinaire traités le 21 déc. (`NOSE-VOLUME-BREAK.md`, opt-in) ; cloison et pli lobule-aile restent. Avant, **non résolue**. `crease` rend le sillon alaire lisible sous toute lumière, mais la cassure sous la pointe, le seuil narinaire et la cloison restent comme dans `NOSE-VOLUME-SHADOW.md` §5.
 - Style `soft` (gain adouci de `noseCreaseShade`) et `cel3` : testé en fonction pure seulement, jamais regardé.
 - Autres graines que 102 pour les quatre règles ; campagne 14 familles × graines ; peaux foncées ; autres paires d'éclairages (haut, bas, contre-jour).
 - Le défaut 0,6 est un choix : à 1 les sillons sont plus lourds. Arbitrage esthétique à toi.
