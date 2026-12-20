@@ -64,6 +64,7 @@ const CONTEXTS: Obj[] = [
   merge(BASE, { shape: { openness: 0.5 }, lids: { lower: {}, compression: {} } }) as Obj,   // passe 30 : œil mi-fermé (`compression.follow` lit `shape.openness`)
   merge(BASE, { microdetail: { vessels: {}, chroma: {}, tearFilm: {}, edge: {}, canthusLines: { outer: 0.5, count: 3, spread: 0.5, inner: 0.4 }, imperfections: 3, occlusion: 0.5, lidContact: {}, surface: {}, skinRelief: {}, scleraTexture: {} }, cornea: {} }) as Obj,   // passe 28 : contact des paupières (03H), surface cornéenne (03E), microrelief cutané (07D)
   merge(BASE, { iris: { fibers: 0, detail: { density: 0.6, branching: {}, relief: {}, fibreFlatten: 0.5 } } }) as Obj,
+  merge(BASE, { pupil: { visible: false }, iris: { detail: { flower: { core: '#c040d0', stamens: 8 }, halftone: {} } } }) as Obj,   // passe 48 : iris-fleur (cœur visible : pupille masquée) et trame de points
   merge(BASE, { pupil: { size: 0.2, response: { model: 'circular', light: 0.1 } }, iris: { pupilFollow: 0.5, layers: [{ color: '#ffffff', mask: 'ring', inner: 0.5, outer: 0.6 }], detail: { collarette: {}, voids: [{ inner: 0.3, outer: 0.5 }], arcs: {}, constellation: {}, embers: {}, slits: {} } } }) as Obj,   // passe 43 : suivi de la pupille (la pupille change de taille, des atomes radiaux existent)   // passe 36 : ramifications (04N) et relief (04K) des fibres du stroma — blocs opt-in absents de toutes les galeries
 ];
 

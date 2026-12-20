@@ -1,0 +1,47 @@
+import { clamp } from './math';
+import { hex, mix, type RGB } from './color';
+import { WHITE } from './eye-colors';
+import { inPoly } from './engines/face-parts';
+import { upperProfile48, INNER_CLEAR_TRIM } from '../render/eye/lid-edge-render';
+import { halftoneCovers } from '../render/eye/iris-halftone';
+import type { HostEye, HostEyeLook } from './types';
+
+/**
+ * Passe 48 — l'iris-fleur, la trame de points, la profondeur de pupille, les reflets du moteur et le profil du bord supérieur, peints PAR PIXEL sur la tête (consomme `HostEye.look`, voir `render/head-3d-eye-look.ts`).
+ * Repère : (nx, ny) = position dans l'iris en rayons d'iris (ellipse ramenée au disque unité), `rho` = distance au centre. Mêmes fonctions de géométrie que le rendu de face (`halftoneCovers`, `upperProfile48`).
+ */
+
+/** Atomes d'iris sous la pupille : fleur (fond sombre entre les pétales, pétales dégradés de la base au bout) puis trame de points, par-dessus la couleur `c` de l'iris. */
+export function irisAtoms(l: HostEyeLook, c: RGB, nx: number, ny: number, rho: number, deep: RGB, mid: RGB): RGB {
+  let out = c;
+  const f = l.flower;
+  if (f && rho < f.reach * 0.94) {
+    out = mix(out, mix(deep, [0, 0, 0], 0.35), 0.85 * f.gap);
+    if (f.petals.some((p) => inPoly(p as { x: number; y: number }[], nx, ny))) { const t = clamp(rho / f.reach, 0, 1); const tint = hex(f.tint); out = mix(out, t < 0.55 ? mix(tint, mid, 0.55 * (1 - t / 0.55)) : mix(tint, WHITE, 0.3 * ((t - 0.55) / 0.45)), f.opacity); }
+  }
+  const h = l.halftone;
+  if (h && halftoneCovers({ pitch: h.pitch, angle: h.angle, size: h.size, falloff: h.falloff, axisDeg: h.axisDeg, shape: h.shape, color: null, opacity: h.opacity }, nx, ny)) out = mix(out, hex(h.color), h.opacity);
+  return out;
+}
+
+/** Profondeur de la pupille : cœur teinté au centre, liseré clair au bord (distance normalisée `d` au bord de la pupille). */
+export function pupilDepthColor(l: HostEyeLook, base: RGB, d: number): RGB {
+  const p = l.depth; if (!p) return base;
+  if (p.core && d < 0.6) return mix(base, hex(p.core), 0.9 * (1 - d / 0.6));
+  if (p.rim && d > 1 - p.rimWidth * 2) return mix(base, hex(p.rim), 0.55);
+  return base;
+}
+
+/** Reflets du moteur (ronds ou elliptiques ancrés à l'iris) posés sur la couleur `c` ; `null` : l'œil n'en a pas (l'hôte garde ses deux reflets historiques). */
+export function engineHighlights(l: HostEyeLook, c: RGB, dx: number, dy: number, R: number): RGB {
+  let out = c;
+  for (const h of l.highlights ?? []) if (Math.hypot(dx - h.x * R, dy - h.y * R) < h.r * R) out = mix(out, WHITE, h.opacity);
+  return out;
+}
+
+/** Facteur d'épaisseur de l'encre du bord supérieur au pixel d'abscisse `x` (profil de la passe 48) et part du bord coupée au bout interne ; `{ k: 1, cut: false }` sans `look.edge`. */
+export function upperInk(e: HostEye, x: number, x0: number, x1: number): { k: number; cut: boolean } {
+  const ed = e.look?.edge; if (!ed) return { k: 1, cut: false };
+  const u = clamp((x - x0) / Math.max(1e-9, x1 - x0), 0, 1);
+  return { k: upperProfile48(u, ed.innerClear, ed.tarsalPeak), cut: u < INNER_CLEAR_TRIM * ed.innerClear - 1e-9 };
+}

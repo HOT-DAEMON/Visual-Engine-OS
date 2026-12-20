@@ -20,6 +20,8 @@ import { checkIrisConstellation } from './eye-iris-style41';
 import { checkScleraTexture } from './eye-sclera-texture42';
 import { checkPupilFollow } from './eye-pupil-follow43';
 import { checkPupil47 } from './eye-pupil47';
+import { checkLids48 } from './eye-lids48';
+import { checkIris48 } from './eye-iris48';
 import { checkFeatureVariation } from './eye-variation45';
 import { checkRichVariation } from './eye-variation46';
 import { checkCompression, checkInnerVisibility, checkOrbit } from './eye-compression-orbit';
@@ -116,6 +118,7 @@ export function verifyEye(input: unknown, light: LightVector = lightVector(REFER
   }
   out.push(...checkPupilFollow(raw, eye, irisRx));   // passe 43 : suivi de la pupille (iris.pupilFollow) : géométrie, anatomie, style
   out.push(...checkPupil47(eye, g, poly, eye.lids.thickness * eye.shape.height, irisRx, irisRy));   // passe 47 : silhouette / profondeur de la pupille, caroncule inclinée
+  out.push(...checkIris48(eye, irisRx, withAutoLod(eye, 1, apparentWidthRatio(g0, turned)).eyePx / eye.shape.width));   // passe 48 : iris-fleur, trame de points
   out.push(...checkScleraTexture(eye, g, c, irisRx, irisRy));
   out.push(...checkRichVariation(eye, effectivePupilSize(eye.pupil)));   // passe 46 : leviers du mode 'rich' (réponse pupillaire, cils du bas, reflets, ombre)
   out.push(...checkFeatureVariation(eye, irisRx, irisRx * eye.pupil.size));   // passe 45 : variation couplée (décentrage nasal, cohérence usure / humidité, fini) : geometry / anatomy / style   // passe 42 : texture de la sclère (07I) : géométrie, anatomie, style
@@ -132,7 +135,7 @@ export function verifyEye(input: unknown, light: LightVector = lightVector(REFER
     const ppu = withAutoLod(eye, 1, apparentWidthRatio(g0, turned)).eyePx / eye.shape.width;
     out.push(...checkLowerLid(eye, g, poly, fr ?? undefined, ppu, isFlat(lodEye)), ...checkPlica(eye, g, poly, fr ?? undefined, ppu), ...checkCorneaProjection(eye, irisRx, isFlat(lodEye)));
     out.push(...checkEyeSkinSurface(eye, g, poly, c, irisRx, irisRy, halfVectorXY(toLocal(rotateLightForHeadTurn(light, ht.yawDeg, ht.pitchDeg), eye.transform.rotationDeg)), ppu));   // passe 28 : limbe 03C, surface cornéenne 03E, contact des paupières 03H, microrelief 07D
-    out.push(...checkLidTension(eye, g, poly, fr ?? undefined, ppu), ...checkCreaseAndEdges(eye, g, edges, ppu, isFlat(lodEye)), ...checkPeriocular(eye, g, poly, fr ?? undefined, ppu, isFlat(lodEye)), ...checkCanthiAndFold(eye, g, poly, fr ?? undefined, ppu, isFlat(lodEye)));   // passe 29 : tension, bords, pli partiel, périoculaire, canthi, épicanthus
+    out.push(...checkLidTension(eye, g, poly, fr ?? undefined, ppu), ...checkCreaseAndEdges(eye, g, edges, ppu, isFlat(lodEye)), ...checkPeriocular(eye, g, poly, fr ?? undefined, ppu, isFlat(lodEye)), ...checkCanthiAndFold(eye, g, poly, fr ?? undefined, ppu, isFlat(lodEye)), ...checkLids48(eye, g, poly, edges?.upper, eye.lids.thickness * eye.shape.height, ppu));   // passe 48 : bord supérieur pointu au canthus interne, tarse renflé ; passe 29 : tension, bords, pli partiel, périoculaire, canthi, épicanthus
     out.push(...checkCompression(eye, g, poly, fr ?? undefined, edges, ppu), ...checkOrbit(eye, g, poly, isFlat(lodEye)), ...checkMargin(eye, g, poly, fr ?? undefined, isFlat(lodEye), ppu), ...checkInnerVisibility(eye), ...checkOrbitTone(eye, g, poly), ...checkAnatomy40(eye, g, poly, fr ?? undefined), ...checkIrisConstellation(eye));   // passe 30 : compression des paupières, orbite anatomique, visibilité du canthus interne
   }
   out.push(...checkEyeAppearance(raw, irisRx, g.hEff, withAutoLod(eye, 1, apparentWidthRatio(g0, turned)).eyePx / eye.shape.width, light.intensity)); // leviers d'apparence (passe 20) : bande, ombre portée, reflets, opacité

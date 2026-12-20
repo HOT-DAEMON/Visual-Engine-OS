@@ -4,6 +4,7 @@ import { WEAR_RANGES, WEAR_RANGES_RICH } from './eye-wear-ranges';
 import type { EyeLatents } from './eye-feature-variation';
 import type { EyeInput } from './random-eye-helpers';
 import { pupilVariationPatch } from './eye-pupil-variation';
+import { irisBloomPatch } from './eye-iris-variation48';
 
 /**
  * Passe 46 — mode `eyeFeatureVariation: 'rich'` = les yeux de `'auto'` (passe 45) avec (1) des PLAGES ÉLARGIES pour les feuilles pilotées par `wear` / `moist` et (2) des leviers que la passe 45 ne faisait pas bouger.
@@ -94,5 +95,6 @@ export function richFeaturePatch(seed: number, finish: 'shaded' | 'flat' | 'cel'
   }
   void lod;
   // 7. passe 47 : silhouette et profondeur de la pupille, reflets, inclinaison de la caroncule (flux dérivé propre, ajouté en fin)
-  return pupilVariationPatch(seed, finish, eye, patch, wear);
+  // 8. passe 48 : iris-fleur et trame de points (flux dérivé propre, ajouté en fin ; après la pupille : la fleur lit la pupille déjà tirée)
+  return irisBloomPatch(seed, finish, eye, pupilVariationPatch(seed, finish, eye, patch, wear));
 }

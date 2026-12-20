@@ -7,6 +7,8 @@ import type { EyeSpec } from '../../schema';
 import { irisLod, irisPupilRho } from '../../geometry/eye';
 import { arcs, embers, slits } from './iris-atoms';
 import { constellation } from './iris-constellation';
+import { FLOWER_SALT, flower, flowerBase } from './iris-flower';
+import { halftone } from './iris-halftone';
 import { bubbles, facets, lightRays, rainbow } from './iris-crystal';
 import { collarette, crypts, fineFibreFrom, flames, irisFrame, irisPalette, sparkles, stromaFibers, type FiberExtra } from './iris-strands';
 
@@ -121,6 +123,9 @@ export function renderIrisDetail(eye: EyeSpec, c: Vec, rx: number, ry: number, i
   if (d.embers) layers.push(embers(f, pal, mulberry32((eye.seed ^ 0x3c6ef372) >>> 0), d.embers));
   // 11c. Constellation (passe 40, opt-in) : pétales, bras, étoiles, étoile centrale.
   if (d.constellation) layers.push(constellation(f, pal, mulberry32((eye.seed ^ 0x6a09e667) >>> 0), d.constellation, id, defs));
+  // 11d. Iris-fleur et trame de points (passe 48, opt-in) : au-dessus des couches de couleur, sous la pupille.
+  if (d.flower) layers.push(flower(f, pal, mulberry32((eye.seed ^ FLOWER_SALT) >>> 0), d.flower, flowerBase(d.flower, rhoP), id, defs));
+  if (d.halftone) layers.push(halftone(f, pal, d.halftone));
   // 12. Bulles (cristal, eau, givre) : au-dessus de tout le détail, sous la pupille.
   if (d.bubbles) layers.push(bubbles(f, pal, mulberry32((eye.seed ^ 0x2c1b3c6d) >>> 0), d.bubbles, rhoP));
 

@@ -15,6 +15,8 @@ export type LidDetailMode = 'auto' | null;
 export const LID_DETAIL_SALT = 0x1d11d3a1;
 /** Largeur d'œil (px) à partir de laquelle les détails fins sont allumés. */
 export const LID_DETAIL_FINE_PX = 140;
+/** Passe 48 : taille minimale (largeur d'œil en pixels) du bord supérieur pointu et du tarse renflé : ce sont des formes de la paupière (pas des microdétails), lisibles bien avant 140 px ; la règle `inner-clear-visible` élague ce qui ne se voit pas. */
+export const LID_EDGE_SHAPE_PX = 60;
 type Obj = Record<string, unknown>;
 const obj = (v: unknown): Obj => (v && typeof v === 'object' ? (v as Obj) : {});
 const r2 = (n: number): number => Math.round(n * 100) / 100;
@@ -35,6 +37,7 @@ export function lidDetailPatch(seed: number, finish: 'shaded' | 'flat' | 'cel', 
   const curvature = R(0.3, 0.7);
   const margin = R(0.3, 0.6);   // passe 31 : tirage AJOUTÉ EN DERNIER (les précédents ne bougent pas) ; biseau osseux continu, lisible à toute taille (bandes de ≥ 0,09 w)
   const taper = R(0.3, 0.7);   // passe 42 : tirage AJOUTÉ EN DERNIER ; le bord supérieur converge vers les canthi, au plus à 41 % de son épaisseur (plancher : le bord inférieur, 35 %)
+  const clear = R(0.55, 1); const peak = R(0.3, 0.85);   // passe 48 : tirages AJOUTÉS EN DERNIER ; pointe du bord supérieur au canthus interne (dégage la caroncule) et renflement du tarse vers le tiers externe
   if (eye.kind !== 'eye') return {};
   const lids = obj(eye.lids); const crease = obj(lids.crease); const hasCrease = Number(crease.height ?? 0.2) > 0.005;
   const canthi = obj(eye.canthi); const fold = obj(eye.epicanthicFold);
@@ -42,7 +45,8 @@ export function lidDetailPatch(seed: number, finish: 'shaded' | 'flat' | 'cel', 
   return {
     lids: {
       ...lids,
-      ...(fine ? { tension: tens, edge: { ...(gradients ? edge : { ...edge, upperSharpness: 1, lowerContrast: 0.55 }), upperTaper: taper } } : {}),
+      ...(fine ? { tension: tens, edge: { ...(gradients ? edge : { ...edge, upperSharpness: 1, lowerContrast: 0.55 }), upperTaper: taper, innerClear: hasInner ? clear : 0, tarsalPeak: peak } }
+        : eyePx >= LID_EDGE_SHAPE_PX ? { edge: { upperSharpness: 1, lowerProfile: 0, lowerContrast: 0.55, upperTaper: 0, innerClear: hasInner ? clear : 0, tarsalPeak: peak } } : {}),   // passe 48 : formes du bord, sous le seuil des microdétails
       ...(squeeze >= 0.15 ? { compression: comp } : {}),   // passe 31 : plus de seuil de taille ICI — les plis ont un plancher de pixels (render/eye/legibility.ts) et la règle `compression-separated` élague ce qui ne se sépare plus
       crease: fine && hasCrease ? { ...crease, span, continuity } : crease,
       upper: gradients || finish === 'cel' ? upper : lids.upper ?? null,

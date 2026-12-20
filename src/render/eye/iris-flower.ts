@@ -1,0 +1,60 @@
+import { darken, lighten, mix } from '../../core/color';
+import { mulberry32 } from '../../core/prng';
+import { el, urlRef } from '../../core/svg';
+import { gradientStop as stop } from '../../materials';
+import type { z } from 'zod';
+import type { IrisDetail as IrisDetailSchema } from '../../schema/eye-iris-pupil';
+import { P, smoothClosed } from './helpers';
+import { subPixel, type IrisFrame, type IrisPalette } from './iris-strands';
+import { irisLod } from '../../geometry/eye';
+
+type Flw = NonNullable<z.infer<typeof IrisDetailSchema>['flower']>;
+type Rnd = () => number;
+type Pt = { x: number; y: number };
+const TAU = Math.PI * 2;
+
+/** Largeur relative d'un pétale à la fraction `t` de sa longueur (0 = base, 1 = bout) : base à 34 % de la largeur maximale, la plus grande vers 55 %, bout arrondi. Source UNIQUE du rendu et de la vérification. */
+export const petalBulge = (t: number): number => { const c = Math.min(1, Math.max(0, t)); return Math.max(Math.sin(Math.PI * c ** 1.25) ** 0.65, 0.34 * (1 - c) ** 1.5); };
+
+/** Contours des pétales (polygones fermés, repère de l'iris) : `count` pétales régulièrement répartis, premier vers le haut, décalés de `twist` degrés ; irrégularité tirée de la graine dédiée. */
+export function petalOutlines(f: IrisFrame, o: Flw, base: number, rnd: Rnd): { readonly angle: number; readonly pts: Pt[]; readonly tip: Pt }[] {
+  const out: { angle: number; pts: Pt[]; tip: Pt }[] = []; const N = 14; const sector = Math.PI / o.count;
+  for (let k = 0; k < o.count; k++) {
+    const a = -Math.PI / 2 + (o.twist * Math.PI) / 180 + (k * TAU) / o.count;
+    const R = Math.max(o.reach * (1 + (rnd() - 0.5) * 0.24 * o.irregularity), base + 0.12); const h = sector * o.width * (1 + (rnd() - 0.5) * 0.16 * o.irregularity);
+    const left: Pt[] = []; const right: Pt[] = [];
+    for (let i = 0; i <= N; i++) { const t = (i / N) * 0.96; const rho = base + (R - base) * t; const off = h * petalBulge(t); left.push(f.at(rho, a + off)); right.unshift(f.at(rho, a - off)); }
+    const tip = f.at(base + (R - base) * (1 - 0.1 * o.notch), a);
+    out.push({ angle: a, pts: [...left, tip, ...right], tip });
+  }
+  return out;
+}
+
+/** Rayon (fraction de l'iris) où naissent les pétales : `innerRho`, remonté au bord de la pupille. Source UNIQUE du rendu et de la vérification. */
+export const flowerBase = (o: Flw, rhoP: number): number => Math.max(o.innerRho, rhoP + 0.02);
+/** Contours des pétales pour une graine d'œil (même flux que le rendu : `seed ^ FLOWER_SALT`). */
+export const FLOWER_SALT = 0x510e527f;
+export const flowerOutlines = (f: IrisFrame, o: Flw, base: number, seed: number): ReturnType<typeof petalOutlines> => petalOutlines(f, o, base, mulberry32((seed ^ FLOWER_SALT) >>> 0));
+
+/**
+ * IRIS-FLEUR (passe 48, réfs 30 / 33 / 34 : l'iris est une fleur de 5 pétales) : fond sombre entre les pétales → pétales dégradés (base teintée, bout éclairci) → liseré → nervure centrale → étamines → cœur.
+ * `base` = bord de la pupille (les pétales naissent à son bord et la suivent) ; rien ici ne dépend d'une référence : les recettes donnent les valeurs.
+ */
+export function flower(f: IrisFrame, pal: IrisPalette, rnd: Rnd, o: Flw, base: number, id: string, defs: string[]): string {
+  const out: string[] = []; const minPx = irisLod(f.pxPerUnit === null ? null : 1).minAtomPx; const tint = o.tint ?? lighten(pal.light, 0.5);
+  const reachMax = Math.max(o.reach, base + 0.12); const gid = `${id}-flw`;
+  defs.push(el('radialGradient', { id: gid, gradientUnits: 'userSpaceOnUse', cx: f.c.x, cy: f.c.y, r: ((f.rx + f.ry) / 2) * reachMax }, [
+    stop(Math.min(0.5, base / reachMax), mix(tint, pal.mid, 0.55), 1), stop(0.55, tint, 1), stop(1, lighten(tint, 0.3), 1)]));
+  const petals = petalOutlines(f, o, base, rnd);
+  if (o.gap > 0) out.push(el('ellipse', { cx: f.c.x, cy: f.c.y, rx: f.rx * (reachMax * 0.94), ry: f.ry * (reachMax * 0.94), fill: darken(pal.dark, 0.35), 'fill-opacity': +(0.85 * o.gap).toFixed(3) }));
+  for (const p of petals) {
+    const d = smoothClosed(p.pts);
+    out.push(el('path', { d, fill: urlRef(gid), 'fill-opacity': o.opacity }));
+    if (o.rim > 0 && !subPixel(f, f.rx * 0.01, minPx)) out.push(el('path', { d, fill: 'none', stroke: darken(tint, 0.35), 'stroke-width': +(f.rx * 0.012).toFixed(3), 'stroke-opacity': +(0.7 * o.rim).toFixed(3), 'stroke-linejoin': 'round' }));
+    if (o.vein > 0 && !subPixel(f, f.rx * 0.01, minPx)) out.push(el('path', { d: `M${P(f.at(base + 0.03, p.angle))}L${P(f.at(base + (Math.max(o.reach, base + 0.12) - base) * 0.78, p.angle))}`, fill: 'none', stroke: darken(tint, 0.4), 'stroke-width': +(f.rx * 0.014).toFixed(3), 'stroke-opacity': +(0.6 * o.vein).toFixed(3), 'stroke-linecap': 'round' }));
+  }
+  const ring = Math.max(0.05, base * 0.7); const dot = f.rx * 0.012;
+  if (!subPixel(f, dot, minPx)) for (let i = 0; i < o.stamens; i++) { const c = f.at(ring, (i * TAU) / Math.max(1, o.stamens) + (o.twist * Math.PI) / 180); out.push(el('circle', { cx: c.x, cy: c.y, r: +dot.toFixed(3), fill: '#ffe9a8', 'fill-opacity': 0.9 })); }
+  if (o.core) { const r = f.rx * o.coreSize; out.push(el('circle', { cx: f.c.x, cy: f.c.y, r: +(r * 1.9).toFixed(3), fill: o.core, 'fill-opacity': 0.28 }), el('circle', { cx: f.c.x, cy: f.c.y, r: +r.toFixed(3), fill: o.core, 'fill-opacity': 0.95 })); }
+  return el('g', {}, out);
+}

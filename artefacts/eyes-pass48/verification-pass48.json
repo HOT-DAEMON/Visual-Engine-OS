@@ -1,0 +1,10 @@
+{
+ "yeux": 80,
+ "irisFleur": 4,
+ "trameDePoints": 10,
+ "bordDegage": 53,
+ "tarseRenfle": 41,
+ "reglesPasse48EnEchec": {
+  "warn:halftone-dot-px": 8
+ }
+}

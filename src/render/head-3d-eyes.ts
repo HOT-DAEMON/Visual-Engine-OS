@@ -6,6 +6,7 @@ import { dominantColor } from '../materials';
 import { sideOf } from '../anatomy/orbit';
 import { fx, fy } from '../head-turntable/engines/units';
 import type { HostBrow, HostEye, HostEyes } from '../head-turntable';
+import { hostEyeLook } from './head-3d-eye-look';
 
 const N = 24;
 
@@ -33,7 +34,8 @@ export function hostEyesU(eyes: readonly PlacedEye[], faceH: number, sceneIntens
     // Sourcil : MÊME géométrie que le dessin de face (`browGeometry`, pli de paupière compris), contour et ligne médiane ramenés dans le repère de l'hôte puis en U ; absent si l'œil n'a pas de sourcil.
     const eb = pe.eye.eyebrow, bg = eb ? browGeometry(g, eb, pe.eye.lids.crease.height) : null;
     const brow: HostBrow | undefined = eb && bg ? { outline: bg.outline.map((q) => pt(toHostFrame(q, pe))), line: bg.center.map((q) => pt(toHostFrame(q, pe))), widths: bg.widths.map((wd) => wd * s), color: dominantColor(eb.material.base) } : undefined;
-    by[side] = { upper, lower, iris: { cx: X(c.x), cy: Y(c.y), rx: ir.rx * s, ry: ir.ry * s }, pupil: { contours, color: dominantColor(pu.fill) }, ...(brow ? { brow } : {}) };
+    const look = hostEyeLook(pe.eye);   // passe 48 : iris-fleur, trame, profondeur de pupille, reflets, bord supérieur
+    by[side] = { upper, lower, iris: { cx: X(c.x), cy: Y(c.y), rx: ir.rx * s, ry: ir.ry * s }, pupil: { contours, color: dominantColor(pu.fill) }, ...(brow ? { brow } : {}), ...(look ? { look } : {}) };
   }
   return by.left && by.right ? { left: by.left, right: by.right } : undefined;
 }

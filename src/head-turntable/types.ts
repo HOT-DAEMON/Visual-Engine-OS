@@ -78,6 +78,18 @@ export interface HostEye {
   readonly pupil: { readonly contours: readonly (readonly { x: number; y: number }[])[]; readonly color: string };
   /** Sourcil de l'hôte au-dessus de cet œil (absent = l'hôte n'a pas de sourcil de ce côté) : voir `HostBrow`. */
   readonly brow?: HostBrow;
+  /** Passe 48 : ce que le moteur d'œil dessine en plus de l'ouverture, de l'iris et de la pupille (iris-fleur, trame, profondeur de pupille, reflets, bord supérieur). Absent = rendu historique de l'hôte, octet pour octet. */
+  readonly look?: HostEyeLook;
+}
+/** Passe 48 — `look` d'un œil d'hôte : mêmes valeurs que `EyeSpec` (couleurs en hexadécimal, positions en rayons d'iris, repère unitaire de l'iris, y vers le bas). */
+export interface HostEyeLook {
+  readonly flower?: { readonly petals: readonly (readonly { x: number; y: number }[])[]; readonly tint: string; readonly gap: number; readonly reach: number; readonly opacity: number; readonly core: string | null; readonly coreSize: number };
+  readonly halftone?: { readonly pitch: number; readonly angle: number; readonly size: number; readonly falloff: number; readonly axisDeg: number; readonly shape: 'dot' | 'diamond'; readonly color: string; readonly opacity: number };
+  readonly depth?: { readonly core: string | null; readonly rim: string | null; readonly rimWidth: number };
+  /** Reflets ronds de l'iris : centre (x, y) et rayon en rayons d'iris, opacité. Absents = les deux reflets historiques de l'hôte. */
+  readonly highlights?: readonly { x: number; y: number; r: number; opacity: number }[];
+  /** Bord supérieur : `lids.edge.innerClear` / `tarsalPeak` (profil d'épaisseur de l'encre). */
+  readonly edge?: { readonly innerClear: number; readonly tarsalPeak: number };
 }
 /**
  * Sourcil de l'hôte en U, même repère que `HostEye` (x = |x|, y vers le bas) : contour FERMÉ de `geometry/eye/browGeometry` (bord supérieur tête → queue, puis bord inférieur queue → tête),

@@ -58,3 +58,10 @@ Archives déplacées telles quelles ; leurs points ouverts encore valables sont 
 - ⬜ Paupières « trop géométriques » : aucun nouveau rendu de la marge palpébrale (seul le preset active les leviers existants). ⬜ Caroncule « dégagée de l'enveloppe » : seule l'inclinaison est faite, le trait supérieur épais recouvre encore le coin interne de certaines enveloppes.
 - ⬜ Nouvelles références (`references/eyes` : 46 images) non ré-extraites pixel par pixel ; iris : variété par recomposition seulement. ⬜ Reflets variés non relus visuellement sur un large échantillon. ⬜ Les têtes en rotation (`head-turntable/eye-host-tex.ts`) peignent une version simplifiée de l'œil : ni pupille organique ni caroncule inclinée.
 - ⬜ Erreurs préexistantes inchangées : `inner-lake-inside-opening`, `outer-corner-inside-opening`, `lashes-point-away-from-eye`, `pupil-effective-in-iris` (12 yeux sur 200 en preset full) ; empreinte `first-eye` de `engine.test.ts` (échoue sur la base).
+
+### Passe 48 (`EYES-PASS-48.md`)
+- ✅ 01 Paupières : `lids.edge.innerClear` (pointe au canthus interne, caroncule dégagée) et `tarsalPeak` (tarse renflé) ; tirés dès 60 px d'œil. ⬜ marge palpébrale (bande claire sous le trait), pli supérieur plus explicite.
+- ✅ 04 Iris : atomes `iris.detail.flower` (réfs 30 / 33 / 34) et `iris.detail.halftone` (réf. 44), variés en mode `rich` (≈ 26 %). ⬜ mesure pixel par pixel de ces références ; réfs 35 à 46 (boussole 41, croissants 45) non exploitées.
+- ✅ Têtes en rotation : `HostEye.look` (fleur, trame, profondeur de pupille, reflets ronds, profil du bord). ⬜ miroir du côté gauche, cils et caroncule inclinée de l'hôte.
+- ✅ Vérification `eye-lids48.ts`, `eye-iris48.ts` (géométrie / anatomie / style). ⬜ reflets non relus sur un large échantillon, erreurs préexistantes de `verifyEye`, fichiers hors yeux non rejoués.
+- ⬜ Pupilles multiples (3 disques) encore noires et plates : à rendre organiques comme les pupilles simples de la passe 47.

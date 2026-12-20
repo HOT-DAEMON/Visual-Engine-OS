@@ -4,6 +4,7 @@ import { LID_SHADOW, WHITE } from './eye-colors';
 import { distPolyline, inPoly } from './engines/face-parts';
 import { REGION, type HostEye, type HostEyes, type V3 } from './types';
 import type { Pal, Tex } from './face-tex';
+import { engineHighlights, irisAtoms, pupilDepthColor, upperInk } from './eye-host-look';
 
 /** Données dérivées d'un œil d'hôte, calculées UNE fois (le peintre les lit à chaque pixel du visage) : contour fermé, boîte, demi-largeur, canthus externe. */
 interface Prep { readonly outline: { x: number; y: number }[]; readonly x0: number; readonly x1: number; readonly y0: number; readonly y1: number; readonly cx: number; readonly hw: number; readonly outer: { x: number; y: number } }
@@ -36,18 +37,29 @@ export function eyeTexHost(E: HostEyes, p: V3, k: number, pal: Pal): Tex | null 
   // Cil de bout : part du canthus externe, vers l'extérieur et le haut (mêmes proportions que la planche, ramenées à la taille de l'œil).
   if (dseg(x, y, g.outer.x - 0.1 * g.hw, g.outer.y - 0.01 * s, g.outer.x + 0.3 * g.hw, g.outer.y - 0.034 * s) < 0.0045 * k) return ink;
   const inside = inPoly(g.outline, x, y), au = clamp((x - g.cx) / g.hw, -1, 1);
-  const dUp = distPolyline(e.upper, x, y), th = 0.0115 * k * (0.7 + 0.5 * Math.pow(Math.max(0, 1 - au * au), 0.5));
-  if (dUp < th * 0.6 || (dUp < th && !inside && y < upperY(e, x))) return ink;
+  const ui = upperInk(e, x, g.x0, g.x1);   // passe 48 : profil du bord supérieur (pointe au canthus interne, tarse renflé) ; sans `look.edge` : k = 1, rien de coupé
+  const dUp = distPolyline(e.upper, x, y), th = 0.0115 * k * (0.7 + 0.5 * Math.pow(Math.max(0, 1 - au * au), 0.5)) * ui.k;
+  if (!ui.cut && (dUp < th * 0.6 || (dUp < th && !inside && y < upperY(e, x)))) return ink;
   if (Math.abs(au) < 0.95 && distPolyline(e.lower, x, y) < 0.0035 * k) return ink;
   if (!inside) return null;
   const { iris: ir, pupil: pu } = e, dx = x - ir.cx, dy = y - ir.cy, rr = Math.hypot(dx / ir.rx, dy / ir.ry), R = ir.rx;
   if (rr < 1) {
-    if (Math.hypot(dx + 0.29 * R, dy + 0.42 * R) < 0.26 * R) return { c: WHITE, region: REGION.eye };
-    const light = mix(pal.iris, WHITE, 0.42);   // reflet d'iris : l'iris de l'hôte éclairci (la planche, bleue, avait un bleu clair fixe)
-    if (Math.hypot(dx - 0.34 * R, dy - 0.35 * R) < 0.11 * R) return { c: mix(light, WHITE, 0.7), region: REGION.eye };
-    if (pu.contours.some((c) => inPoly(c as { x: number; y: number }[], dx, dy))) return { c: hex(pu.color), region: REGION.eye };
-    if (rr > 0.8) return { c: pal.deep, region: REGION.eye };
-    return { c: mix(pal.iris, light, smooth((dy / ir.ry) * 1.2) * 0.8), region: REGION.eye };
+    const lk = e.look;
+    if (!lk?.highlights) {   // reflets historiques de l'hôte (passe 48 : remplacés par ceux du moteur quand `look.highlights` existe)
+      if (Math.hypot(dx + 0.29 * R, dy + 0.42 * R) < 0.26 * R) return { c: WHITE, region: REGION.eye };
+      const light = mix(pal.iris, WHITE, 0.42);   // reflet d'iris : l'iris de l'hôte éclairci (la planche, bleue, avait un bleu clair fixe)
+      if (Math.hypot(dx - 0.34 * R, dy - 0.35 * R) < 0.11 * R) return { c: mix(light, WHITE, 0.7), region: REGION.eye };
+    }
+    const light = mix(pal.iris, WHITE, 0.42);
+    const hit = pu.contours.find((c) => inPoly(c as { x: number; y: number }[], dx, dy));
+    if (hit) {
+      if (!lk) return { c: hex(pu.color), region: REGION.eye };
+      const pr = Math.max(1e-6, ...hit.map((q) => Math.hypot(q.x, q.y)));
+      return { c: engineHighlights(lk, pupilDepthColor(lk, hex(pu.color), Math.hypot(dx, dy) / pr), dx, dy, R), region: REGION.eye };
+    }
+    const base = rr > 0.8 ? pal.deep : mix(pal.iris, light, smooth((dy / ir.ry) * 1.2) * 0.8);
+    if (!lk) return { c: base, region: REGION.eye };
+    return { c: engineHighlights(lk, irisAtoms(lk, base, dx / ir.rx, dy / ir.ry, rr, pal.deep, pal.iris), dx, dy, R), region: REGION.eye };
   }
   return { c: y < upperY(e, x) + 0.022 ? LID_SHADOW : WHITE, region: REGION.eye };
 }

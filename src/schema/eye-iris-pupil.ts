@@ -277,6 +277,48 @@ export const IrisDetail = z
       })
       .strict()
       .optional(),
+    /**
+     * IRIS-FLEUR (passe 48, opt-in ; réfs 30 / 33 / 34) : `count` pétales naissant au bord de la pupille (`innerRho`, remonté à ce bord) jusqu'à `reach` (fraction du rayon), `width` = largeur d'un pétale en part de son secteur
+     * (> 1 : ils se recouvrent), `notch` = encoche du bout (cerisier), `vein` / `rim` = nervure et liseré, `gap` = sombre entre les pétales, `tint` = couleur du pétale (null = palette éclaircie), `twist` = rotation (degrés),
+     * `irregularity` = écart de longueur / largeur tiré de la graine, `stamens` points sur l'anneau central, `core` / `coreSize` = disque du cœur (visible quand la pupille est petite ou masquée).
+     */
+    flower: z
+      .object({
+        count: z.number().int().min(3).max(9).default(5),
+        reach: z.number().min(0.3).max(0.95).default(0.78),
+        innerRho: z.number().min(0.05).max(0.5).default(0.14),
+        width: z.number().min(0.5).max(1.3).default(0.95),
+        notch: Unit.default(0.3),
+        vein: Unit.default(0.5),
+        rim: Unit.default(0.4),
+        gap: Unit.default(0.6),
+        tint: Hex.nullable().default(null),
+        twist: z.number().min(-180).max(180).default(0),
+        irregularity: Unit.default(0.25),
+        stamens: z.number().int().min(0).max(16).default(8),
+        core: Hex.nullable().default(null),
+        coreSize: z.number().min(0.02).max(0.2).default(0.07),
+        opacity: Unit.default(0.92),
+      })
+      .strict()
+      .optional(),
+    /**
+     * TRAME DE POINTS (passe 48, opt-in ; réf. 44) : réseau de points (ou de losanges) de pas `pitch` (fraction du rayon), tourné de `angle`, de rayon maximal `size` × pas du côté où pointe `axisDeg` (degrés, −90 = haut),
+     * réduit de `falloff` du côté opposé ; `color` null = palette éclaircie.
+     */
+    halftone: z
+      .object({
+        pitch: z.number().min(0.05).max(0.25).default(0.09),
+        angle: z.number().min(-90).max(90).default(45),
+        size: z.number().min(0.1).max(0.5).default(0.32),
+        falloff: Unit.default(0.8),
+        axisDeg: z.number().min(-180).max(180).default(-90),
+        shape: z.enum(['dot', 'diamond']).default('dot'),
+        color: Hex.nullable().default(null),
+        opacity: Unit.default(0.6),
+      })
+      .strict()
+      .optional(),
   })
   .strict();
 

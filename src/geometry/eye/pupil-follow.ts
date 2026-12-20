@@ -55,6 +55,7 @@ export function followIris(iris: Iris, rest: number, now: number): Iris {
   if (d.voids) out.voids = d.voids.map((v) => ({ ...v, inner: clamp(f(v.inner), 0, 0.95), outer: clamp(f(v.outer), 0.05, 1) }));
   if (d.arcs) out.arcs = { ...d.arcs, ringRho: clamp(f(d.arcs.ringRho), 0.15, 0.95), width: clamp(d.arcs.width * sc, 0.01, 0.2) };
   if (d.constellation) out.constellation = { ...d.constellation, ringRho: clamp(f(d.constellation.ringRho), 0.3, 0.95) };
+  if (d.flower) out.flower = { ...d.flower, innerRho: clamp(f(d.flower.innerRho), 0.05, 0.5) };   // passe 48 : les pétales naissent au bord de la pupille
   if (d.embers) out.embers = { ...d.embers, ringRho: clamp(f(d.embers.ringRho), 0.1, 0.95), spread: clamp(d.embers.spread * sc, 0.02, 0.5) };
   if (d.rainbow) out.rainbow = { ...d.rainbow, inner: clamp(f(d.rainbow.inner), 0.1, 0.9), outer: clamp(f(d.rainbow.outer), 0.3, 0.99) };
   if (d.slits) out.slits = { ...d.slits, inner: clamp(f(d.slits.inner), 0.1, 0.9), outer: clamp(f(d.slits.outer), 0.3, 0.99) };

@@ -118,8 +118,8 @@ export function renderLidsAndFold(
   const lowerD = edges ? `M${P(edges.lower[0]!)}${smoothThrough(edges.lower)}` : `M${P(g.po)}C${P(g.l1)} ${P(g.l2)} ${P(g.pi)}`;
   // Passe 29 : netteté du bord supérieur, profil et contraste du bord inférieur (`lids.edge`, render/eye/lid-edge-render.ts) ; valeurs par défaut = tracé historique.
   const edge = edgeSpecOf(eye); const soft = !flat && edge.upperSharpness < 0.999; const loA = flat ? 1 : edge.lowerContrast;
-  const halo = flat ? [] : upperEdgeHalo(upperD, upperPts, th, edge.upperSharpness, lidColor, aniso ? jac : null);
-  const upperTaper = upperTaperRibbon(upperPts, th, edge.upperTaper, lidColor, soft ? upperCoreOpacity(edge.upperSharpness) : null, aniso ? jac : null);
+  const halo = flat ? [] : upperEdgeHalo(upperD, upperPts, th, edge.upperSharpness, lidColor, aniso ? jac : null, edge.innerClear, edge.tarsalPeak);
+  const upperTaper = upperTaperRibbon(upperPts, th, edge.upperTaper, lidColor, soft ? upperCoreOpacity(edge.upperSharpness) : null, aniso ? jac : null, edge.innerClear, edge.tarsalPeak);
   const withId = (d: string, i: string): string => d.replace('<path ', `<path id="${i}" `);
   const loProfile = lowerProfileRibbon(lowerPts, th, edge.lowerProfile, lidColor, loA, aniso ? jac : null);
   const lids: string[] = aniso
