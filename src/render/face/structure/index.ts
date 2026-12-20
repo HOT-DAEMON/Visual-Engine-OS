@@ -2,6 +2,7 @@ import type { ResolvedAppearance } from '../../../appearance';
 import type { FaceLandmarks, NoseGeometry, Outline } from '../../../face';
 import { facePose } from '../../../face/deform';
 import { mouthGeometry, type MouthGeo } from '../../../face/mouth';
+import { mouthExt, mouthExtActive } from '../../../face/mouth/ext';
 import { structureGeometry, type StructureGeometry } from '../../../face/structure';
 import type { LightVector } from '../../../lighting/light';
 import type { FaceParams } from '../../../schema';
@@ -10,6 +11,7 @@ import { renderFolds } from './folds';
 import { renderInk } from './ink';
 import { structureCtx } from './kit';
 import { renderMouthStructured } from './mouth';
+import { renderMouthExtended } from './mouth-ext';
 import { renderNeckStructure } from './neck';
 import { renderNoseRegions } from './nose';
 import { renderTissue } from './tissue';
@@ -40,7 +42,8 @@ export function renderStructure(id: string, p: FaceParams, lm: FaceLandmarks, no
   const tissue = renderTissue(c, geometry);
   // Le fini `sculpted` peint lui-même toutes les régions du nez (`render/face/nose/sculpt/`) : pas de seconde couche.
   const noseRegions = p.nose.finish === 'sculpted' ? [] : renderNoseRegions(c, nose, skin);
-  const mouth = renderMouthStructured(c, mouthGeo, skin);
+  // Extensions de la bouche (docs/MOUTH-ENGINE.md) : le rendu historique reste le référent neutre, identique à l'octet près tant qu'aucune extension n'est demandée.
+  const mouth = mouthExtActive(p) ? renderMouthExtended(c, mouthGeo, skin, mouthExt(p, lm, mouthGeo, nose)) : renderMouthStructured(c, mouthGeo, skin);
   const after = [...renderFolds(c, geometry, mouthGeo, pose.field, pose.pulls.foldDeepen), ...renderChinStructure(c, geometry), ...renderInk(c, lm, nose, geometry, mouthGeo, outline)];
   const neck = renderNeckStructure(c, lm, geometry);
   return { defs: [...c.kit.defs, ...mouth.defs], tissue, noseRegions, mouth: mouth.markup, after, neck, geometry, mouthGeo };

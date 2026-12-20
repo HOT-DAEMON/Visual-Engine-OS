@@ -1,4 +1,5 @@
 # RENFORCEMENT DU MOTEUR DE BOUCHE COMPLET
+> **Avancement** : voir [MOUTH-ENGINE.md](MOUTH-ENGINE.md) et le statut point par point [MOUTH-ENGINE-REMAINING.md](MOUTH-ENGINE-REMAINING.md) (T1, T2, T3 en grande partie, T5 partiel ; T4, T6, T7 non faits).
 ## TRES IMPORTANT
 Ce moteur vise l'universalité par implémentation des composant atomiques puis la composition des composants atomique en variant les valeurs des parametres,
 chaqu'une de leur visibilité, la combinaison de chaqu'une d'entre elle entre elles avec des contracts claires, des contraintes flexibles, des relations entre composant atomique claire et l'exploitation de toute la chaine de construction géométrique, anatomique, artistique..Tu dois ecrire un code propre, professionnel, maintenable..Tu ne dois pas codé des fonctionnalités qui existe déja donc tu dois t'assurer qu'ils existent avant de les implémenté ou de les renforcer s'ils existent deja..Le moteur doit être traité avec toute la rigeur possible et dans une véritable chef d'oeuvre

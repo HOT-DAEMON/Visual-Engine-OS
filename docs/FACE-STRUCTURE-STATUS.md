@@ -50,3 +50,5 @@ Honnêteté d'abord : ce moteur est un moteur 2D de visage vu de FACE. Les volum
 
 ## Documentation « ligne par ligne »
 🟡 chaque fonction, chaque bloc de calcul et la plupart des instructions sont commentés en français (contrat en tête de fichier) ; ce n'est pas littéralement une ligne de commentaire par ligne de code (les lignes triviales : imports, accolades, retours, ne le sont pas).
+
+> **Bouche étendue** : dents individuelles, langue/palais anatomiques, lèvres détaillées, matériaux et représentations graphiques sont décrits dans [MOUTH-ENGINE.md](MOUTH-ENGINE.md) (opt-in, neutres par défaut).

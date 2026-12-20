@@ -8,6 +8,7 @@ import { lipWeight, mandibleDisplace, mandiblePose, WEIGHT } from '../deform/ski
 import type { FaceLandmarks } from '../landmarks';
 import { halfWidthAt } from '../outline';
 import { polyArea, type Poly } from '../poly';
+import { apertureNeutral, apertureProfile } from './ext/aperture';
 import type { MouthGeo } from './types';
 
 /** Nombre d'échantillons le long de la ligne de fermeture (impair : un échantillon exact au centre). */
@@ -75,10 +76,14 @@ export function mouthGeometry(p: FaceParams, lm: FaceLandmarks): MouthGeo {
   const upperEdge = upperBottom.map((q) => ({ x: q.x, y: q.y + tub * gauss(q.x / hm, 0, 0.12) }));
   const upperLip: Poly = [...upperTop, ...[...upperEdge].reverse()];
   // (6) Lèvre inférieure et dents : LIÉES à la mandibule. Le haut de la lèvre = ligne de fermeture déplacée par le poids de la lèvre à chaque abscisse.
+  // Fente indépendante de la largeur (`mouth.aperture`) : le profil multiplie l'ouverture verticale ; il est exactement 1 tant que la fente est neutre.
+  const apNeutral = apertureNeutral(m.aperture);
+  const prof = (ui: number): number => (apNeutral ? 1 : apertureProfile(ui, m.aperture));
   const dep = (x: number): number => e.lowerLipDepress * sep * bell(x / hm, 0.9);
   const lowerTop = closure.map((q, i) => {
     const d = mandibleDisplace(pose, lipWeight(u[i] as number));
-    return { x: q.x + d.x, y: q.y + d.y + dep(q.x) };
+    const k = prof(u[i] as number);
+    return { x: q.x + d.x, y: q.y + d.y * k + dep(q.x) * k };
   });
   const lowerBottom = lowerTop.map((q, i) => ({ x: q.x, y: q.y + ll * bell(u[i] as number, 0.8) * (1 + 0.15 * (pose.protrusionPx > 0 ? 1 : 0)) }));
   const lowerLip: Poly = [...lowerTop, ...[...lowerBottom].reverse()];

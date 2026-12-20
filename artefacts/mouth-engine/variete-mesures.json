@@ -1,0 +1,38 @@
+[
+  {
+    "level": "historique (référence)",
+    "samples": 40,
+    "meanPairwise": 60.38558600000591,
+    "minNearest": 32.58532145925792,
+    "nearDuplicates": 0,
+    "verifyErrors": 0,
+    "verifyWarnings": 0
+  },
+  {
+    "level": "controlled",
+    "samples": 40,
+    "meanPairwise": 38.80400976238794,
+    "minNearest": 23.400482177458784,
+    "nearDuplicates": 0,
+    "verifyErrors": 0,
+    "verifyWarnings": 0
+  },
+  {
+    "level": "combinatorial",
+    "samples": 40,
+    "meanPairwise": 59.91827531135952,
+    "minNearest": 36.005264900137874,
+    "nearDuplicates": 0,
+    "verifyErrors": 1,
+    "verifyWarnings": 15
+  },
+  {
+    "level": "experimental",
+    "samples": 40,
+    "meanPairwise": 57.185757750079325,
+    "minNearest": 36.09339186759727,
+    "nearDuplicates": 0,
+    "verifyErrors": 0,
+    "verifyWarnings": 23
+  }
+]

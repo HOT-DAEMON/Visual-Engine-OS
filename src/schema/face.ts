@@ -11,6 +11,7 @@ import { FaceDeform } from './face-deform';
 import { FaceRenderMode, FaceStylization } from './face-style';
 import { FaceEars } from './face-ear';
 import { FaceHeadPose } from './face-pose';
+import { MouthAperture, MouthCommissure, MouthDentition, MouthFinish, MouthLips, MouthOral, MouthRepr } from './face-mouth-ext';
 
 export { FaceNose, FaceEars };
 
@@ -50,6 +51,14 @@ export const FaceMouth = z
     cornerFolds: Unit.default(0.4),
     /** Adaptation à la mâchoire : 0 = largeur absolue (`width` × W), 1 = proportionnelle à la largeur du visage à la hauteur de la bouche. */
     fit: Unit.default(0),
+    /** Extensions (docs/MOUTH-ENGINE.md) : toutes NEUTRES par défaut, voir `face-mouth-ext.ts`. */
+    lips: MouthLips.default({}),
+    aperture: MouthAperture.default({}),
+    commissure: MouthCommissure.default({}),
+    dentition: MouthDentition.default({}),
+    oral: MouthOral.default({}),
+    finish: MouthFinish.default({}),
+    repr: MouthRepr.default({}),
   })
   .strict();
 
