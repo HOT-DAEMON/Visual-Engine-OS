@@ -173,6 +173,13 @@ export interface RestituteOpts {
   readonly maskTones?: boolean;
   /** Silhouette de la tête du moteur (chemin SVG, repère du parent du groupe) : requise pour `jawBacking`, qu'elle exclut (le fond ne montre que l'écart entre le menton du moteur et la masse extraite). */
   readonly faceOutline?: string;
+  /**
+   * PROFONDEUR cou / nuque (passe 44, docs/HAIR-PASS44-DEPTH.md) : `true` sort le fond sombre sous le visage (`jawBacking` + bandes de nuque = la masse DERRIÈRE la tête et le cou) de `markup` pour le rendre dans `back`, que l'hôte peint AVANT le cou.
+   * Les mèches du groupe (rideaux, frange, calotte) restent devant. Absent / `false` : `markup` contient le fond comme avant, octet pour octet (planches, vérificateurs, tests).
+   */
+  readonly splitBack?: boolean;
+  /** Identifiant posé sur le groupe de mèches (`<g id>`) pour que l'hôte le reprenne par `<use>` au-dessus des yeux (occlusion sourcils / paupières, passe 44). Absent = aucun attribut ajouté, octet pour octet. */
+  readonly groupId?: string;
 }
 
 /** Vue de rendu d'un profil : en portée `hair`, ni rubans/masses de visage ou d'œil, ni œil de référence (objet dérivé, le profil n'est pas modifié). */
@@ -207,13 +214,14 @@ function jawBackingFill(P: RibbonProfile, pal: RibbonPalette, gray?: number): st
   const g = (P.bands ?? []).map((b) => b.gray); return g.length ? pal.gray(Math.min(...g)) : gray !== undefined ? pal.gray(gray) : pal.ink;
 }
 /** Groupe SVG posé dans le repère du moteur principal ; identifiants de dégradé préfixés (plusieurs visages dans une scène). */
-export function restituteGroup(rep: HairRepresentation, map: RefMap, pal: RibbonPalette, prefix: string, o: RestituteOpts = {}): { defs: string[]; markup: string } {
+export function restituteGroup(rep: HairRepresentation, map: RefMap, pal: RibbonPalette, prefix: string, o: RestituteOpts = {}): { defs: string[]; markup: string; back: string } {
   const i = restituteInner(rep, pal, o, `${prefix}-tm`); const pre = (s: string): string => s.replace(/id="rg/g, `id="${prefix}-rg`).replace(/url\(#rg/g, `url(#${prefix}-rg`);
   const mid = `${prefix}-jb`; const jb = rep.jawBacking && rep.faithful && o.faceOutline && (o.scope ?? 'hair') === 'hair';   // fond sombre sous le visage (cf. `HairRepresentation.jawBacking`)
   const bands = (rep.jawBackingBands ?? []).map((b) => jawBackingPath(rep.faithful!, b.ring, pal.gray(b.gray)).replace('data-role="jaw-backing"', 'data-role="jaw-backing-band"')).join('');   // passe 32 : modelé de la nuque, dans le même masque que le fond
   const back = jb ? `<g mask="url(#${mid})"><g transform="matrix(${f(map.k)} 0 0 ${f(map.k)} ${f(map.tx)} ${f(map.ty)})">${jawBackingPath(rep.faithful!, rep.jawBacking!, jawBackingFill(rep.faithful!, pal, rep.jawBackingGray))}${bands}</g></g>` : '';
   const bdefs = jb ? [`<mask id="${mid}" maskUnits="userSpaceOnUse" x="-4000" y="-4000" width="8000" height="8000"><rect x="-4000" y="-4000" width="8000" height="8000" fill="#fff"/><path d="${o.faceOutline}" fill="#000"/></mask>`] : [];
-  return { defs: [...bdefs, ...(i.defs ? [pre(i.defs)] : [])], markup: `${back}<g data-repr="${rep.id}" transform="matrix(${f(map.k)} 0 0 ${f(map.k)} ${f(map.tx)} ${f(map.ty)})">${pre(i.body)}</g>` };
+  const gid = o.groupId ? ` id="${o.groupId}"` : '';
+  return { defs: [...bdefs, ...(i.defs ? [pre(i.defs)] : [])], markup: `${o.splitBack ? '' : back}<g${gid} data-repr="${rep.id}" transform="matrix(${f(map.k)} 0 0 ${f(map.k)} ${f(map.tx)} ${f(map.ty)})">${pre(i.body)}</g>`, back: o.splitBack ? back : '' };
 }
 
 /** Scène autonome (planche de référence, tests) : papier + couche fidèle à l'échelle `px`. Palette grise par défaut = même rendu que `ribbonScene`. */

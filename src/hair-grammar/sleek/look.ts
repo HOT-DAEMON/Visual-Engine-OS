@@ -14,6 +14,7 @@ import type { SleekBuild } from './build';
 import type { SleekSpec } from './spec';
 import { smoothNoise } from './rough';
 import { skinCastOnto } from './skin-cast';
+import { capGlow } from './glow';
 
 /**
  * MATIÈRE DE LA FAMILLE (passe 30) : chaque mèche reçoit SA matière (`strand/material.ts` : dégradé racine → pointe, ombre derrière le reflet, modelé cylindrique, brins, reflet à bord en peigne) tirée dans les plages de la famille ;
@@ -117,6 +118,7 @@ export function sleekLook(B: SleekBuild): SleekLook {
   for (const c of B.crown) lay(c, 'crown', !S.wavy, S.wavy ? undefined : bd?.cap);
   for (const b of B.bang.filter((x) => x.layer === 1)) lay(b, 'bang-back', !S.wavy, S.wavy ? undefined : bd?.cap);
   for (const b of B.bang.filter((x) => x.layer === 0)) lay(b, 'bang', !S.wavy, S.wavy ? undefined : bd?.cap);
+  if (bd && S.glow && !S.wavy) acc.push(...capGlow(B, bd.cap.curve));   // passe 44 : halo des fragments de reflet de calotte, PAR-DESSUS les mèches (semi-transparent)
   const ribbons = [...part(S, 0)]; ribbons.push(...wisps(S, g, ribbons.length)); if (S.strays) ribbons.push(...strayRibbons(S, B.curt, ribbons.length, [...B.crown, ...B.bang]));   // passe 35 : flux propre à `strays` (aucun tirage dans `g`)
   return { accessories: acc, ribbons };
 }

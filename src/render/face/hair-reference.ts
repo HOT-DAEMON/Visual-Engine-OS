@@ -7,6 +7,8 @@ import { richPalette } from '../../hair-grammar/repr/palette-rich';
 import { contourGap, gradientPalette, hairPalette, observedPalette, refMapFromFace, restituteGroup } from '../../hair-grammar/repr/restitute';
 import { getRepresentation } from '../../hair-grammar/repr/registry';
 import type { FaceParams } from '../../schema';
+import type { PublishedOrbits } from '../../anatomy/orbit';
+import { occlusionBand, occlusionOver } from './hair-occlusion';
 
 /**
  * RESTITUTION d'une référence extraite dans le rendu principal (docs/HAIR-REPR.md). Rend `null` — et le rendu procédural historique continue — tant que l'une des conditions manque :
@@ -14,8 +16,12 @@ import type { FaceParams } from '../../schema';
  *  - la tête n'est pas posée comme la référence : la distance œil proche → contour lointain de la tête posée doit valoir celle du profil à `contourTolU` près (`contourGap`). Un trait 3/4 posé sur une tête de face — ou d'un autre lacet — ne serait pas cohérent anatomiquement.
  * Rien n'est recalculé : mêmes chemins que la scène de référence, mêmes niveaux de gris → teinte des cheveux (`hairPalette`), posés par une similitude (échelle + translation) lue sur les repères du visage.
  */
-export interface ReferenceHair { readonly defs: string[]; readonly front: string[] }
-export function referenceHair(id: string, p: FaceParams, lm: FaceLandmarks, ra: ResolvedAppearance, posed: PosedFace | null): ReferenceHair | null {
+/**
+ * `back` : fond sombre sous le visage + bandes de nuque (la masse DERRIÈRE la tête et le cou), peint AVANT le cou (passe 44, docs/HAIR-PASS44-DEPTH.md).
+ * `over` : reprise du groupe de mèches au-dessus des yeux, découpée à la bande sourcils → paupière inférieure (`hair-occlusion.ts`).
+ */
+export interface ReferenceHair { readonly defs: string[]; readonly front: string[]; readonly back: string[]; readonly over: string[] }
+export function referenceHair(id: string, p: FaceParams, lm: FaceLandmarks, ra: ResolvedAppearance, posed: PosedFace | null, orbits?: PublishedOrbits): ReferenceHair | null {
   const ref = p.hair.reference; if (!ref) return null;
   const rep = getRepresentation(ref.id); if (!rep?.faithful) return null;
   // Référence de FACE (`anchor.pose === 'frontal'`) : restituée seulement à lacet nul (`posed` nul, ou lacet < 1°), sur la tête posée à 0° ; une référence 3/4 garde la règle historique (tête posée requise).
@@ -23,6 +29,7 @@ export function referenceHair(id: string, p: FaceParams, lm: FaceLandmarks, ra: 
   if (!pz || !(Math.abs(contourGap(rep.faithful, rep.anchor, lm, pz)) <= rep.anchor.contourTolU)) return null;
   // Dégradé racine → pointe (`appearance.gradient` / `look.tipColor`) : honoré par la couche de rubans (docs/HAIR-COLOR-RENDER.md) ; sans dégradé, la palette des cheveux historique (octet pour octet).
   const grad = ref.colors !== 'observed' && ra.spec.gradient.length > 0 ? gradientPalette(rep.faithful, ra, (b) => resolveAppearance(b, { ...ra.spec, gradient: [] }, { model: 'hair' }), ref.colors === 'rich' ? richPalette : hairPalette) : null;
-  const g = restituteGroup(rep, refMapFromFace(rep.faithful, rep.anchor, lm, pz), (ref.colors === 'observed' ? observedPalette(rep.faithful) : null) ?? grad ?? (ref.colors === 'rich' ? richPalette(ra) : hairPalette(ra)), `${id}-ref`, { layers: ref.layers, scope: 'hair', faceOutline: outlinePath(lm.outline) });
-  return { defs: g.defs, front: [g.markup] };
+  const g = restituteGroup(rep, refMapFromFace(rep.faithful, rep.anchor, lm, pz), (ref.colors === 'observed' ? observedPalette(rep.faithful) : null) ?? grad ?? (ref.colors === 'rich' ? richPalette(ra) : hairPalette(ra)), `${id}-ref`, { layers: ref.layers, scope: 'hair', faceOutline: outlinePath(lm.outline), splitBack: true, groupId: `${id}-hair-grp` });
+  const occ = occlusionOver(id, `${id}-hair-grp`, occlusionBand(lm, orbits, posed));
+  return { defs: [...g.defs, occ.defs], front: [g.markup], back: g.back ? [g.back] : [], over: [occ.over] };
 }

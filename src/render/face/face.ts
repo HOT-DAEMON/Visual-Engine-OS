@@ -120,7 +120,7 @@ export function faceParts(h: HostSpec, L: LightVector, rot: number, orbits?: Pub
     defs.push(spotGradient(gid, '#e0566a', 0.38 * params.blush, 0.8));
     for (const sg of [-1, 1] as const) front.push(...feat(sg < 0 ? 'cheekL' : 'cheekR', [el('ellipse', { cx: sg * lm.W * 0.2, cy: lm.eyeY + 0.12 * lm.H, rx: lm.W * 0.1, ry: lm.H * 0.05, fill: urlRef(gid) })]));
   }
-  const hair = renderHair(h.id, params, lm, L, rot, mix(skin, skinRa.shadow, 0.9), skin, posed);
+  const hair = renderHair(h.id, params, lm, L, rot, mix(skin, skinRa.shadow, 0.9), skin, posed, orbits);
   const neck = renderNeck(h.id, params, lm, skin, skinRa, L, regions, sex);
   const chin = renderChin(h.id, params, lm, skinRa, L, silhouette);
   const fh = renderFacialHair(h.id, params, lm, L, rot);
