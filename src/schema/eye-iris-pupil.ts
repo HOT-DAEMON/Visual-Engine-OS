@@ -3,7 +3,7 @@ import { Hex, Unit } from './primitives';
 import { ColorSource, MaterialRef } from './color-material';
 import { HighlightItem } from './eye-highlights';
 import { IrisLayer } from './eye-iris-layers';
-import { PUPIL_SHAPES, PupilCenter, PupilDeform, PupilEdge, PupilLobes, PupilMultiple, PupilResponse } from './eye-pupil-profile';
+import { PUPIL_SHAPES, PupilCenter, PupilDeform, PupilDepth, PupilEdge, PupilLobes, PupilMultiple, PupilResponse } from './eye-pupil-profile';
 
 /**
  * Iris détaillé (opt-in, `null` par défaut : rendu historique inchangé). Chaque couche reprend un
@@ -362,6 +362,7 @@ export const Pupil = z
     lobes: PupilLobes.default({}),
     multiple: PupilMultiple.default({}),
     deform: PupilDeform.default({}),
+    depth: PupilDepth.default({}),
   })
   .strict();
 

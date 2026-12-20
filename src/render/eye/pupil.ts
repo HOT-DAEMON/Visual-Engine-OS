@@ -70,6 +70,9 @@ export interface PupilProfileCtx {
   readonly seed: number;
 }
 
+/** Silhouettes organiques (passe 47) : échantillonnées finement, tracées en courbes lisses (les pointes du croissant et de la lentille restent fines : le lissage est quadratique par les milieux). */
+const ORGANIC: ReadonlySet<string> = new Set(['lens', 'teardrop', 'heart', 'crescent']);
+
 /** Tracé d'un contour : polygones à sommets vifs (étoile, losange…) en segments, formes lisses par quadratiques. */
 const contourPath = (c: Contour, smooth: boolean): string => (smooth ? smoothClosed(c) : polygonPath(c));
 
@@ -82,7 +85,7 @@ const contourPath = (c: Contour, smooth: boolean): string => (smooth ? smoothClo
 function renderPupilProfile(pupil: EyeSpec['pupil'], cx: number, cy: number, id: string, ctx: PupilProfileCtx): PupilRender {
   const defs: string[] = [];
   const { contours } = pupilContours(pupil, ctx.size, ctx.irisRx, ctx.irisRy, ctx.seed);
-  const smooth = pupil.shape === 'round' || pupil.shape === 'slit_vertical' || pupil.shape === 'slit_horizontal' || pupil.lobes.rounding > 0 || pupil.deform.irregularity > 0;
+  const smooth = pupil.shape === 'round' || pupil.shape === 'slit_vertical' || pupil.shape === 'slit_horizontal' || ORGANIC.has(pupil.shape) || pupil.lobes.rounding > 0 || pupil.deform.irregularity > 0;
   const d = contours.map((c) => contourPath(c, smooth)).join('');
   const rMin = Math.min(ctx.irisRx, ctx.irisRy) * pupil.size;
   const body: string[] = [];
@@ -99,6 +102,7 @@ function renderPupilProfile(pupil: EyeSpec['pupil'], cx: number, cy: number, id:
     body.push(el('path', { d, fill: 'none', stroke: o.color, 'stroke-width': bands[i] as number, 'stroke-opacity': o.opacity, 'stroke-linejoin': 'round' }));
   }
   body.push(el('path', { d, fill: grad ? urlRef(fillId) : dominantColor(pupil.fill), 'fill-rule': 'nonzero' }));
+  body.push(...depthLayers(pupil, contours, smooth, id, rMin, defs));
 
   const g: Record<string, string | number> = { transform: `translate(${cx} ${cy})` };
   if (pupil.edge.softness > 0) {
@@ -106,4 +110,40 @@ function renderPupilProfile(pupil: EyeSpec['pupil'], cx: number, cy: number, id:
     g.filter = urlRef(`${id}-pupil-soft`);
   }
   return { defs, markup: [el('g', g, body)] };
+}
+
+/**
+ * Passe 47 — profondeur de la pupille (`pupil.depth`, EYE-05K), peinte PAR-DESSUS le remplissage et bornée au même contour : (1) cœur teinté, dégradé radial dont le centre glisse vers le bas (`focus`) ; (2) ombre de paupière : dégradé vertical
+ * sombre en haut ; (3) liseré interne de lumière réfractée (trait centré découpé par le contour : seule sa moitié intérieure reste). Un dégradé par pupille (`multiple.count` > 1) : la boîte de chacune est la sienne.
+ */
+function depthLayers(pupil: EyeSpec['pupil'], contours: readonly Contour[], smooth: boolean, id: string, rMin: number, defs: string[]): string[] {
+  const dp = pupil.depth; const out: string[] = [];
+  if (dp.core === null && dp.rim === null && dp.shade <= 0) return out;
+  contours.forEach((c, i) => {
+    const d = contourPath(c, smooth);
+    const xs = c.map((p) => p.x); const ys = c.map((p) => p.y);
+    const x0 = Math.min(...xs); const x1 = Math.max(...xs); const y0 = Math.min(...ys); const y1 = Math.max(...ys);
+    const w = Math.max(1e-6, x1 - x0); const h = Math.max(1e-6, y1 - y0);
+    const uid = `${id}-pupil-depth-${i}`;
+    if (dp.core !== null) {
+      defs.push(el('radialGradient', { id: `${uid}-core`, gradientUnits: 'userSpaceOnUse', cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 + dp.focus * 0.25 * h, r: Math.max(w, h) * 0.5 }, [
+        el('stop', { offset: 0, 'stop-color': dp.core, 'stop-opacity': dp.coreOpacity }),
+        el('stop', { offset: +dp.coreSize.toFixed(3), 'stop-color': dp.core, 'stop-opacity': +(dp.coreOpacity * 0.35).toFixed(3) }),
+        el('stop', { offset: 1, 'stop-color': dp.core, 'stop-opacity': 0 }),
+      ]));
+      out.push(el('path', { d, fill: urlRef(`${uid}-core`) }));
+    }
+    if (dp.shade > 0) {
+      defs.push(el('linearGradient', { id: `${uid}-shade`, gradientUnits: 'userSpaceOnUse', x1: 0, y1: y0, x2: 0, y2: y1 }, [
+        el('stop', { offset: 0, 'stop-color': '#000000', 'stop-opacity': +(dp.shade * 0.9).toFixed(3) }),
+        el('stop', { offset: 0.55, 'stop-color': '#000000', 'stop-opacity': 0 }),
+      ]));
+      out.push(el('path', { d, fill: urlRef(`${uid}-shade`) }));
+    }
+    if (dp.rim !== null) {
+      defs.push(el('clipPath', { id: `${uid}-clip` }, [el('path', { d })]));
+      out.push(el('path', { d, fill: 'none', stroke: dp.rim, 'stroke-width': +(rMin * dp.rimWidth * 2).toFixed(3), 'stroke-opacity': dp.rimOpacity, 'stroke-linejoin': 'round', 'clip-path': urlRef(`${uid}-clip`) }));
+    }
+  });
+  return out;
 }

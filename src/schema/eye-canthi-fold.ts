@@ -32,6 +32,8 @@ export const Canthi = z
         plica: Plica.nullable().default(null),
         /** EYE-02C (passe 28, opt-in, 0 = dégradé radial historique : octet pour octet) : relief de la caroncule — reflet humide côté lumière, ombre de modelé côté opposé, liseré sombre à sa base. Sans effet si `caruncle` = 0. */
         relief: Unit.default(0),
+        /** EYE-02A (passe 47) : INCLINAISON de la caroncule, en degrés autour du canthus : > 0, le bout libre s'abaisse vers la paupière inférieure (la caroncule d'un vrai œil est un monticule oblique dans le lac lacrymal, pas un bouchon horizontal) ; < 0, il se relève. 0 = historique, octet pour octet. */
+        tilt: z.number().min(-35).max(35).default(0),
         /** EYE-02A (passe 29) : POSITION de l'ancrage de la caroncule et de la plica le long des bords (−1 = au fond du canthus, +1 = vers le globe) ; 0 = historique (t = 0,07). */
         position: z.number().min(-1).max(1).default(0),
         /** EYE-02A (passe 29) : PROFONDEUR du canthus interne — ombre du lac lacrymal sous la caroncule, dans l'ouverture (0 = aucune, historique). */

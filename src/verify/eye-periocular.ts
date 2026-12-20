@@ -42,7 +42,7 @@ export function checkLowerLid(eye: EyeSpec, g: OpeningGeometry, contour: readonl
 
 export function checkPlica(eye: EyeSpec, g: OpeningGeometry, contour: readonly Vec[], frames: { readonly upper: (t: number) => Frame; readonly lower: (t: number) => Frame } | undefined, pxPerUnit: number): Check[] {
   const spec = eye.canthi.inner.plica; if (!spec) return [];
-  const car = caruncleOf(g, eye.canthi.inner.caruncle, frames, eye.canthi.inner.position); const tipX = caruncleTipX(g, car, contour, caruncleOf(g, eye.canthi.inner.caruncle, frames, 0));
+  const car = caruncleOf(g, eye.canthi.inner.caruncle, frames, eye.canthi.inner.position); const tipX = caruncleTipX(g, car, contour, caruncleOf(g, eye.canthi.inner.caruncle, frames, 0), eye.canthi.inner.tilt);
   const pl = plicaOf(g, spec, eye.canthi.inner.caruncle, frames, eye.canthi.inner.position, tipX ?? undefined, contour); if (!pl) return [];
   const out: Check[] = [];
   out.push(check('geometry', 'plica-finite', '==', Number(finite(pl.outline)), 1, 'une coordonnée de la plica n’est pas finie'));

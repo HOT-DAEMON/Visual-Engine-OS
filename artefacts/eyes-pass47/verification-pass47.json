@@ -1,0 +1,33 @@
+{
+ "yeux": 200,
+ "formesDePupille": {
+  "round": 140,
+  "teardrop": 16,
+  "star": 16,
+  "diamond": 4,
+  "slit_vertical": 10,
+  "crescent": 6,
+  "lens": 8
+ },
+ "coeursTeintes": 90,
+ "lisereInterne": 42,
+ "caronculesInclinees": 200,
+ "reglesEnEchec": {
+  "warn:iris-visible-fraction": 29,
+  "warn:iris-over-opening-height-max": 29,
+  "warn:lower-peak-max": 8,
+  "warn:envelope-vs-reference-profile": 13,
+  "warn:pupil-darker-than-iris": 20,
+  "warn:lash-ink-dark": 6,
+  "warn:upper-peak-max": 6,
+  "warn:lower-peak-min": 8,
+  "warn:secondary-clear-of-pupil": 2,
+  "warn:pupil-to-iris": 14,
+  "warn:pupil-response-matches-shape": 2,
+  "warn:iris-over-opening-height-min": 10,
+  "error:pupil-effective-in-iris": 12,
+  "warn:lower-crease-between-canthi": 6,
+  "error:lashes-point-away-from-eye": 2,
+  "warn:highlights-clipped-share": 2
+ }
+}

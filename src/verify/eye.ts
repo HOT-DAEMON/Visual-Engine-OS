@@ -19,6 +19,7 @@ import { checkAnatomy40 } from './eye-anatomy40';
 import { checkIrisConstellation } from './eye-iris-style41';
 import { checkScleraTexture } from './eye-sclera-texture42';
 import { checkPupilFollow } from './eye-pupil-follow43';
+import { checkPupil47 } from './eye-pupil47';
 import { checkFeatureVariation } from './eye-variation45';
 import { checkRichVariation } from './eye-variation46';
 import { checkCompression, checkInnerVisibility, checkOrbit } from './eye-compression-orbit';
@@ -114,6 +115,7 @@ export function verifyEye(input: unknown, light: LightVector = lightVector(REFER
     out.push(check('geometry', 'vessels-outside-iris', '==', inIris, 0, 'des vaisseaux traversent l’iris'));
   }
   out.push(...checkPupilFollow(raw, eye, irisRx));   // passe 43 : suivi de la pupille (iris.pupilFollow) : géométrie, anatomie, style
+  out.push(...checkPupil47(eye, g, poly, eye.lids.thickness * eye.shape.height, irisRx, irisRy));   // passe 47 : silhouette / profondeur de la pupille, caroncule inclinée
   out.push(...checkScleraTexture(eye, g, c, irisRx, irisRy));
   out.push(...checkRichVariation(eye, effectivePupilSize(eye.pupil)));   // passe 46 : leviers du mode 'rich' (réponse pupillaire, cils du bas, reflets, ombre)
   out.push(...checkFeatureVariation(eye, irisRx, irisRx * eye.pupil.size));   // passe 45 : variation couplée (décentrage nasal, cohérence usure / humidité, fini) : geometry / anatomy / style   // passe 42 : texture de la sclère (07I) : géométrie, anatomie, style

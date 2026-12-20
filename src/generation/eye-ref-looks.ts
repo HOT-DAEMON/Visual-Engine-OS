@@ -38,6 +38,8 @@ export const SPRITE_TALL = [
   { id: '15-row2', irisAspect: 1.49, pupil: 0.47, top: '#407986', bottom: '#4b8282' },
 ] as const;
 /** Reflets des sprites 15 (rangée 2, mesurés) : x, y en fraction du rayon horizontal de l'iris (y < 0 = haut), taille = rayon / rayon de l'iris. */
+/** Reflets d'encre (réfs 13 / 17) : deux ellipses claires en diagonale, mesurées ; source unique du look `ink` et du lexique de reflets de `eye-pupil-variation.ts` (passe 47). */
+export const INK_HIGHLIGHTS = [{ x: -0.3, y: -0.38, size: 0.36, aspect: 0.45, rotationDeg: -20 }, { x: 0.38, y: 0.34, size: 0.22, aspect: 0.4, rotationDeg: -15 }] as const;
 export const SPRITE_HIGHLIGHTS = { primary: { x: 0.1, y: -0.26, size: 0.27 }, secondary: { x: -0.43, y: 0.35, size: 0.15 }, tertiary: { x: 0.27, y: -0.62, size: 0.11 } } as const;
 
 const hex2 = (n: number): string => Math.round(Math.max(0, Math.min(255, n))).toString(16).padStart(2, '0');
@@ -76,7 +78,7 @@ export function applyLook(eye: EyeInput, look: EyeLook, rnd: () => number, aspec
   const hlw = (x: number, y: number, size: number, o: Mut = {}): Mut => hl(x, y, size, { color: '#ffffff', ...o });
   const layers = is13 ? [{ color: INK_13_IRIS_BODY, mask: 'full', opacity: 1, gradient: 'none' }, { color: ink, mask: 'half', angleDeg: Math.round((rnd() - 0.5) * 60), opacity: 1, gradient: 'none', feather: 0 }] : [{ color: ink, mask: 'full', opacity: 1, gradient: 'none' }];
   return { ...e, finish: 'flat', archetype: null, sclera: solid('#ffffff'), lids: { ...(e.lids ?? {}), thickness: 0.13, wing: 0.9, material: { base: { type: 'solid', color: ink } } }, iris: { ...e.iris, material: { base: { type: 'solid', color: ink } }, layers }, pupil: { ...e.pupil, shape: 'round', size: 0.42, fill: { type: 'solid', color: ink }, outlines: [] }, skin: solid('#ffffff'),
-    highlights: { list: [hlw(-0.3, -0.38, 0.36, { shape: 'ellipse', aspect: 0.45, rotationDeg: -20 }), hlw(0.38, 0.34, 0.22, { shape: 'ellipse', aspect: 0.4, rotationDeg: -15 })] } } as unknown as EyeInput;
+    highlights: { list: INK_HIGHLIGHTS.map((h) => hlw(h.x, h.y, h.size, { shape: 'ellipse', aspect: h.aspect, rotationDeg: h.rotationDeg })) } } as unknown as EyeInput;
 }
 
 /** Pose l'encre sur les TRAITS d'un œil `ink` après le choix des cils : matériau des cils haut / bas, couleur du liner (les familles de cils posent leur propre noir sinon). */

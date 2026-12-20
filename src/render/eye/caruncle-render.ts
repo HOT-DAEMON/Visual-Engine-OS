@@ -25,6 +25,16 @@ export interface CaruncleRenderIn {
 }
 
 export function renderCaruncle(i: CaruncleRenderIn): { defs: string[]; nodes: string[] } {
+  const out = drawCaruncle(i);
+  if (i.body.tiltDeg === 0) return out;
+  // Passe 47 : inclinaison autour du centre du corps ; le groupe `inner` (clip de l'ouverture) enveloppe déjà ce groupe, la découpe par les paupières reste celle du dessin.
+  const a = i.body.tiltDeg * i.body.dir;
+  return { defs: out.defs, nodes: [el('g', { id: `${i.id}-caruncle-tilt`, transform: `rotate(${+a.toFixed(3)} ${num(i.body.x0)} ${num(i.body.cy)})` }, out.nodes)] };
+}
+
+function drawCaruncle(i0: CaruncleRenderIn): { defs: string[]; nodes: string[] } {
+  // la lumière est donnée en repère écran : dans le groupe incliné on la ramène dans le repère du corps (rotation inverse)
+  const ar = (-i0.body.tiltDeg * i0.body.dir * Math.PI) / 180; const i: CaruncleRenderIn = i0.body.tiltDeg === 0 ? i0 : { ...i0, half: { x: i0.half.x * Math.cos(ar) - i0.half.y * Math.sin(ar), y: i0.half.x * Math.sin(ar) + i0.half.y * Math.cos(ar) } };
   const { body: b, color: col, id } = i; const s = b.dir; const rl = i.relief; const defs: string[] = []; const nodes: string[] = [];
   const xEnd = b.x0 + s * b.length;
   const shape = { cx: b.x0, cy: b.cy, rx: b.length, ry: b.ry };

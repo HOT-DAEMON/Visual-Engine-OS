@@ -3,6 +3,7 @@ import { microLod } from '../geometry/eye';
 import { WEAR_RANGES, WEAR_RANGES_RICH } from './eye-wear-ranges';
 import type { EyeLatents } from './eye-feature-variation';
 import type { EyeInput } from './random-eye-helpers';
+import { pupilVariationPatch } from './eye-pupil-variation';
 
 /**
  * Passe 46 — mode `eyeFeatureVariation: 'rich'` = les yeux de `'auto'` (passe 45) avec (1) des PLAGES ÉLARGIES pour les feuilles pilotées par `wear` / `moist` et (2) des leviers que la passe 45 ne faisait pas bouger.
@@ -91,5 +92,7 @@ export function richFeaturePatch(seed: number, finish: 'shaded' | 'flat' | 'cel'
     d = set(d, 'bottomGlow.strength', (v) => v + j(13, 0.1), 0.1, 1); d = set(d, 'pupilHalo', (v) => v + j(14, 0.08), 0.05, 1); d = set(d, 'sparkles', (v) => v + j(15, 2), 0, 16, true); d = set(d, 'facets.count', (v) => v + j(16, 3), 6, 36, true);
     patch.iris = { ...iris, detail: d };
   }
-  void lod; return patch;
+  void lod;
+  // 7. passe 47 : silhouette et profondeur de la pupille, reflets, inclinaison de la caroncule (flux dérivé propre, ajouté en fin)
+  return pupilVariationPatch(seed, finish, eye, patch, wear);
 }

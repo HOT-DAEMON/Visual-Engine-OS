@@ -77,6 +77,59 @@ function keyhole(): Vec[] {
   return [...pts, { x: 0.2, y: 1 }, { x: -0.2, y: 1 }];
 }
 
+// ------------------------------------------------------------------ Passe 47 : silhouettes organiques (rayon max = 1, centrées sur leur boîte)
+
+/** Recentre sur la boîte englobante puis ramène le rayon maximal à 1 : toute silhouette tient dans le disque unité, comme les profils historiques. */
+function fitUnit(pts: Vec[]): Vec[] {
+  const xs = pts.map((p) => p.x); const ys = pts.map((p) => p.y);
+  const cx = (Math.min(...xs) + Math.max(...xs)) / 2; const cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+  const c = pts.map((p) => ({ x: p.x - cx, y: p.y - cy }));
+  const r = Math.max(...c.map((p) => Math.hypot(p.x, p.y))) || 1;
+  return c.map((p) => ({ x: p.x / r, y: p.y / r }));
+}
+const SAMPLES = 72;
+/** Lentille (deux arcs, pointes fines en haut et en bas) : x(t) = 1 − |t|^1,6 sur t ∈ [−1, 1] ; le rapport largeur / hauteur vient de `baseRadii`. */
+function lens(): Vec[] {
+  const right = Array.from({ length: SAMPLES / 2 + 1 }, (_, i) => { const t = -1 + (2 * i) / (SAMPLES / 2); return { x: 1 - Math.abs(t) ** 1.6, y: t }; });
+  return [...right, ...right.slice(1, -1).reverse().map((p) => ({ x: -p.x, y: p.y }))];
+}
+/** Goutte (courbe classique x = sin t · sin^m(t/2), m = 1), pointe vers le haut. */
+function teardrop(): Vec[] {
+  return fitUnit(Array.from({ length: SAMPLES }, (_, i) => { const t = (i / SAMPLES) * TAU; return { x: Math.sin(t) * Math.sin(t / 2), y: -Math.cos(t) * 1.15 }; }));
+}
+/** Cœur (cardioïde classique), lobes en haut, pointe en bas. */
+function heart(): Vec[] {
+  return fitUnit(Array.from({ length: SAMPLES }, (_, i) => { const t = (i / SAMPLES) * TAU; return { x: 16 * Math.sin(t) ** 3, y: -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) }; }));
+}
+/** Croissant : cercle de rayon 1 moins un cercle de rayon 0,82 décalé de 0,4 vers la droite ; ouverture à droite, pointes en haut et en bas. */
+function crescent(): Vec[] {
+  const d = 0.4; const r = 0.82; const xi = (1 - r * r + d * d) / (2 * d); const yi = Math.sqrt(Math.max(0, 1 - xi * xi));
+  const th0 = Math.atan2(yi, xi); const beta = Math.PI - Math.atan2(yi, xi - d);
+  const half = SAMPLES / 2;
+  const outer = Array.from({ length: half + 1 }, (_, i) => { const a = th0 + (i / half) * (TAU - 2 * th0); return { x: Math.cos(a), y: Math.sin(a) }; });
+  const psiL = -Math.PI + beta;
+  const inner = Array.from({ length: half - 1 }, (_, i) => { const a = psiL - ((i + 1) / half) * 2 * beta; return { x: d + r * Math.cos(a), y: r * Math.sin(a) }; });
+  return fitUnit([...outer, ...inner]);
+}
+/**
+ * Courbure des côtés d'un polygone fermé : chaque côté devient un arc quadratique dont la flèche vaut `curve × 0,35 × longueur du côté`, orientée vers l'EXTÉRIEUR (curve > 0 : convexe) ou l'intérieur (curve < 0 : concave,
+ * pointes effilées). Les sommets sont conservés ; 8 points par côté.
+ */
+export function bowEdges(pts: Contour, curve: number): Vec[] {
+  if (curve === 0) return [...pts];
+  const out: Vec[] = [];
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[i] as Vec; const b = pts[(i + 1) % pts.length] as Vec;
+    const dx = b.x - a.x; const dy = b.y - a.y; const len = Math.hypot(dx, dy) || 1;
+    let nx = dy / len; let ny = -dx / len;   // normale du côté
+    const mx = (a.x + b.x) / 2; const my = (a.y + b.y) / 2;
+    if (nx * mx + ny * my < 0) { nx = -nx; ny = -ny; }   // vers l'extérieur
+    const sag = curve * 0.35 * len;
+    for (let k = 0; k < 8; k++) { const t = k / 8; const w = 4 * t * (1 - t); out.push({ x: a.x + dx * t + nx * sag * w, y: a.y + dy * t + ny * sag * w }); }
+  }
+  return out;
+}
+
 /** Coupe de coins de Chaikin : adoucit un polygone fermé, `passes` fois (chaque passe double les sommets). */
 export function chaikin(pts: Contour, passes: number): Vec[] {
   let cur: Vec[] = [...pts];
@@ -101,7 +154,12 @@ export function unitProfile(pupil: Pupil): Vec[] {
   else if (shape === 'diamond') pts = vertices(4, null);
   else if (shape === 'cross') pts = cross(lobes.inner * 0.7);
   else if (shape === 'keyhole') pts = keyhole();
+  else if (shape === 'lens') return lens();
+  else if (shape === 'teardrop') return teardrop();
+  else if (shape === 'heart') return heart();
+  else if (shape === 'crescent') return crescent();
   else return ellipse(ARC_SAMPLES); // round, slit_* : ellipse ; les rayons portent la forme
+  if (lobes.curve !== 0 && (shape === 'star' || shape === 'polygon' || shape === 'diamond' || shape === 'cross')) pts = bowEdges(pts, lobes.curve);
   return lobes.rounding > 0 && shape !== 'keyhole' ? chaikin(pts, Math.round(lobes.rounding * 3)) : pts;
 }
 
@@ -110,6 +168,7 @@ export function unitProfile(pupil: Pupil): Vec[] {
 export function baseRadii(shape: Pupil['shape'], size: number, irisRx: number, irisRy: number): { rx: number; ry: number } {
   if (shape === 'slit_vertical') return { rx: size * irisRx * 0.28, ry: irisRy * 0.82 };
   if (shape === 'slit_horizontal') return { rx: irisRx * 0.82, ry: size * irisRy * 0.28 };
+  if (shape === 'lens') return { rx: size * irisRx * 0.6, ry: irisRy * 0.74 };   // 0,74 × IRIS_FIT 0,95 = 0,70 < 0,80 (règle `pupil-to-iris`) ; la fente historique (0,82) la dépasse
   return { rx: size * irisRx, ry: size * irisRy };
 }
 
@@ -189,6 +248,9 @@ export function isLegacyPupil(p: Pupil): boolean {
     p.multiple.count === 1 &&
     p.deform.squash === 0 &&
     p.deform.skew === 0 &&
-    p.deform.irregularity === 0
+    p.deform.irregularity === 0 &&
+    p.depth.core === null &&
+    p.depth.rim === null &&
+    p.depth.shade === 0
   );
 }

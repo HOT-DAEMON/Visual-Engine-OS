@@ -171,7 +171,7 @@ export function renderGlobeInner(
   const innerStart = inner.length;   // passe 30 : tout ce qui suit (plica, caroncule, relief) forme le canthus interne visible
   // EYE-02D : plica semilunaris — croissant latéral à la caroncule, dessiné AVANT elle (la caroncule recouvre son bord concave).
   const frames0 = edges ? edgeFrames(g, edges) : undefined; const car = caruncleOf(g, eye.canthi.inner.caruncle, frames0, anchorPos); const poly = edges ? edgePolygon(edges) : openingPolygon(g);
-  const tipX = caruncleTipX(g, car, poly, caruncleOf(g, eye.canthi.inner.caruncle, frames0, 0));   // passe 41 : la plica s'accroche au bout libre du corps
+  const tipX = caruncleTipX(g, car, poly, caruncleOf(g, eye.canthi.inner.caruncle, frames0, 0), eye.canthi.inner.tilt);   // passe 41 (47 : le bout libre suit l'inclinaison) : la plica s'accroche au bout libre du corps
   const plica = eye.canthi.inner.plica ? plicaOf(g, eye.canthi.inner.plica, eye.canthi.inner.caruncle, frames0, anchorPos, tipX ?? undefined, poly) : null;
   if (plica) {
     const tint = lighten(eye.canthi.inner.color, 0.22); const pa = flat ? 1 : +(0.35 + 0.5 * eye.canthi.inner.plica!.amount).toFixed(3);
@@ -181,7 +181,7 @@ export function renderGlobeInner(
 
   // Caroncule lacrymale (canthus interne) — passe 40 : corps adossé au canthus (caruncle-render.ts), plus un disque posé dans le coin.
   if (car) {
-    const cr = renderCaruncle({ id, body: caruncleBodyOf(g, car, poly, caruncleOf(g, eye.canthi.inner.caruncle, edges ? edgeFrames(g, edges) : undefined, 0)), color: eye.canthi.inner.color, relief: eye.canthi.inner.relief, flat, half: halfVectorXY(L) });
+    const cr = renderCaruncle({ id, body: caruncleBodyOf(g, car, poly, caruncleOf(g, eye.canthi.inner.caruncle, edges ? edgeFrames(g, edges) : undefined, 0), eye.canthi.inner.tilt), color: eye.canthi.inner.color, relief: eye.canthi.inner.relief, flat, half: halfVectorXY(L) });
     defs.push(...cr.defs); inner.push(...cr.nodes);
   }
   // EYE-02A (passe 30) : visibilité propre du canthus interne (caroncule + plica), couplée au pli épicanthique ; `null` = aucun octet de plus.

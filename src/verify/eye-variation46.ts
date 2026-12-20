@@ -10,7 +10,7 @@ import { check, type Check } from './types';
  * Silencieux pour un œil sans réponse pupillaire, sans cils du bas ni apparence.
  */
 export const LOWER_LASH_SHORTER = 1, REFLECT_WET_SPREAD_MAX = 0.3, PUPIL_EFFECTIVE_RANGE = [0.08, 0.85] as const;
-const MODEL_OF_SHAPE: Readonly<Record<string, string>> = { round: 'circular', slit_vertical: 'vertical_slit', slit_horizontal: 'horizontal_slit' };
+const MODEL_OF_SHAPE: Readonly<Record<string, string>> = { round: 'circular', slit_vertical: 'vertical_slit', slit_horizontal: 'horizontal_slit', lens: 'vertical_slit' };   // passe 47 : la lentille est une fente féline (verticale ; `orientationDeg` 90 la couche, sa réponse reste celle d'une fente)
 
 export function checkRichVariation(eye: EyeSpec, pupilToIris: number): Check[] {
   const out: Check[] = []; const resp = eye.pupil.response; const lo = eye.lashes.lower; const up = eye.lashes.upper; const ap = eye.appearance; const md = eye.microdetail;

@@ -7,7 +7,8 @@ import { lowerFrame, upperFrame } from './opening';
 import type { Vec } from './primitives';
 import { linerTopOffset } from './liner';
 import { ribbonWidthFactor, type Jacobian } from './turn3d';
-import { clearLashesFromOpening } from './lash-clearance';
+import { clearLashesFromOpening, LASH_ROW } from './lash-clearance';
+import { LASH_MIN_WIDTH } from './lash-outline';
 import { openingPolygon } from './opening-polygon';
 import { thinLashes } from './lod';
 import { edgeFrames, edgePolygon, type EdgeIrregularity } from './edge-irregularity';
@@ -31,6 +32,8 @@ const smoothstep = (x: number): number => {
   const t = clamp(x, 0, 1);
   return t * t * (3 - 2 * t);
 };
+
+export { LASH_MIN_WIDTH };
 
 type LashGroupParams = EyeSpec['lashes']['upper'] | EyeSpec['lashes']['lower'];
 
@@ -69,9 +72,6 @@ function bentLash(base: Vec, dir: Vec, N: Vec, T: Vec, len: number, bendDeg: num
  * ensuite — c'est ce qui garantit qu'ajouter un paramètre plus tard ne décale pas les tirages
  * existants pour une seed donnée.
  */
-/** Épaisseur minimale d'un cil (unités de l'œil) : plancher partagé par le tirage et par la réduction anisotrope de la rotation. */
-export const LASH_MIN_WIDTH = 0.3;
-
 function buildLashes(
   frameAt: (t: number) => Frame,
   p: LashGroupParams,
@@ -79,6 +79,8 @@ function buildLashes(
   shiftPx: number,
   seed: number,
   rootShift?: (t: number) => number,
+  /** Enfoncement maximal des racines vers l'ouverture (px, ≥ 0) ; `Infinity` = pas de plafond (haut : le trait épais de la paupière supérieure les cache). */
+  maxSink = Infinity,
 ): Lash[] {
   const rnd = mulberry32(seed >>> 0);
   const out: Lash[] = [];
@@ -119,7 +121,7 @@ function buildLashes(
     const curl = clamp(p.curl * (1 + (jCurl - 0.5) * 2 * p.curlVariation), 0, 1.5);
     const width = Math.max(LASH_MIN_WIDTH, baseWidthPx * (1 + (jThick - 0.5) * 2 * p.thicknessVariation));
 
-    const shift = (rootShift ? Math.max(shiftPx, rootShift(t)) : shiftPx) - p.rootFuse * lidPx * 0.9;
+    const shift = Math.max(-maxSink, (rootShift ? Math.max(shiftPx, rootShift(t)) : shiftPx) - p.rootFuse * lidPx * 0.9);
     const base: Vec = { x: pos.x + N.x * shift, y: pos.y + N.y * shift };
     const widthF = width * (1 + 0.8 * p.rootFuse);
     if (p.bendDeg !== 0) {
@@ -157,7 +159,8 @@ export function upperLashes(
 }
 
 export function lowerLashes(g: OpeningGeometry, lashes: EyeSpec['lashes']['lower'], lidPx: number, seed: number, frameAt: (t: number) => Frame = (t) => lowerFrame(g, t)): Lash[] {
-  const base = buildLashes(frameAt, { ...lashes, length: lashes.length * g.h }, lidPx, lidPx * 0.1, seed);
+  // Passe 47 : `rootFuse` enfonce la racine vers l'ouverture de `0,9 · rootFuse` épaisseurs (0,63 pour 0,7) ; le trait du bord inférieur ne cache que `LASH_ROW.lower.hide` (0,175) : au-delà la racine se lit sur la sclère.
+  const base = buildLashes(frameAt, { ...lashes, length: lashes.length * g.h }, lidPx, lidPx * 0.1, seed, undefined, lidPx * LASH_ROW.lower.hide * 0.5);
   return clumpLashes(base, lashes.clump, lashes.clumpSize, seed);
 }
 
@@ -179,7 +182,8 @@ export function eyeLashSet(eye: EyeSpec, g: OpeningGeometry, th: number, edges: 
   const ribbon = (ls: Lash[]): Lash[] => (jac ? ls.map((l) => ({ ...l, baseWidth: Math.max(LASH_MIN_WIDTH, l.baseWidth * ribbonWidthFactor({ x: l.tip.x - l.base.x, y: l.tip.y - l.base.y }, jac)) })) : ls);
   return {
     upper: ribbon(thinLashes(clearLashesFromOpening(upperLashes(g, eye.lashes.upper, th, (eye.seed ^ 0xa5a5a5a5) >>> 0, rootShift, fr?.upper), poly, center, th), ppu)),
-    lower: ribbon(thinLashes(clearLashesFromOpening(lowerLashes(g, eye.lashes.lower, th, (eye.seed ^ 0x5a5a5a5a) >>> 0, fr?.lower), poly, center, th), ppu)),
+    // Passe 47 : BAS — l'éclaircissement de LOD (qui élargit les cils gardés de 1/k) passe AVANT le dégagement : élargi après, un cil dégagé ressortait de ce que le trait de la paupière cache (mesuré : 0,21 th pour 0,175 sur de petits yeux).
+    lower: ribbon(clearLashesFromOpening(thinLashes(lowerLashes(g, eye.lashes.lower, th, (eye.seed ^ 0x5a5a5a5a) >>> 0, fr?.lower), ppu), poly, center, th, 'lower')),
     rootShift,
   };
 }

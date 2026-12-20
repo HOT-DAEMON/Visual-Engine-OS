@@ -1,6 +1,6 @@
 import { type Lash, type OpeningGeometry, type Vec } from '../geometry/eye';
 import { openingPolygon } from '../geometry/eye';
-import { depthInOpening } from '../geometry/eye/lash-clearance';
+import { depthInOpening, LASH_ROW, lashIntrusion } from '../geometry/eye/lash-clearance';
 import { lashZoneExcess } from '../geometry/eye/lash-zone';
 import { dominantColor } from '../materials';
 import type { EyeSpec } from '../schema';
@@ -73,6 +73,9 @@ export function checkEyeLashes(
   const poly = contour ?? openingPolygon(g);
   // même définition que le dégagement (geometry/eye/lash-clearance.ts) : la pointe doit être plus profonde que la demi-épaisseur du trait de paupière pour compter comme « dans l'ouverture »
   const tipsInOpening = lashes.upper.filter((l) => depthInOpening(l.tip, poly) > th * 0.5).length;
+  // Passe 47 : la même mesure que le dégagement (`lashIntrusion`, contour dessiné) sur les cils du BAS, dont le trait ne cache que `LASH_ROW.lower.hide` d'épaisseur (le haut : 0,5, voir `tipsInOpening`).
+  const lowerWorst = lashes.lower.reduce((m, l) => Math.max(m, lashIntrusion(l, poly, 'lower')), 0) / Math.max(th, 1e-6);
+  out.push(check('geometry', 'lower-lash-bodies-hidden-by-lid', '<=', lowerWorst, LASH_ROW.lower.hide + 1e-6, 'un cil du bas (racine ou flanc) s’enfonce dans l’ouverture plus que ce que le trait de la paupière inférieure en cache : il se lit planté dans la sclère'));
   out.push(check('geometry', 'upper-lash-tips-outside-opening', '==', tipsInOpening, 0, 'la pointe d’un cil du haut retombe dans l’ouverture (sur l’iris ou la sclère)', 'warn'));
 
   // ---- anatomy ----

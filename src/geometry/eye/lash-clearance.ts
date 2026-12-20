@@ -1,6 +1,7 @@
 import { rad } from '../../core/math';
 import type { Lash } from './lashes';
 import { cubicAt, pointInPolygon, type Vec } from './primitives';
+import { LASH_MIN_WIDTH, lashOutlinePoints } from './lash-outline';
 
 /**
  * DÉGAGEMENT DE L'OUVERTURE : un cil ne doit jamais retomber dans l'ouverture (sur l'iris ou la sclère). Deux causes réelles, mesurées sur la galerie : (1) les yeux très inclinés,
@@ -10,6 +11,16 @@ import { cubicAt, pointInPolygon, type Vec } from './primitives';
  * côté qui éloigne le plus la pointe du centre de l'ouverture). Un cil déjà dégagé n'est PAS touché (octet pour octet) ; aucun tirage de PRNG.
  */
 export const CLEARANCE = { stepDeg: 2, maxDeg: 50, rootSkip: 0.5, samples: 12 } as const;
+
+/**
+ * Passe 47 — RANGÉE : ce que le trait de paupière CACHE n'est pas pareil en haut et en bas. Le rendu (`render/eye/lids-fold.ts`) peint le bord supérieur à `th` d'épaisseur (il cache `th × 0,5` de part et
+ * d'autre de l'arête) et le bord inférieur à `th × 0,35` (il ne cache que `th × 0,175`) : la tolérance unique `th × 0,5` laissait un cil du bas s'enfoncer de 0,5 th dans l'ouverture alors que sa paupière
+ * n'en couvre que 0,175 — le cil se lisait « planté dans la sclère ». Mesuré avant correction (80 visages, mode `rich`) : 66 cils du bas sur 914 (12 yeux sur 160) dépassaient 0,5 th, jusqu'à 1,55 th.
+ * Deuxième cause : la zone de racine (s < 0,5) n'était jamais testée alors que la base d'un cil du bas peut valoir deux épaisseurs de bord (mèches `clump`) : sa demi-largeur sort de la paupière.
+ * `hide` = fraction de `lidPx` cachée par le trait ; `rootSkip` = début de la zone testée (0 = tout le corps du cil). Le HAUT garde exactement ses valeurs historiques (octet pour octet).
+ */
+export type LashRow = 'upper' | 'lower';
+export const LASH_ROW = { upper: { hide: 0.5, rootSkip: CLEARANCE.rootSkip }, lower: { hide: 0.175, rootSkip: 0 } } as const satisfies Record<LashRow, { hide: number; rootSkip: number }>;
 
 const rotAbout = (p: Vec, o: Vec, a: number): Vec => ({ x: o.x + (p.x - o.x) * Math.cos(a) - (p.y - o.y) * Math.sin(a), y: o.y + (p.x - o.x) * Math.sin(a) + (p.y - o.y) * Math.cos(a) });
 const along = (l: Lash, s: number): Vec => {
@@ -38,13 +49,25 @@ export const lashHalfWidth = (l: Lash, s: number): number => (l.baseWidth / 2) *
  * Vrai si le CORPS du cil (ligne médiane + demi-largeur) pénètre dans l'ouverture de plus que la demi-épaisseur du trait de paupière `lidPx` après la zone de racine. Le trait est centré sur le bord :
  * ce qui reste dans son épaisseur est fondu dans la paupière, pas dans l'œil (racines enfoncées par `rootFuse`) ; ce qui la dépasse recouvre l'iris ou la sclère.
  */
-export function lashHitsOpening(l: Lash, poly: readonly Vec[], lidPx: number): boolean {
+export function lashHitsOpening(l: Lash, poly: readonly Vec[], lidPx: number, row: LashRow = 'upper'): boolean {
+  const limit = lidPx * LASH_ROW[row].hide;
+  return lashIntrusion(l, poly, row, limit) > limit;
+}
+/**
+ * Profondeur maximale (px) à laquelle le cil pénètre dans l'ouverture, sur la zone testée de sa rangée ; source unique du dégagement ET de la vérification.
+ * HAUT : ligne médiane + demi-largeur dans toutes les directions (borne prudente historique, octet pour octet). BAS : le CONTOUR dessiné (`lash-outline.ts`), car la base d'une mèche du bas est jusqu'à deux fois
+ * plus large que le bord et sa largeur court le long de la paupière : la borne prudente la jugeait « dans l'œil » alors que seul son flanc l'est.
+ */
+export function lashIntrusion(l: Lash, poly: readonly Vec[], row: LashRow = 'upper', stopAbove = Infinity): number {
+  const from = LASH_ROW[row].rootSkip; let worst = -Infinity;
+  // `stopAbove` : dès qu'un point dépasse cette profondeur le résultat ne sert plus qu'à dire « touche » : on s'arrête (le dégagement teste des dizaines de poses par cil). La valeur renvoyée reste un minorant exact du maximum.
+  if (row === 'lower') { for (const p of lashOutlinePoints(l, CLEARANCE.samples, from)) { if (stopAbove !== Infinity && !pointInPolygon(p, poly)) continue; worst = Math.max(worst, signedDepth(p, poly)); if (worst > stopAbove) return worst; } return worst; }   // mode test (`stopAbove` fini) : un point hors de l'ouverture ne peut pas dépasser une profondeur positive, on évite sa distance au contour
   const n = CLEARANCE.samples;
   for (let i = 0; i <= n; i++) {
-    const s = CLEARANCE.rootSkip + ((1 - CLEARANCE.rootSkip) * i) / n;
-    if (signedDepth(along(l, s), poly) + lashHalfWidth(l, s) > lidPx * 0.5) return true;
+    const s = from + ((1 - from) * i) / n;
+    worst = Math.max(worst, signedDepth(along(l, s), poly) + lashHalfWidth(l, s));
   }
-  return false;
+  return worst;
 }
 const turn = (l: Lash, a: number): Lash => ({ ...l, ctrl: rotAbout(l.ctrl, l.base, a), tip: rotAbout(l.tip, l.base, a), ...(l.ctrl2 ? { ctrl2: rotAbout(l.ctrl2, l.base, a) } : {}) });
 
@@ -64,26 +87,27 @@ export const CLEARANCE_SHRINK = [0.85, 0.7, 0.55, 0.4, 0.3] as const;
  * longueur) dont la demi-largeur, ajoutée à la racine déjà à ≈ 0,5 épaisseur dans l'ouverture, dépasse le seuil : seule une mèche plus fine les dégage. On amincit la base par paliers (× 0,75 → 0,3)
  * en conservant longueur et angle.
  */
-export const CLEARANCE_NARROW = [0.75, 0.6, 0.45, 0.3] as const;
+export const CLEARANCE_NARROW = [0.75, 0.6, 0.45, 0.3, 0.2, 0.12, 0.08, 0.05] as const;
 
 /** Dégage de l'ouverture les cils qui y retombent ; renvoie la liste (mêmes objets pour les cils déjà dégagés ; un cil impossible à dégager est omis, voir le dernier recours). */
-export function clearLashesFromOpening(lashes: readonly Lash[], poly: readonly Vec[], center: Vec, lidPx: number): Lash[] {
+export function clearLashesFromOpening(lashes: readonly Lash[], poly: readonly Vec[], center: Vec, lidPx: number, row: LashRow = 'upper'): Lash[] {
+  const hits = (x: Lash): boolean => lashHitsOpening(x, poly, lidPx, row);
   return lashes.flatMap((l): Lash[] => {
-    if (!lashHitsOpening(l, poly, lidPx)) return [l];
+    if (!hits(l)) return [l];
     const d = (x: Lash): number => Math.hypot(x.tip.x - center.x, x.tip.y - center.y);
     const rotate = (src: Lash): Lash | null => {
       for (let a = CLEARANCE.stepDeg; a <= CLEARANCE.maxDeg; a += CLEARANCE.stepDeg) {
         const p = turn(src, rad(a)); const m = turn(src, -rad(a));
         const first = d(p) >= d(m) ? p : m; const second = first === p ? m : p;
-        if (!lashHitsOpening(first, poly, lidPx)) return first;
-        if (!lashHitsOpening(second, poly, lidPx)) return second;
+        if (!hits(first)) return first;
+        if (!hits(second)) return second;
       }
       return null;
     };
     const cleared = rotate(l);
     if (cleared) return [cleared];
-    for (const f of CLEARANCE_SHRINK) { const s = shrink(l, f); if (!lashHitsOpening(s, poly, lidPx)) return [s]; const r = rotate(s); if (r) return [r]; }
-    for (const w of CLEARANCE_NARROW) { const n = { ...l, baseWidth: l.baseWidth * w }; if (!lashHitsOpening(n, poly, lidPx)) return [n]; }
+    for (const f of CLEARANCE_SHRINK) { const s = shrink(l, f); if (!hits(s)) return [s]; const r = rotate(s); if (r) return [r]; }
+    for (const w of CLEARANCE_NARROW) { const n = { ...l, baseWidth: Math.max(LASH_MIN_WIDTH, l.baseWidth * w) }; if (!hits(n)) return [n]; }
     // Dernier recours (8 cils sur 19 021 : racine déjà dans la fente d'une paupière basse concave) : un cil qui ne peut s'implanter nulle part sans recouvrir l'œil n'est pas dessiné.
     return [];
   });

@@ -86,6 +86,12 @@ export interface RandomFaceOptions extends ExtrasOverride {
    * Fini `flat` (encre) : aucune ombre de peau à teinter, le trait garde l'encre de `lids.material` (noire dans les références au trait). `null` : désactivé, visages identiques à ceux d'avant la passe 39, octet pour octet.
    */
   readonly eyeShade?: 'head' | null;
+  /**
+   * Passe 47 — BRANCHEMENT : le tirage par défaut (galerie de 48 identités, sans détail ni variation) ne rejoint aucune des iris, pupilles, cils et canthi des passes 9 à 46. `'full'` pose en une option ce que le moteur d'yeux sait faire de plus riche :
+   * `eyeSource: 'extended4'` (448 identités, familles d'iris photo comprises), `eyeLidDetail: 'auto'`, `eyeFeatureVariation: 'rich'` (pupilles, reflets, cils, usure, humidité couplés). Une option explicite de l'appelant garde le dernier mot ;
+   * absent : visages identiques, octet pour octet (aucune empreinte existante ne bouge).
+   */
+  readonly eyePreset?: 'full';
   /** Identité de galerie imposée (0–47, 0–147 si eyeSource = 'extended', 0–247 si 'extended2', 0–347 si 'extended3', 0–447 si 'extended4') ; sinon tirée. Ignoré si eyeSource = 'random'. */
   readonly identity?: number;
   /** Expression imposée (yeux ET bouche) ; sinon tirée. */
@@ -117,7 +123,8 @@ export interface RandomFace {
  * (gauche/droite) posée comme enfants du visage sur les ancres des canthi internes. Les yeux sont ajustés à l'orbite (`face/fit-eye.ts`) : leur position est
  * celle du visage, leur taille est bornée par lui, quelle que soit leur forme.
  */
-export function generateRandomFace(seed: number, options: RandomFaceOptions = {}): RandomFace {
+export function generateRandomFace(seed: number, options0: RandomFaceOptions = {}): RandomFace {
+  const options: RandomFaceOptions = options0.eyePreset === 'full' ? { ...options0, eyeSource: options0.eyeSource ?? 'extended4', eyeLidDetail: options0.eyeLidDetail ?? 'auto', eyeFeatureVariation: options0.eyeFeatureVariation ?? 'rich' } : options0;
   const rnd = mulberry32(seed >>> 0);
   const width = range(rnd, 300, 380);
   const height = width * range(rnd, 1.1, 1.4);

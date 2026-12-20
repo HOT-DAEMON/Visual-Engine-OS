@@ -20,6 +20,8 @@ export interface CaruncleBody {
   readonly ry: number;
   /** Sens du globe depuis le canthus (+1 / −1), `g.s`. */
   readonly dir: 1 | -1;
+  /** Passe 47 : inclinaison (degrés, > 0 : le bout libre descend) autour du centre `(x0, cy)` — `canthi.inner.tilt`. Le rendu tourne le groupe de la caroncule d'autant (signée par `dir`). */
+  readonly tiltDeg: number;
 }
 
 /** Étendue verticale [haut, bas] du polygone à l'abscisse `x` (plus petit / plus grand y des intersections) ; `null` si le polygone n'y passe pas. */
@@ -44,7 +46,7 @@ export const CARUNCLE_MAX_LENGTH_W = 0.15;
 export const CARUNCLE_SLIDE_MAX = 0.5; export const CARUNCLE_SLIDE_NOSE_MAX = 0.3;
 
 /** `mid` : la caroncule à la position par défaut (0). `inner.position` fait glisser le centre de la demi-ellipse le long de l'axe de la distance dont l'ancrage a glissé depuis `mid` (vers le globe ≤ 0,5 × longueur, vers le nez ≤ 0,3). Sans `mid` : collée au canthus. À la position 0 le rendu est celui d'avant le glissement. */
-export function caruncleBodyOf(g: OpeningGeometry, car: Caruncle, poly: readonly Vec[], mid?: Caruncle | null): CaruncleBody {
+export function caruncleBodyOf(g: OpeningGeometry, car: Caruncle, poly: readonly Vec[], mid?: Caruncle | null, tiltDeg = 0): CaruncleBody {
   // Longueur = largeur MESURÉE de la caroncule (2·rx, passe 33 : 0,365 R sur 10b), comptée depuis le canthus : le coin cache la moitié nasale de l'ellipse, donc la largeur visible est `length`.
   // L'ancrage historique (cx) est trop variable pour la porter : |cx − canthus| vaut de 0,26 à 4,1 rx selon l'enveloppe.
   const length = Math.min(2 * car.rx, CARUNCLE_MAX_LENGTH_W * 0.95 * g.w);
@@ -52,7 +54,7 @@ export function caruncleBodyOf(g: OpeningGeometry, car: Caruncle, poly: readonly
   const span = verticalSpan(poly, g.pi.x + g.s * (slide + length * 0.5));
   const cy = span ? (span.top + span.bottom) / 2 : car.cy;
   const ry = Math.max(car.ry, span ? ((span.bottom - span.top) / 2) * CARUNCLE_RY_OVER_OPEN : 0);
-  return { x0: g.pi.x + g.s * slide, cy, length, ry, dir: g.s };
+  return { x0: g.pi.x + g.s * slide, cy, length, ry, dir: g.s, tiltDeg };
 }
 
 /** Contour du bout LATÉRAL (arc libre) : `n + 1` points de −`halfDeg` à +`halfDeg` autour de l'axe horizontal ; sert à la ligne de séparation avec la plica et à la vérification. */
@@ -63,6 +65,11 @@ export function caruncleFreeEdge(b: CaruncleBody, halfDeg = 72, n = 12): Vec[] {
 }
 
 /** x du bout LIBRE du corps (côté globe) : où la plica vient s'accoler (passe 41) ; source unique du rendu et de la vérification. `null` : pas de caroncule. */
-export function caruncleTipX(g: OpeningGeometry, car: Caruncle | null, poly: readonly Vec[], mid?: Caruncle | null): number | null {
-  if (!car) return null; const b = caruncleBodyOf(g, car, poly, mid); return b.x0 + b.dir * b.length;
+/** Position du bout libre APRÈS inclinaison : le corps tourne autour de son centre, le bout se rapproche du canthus de `cos(tilt)` et descend de `sin(tilt)`. */
+export function caruncleTip(b: CaruncleBody): Vec {
+  const a = (b.tiltDeg * b.dir * Math.PI) / 180;
+  return { x: b.x0 + b.dir * b.length * Math.cos(a), y: b.cy + b.dir * b.length * Math.sin(a) * b.dir * b.dir };
+}
+export function caruncleTipX(g: OpeningGeometry, car: Caruncle | null, poly: readonly Vec[], mid?: Caruncle | null, tiltDeg = 0): number | null {
+  if (!car) return null; return caruncleTip(caruncleBodyOf(g, car, poly, mid, tiltDeg)).x;
 }

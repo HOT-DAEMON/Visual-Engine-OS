@@ -53,6 +53,7 @@ const CONTEXTS: Obj[] = [
   merge(BASE, { appearance: {} }) as Obj,
   merge(BASE, { appearance: { texture: { kind: 'grain' }, shading: { mode: 'cel', highlightBand: 0.5, castShadow: 0.5 }, emission: { color: '#ff8844', intensity: 0.5 }, reflection: { intensity: 0.7 }, refraction: { strength: 0.6 }, glow: { intensity: 0.6 }, bloom: { intensity: 0.6 }, light: { shadow: '#223355', light: '#ffeecc', rim: '#88aaff' }, gradient: [{ offset: 0, color: '#334455' }, { offset: 1, color: '#ccddee' }] } }) as Obj,
   merge(BASE, { pupil: { shape: 'star' } }) as Obj, merge(BASE, { pupil: { shape: 'polygon' } }) as Obj, merge(BASE, { pupil: { shape: 'cross' } }) as Obj,
+  merge(BASE, { pupil: { shape: 'star', lobes: { count: 5 }, depth: { core: '#223366', rim: '#99ccff', shade: 0.5 } } }) as Obj,   // passe 47 : profondeur de la pupille (cœur, liseré, ombre) et courbure des côtés
   merge(BASE, { pupil: { shape: 'slit_vertical', response: { model: 'vertical_slit' } } }) as Obj, merge(BASE, { pupil: { response: { model: 'circular' } } }) as Obj,
   merge(BASE, { pupil: { multiple: { count: 3 } } }) as Obj, merge(BASE, { pupil: { edge: { tint: '#ff3344' } } }) as Obj, merge(BASE, { pupil: { outlines: [{ width: 0.05, color: '#ff0000' }] } }) as Obj,
   merge(BASE, { headTurn: { model: 'sphere', yawDeg: 30, pitchDeg: 10, azimuthDeg: 22 }, gaze: { yawDeg: 10 } }) as Obj,
