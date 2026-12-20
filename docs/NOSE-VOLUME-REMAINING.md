@@ -1,7 +1,7 @@
 # Nez volumétrique : état de `TODO-NOSE-RENFORCEMENT-2.md`, point par point
 
 « Fait » = présent et vérifié sur le nez volumétrique (opt-in). L'ancien nez par défaut n'a pas changé.
-Mis à jour le 19 déc. (rebord alaire : `NOSE-VOLUME-RIM-DIAG.md`, plafond de la remontée : `NOSE-VOLUME-RIM-CAP.md` ; défauts de rendu et contour : `NOSE-VOLUME-RENDER.md` ; lumière et matière : `NOSE-VOLUME-LIGHT.md` ; vérification : `NOSE-VOLUME-LIGHT-VERIFY.md`).
+Mis à jour le 19 déc. (cœur d'ombre : `NOSE-VOLUME-SHADOW.md`, vérification des vues : `NOSE-VOLUME-VIEWS.md` ; rebord alaire : `NOSE-VOLUME-RIM-DIAG.md`, plafond de la remontée : `NOSE-VOLUME-RIM-CAP.md` ; défauts de rendu et contour : `NOSE-VOLUME-RENDER.md` ; lumière et matière : `NOSE-VOLUME-LIGHT.md` ; vérification : `NOSE-VOLUME-LIGHT-VERIFY.md`).
 
 ## §2.1 Cavités : fait
 Profondeur, paroi interne, ouverture géométrique, transition de lèvre, séparation, cloison, relation à la columelle.
@@ -53,9 +53,19 @@ Reste : autres graines, balayage fin, mesure de l'asymétrie en rotation, occult
 | Pied de la pyramide plus large que la silhouette 2D (wide/9 epate : 1,1757 pour 1,15) | **fermé** (18 déc.) : chaque flanc s'arrête au bord externe de l'aile ; ferme aussi devie/5 (1,162) |
 | Morceau détaché avec `skin` faible (extreme/16 ensellure, `skin` 0,33) | **fermé** (18 déc.) : fragment enfoui retiré (`dropBuried`) |
 
+## Passe du 19 déc. (3) : transitions, ombres, vues
+| Consigne | État |
+|---|---|
+| Transition ailes / pointe / cloison plus précise | **non résolue** : pli alaire creusé essayé et **retiré** (1 à 3 % de pixels, point noir à forte profondeur) ; seule la **lecture dans l'ombre** progresse (plis lus 0,00 → 0,72 à 1,00). Reste : cassure sous la pointe, seuil narinaire, pli lobule-aile (`NOSE-VOLUME-SHADOW.md` §5) |
+| Ombres trop uniformes | **fait en gros plan, modeste** : `volume.material.core` (2 à 9 % de pixels, 0 % au-delà de 40 niveaux, 0,04 à 0,09 % en tête entière) |
+| Cohérence des volumes entre vues | **fait** : règle `vol.nose.view-coherence`, 13 familles sur 14 la ratent sans cœur, toutes la passent avec |
+| Anatomie contre simples effets de lumière | **partiel** : plis (vue-indépendants) et contact (lié à la lumière) séparés ; règle des plis. Non fait : comparaison de deux éclairages |
+Non fait : seconde moitié du banc sur graines autres que 102, éclairage gauche, `soft` et `cel3` calibrés, campagne 14 × graines des nouvelles règles, suite complète du dépôt, `epate` (3 tons).
+
 ## §4 et Lot 4 Matières
 | Point demandé | État |
 |---|---|
+| Ombre structurée (cœur) | **fait** (`volume.material.core`, voir `NOSE-VOLUME-SHADOW.md`) |
 | Rugosité par région | **partiel** : pointe et ailes (`volume.material.roughness`), visibles en gros plan seulement (0,06 % et 0,10 %) ; arête retirée (0 %) |
 | Textures différentes, microreliefs | non fait (la règle « pas de points aléatoires » est maintenue) |
 | Brillance, reflets suivant la courbure | **fait** : pointe (forme suivant `tip.point`, fendue = deux reflets), ailes |

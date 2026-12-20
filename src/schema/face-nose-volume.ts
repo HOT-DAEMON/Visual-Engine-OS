@@ -31,6 +31,8 @@ export const NoseVolume = z
       .object({
         /** Lumière renvoyée par en dessous dans l'ombre (lisière de columelle, rebords, sous-pointe) : 0 = ombre à plat. */
         bounce: Unit.default(0.5),
+        /** Cœur de l'ombre (`nose-volume/core.ts`) : ton de cœur du modèle de lumière au contact de l'ombre portée et dans les plis du nez, lisible aussi dans l'ombre : 0 = ombre d'un seul ton. */
+        core: Unit.default(0.6),
         /** Rugosité par région : 0 = reflet petit et net, 1 = mat. Défauts : pointe brillante, ailes plus mates (choix de style). */
         roughness: z.object({ tip: Unit.default(0.35), alae: Unit.default(0.7) }).strict().default({}),
       })

@@ -24,31 +24,43 @@ export function noseSmoothNormal(spec: HeadTurnSpec, e = SMOOTH_R): (p: V3, n: V
 }
 
 const BODY = new WeakMap<object, (x: number, y: number, z: number) => number>();
+/** Résultat d'un rayon d'ombre : part occultée `s` (0 = éclairé) et `near` (0 … 1) = proximité du CONTACT (1 = l'occulteur touche le point, 0 = il est à `CONTACT_FAR` ou plus). Réutilisé d'un pixel à l'autre (aucune allocation). */
+export interface CastHit { s: number; near: number }
+/** Distances (U) du contact : ombre pleine à moins de `CONTACT_NEAR` de l'occulteur = cœur d'ombre complet ; à `CONTACT_FAR` ou plus, plus de cœur. Choix de style (voir `docs/NOSE-VOLUME-SHADOW.md`). */
+export const CONTACT_NEAR = 0.012, CONTACT_FAR = 0.034;
 /**
  * OMBRE PORTÉE du nez sur le visage, marchée dans le VOLUME PLEIN (pas dans la profondeur écran : elle y était crénelée, avec une pointe parasite à la racine et fausse sous fort tangage).
- * `keep` = `volume.shadow` : la hauteur du nez au-dessus de la peau est ramenée à cette part (même sens de choix de style qu'avant). Retourne la part occultée d'un point de la peau (repère tête).
+ * `keep` = `volume.shadow` : la hauteur du nez au-dessus de la peau est ramenée à cette part (même sens de choix de style qu'avant). Remplit `out` pour un point de la peau (repère tête) :
+ * la part occultée et la proximité du contact (le cœur de l'ombre portée est plus profond près de ce qui la projette).
  */
-export function noseFaceShadow(spec: HeadTurnSpec, view: View, L: Pick<LightModel, 'dir' | 'soft'>, keep: number): (p: V3) => number {
-  if (keep <= 0.01) return () => 0;
+export function noseFaceShadowHit(spec: HeadTurnSpec, view: View, L: Pick<LightModel, 'dir' | 'soft'>, keep: number): (p: V3, out: CastHit) => CastHit {
+  if (keep <= 0.01) return (_p, out) => { out.s = 0; out.near = 0; return out; };
   const { field: F, mesh } = noseVolume(spec);
   let B = BODY.get(mesh);
   if (!B) { B = sampledField(F.body, F.box, 0.0036); BODY.set(mesh, B); }
   const body = B, l = lightInHead(view, L.dir), box = F.box, k = 40 - 26 * Math.min(1, L.soft), zMax = box.z1;
-  return (p) => {
+  return (p, out) => {
+    out.s = 0; out.near = 0;
     // rejet rapide : le rayon ne peut pas revenir vers la boîte du nez
-    if (p.x < box.x0 && l.x <= 0 || p.x > box.x1 && l.x >= 0 || p.y < box.y0 && l.y <= 0 || p.y > box.y1 && l.y >= 0) return 0;
-    if (Math.abs(p.x) > box.x1 + 0.09 || p.y < box.y0 - 0.06 || p.y > box.y1 + 0.09) return 0;
+    if (p.x < box.x0 && l.x <= 0 || p.x > box.x1 && l.x >= 0 || p.y < box.y0 && l.y <= 0 || p.y > box.y1 && l.y >= 0) return out;
+    if (Math.abs(p.x) > box.x1 + 0.09 || p.y < box.y0 - 0.06 || p.y > box.y1 + 0.09) return out;
     let res = 1;
     for (let t = 0.004, i = 0; i < 60 && t < 0.13; i++) {
       const x = p.x + l.x * t, y = p.y + l.y * t, zf = F.face(x, y), z = zf + (p.z + l.z * t - zf) / keep;
       if (x <= box.x0 || x >= box.x1 || y <= box.y0 || y >= box.y1 || z >= zMax) { t += 0.004; continue; }
       const d = body(x, y, z);
       res = Math.min(res, (k * d) / t);
-      if (res <= 0) return 1;
+      if (res <= 0) { out.s = 1; out.near = 1 - smooth(CONTACT_NEAR, CONTACT_FAR, t); return out; }
       t += Math.max(0.0015, d * keep * 0.7);
     }
-    return 1 - smooth(0, 0.3, res);
+    out.s = 1 - smooth(0, 0.3, res);
+    return out;
   };
+}
+/** Part de la peau occultée par le nez (sans le contact) : voir `noseFaceShadowHit`. */
+export function noseFaceShadow(spec: HeadTurnSpec, view: View, L: Pick<LightModel, 'dir' | 'soft'>, keep: number): (p: V3) => number {
+  const hit = noseFaceShadowHit(spec, view, L, keep), out: CastHit = { s: 0, near: 0 };
+  return (p) => hit(p, out).s;
 }
 /** Direction de la lumière (repère caméra) ramenée dans le repère de la tête. */
 export function lightInHead(view: View, dir: V3): V3 {

@@ -1,0 +1,4 @@
+levier-core 1320 660
+core 0.3 contre 0 : face 6.1 % (>40 : 0.0 %) | profil 3.4 % (>40 : 0.0 %)
+core 0.6 contre 0 : face 8.4 % (>40 : 0.0 %) | profil 6.8 % (>40 : 0.0 %)
+core 1 contre 0 : face 9.1 % (>40 : 2.6 %) | profil 7.7 % (>40 : 0.0 %)

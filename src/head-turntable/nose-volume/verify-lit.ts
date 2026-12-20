@@ -14,7 +14,7 @@ import { lightInHead, noseFaceShadow } from './light';
  * Les bornes sont des choix de style calibrés sur les rendus de ce moteur (familles et graines de `scripts/nose-volume/`), pas des mesures sur des sujets réels.
  */
 export const LIT_PATTERN = 'three-quarter-right';
-const lightOf = (id: string): ReturnType<typeof lightModelOfSpec> => {
+export const lightOf = (id: string): ReturnType<typeof lightModelOfSpec> => {
   const q = patternById(id);
   return lightModelOfSpec({}, { style: q.style, shadowHue: q.shadowHue, bias: q.bias, light: { azimuthDeg: q.azimuthDeg, elevationDeg: q.elevationDeg, shadowHardness: q.hardness, sourceSize: q.sourceSize } } as never);
 };

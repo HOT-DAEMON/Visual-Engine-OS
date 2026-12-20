@@ -13,6 +13,7 @@ import { noseVolume } from './mesh';
 import { volumeMetrics, volumeOverflow } from './metrics';
 import { nostrilWall } from './cavity';
 import { noseVolumeCast, noseVolumeTones } from './verify-lit';
+import { noseVolumeViews } from './verify-views';
 
 /**
  * VÉRIFICATION DU NEZ VOLUMÉTRIQUE en trois couches (`docs/NOSE-VOLUME-VERIFY.md`). Les bornes sont des CHOIX de canon et de style calibrés sur les rendus de ce moteur,
@@ -103,5 +104,6 @@ export function noseVolumeStyle(s: HeadTurnSpec, at: RenderAt): Check[] {
     check(S, 'vol.nose.crumbs', 'Miettes : îlots de pixels de nez détachés (< 2 % du nez) à 0° et 45°', front.crumbs + quarter.crumbs, 0, 4),
     check(S, 'vol.nose.render-holes', 'Trous du rendu : îlots non-nez enfermés dans le nez (la tête ou le fond vus à travers) à 0°, 30° et 45°', front.holes + noseVisibility(s, 30, 0).holes + quarter.holes, 0, 0),
     ...noseVolumeTones(s),
+    ...noseVolumeViews(s),
   ];
 }

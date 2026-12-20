@@ -1,0 +1,6 @@
+gros-plans-droit 1320 660
+droit pixels changés (face, 30°, profil, dessous) : 8.4 % (>40 : 0.0 %) | 3.2 % (>40 : 0.0 %) | 6.8 % (>40 : 0.0 %) | 1.7 % (>40 : 0.0 %)
+gros-plans-charnu 1320 660
+charnu pixels changés (face, 30°, profil, dessous) : 6.9 % (>40 : 0.0 %) | 3.6 % (>40 : 0.0 %) | 8.5 % (>40 : 0.0 %) | 2.7 % (>40 : 0.0 %)
+gros-plans-fin 1320 660
+fin pixels changés (face, 30°, profil, dessous) : 9.1 % (>40 : 0.0 %) | 3.5 % (>40 : 0.0 %) | 6.7 % (>40 : 0.0 %) | 1.9 % (>40 : 0.0 %)

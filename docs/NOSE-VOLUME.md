@@ -1,6 +1,6 @@
 # Nez volumétrique (tête 3D)
 
-Suite de `NOSE-3D-REGIONS.md`. Vérification : `NOSE-VOLUME-VERIFY.md`. Lumière et matière : `NOSE-VOLUME-LIGHT.md` (vérification : `NOSE-VOLUME-LIGHT-VERIFY.md`). Restes : `NOSE-VOLUME-REMAINING.md`.
+Suite de `NOSE-3D-REGIONS.md`. Vérification : `NOSE-VOLUME-VERIFY.md`. Lumière et matière : `NOSE-VOLUME-LIGHT.md` (vérification : `NOSE-VOLUME-LIGHT-VERIFY.md`). Cœur d'ombre : `NOSE-VOLUME-SHADOW.md` (vérification des vues : `NOSE-VOLUME-VIEWS.md`). Restes : `NOSE-VOLUME-REMAINING.md`.
 
 ## Activation
 
@@ -17,6 +17,7 @@ Avec `finish: 'veil'`, `volume` est **ignoré sans message**.
 | `gloss` | 0,5 | Reflet de la pointe et de l'arête |
 | `shadow` | 0,35 | Longueur de l'ombre portée sur la joue (choix de style) |
 | `depthSkew` | 0 (−1…1) | Approfondit une narine (−1 la gauche, +1 la droite, jusqu'à ×1,6) ; l'autre garde sa profondeur |
+| `material.core` | 0,6 | Cœur d'ombre : ton plus profond au contact de l'ombre portée et dans les plis (0 = ombre d'un ton) |
 | `columella.thickness` | 0,5 | Épaisseur de profil de la colonne (0,5 = section ronde) |
 
 `alae.thickness` et `alae.attachment` (paramètres du nez, pas du volume) sont lus par le volume : voir `NOSE-VOLUME-ANATOMY.md`.
