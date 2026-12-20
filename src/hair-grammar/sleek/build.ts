@@ -4,6 +4,7 @@ import { bangLocks, crownLocks, curtainLocks, sleekJoint, sleekOpening, sleekRin
 import { forkLocks } from './fall';
 import type { SleekSpec } from './spec';
 import type { JointModel } from '../puff/verify';
+import { containLocks } from './contain';
 
 /**
  * ASSEMBLAGE d'une graine de la famille « longs lisses à mèches fuselées » : toutes les pièces géométriques sont calculées UNE fois (mèches de frange, de couronne, rideaux, ouverture, anneau, jonction) et partagées par le profil, le rendu de matière et
@@ -38,7 +39,7 @@ export function trimWall(S: SleekSpec, ring: P2[], curt: readonly (Lock & { k: n
 const CACHE = new WeakMap<SleekSpec, SleekBuild>();
 export function buildSleek(S: SleekSpec): SleekBuild {
   const hit = CACHE.get(S); if (hit) return hit;
-  const bang = bangLocks(S); const crown = crownLocks(S); const curt = curtainLocks(S); const fork = forkLocks(S, curt); const op = sleekOpening(S, bang);
+  const bang = [...containLocks(S, bangLocks(S))]; const crown = [...containLocks(S, crownLocks(S), true)]; const curt = curtainLocks(S); const fork = forkLocks(S, curt); const op = sleekOpening(S, bang);   // passe 43 : `containLocks` rend les mêmes mèches sans `S.contain`
   const b: SleekBuild = { S, bang, crown, curt, fork, op, ring: trimWall(S, sleekRing(S, 1, 0, op), curt), joint: sleekJoint(S, op), side: sideBacking(S, curt) };
   CACHE.set(S, b); return b;
 }

@@ -12,7 +12,7 @@ import { sleekProfileOf } from '../src/hair-grammar/sleek/profile';
 
 /** Empreinte des pièces peintes + du profil (nuque comprise) de 12 graines. */
 const fp = (mk: (s: number) => SleekSpec): string => { const h = createHash('sha256'); for (let s = 1; s <= 12; s++) { const B = buildSleek(mk(s)); h.update(JSON.stringify(sleekLook(B))); h.update(JSON.stringify(bobProfileOf(B))); } return h.digest('hex').slice(0, 16); };
-const noFinish = (S: SleekSpec): SleekSpec => ({ ...S, finish: undefined, p39: undefined, hem: undefined, crisp: undefined });   // passe 41 : `hem` aussi retiré (rejeu fidèle aux empreintes de la passe 36)
+const noFinish = (S: SleekSpec): SleekSpec => ({ ...S, finish: undefined, p39: undefined, hem: undefined, crisp: undefined, contain: undefined });   // passe 41 : `hem` aussi retiré (rejeu fidèle aux empreintes de la passe 36)
 /** Sans `finish` SEULEMENT (les descripteurs de la passe 39 restent) : pour vérifier que `finish` n'agit pas sur la géométrie / la calotte. */
 const onlyNoFinish = (S: SleekSpec): SleekSpec => ({ ...S, finish: undefined });
 /** Rapport largeur / hauteur moyen des reflets de rideau : une lentille posée en travers de la mèche est plus large que haute (> 1), un filet qui suit la mèche est plus haut que large (< 1). */
@@ -26,7 +26,7 @@ describe('passe 37 — finition des rideaux droits (sleek, bob) : reflet en ruba
     expect(fp((s) => noFinish(bobToSleek(sampleBob(s))))).toBe('8b5ca08fd655bd31');
   });
   it('les ondulés NE CHANGENT PAS : leur chemin (reflet, nuque, modelé) est celui de la passe 36 octet pour octet', () => {
-    const noHem = (S: SleekSpec): SleekSpec => ({ ...S, hem: undefined, crisp: undefined });   // passe 41 : l'ourlet des ondulés est un descripteur NOUVEAU (tests/hair-pass41.test.ts) ; sans lui, octets de la passe 36
+    const noHem = (S: SleekSpec): SleekSpec => ({ ...S, hem: undefined, crisp: undefined, contain: undefined });   // passe 41 : l'ourlet des ondulés est un descripteur NOUVEAU (tests/hair-pass41.test.ts) ; sans lui, octets de la passe 36
     expect(fp((s) => noHem(wavyToSleek(sampleWavy(s, 'bob'))))).toBe('dfe8bad6f32f0ca2');
     expect(fp((s) => noHem(wavyToSleek(sampleWavy(s, 'long'))))).toBe('5c60b2d1ddf0a8fb');
     expect(wavyToSleek(sampleWavy(5, 'bob')).finish).toBeUndefined();

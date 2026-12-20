@@ -12,7 +12,7 @@ import { TIPW_MAX, TIPW_MIN } from '../src/hair-grammar/sleek/cut';
 import { makeClump, widthAt } from '../src/hair-grammar/hime/clump';
 import { fingerprint } from '../scripts/hair-grammar/fingerprint-pass39';
 
-const NOCUT = (S: SleekSpec): SleekSpec => ({ ...(S.p39 ? ({ ...S, p39: { ...S.p39, cut: undefined } } as SleekSpec) : S), hem: undefined, crisp: undefined });   // passe 41 : `hem` aussi retiré (rejeu fidèle aux empreintes de la passe 39)
+const NOCUT = (S: SleekSpec): SleekSpec => ({ ...(S.p39 ? ({ ...S, p39: { ...S.p39, cut: undefined } } as SleekSpec) : S), hem: undefined, crisp: undefined, contain: undefined });   // passe 41 : `hem` aussi retiré (rejeu fidèle aux empreintes de la passe 39)
 const med = (a: number[]): number => [...a].sort((x, y) => x - y)[Math.floor((a.length - 1) / 2)] as number;
 const SEEDS = Array.from({ length: 40 }, (_, i) => i + 1);
 

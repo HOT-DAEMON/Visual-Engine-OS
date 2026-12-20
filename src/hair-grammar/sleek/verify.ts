@@ -16,6 +16,7 @@ import { CUT_RAISE } from './cut';
 import { verifyPass38 } from './verify38';
 import { verifyPass41 } from './verify41';
 import { verifyPass42 } from './verify42';
+import { verifyPass43 } from './verify43';
 
 /**
  * COUCHE DE VÉRIFICATION DE LA FAMILLE « LONGS LISSES À MÈCHES FUSELÉES » (passe 30) — quatre couches, toutes sur la SORTIE du générateur (mèches, ouverture, anneau, pièces peintes), jamais sur la spécification seule.
@@ -102,5 +103,6 @@ export function verifySleek(S: SleekSpec, P: RibbonProfile = sleekProfileOf(buil
   out.push(...verifyPass38(S, B, P));   // passe 38 : modelé continu et retombée fourchue (verify38.ts)
   out.push(...verifyPass41(S, B));   // passe 41 : ourlet des rideaux du carré / des ondulés (verify41.ts) ; sans `S.hem`, aucune exigence
   out.push(...verifyPass42(S, P));   // passe 42 : tranches à coins vifs et glissement de ton (verify42.ts) ; sans `S.crisp`, aucune exigence
+  out.push(...verifyPass43(S, B, P));   // passe 43 : contenance de la calotte dans le dôme (verify43.ts) ; sans `S.contain`, aucune exigence
   void lockLength; return out;
 }

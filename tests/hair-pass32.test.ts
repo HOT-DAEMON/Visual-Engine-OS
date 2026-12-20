@@ -69,8 +69,9 @@ describe('descripteur de continuité du reflet de calotte — passe 32', () => {
     expect(med(old)).toBeGreaterThan(5 * med(band)); expect(Math.max(...band)).toBeLessThan(SLEEK_BOUNDS.hlAlign);
   });
   it('le vérificateur MORD : des lentilles par mèche désalignées sont refusées en style ; aucune bande commune ne l\'est (60 graines)', () => {
-    let refused = 0; for (let s = 1; s <= 40; s++) if (verifySleek(legacyOf(sampleSleek(s))).some((i) => i.layer === 'style' && i.detail.includes('désalignés'))) refused++;
-    expect(refused).toBeGreaterThanOrEqual(10);
+    const bites = (f: (S: SleekSpec) => SleekSpec): number => { let n = 0; for (let s = 1; s <= 40; s++) if (verifySleek(f(sampleSleek(s))).some((i) => i.layer === 'style' && i.detail.includes('désalignés'))) n++; return n; };
+    expect(bites((S) => legacyOf({ ...S, contain: undefined })), 'géométrie de calotte de la passe 42 (rejeu)').toBeGreaterThanOrEqual(10);
+    expect(bites(legacyOf), 'avec la contenance de la passe 43 : la calotte a bougé de quelques mm, 9 têtes sur 40 au lieu de 10').toBeGreaterThanOrEqual(8);
     for (let s = 1; s <= 60; s++) expect(verifySleek(sampleSleek(s)).filter((i) => i.layer === 'style'), `graine ${s}`).toEqual([]);
   });
   it('le rejeu des passes 30-31 reste accessible (`legacyLens`) : mêmes masses pleines et mêmes tons, seule la peinture du reflet diffère', () => {

@@ -13,7 +13,7 @@ import { selfCrossings } from '../src/hair-grammar/buns/verify';
 
 const h = (o: unknown): string => createHash('sha1').update(JSON.stringify(o)).digest('hex').slice(0, 10);
 /** Spécification « passe 37 » : les descripteurs de la passe 38 retirés (`finish.smooth`, `fall`). */
-const as37 = (S: SleekSpec): SleekSpec => ({ ...S, finish: S.finish ? { len: S.finish.len, kw: S.finish.kw, step: S.finish.step } : undefined, fall: undefined, p39: undefined, hem: undefined, crisp: undefined });   // passe 41 : `hem` aussi retiré (le rejeu garde les empreintes de HEAD)
+const as37 = (S: SleekSpec): SleekSpec => ({ ...S, finish: S.finish ? { len: S.finish.len, kw: S.finish.kw, step: S.finish.step } : undefined, fall: undefined, p39: undefined, hem: undefined, crisp: undefined, contain: undefined });   // passe 41 : `hem` aussi retiré (le rejeu garde les empreintes de HEAD)
 const median = (v: number[]): number => [...v].sort((a, b) => a - b)[Math.floor(v.length / 2)] as number;
 
 describe('passe 38 — modelé continu, ourlet de nuque lissé, retombée fourchue', () => {

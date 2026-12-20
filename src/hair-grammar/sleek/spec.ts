@@ -54,6 +54,7 @@ export interface SmoothSpec { readonly glide: number }
  */
 export interface FallSpec { readonly split: number; readonly spread: number; readonly drop: number; readonly childW: number; readonly two: number }
 export interface SleekSpec {
+  readonly contain?: { readonly margin: number };   // passe 43 : mèches de calotte / frange ramenées DANS le dôme (`contain.ts`, docs/HAIR-PASS43.md) ; absent = passe 42 octet pour octet
   readonly crisp?: boolean;   // passe 42 : tranches de mèches à coins vifs (`blade.ts#crispPath`, docs/HAIR-PASS42-CRISP.md) ; absent = contours lissés de la passe 41 octet pour octet
   readonly hem?: HemSpec;   // passe 41 : ourlet des rideaux du carré / des ondulés (bout arrondi, paquets de longueurs : voir `hem.ts`) ; absent = passe 40 octet pour octet
   readonly p39?: RoughSpec;   // passe 39 : irrégularité organisée (reflets en fragments, fentes de frange à queue lourde, contour extérieur vivant, profondeur) ; absent = passe 38 octet pour octet (voir `rough.ts`)
@@ -93,5 +94,5 @@ export function sampleSleek(seed: number): SleekSpec {
   const mat: MatSpec = { base: u(R.base), drift: u(R.drift), rootAO: u(R.rootAO), tipShade: u(R.tipShade), cyl: u(R.cyl), fibres: Math.round(u(R.fibres)), fibreContrast: u(R.fibreContrast), hlU: u(MS.hlU), hlW: u(MS.hlW), hlGain: u(R.hlGain), hlOff: u(R.hlOff), teeth: Math.round(u(MS.teeth)),
     amp: u(MS.combAmp), trough: 1 - u(MS.troughRatio), troughAfter: u(MS.troughAfter), recovery: u(MS.recovery), hlCover: u(R.hlCover), spread: u(R.spread), ...cel };
   return { domeTop: u(D.domeTop) - u(R.lift), rD: u(R.rD), tSide: u(R.tSide), jawT: u(R.jawT), fringeT: u(R.fringeT), bangHalf: u(R.bangHalf), partOff: u(R.partOff), edgeDrop: u(R.edgeDrop), edgeJit: u(R.edgeJit), bevel: u(R.bevel),
-    tipSp: u(R.tipSp), bangTail: u(R.bangTail), bangPeak: u(R.bangPeak), backUp: u(R.backUp), asym, curtains: [cur(0), cur(1)], crownN: Math.round(u(R.crownN)), wisps: Math.round(u(R.wisps)), mat, arcT: u(R.arcT), arcAmp: u(R.arcAmp), seed, rootFit: true, finish, fall, p39: sampleRough(seed), crisp: true };   // passe 39 : tiré dans son flux (seed × 6007 + 2999), après tous les autres
+    tipSp: u(R.tipSp), bangTail: u(R.bangTail), bangPeak: u(R.bangPeak), backUp: u(R.backUp), asym, curtains: [cur(0), cur(1)], crownN: Math.round(u(R.crownN)), wisps: Math.round(u(R.wisps)), mat, arcT: u(R.arcT), arcAmp: u(R.arcAmp), seed, rootFit: true, finish, fall, p39: sampleRough(seed), crisp: true, contain: { margin: 0.004 } };   // passe 39 : tiré dans son flux (seed × 6007 + 2999), après tous les autres
 }

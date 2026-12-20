@@ -1,0 +1,8 @@
+avant  longs         outMax max 0.0646 | outFrac max 0.0930 | skullMax max 0.0706 | shiftMax max 0.0000 | cover min 0.3636 méd 0.5921 | côté min 0.1364
+avant  carré         outMax max 0.0646 | outFrac max 0.0911 | skullMax max 0.0706 | shiftMax max 0.0000 | cover min 0.4079 méd 0.6000 | côté min 0.1364
+avant  carré ondulé  outMax max 0.0572 | outFrac max 0.1128 | skullMax max 0.0631 | shiftMax max 0.0000 | cover min 0.4605 méd 0.6316 | côté min 0.1333
+avant  long ondulé   outMax max 0.0572 | outFrac max 0.1156 | skullMax max 0.0631 | shiftMax max 0.0000 | cover min 0.4079 méd 0.6400 | côté min 0.0465
+après  longs         outMax max 0.0062 | outFrac max 0.0002 | skullMax max 0.0000 | shiftMax max 0.0746 | cover min 0.5946 méd 0.8133 | côté min 0.3333
+après  carré         outMax max 0.0002 | outFrac max 0.0000 | skullMax max 0.0000 | shiftMax max 0.0746 | cover min 0.6133 méd 0.8158 | côté min 0.4286
+après  carré ondulé  outMax max 0.0034 | outFrac max 0.0000 | skullMax max 0.0000 | shiftMax max 0.0685 | cover min 0.6447 méd 0.8816 | côté min 0.4545
+après  long ondulé   outMax max 0.0034 | outFrac max 0.0000 | skullMax max 0.0000 | shiftMax max 0.0685 | cover min 0.6579 méd 0.8684 | côté min 0.4318
