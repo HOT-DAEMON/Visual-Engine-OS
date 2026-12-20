@@ -1,7 +1,7 @@
 # Nez volumétrique : état de `TODO-NOSE-RENFORCEMENT-2.md`, point par point
 
 « Fait » = présent et vérifié sur le nez volumétrique (opt-in). L'ancien nez par défaut n'a pas changé.
-Mis à jour le 19 déc. (cœur d'ombre : `NOSE-VOLUME-SHADOW.md`, vérification des vues : `NOSE-VOLUME-VIEWS.md` ; rebord alaire : `NOSE-VOLUME-RIM-DIAG.md`, plafond de la remontée : `NOSE-VOLUME-RIM-CAP.md` ; défauts de rendu et contour : `NOSE-VOLUME-RENDER.md` ; lumière et matière : `NOSE-VOLUME-LIGHT.md` ; vérification : `NOSE-VOLUME-LIGHT-VERIFY.md`).
+Mis à jour le 20 déc. (plis sous deux éclairages : `NOSE-VOLUME-LIGHTS.md` ; cœur d'ombre : `NOSE-VOLUME-SHADOW.md`, vérification des vues : `NOSE-VOLUME-VIEWS.md` ; rebord alaire : `NOSE-VOLUME-RIM-DIAG.md`, plafond de la remontée : `NOSE-VOLUME-RIM-CAP.md` ; défauts de rendu et contour : `NOSE-VOLUME-RENDER.md` ; lumière et matière : `NOSE-VOLUME-LIGHT.md` ; vérification : `NOSE-VOLUME-LIGHT-VERIFY.md`).
 
 ## §2.1 Cavités : fait
 Profondeur, paroi interne, ouverture géométrique, transition de lèvre, séparation, cloison, relation à la columelle.
@@ -56,11 +56,11 @@ Reste : autres graines, balayage fin, mesure de l'asymétrie en rotation, occult
 ## Passe du 19 déc. (3) : transitions, ombres, vues
 | Consigne | État |
 |---|---|
-| Transition ailes / pointe / cloison plus précise | **non résolue** : pli alaire creusé essayé et **retiré** (1 à 3 % de pixels, point noir à forte profondeur) ; seule la **lecture dans l'ombre** progresse (plis lus 0,00 → 0,72 à 1,00). Reste : cassure sous la pointe, seuil narinaire, pli lobule-aile (`NOSE-VOLUME-SHADOW.md` §5) |
+| Transition ailes / pointe / cloison plus précise | **non résolue** : pli alaire creusé essayé et **retiré** (1 à 3 % de pixels, point noir à forte profondeur) ; la **lecture** du sillon progresse : dans l'ombre (plis lus 0,00 → 0,72 à 1,00) et, le 20 déc., **sous toute lumière** (`volume.material.crease`, `NOSE-VOLUME-LIGHTS.md`). Reste : cassure sous la pointe, seuil narinaire, pli lobule-aile (`NOSE-VOLUME-SHADOW.md` §5) |
 | Ombres trop uniformes | **fait en gros plan, modeste** : `volume.material.core` (2 à 9 % de pixels, 0 % au-delà de 40 niveaux, 0,04 à 0,09 % en tête entière) |
 | Cohérence des volumes entre vues | **fait** : règle `vol.nose.view-coherence`, 13 familles sur 14 la ratent sans cœur, toutes la passent avec |
-| Anatomie contre simples effets de lumière | **partiel** : plis (vue-indépendants) et contact (lié à la lumière) séparés ; règle des plis. Non fait : comparaison de deux éclairages |
-Non fait : seconde moitié du banc sur graines autres que 102, éclairage gauche, `soft` et `cel3` calibrés, campagne 14 × graines des nouvelles règles, suite complète du dépôt, `epate` (3 tons).
+| Anatomie contre simples effets de lumière | **fait en gros plan** (20 déc.) : plis lus sous deux éclairages (14 familles : plis éclairés lus 0,08 à 0,31 → 1,00), l'ombre bouge toujours ; 4 règles et test de défaut injecté ; **imperceptible en tête entière** (0,0 à 0,1 %). Voir `NOSE-VOLUME-LIGHTS.md` |
+Non fait : seconde moitié du banc sur graines autres que 102, `soft` et `cel3` calibrés (`crease` en `soft` jamais regardé), campagne 14 × graines des nouvelles règles (dont les quatre de `NOSE-VOLUME-LIGHTS.md`), suite complète du dépôt, `epate` (3 tons).
 
 ## §4 et Lot 4 Matières
 | Point demandé | État |
@@ -102,5 +102,6 @@ Reste : ces leviers sont imperceptibles à l'échelle de la tête entière (< 0,
 - Le reflet d'aile est à peine perceptible (0,10 %).
 - Le style `soft` n'a pas été regardé.
 - Défauts du rendu éclairé relevés sans levier, **relus le 19 déc.** (`NOSE-VOLUME-RENDER.md`) : la « tache blanche » du tombant n'est **pas** du fond visible (peau éclairée du flanc de la columelle, jugement de style à toi) ; la pointe sombre du retroussé est une forme d'ombrage, pas une ombre portée (origine de la découpe non isolée). Un seul vrai trou de rendu sur 350 vues (devie, graine 200, 30°/25°, 3 px en ombre).
-- Les leviers d'anatomie ne se lisent qu'en gros plan.
+- Les leviers d'anatomie ne se lisent qu'en gros plan (`crease` : 0,0 à 0,1 % en tête entière).
+- `crease` 0,6 : filets du raccord nez-joue presque invisibles ; fin sans planche gros plan ; autres éclairages que droite / gauche non testés.
 - Le volume n'est pas le rendu par défaut, et il est ignoré avec `finish: 'veil'`.

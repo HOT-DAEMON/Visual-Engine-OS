@@ -1,6 +1,6 @@
 # Nez volumétrique : cœur d'ombre (passe du 19 déc.)
 
-Suite de `NOSE-VOLUME-LIGHT.md`. Vérification : `NOSE-VOLUME-VIEWS.md`. Restes : `NOSE-VOLUME-REMAINING.md`.
+Suite de `NOSE-VOLUME-LIGHT.md`. Vérification : `NOSE-VOLUME-VIEWS.md`. Plis sous deux éclairages : `NOSE-VOLUME-LIGHTS.md`. Restes : `NOSE-VOLUME-REMAINING.md`.
 Preuves : `artefacts/nez-volume-ombre/`. Opt-in comme le reste du volume : sans `volume`, rien ne change.
 
 ## 1. Constat

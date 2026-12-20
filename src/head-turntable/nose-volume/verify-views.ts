@@ -23,19 +23,26 @@ export interface ViewFacts {
 const luma = (r: number, g: number, b: number): number => 0.299 * r + 0.587 * g + 0.114 * b;
 const BIN = 6, PX = 720, EDGE = 6;   // le trait d'encre du contour fait ≈ 4,5 px à 720 px : l'intérieur est lu au-delà
 
-export function viewFacts(s: HeadTurnSpec, yaw: number, pitch: number, pattern = LIT_PATTERN): ViewFacts {
+/** Rendu éclairé du nez à une vue : masque intérieur (à plus de `EDGE` px du contour, cavités exclues), luminance par pixel, occlusion du champ du nez, seuil peau / ombre de peau. */
+export interface LitView { readonly W: number; readonly N: number; readonly inner: Uint8Array; readonly area: number; readonly Y: (k: number) => number; readonly occ: (k: number) => number; readonly cut: number }
+export function litView(s: HeadTurnSpec, yaw: number, pitch: number, pattern = LIT_PATTERN): LitView {
   const view = { yaw, pitch, roll: 0 }, fr = defaultFrame(PX), g = rasterize(buildParts(s), withRig(view, s), fr), r = renderHead(view, s, { frame: fr, ss: 1, background: '#ffffff', light: lightOf(pattern) }), W = g.w, N = g.id.length;
   const mask = new Uint8Array(N); for (let k = 0; k < N; k++) if (g.id[k] === PART.nose && g.uv[2 * k]! <= 0.02) mask[k] = 1;
   const inner = new Uint8Array(N); let area = 0;
   for (let k = (EDGE + 1) * W; k < N - (EDGE + 1) * W; k++) { if (!mask[k]) continue; let ok = true; for (let d = 1; d <= EDGE && ok; d++) if (!mask[k - d] || !mask[k + d] || !mask[k - d * W] || !mask[k + d * W]) ok = false; if (ok) { inner[k] = 1; area++; } }
   const Y = (k: number): number => luma(r.rgba[4 * k]!, r.rgba[4 * k + 1]!, r.rgba[4 * k + 2]!), cut = (luma(...hex(s.palette.skin) as [number, number, number]) + luma(...hex(s.palette.skinShade) as [number, number, number])) / 2;
+  return { W, N, inner, area, Y, occ: (k) => 1 - g.uv[2 * k + 1]!, cut };
+}
+
+export function viewFacts(s: HeadTurnSpec, yaw: number, pitch: number, pattern = LIT_PATTERN): ViewFacts {
+  const { W, N, inner, area, Y, occ, cut } = litView(s, yaw, pitch, pattern);
   let edges = 0, shadow = 0; const hist = new Map<number, number>(), sy: number[] = [], crease: number[] = [];
   for (let k = 0; k < N; k++) {
     if (!inner[k]) continue;
     if (inner[k + 1] && Math.abs(Y(k) - Y(k + 1)) > 12) edges++; if (inner[k + W] && Math.abs(Y(k) - Y(k + W)) > 12) edges++;
     if (Y(k) >= cut) continue;
     shadow++; const b = Math.round(Y(k) / BIN); hist.set(b, (hist.get(b) ?? 0) + 1);
-    if (1 - g.uv[2 * k + 1]! >= CREASE_HI) crease.push(Y(k)); else sy.push(Y(k));
+    if (occ(k) >= CREASE_HI) crease.push(Y(k)); else sy.push(Y(k));
   }
   const tones = [...hist].filter(([, v]) => v >= 0.04 * Math.max(1, shadow)), med = sy.length ? sy.sort((a, b) => a - b)[sy.length >> 1]! : 0;
   return { area, edge: edges / Math.sqrt(Math.max(1, area)), shadow, shadowTones: tones.length, shadowDominant: shadow ? Math.max(0, ...hist.values()) / shadow : 1, creases: crease.length, creaseRead: crease.length ? crease.filter((y) => y <= med - 6).length / crease.length : 1 };

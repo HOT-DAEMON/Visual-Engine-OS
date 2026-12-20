@@ -1,0 +1,2 @@
+charnu three-quarter-right crease 0,6 contre 0 (face, 30°, profil) : 3.1 % (>40 : 0.6 %) | 6.8 % (>40 : 3.0 %) | 0.5 % (>40 : 0.0 %)
+charnu three-quarter-left crease 0,6 contre 0 (face, 30°, profil) : 3.5 % (>40 : 1.2 %) | 3.4 % (>40 : 0.8 %) | 10.3 % (>40 : 6.9 %)

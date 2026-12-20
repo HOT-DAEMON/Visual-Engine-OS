@@ -16,7 +16,7 @@ import { strandColor } from './hair-strands';
 import { bounceAo, litDepth, wingLighter } from './nose-light';
 import { shadeNose } from './nose-volume/paint';
 import { noseProxy, noseOccluderless, noseReliefWeight, noseSelfShadow, noseSmoothNormal, noseFaceShadowHit, noseSeamNormal, type CastHit } from './nose-volume/light';
-import { noseCore } from './nose-volume/core';
+import { noseCore, noseCreaseShade } from './nose-volume/core';
 import { parseHex } from '../core/color';
 
 /** Lumière de la PLANCHE DE RÉFÉRENCE (mode sans `light`), en repère CAMÉRA (haut-gauche, de face) : elle ne tourne pas avec la tête. Avec `PaintOpts.light`, c'est le `LightModel` de `src/relief` qui la remplace. */
@@ -70,7 +70,7 @@ export function paint(spec: HeadTurnSpec, g: GBuf, view: View, o: PaintOpts): Pa
   const R = spec.hairline.region, RF = R ? regionField(R) : null;   // champ de distance de la lisière : résolu UNE fois (et non par pixel)
   const lumA = (c: RGB): number => 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2];
   const rgba = new Float32Array(n * 4), region = new Uint8Array(n), hairShade = hex(spec.palette.hairShade), L = o.light, rl = L ? reliefLight(spec, g, o, L, view) : null, wing = L ? wingLighter(spec, view, L) : null;
-  const coreK = L && spec.nose.regions?.volume ? spec.nose.regions.volume.v.material.core : 0, self = L && spec.nose.regions?.volume ? noseSelfShadow(spec, view, L) : null, relief = self ? noseReliefWeight(spec) : null, proxy = self ? noseProxy(spec, view!, L!.dir) : null, round = self ? noseSmoothNormal(spec) : null, seam = self ? noseSeamNormal(spec) : null;
+  const coreK = L && spec.nose.regions?.volume ? spec.nose.regions.volume.v.material.core : 0, creaseK = L && spec.nose.regions?.volume ? spec.nose.regions.volume.v.material.crease : 0, self = L && spec.nose.regions?.volume ? noseSelfShadow(spec, view, L) : null, relief = self ? noseReliefWeight(spec) : null, proxy = self ? noseProxy(spec, view!, L!.dir) : null, round = self ? noseSmoothNormal(spec) : null, seam = self ? noseSeamNormal(spec) : null;
   for (let k = 0; k < n; k++) {
     const id = g.id[k]!;
     if (!id) continue;
@@ -84,7 +84,7 @@ export function paint(spec: HeadTurnSpec, g: GBuf, view: View, o: PaintOpts): Pa
     const own = self && id === PART.nose, wR = own ? relief!(p) : 0, aoK = !rl ? 1 : own ? rl.ao[k]! + (Math.min(1, Math.max(0, 1 - g.uv[2 * k + 1]!)) - rl.ao[k]!) * wR : rl.ao[k]!;
     const sh0 = L && rl ? shadeAt(L, ncL, own ? Math.max(rl.cast[k]! + (self(p, nr) * (1 - flat!.w) - rl.cast[k]!) * wR, flat!.shade * wR) : rl.cast[k]!, aoK) : null;
     // COEUR D'OMBRE du nez volumétrique (`nose-volume/core.ts`) : ton de cœur du modèle (celui du style cel3) aux contacts de l'ombre portée et dans les plis du nez ; les autres pixels gardent leur éclairage tel quel
-    const cc = sh0 && coreK > 0 && (id === PART.nose || id === PART.head) ? noseCore(coreK, rl!.contact![k]!, id === PART.nose && g.uv[2 * k]! <= 0.02 ? 1 - g.uv[2 * k + 1]! : 0, sh0.lit, L!.style === 'soft') : 0, sh = cc > 0 && sh0 && cc > sh0.core ? { ...sh0, core: cc } : sh0, litB = sh && L && rl ? sh.lit + (1 - sh.lit) * bounceAt(L, ncL, own ? aoK : rl.aoBounce[k]!) : 0;   // litB : part éclairée AVEC la lumière de rebond (seconde lumière, par en dessous)
+    const cc = sh0 && coreK > 0 && (id === PART.nose || id === PART.head) ? noseCore(coreK, rl!.contact![k]!, id === PART.nose && g.uv[2 * k]! <= 0.02 ? 1 - g.uv[2 * k + 1]! : 0, sh0.lit, L!.style === 'soft') : 0, sh1 = cc > 0 && sh0 && cc > sh0.core ? { ...sh0, core: cc } : sh0, cr = sh1 && creaseK > 0 && id === PART.nose && g.uv[2 * k]! <= 0.02 ? noseCreaseShade(creaseK, 1 - g.uv[2 * k + 1]!, L!.style === 'soft') : 0, sh = cr > 0 && sh1 ? { ...sh1, lit: sh1.lit * (1 - cr) } : sh1, litB = sh && L && rl ? sh.lit + (1 - sh.lit) * bounceAt(L, ncL, own ? aoK : rl.aoBounce[k]!) : 0;   // litB : part éclairée AVEC la lumière de rebond (seconde lumière, par en dessous)
     let ink = false, col = lightOf(sh, rl, litB, t, pal.skin, pal.shade), reg: number = REGION.skin;
     if (id === PART.neckCut) { const sd = rl ? hex(rl.tones.shadow) : pal.shade; col = [sd[0] * NECK_CUT_K[0], sd[1] * NECK_CUT_K[1], sd[2] * NECK_CUT_K[2]]; reg = REGION.neck; ink = true; }
     else if (id === PART.neck) {

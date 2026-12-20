@@ -12,6 +12,7 @@ export const PARAMS: readonly ParamProof[] = [
   { id: 'volume.vault.cartilage', family: 'droit', lo: vol({ vault: { cartilage: -1 } }), hi: vol({ vault: { cartilage: 1 } }), view: { yaw: 30 } },
   { id: 'volume.alarRim', family: 'fin', lo: vol({ alarRim: -1 }), hi: vol({ alarRim: 1 }), view: { pitch: 25 } },
   { id: 'volume.material.bounce', family: 'charnu', lo: vol({ material: { bounce: 0 } }), hi: vol({ material: { bounce: 1 } }), view: { pitch: 40 } },
+  { id: 'volume.material.crease', family: 'droit', lo: vol({ material: { crease: 0 } }), hi: vol({ material: { crease: 1 } }), view: { yaw: 30, zoom: 3.2 } },
   { id: 'volume.material.roughness.tip', family: 'droit', lo: vol({ material: { roughness: { tip: 0 } } }), hi: vol({ material: { roughness: { tip: 1 } } }), view: {} },
   { id: 'volume.material.roughness.alae', family: 'droit', lo: vol({ material: { roughness: { alae: 0 } } }), hi: vol({ material: { roughness: { alae: 1 } } }), view: { yaw: 35, pitch: 15 } },
   { id: 'volume.shadow', family: 'droit', lo: vol({ shadow: 0 }), hi: vol({ shadow: 1 }), view: {} },

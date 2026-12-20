@@ -23,7 +23,7 @@ export const specOf = (c: NoseCase): HeadTurnSpec => caseSpec(c).spec;
 
 /** Tête entière (`h` = hauteur du rendu). */
 export function headShot(spec: HeadTurnSpec, s: Shot, h: number): Img {
-  const r = renderHead({ yaw: s.yaw ?? 0, pitch: s.pitch ?? 0, roll: s.roll ?? 0 }, spec, { frame: defaultFrame(h), ss: 2, background: '#ffffff', ...(s.lit === false ? {} : { light: LIT }) });
+  const r = renderHead({ yaw: s.yaw ?? 0, pitch: s.pitch ?? 0, roll: s.roll ?? 0 }, spec, { frame: defaultFrame(h), ss: 2, background: '#ffffff', ...(s.lit === false ? {} : { light: s.light ? lightOf(s.light) : LIT }) });
   return { w: r.w, h: r.h, rgba: r.rgba };
 }
 /** Nez recadré (cellule w × h), tiré d'un rendu de 900 px. */
@@ -61,4 +61,11 @@ export function maskDiff(a: { w: number; mask: Uint8Array }, b: { w: number; mas
     const ea = edge(a.mask, k), eb = edge(b.mask, k); if (ea) ca++; if (ea !== eb) cx++;
   }
   return { area: xor / Math.max(1, uni), contour: cx / Math.max(1, ca) };
+}
+
+/** Part des pixels dont un canal change de plus de 8 niveaux (et de plus de 40), entre deux cellules de même taille. */
+export function changedShare(a: Img, b: Img): string {
+  let n8 = 0, n40 = 0;
+  for (let k = 0; k < a.w * a.h; k++) { const d = Math.max(Math.abs(a.rgba[4 * k]! - b.rgba[4 * k]!), Math.abs(a.rgba[4 * k + 1]! - b.rgba[4 * k + 1]!), Math.abs(a.rgba[4 * k + 2]! - b.rgba[4 * k + 2]!)); if (d > 8) n8++; if (d > 40) n40++; }
+  return `${(100 * n8 / (a.w * a.h)).toFixed(1)} % (>40 : ${(100 * n40 / (a.w * a.h)).toFixed(1)} %)`;
 }

@@ -33,6 +33,8 @@ export const NoseVolume = z
         bounce: Unit.default(0.5),
         /** Cœur de l'ombre (`nose-volume/core.ts`) : ton de cœur du modèle de lumière au contact de l'ombre portée et dans les plis du nez, lisible aussi dans l'ombre : 0 = ombre d'un seul ton. */
         core: Unit.default(0.6),
+        /** Plis lus sous toute lumière (`nose-volume/core.ts`) : part de lumière retirée aux plis du nez (sillons, raccords), éclairés ou non : 0 = un pli éclairé disparaît (ancien rendu). */
+        crease: Unit.default(0.6),
         /** Rugosité par région : 0 = reflet petit et net, 1 = mat. Défauts : pointe brillante, ailes plus mates (choix de style). */
         roughness: z.object({ tip: Unit.default(0.35), alae: Unit.default(0.7) }).strict().default({}),
       })

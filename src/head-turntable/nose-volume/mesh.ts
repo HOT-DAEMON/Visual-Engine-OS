@@ -1,6 +1,7 @@
 import { v3 } from '../math';
 import { PART, type Mesh } from '../mesh';
 import type { HeadTurnSpec, V3 } from '../types';
+import { pruneCreases } from './creases';
 import { marchTetrahedra, sampledField } from './mesher';
 import { noseField, type NoseField } from './sdf';
 
@@ -48,6 +49,7 @@ export function noseVolume(spec: HeadTurnSpec): NoseVolumeMesh {
     const c = field.cavity(x, y, z), inside = c.d < 0.0022 && c.t > -0.05;
     P.push(v3(x, y, z)); N.push(v3(nx, ny, nz)); UV.push([inside ? Math.max(0, Math.min(1, 0.22 + c.deep / 0.026)) * Math.max(0, Math.min(1, (0.0022 - c.d) / 0.0018)) : 0, 1 - occ]);
   }
+  { const a = field.anchors; pruneCreases(P, T, UV, { x: a.tip.x, y: a.tip.y, z: a.tip.z, half: a.tipHalf, ry: a.tipRy }); }   // un pli a une longueur et une profondeur, et la couture des dômes n'en est pas un (`creases.ts`)
   const out = { mesh: { id: PART.nose, P, N, T, UV } satisfies Mesh, field, sample: sampledField(f, field.box, VOXEL * 2) };
   MEMO.set(spec.nose, { sig, out });
   return out;

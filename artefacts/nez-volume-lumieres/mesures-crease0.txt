@@ -1,0 +1,14 @@
+crease 0 droit     plis 203 lus(droite) 0.97 lus(gauche) 0.63 lus-dans-la-lumière 0.13 ombre-déplacée 0.71
+crease 0 grec      plis 242 lus(droite) 0.98 lus(gauche) 0.59 lus-dans-la-lumière 0.21 ombre-déplacée 0.76
+crease 0 aquilin   plis 273 lus(droite) 0.58 lus(gauche) 0.46 lus-dans-la-lumière 0.21 ombre-déplacée 0.80
+crease 0 busque    plis 284 lus(droite) 0.82 lus(gauche) 0.65 lus-dans-la-lumière 0.31 ombre-déplacée 0.77
+crease 0 retrousse plis 215 lus(droite) 0.96 lus(gauche) 0.83 lus-dans-la-lumière 0.28 ombre-déplacée 0.58
+crease 0 ensellure plis 185 lus(droite) 0.97 lus(gauche) 0.65 lus-dans-la-lumière 0.13 ombre-déplacée 0.70
+crease 0 bouton    plis 165 lus(droite) 1.00 lus(gauche) 0.76 lus-dans-la-lumière 0.23 ombre-déplacée 0.56
+crease 0 epate     plis 215 lus(droite) 0.96 lus(gauche) 0.77 lus-dans-la-lumière 0.24 ombre-déplacée 0.67
+crease 0 charnu    plis 164 lus(droite) 0.97 lus(gauche) 0.47 lus-dans-la-lumière 0.20 ombre-déplacée 0.61
+crease 0 fin       plis 213 lus(droite) 0.98 lus(gauche) 0.73 lus-dans-la-lumière 0.26 ombre-déplacée 0.74
+crease 0 tombant   plis 275 lus(droite) 0.77 lus(gauche) 0.39 lus-dans-la-lumière 0.12 ombre-déplacée 0.76
+crease 0 bifide    plis 164 lus(droite) 0.98 lus(gauche) 0.43 lus-dans-la-lumière 0.08 ombre-déplacée 0.65
+crease 0 devie     plis 266 lus(droite) 0.92 lus(gauche) 0.67 lus-dans-la-lumière 0.16 ombre-déplacée 0.70
+crease 0 cabosse   plis 261 lus(droite) 0.87 lus(gauche) 0.57 lus-dans-la-lumière 0.16 ombre-déplacée 0.75

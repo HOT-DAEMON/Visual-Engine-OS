@@ -2,7 +2,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { encodePngRgba } from '../../src/core/png';
 import { NOSE_FAMILIES } from '../../src/face/nose/grammar';
 import { viewFacts } from '../../src/head-turntable/nose-volume/verify-views';
-import { headShot, noseShot, sheet, specOf, volumeCase, type Img } from './kit';
+import { changedShare, headShot, noseShot, sheet, specOf, volumeCase, type Img } from './kit';
 
 /**
  * Preuves du CŒUR D'OMBRE et de la vérification des vues (docs/NOSE-VOLUME-SHADOW.md, NOSE-VOLUME-VIEWS.md).
@@ -15,8 +15,7 @@ import { headShot, noseShot, sheet, specOf, volumeCase, type Img } from './kit';
 const [mode = 'tete', dir = 'artefacts/nez-volume-ombre', arg] = process.argv.slice(2);
 const withCore = (family: string, core: number) => specOf(volumeCase(family, { volume: { material: { core } } }));
 const save = (name: string, rows: Img[][]): void => { mkdirSync(dir, { recursive: true }); const s = sheet(rows); writeFileSync(`${dir}/${name}.png`, encodePngRgba(s.w, s.h, s.rgba)); console.log(name, s.w, s.h); };
-/** Part des pixels dont un canal change de plus de 8 niveaux (et de plus de 40), par cellule de même taille. */
-const changed = (a: Img, b: Img): string => { let n8 = 0, n40 = 0; for (let k = 0; k < a.w * a.h; k++) { const d = Math.max(Math.abs(a.rgba[4 * k]! - b.rgba[4 * k]!), Math.abs(a.rgba[4 * k + 1]! - b.rgba[4 * k + 1]!), Math.abs(a.rgba[4 * k + 2]! - b.rgba[4 * k + 2]!)); if (d > 8) n8++; if (d > 40) n40++; } return `${(100 * n8 / (a.w * a.h)).toFixed(1)} % (>40 : ${(100 * n40 / (a.w * a.h)).toFixed(1)} %)`; };
+const changed = changedShare;
 const VIEWS = [{ yaw: 0 }, { yaw: 30 }, { yaw: 90 }, { pitch: 40 }] as const;
 
 if (mode === 'tete') {

@@ -23,3 +23,14 @@ export function noseCore(k: number, contact: number, occ: number, lit: number, s
   const near = soft ? contact : smooth(0.45, 0.55, contact), crease = edge(occ, CREASE_LO, CREASE_HI);
   return k * (soft ? SOFT_GAIN : 1) * Math.max(near, crease) * (1 - lit);
 }
+
+/**
+ * PLI LU SOUS TOUTE LUMIÈRE : un pli (sillon alaire, raccord de la columelle, dessous de la pointe) est de l'ANATOMIE, il ne doit pas disparaître parce que la lumière le touche.
+ * Le cœur ci-dessus n'existe que dans l'ombre (il est LUMIÈRE) ; ce complément retire à un pixel de pli la part de lumière `k × (force du pli)` : le pli prend le ton d'ombre du modèle, pas le ton de cœur.
+ * `k` = `volume.material.crease` ; `occ` = occlusion du champ (nez seulement) ; mêmes seuils et même bord net / progressif que le cœur : un pixel est un pli pour les deux ou pour aucun.
+ * Les zones de pli trop courtes ou trop peu profondes sont retirées du maillage (`creases.ts`) : ici, tout pli lu en est un.
+ */
+export function noseCreaseShade(k: number, occ: number, soft: boolean): number {
+  if (k <= 0 || occ <= 0) return 0;
+  return k * (soft ? SOFT_GAIN : 1) * (soft ? smooth(CREASE_LO - 0.06, CREASE_HI + 0.2, occ) : smooth(CREASE_LO, CREASE_HI, occ));
+}
