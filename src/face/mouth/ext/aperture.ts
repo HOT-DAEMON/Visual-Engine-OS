@@ -3,7 +3,7 @@ import type { MouthAperture } from '../../../schema/face-mouth-ext';
 import { lipWeight } from '../../deform/skin';
 
 /** `true` si la fente est celle de l'historique (profil ≡ 1) : `mouthGeometry` ne passe alors pas par le profil, bit pour bit. */
-export const apertureNeutral = (a: MouthAperture): boolean => a.span === 1 && a.shape === 0 && a.centerBias === 0.5 && a.edge === 0.5 && a.irregularity === 0;
+export const apertureNeutral = (a: MouthAperture): boolean => a.span === 1 && a.shape === 0 && a.centerBias === 0.5 && a.edge === 0.5 && a.irregularity === 0 && a.local.amount === 0;
 
 const smoothstep = (a: number, b: number, x: number): number => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
@@ -24,5 +24,7 @@ export function apertureProfile(u: number, a: MouthAperture): number {
   const mixK = (1 + 1.4 * (a.centerBias - 0.5)) * (1 - x) + (1 + 1.4 * (a.edge - 0.5)) * x;
   const phase = mulberry32(a.seed)() * 6.283;
   const wave = a.irregularity > 0 ? 1 + 0.35 * a.irregularity * Math.sin(5.1 * u + phase) * Math.sin(Math.PI * x) : 1;
-  return Math.max(0, shaped * mixK * inside * wave);
+  // Ouverture LOCALE : bosse gaussienne centrée en `at` (−1…+1), de demi-largeur `width` ; −1 pince la fente, +1 la bombe. Nulle aux commissures (jamais d'ouverture au-delà).
+  const loc = a.local.amount === 0 ? 1 : 1 + (a.local.amount > 0 ? 0.9 : 0.5) * a.local.amount * Math.exp(-(((u - a.local.at) / (0.14 + 0.5 * a.local.width)) ** 2)) * (1 - x ** 4);
+  return Math.max(0, shaped * mixK * inside * wave * Math.max(0.3, loc));
 }

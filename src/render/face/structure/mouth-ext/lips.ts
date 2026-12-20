@@ -5,6 +5,7 @@ import { resolveVis, type LipAnatomy } from '../../../../face/mouth/ext';
 import { lineD } from '../../soft';
 import { blobEl, type StructureCtx } from '../kit';
 import type { LipMaterial } from './material';
+import { tensionEffects } from '../../../../face/mouth/ext/lips-plus';
 
 /**
  * Anatomie des lèvres, peinte d'après `lipAnatomy` (aucune forme recalculée ici). Ordre : (1) bandes de roulement/affaissement, qui changent la silhouette ;
@@ -39,18 +40,23 @@ export function renderLips(c: StructureCtx, x: LipAnatomy, mat: LipMaterial, dar
   // (3) Bord du vermillon : trait fin + liseré clair juste à l'extérieur (jonction peau/vermillon).
   const B = v('vermilionBorder');
   if (B.present) {
-    const k = L.vermilion.border;
+    // Tension : bord plus net (contracté) ou plus flou (relâché). Visibilité propre de chaque contour (`finish.vis.upperContour` / `lowerContour`).
+    const k = Math.min(1, L.vermilion.border * tensionEffects(L.tension).border);
     for (const [line, sgn] of [[x.vermilion.upperBorder, -1], [x.vermilion.lowerBorder, 1]] as const) {
-      if (B.ink > 0) out.push(kit.stroke(lineD(line), mix(dark, mat.lower, 0.35), (0.5 + 0.7 * k) * u, Math.min(0.7, 0.45 * k * B.ink * B.amp), 0.4 * u));
-      if (B.light > 0) out.push(kit.stroke(lineD(line.map((q) => ({ x: q.x, y: q.y + sgn * 0.9 * u }))), ra.light, 0.9 * u, Math.min(0.5, 0.3 * k * I * B.light * B.amp * detail), 0.5 * u));
+      const Cv = sgn < 0 ? mat.contour.upper : mat.contour.lower, ink = B.ink * Cv.ink * (Cv.geo > 0 ? 1 : 0), lit = B.light * Cv.light * (Cv.geo > 0 ? 1 : 0), amp = B.amp * Cv.amp;
+      if (ink > 0) out.push(kit.stroke(lineD(line), mix(dark, mat.lower, 0.35), (0.5 + 0.7 * k) * u, Math.min(0.7, 0.45 * k * ink * amp), 0.4 * u));
+      if (lit > 0) out.push(kit.stroke(lineD(line.map((q) => ({ x: q.x, y: q.y + sgn * 0.9 * u }))), ra.light, 0.9 * u, Math.min(0.5, 0.3 * k * I * lit * amp * detail), 0.5 * u));
     }
   }
   // (4) Raccord philtrum → pics de l'arc : deux crêtes qui descendent des colonnes philtrales jusqu'aux pics.
   const Ph = v('philtral');
   if (Ph.present && Ph.light > 0) for (const l of [x.philtral.linkLeft, x.philtral.linkRight]) out.push(kit.stroke(lineD(l), ra.light, 1.1 * u, Math.min(0.45, 0.3 * I * Ph.light * Ph.amp * detail), 0.7 * u));
   // (5) Sillons verticaux.
-  const F = v('furrows');
-  if (F.present) for (const f of [...x.furrows.upper, ...x.furrows.lower]) out.push(el('path', { d: lineD(f), fill: 'none', stroke: lipShade, 'stroke-width': (0.25 + 0.35 * L.furrows.depth) * u, 'stroke-opacity': Math.min(0.7, 0.55 * L.furrows.depth * Math.max(F.ink, F.light * 0.6) * F.amp * detail), 'stroke-linecap': 'round' }));
+  const F = v('furrows'), fd = Math.min(1, L.furrows.depth * tensionEffects(L.tension).furrowDepth);
+  if (F.present) for (const f of [...x.furrows.upper, ...x.furrows.lower]) out.push(el('path', { d: lineD(f), fill: 'none', stroke: lipShade, 'stroke-width': Math.max(0.26, (0.25 + 0.35 * fd) * (0.6 + L.furrows.width)) * u, 'stroke-opacity': Math.min(0.7, 0.55 * fd * Math.max(F.ink, F.light * 0.6) * F.amp * detail), 'stroke-linecap': 'round' }));
+  // (5b) Transition vers les commissures : le vermillon s'amincit et fusionne avec la peau (voile couleur peau, plus fort vers la commissure).
+  const Tr = v('transition');
+  if (x.transition && Tr.present && Tr.light > 0) for (const poly of [x.transition.left, x.transition.right]) if (poly.length > 3) out.push(kit.fill(polyD(poly), mix(mat.lower, mat.skin, 0.7), Math.min(0.8, 0.75 * L.transition * Tr.light * Tr.amp * detail), 1.6 * u));
   // (6) Lèvre fendue : fissure de la peau, échancrure de la lèvre (muqueuse sombre), cicatrice.
   if (x.cleft) {
     const Cv = v('cleft');

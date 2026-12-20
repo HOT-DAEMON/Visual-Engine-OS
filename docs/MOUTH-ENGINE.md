@@ -1,6 +1,6 @@
 # Moteur de bouche étendu — vue d'ensemble
 
-Extension du moteur de bouche structuré, issue de `TODO-MOUTH-RENFORCEMENT.md`. Suites : [lèvres](MOUTH-ENGINE-LIPS.md) · [dents et cavité](MOUTH-ENGINE-DENTITION.md) · [rendu](MOUTH-ENGINE-RENDER.md) · [vérification et variété](MOUTH-ENGINE-VERIFY.md) · [reste à faire](MOUTH-ENGINE-REMAINING.md). Preuves visuelles : `artefacts/mouth-engine/`.
+Extension du moteur de bouche structuré, issue de `TODO-MOUTH-RENFORCEMENT.md`. Suites : [lèvres](MOUTH-ENGINE-LIPS.md) · [dents et cavité](MOUTH-ENGINE-DENTITION.md) · [rendu](MOUTH-ENGINE-RENDER.md) · [vérification et variété](MOUTH-ENGINE-VERIFY.md) · [reste à faire](MOUTH-ENGINE-REMAINING.md). **2e passe** : [lumière de la cavité](MOUTH-ENGINE-LIGHT.md) · [lèvres 2](MOUTH-ENGINE-LIPS-2.md) · [surface et palette](MOUTH-ENGINE-SURFACE.md) · [langue 2](MOUTH-ENGINE-ORAL-2.md) · [vérification 2](MOUTH-ENGINE-VERIFY-2.md). Preuves visuelles : `artefacts/mouth-engine/` (1re passe) et `artefacts/mouth-engine-2/` (2e passe).
 
 ## Principe
 
@@ -34,7 +34,7 @@ Le document propose `LipSystem`, `LipMorphologySpec`, `LipContourSpec`, `LipVisi
 | Rendu étendu | `src/render/face/structure/mouth-ext/` (`index`, `lips`, `teeth`, `oral`, `material`, `repr`) |
 | Vérification (3 couches) | `src/verify/mouth-ext.ts` |
 | Tests | `tests/mouth-ext-*.test.ts`, `tests/helpers-mouth-ext.ts` |
-| Planches | `scripts/artefacts-mouth-ext.ts`, `scripts/artefacts-mouth-ext-2.ts`, `scripts/lib/{mouth-boards,diversity}.ts` |
+| Planches | `scripts/artefacts-mouth-ext.ts`, `scripts/artefacts-mouth-ext-2.ts`, `scripts/artefacts-mouth-ext-3.ts` (2e passe), `scripts/lib/{mouth-boards,mouth-boards-2,mouth-pixels,mouth-proof-overlay,diversity}.ts` |
 
 Branchement : `renderStructure` appelle `renderMouthExtended` **seulement si** `mouthExtActive(p)` ; sinon le rendu historique (`mouth.ts`) passe tel quel et reste le référent neutre.
 
@@ -60,6 +60,7 @@ const p = FaceParams.parse({
 ```
 npx tsx scripts/artefacts-mouth-ext.ts [01 02 …]       # planches 01–08
 npx tsx scripts/artefacts-mouth-ext-2.ts [heads|verif|variety|expressions|dentition100]
+npx tsx scripts/artefacts-mouth-ext-3.ts [light|lips|aperture|surface|palette|tongue|vis|heads|proof|variety]   # planches 14–23
 npx vitest run tests/mouth-ext                          # 66 tests
 npx tsx scripts/regress.ts check                        # neutralité visuelle
 ```

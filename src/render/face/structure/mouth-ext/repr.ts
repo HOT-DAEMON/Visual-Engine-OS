@@ -24,11 +24,13 @@ const sub = (line: readonly Vec[], a: number, b: number): Vec[] => line.slice(Ma
  * REPRÉSENTATION GRAPHIQUE : calque SÉPARÉ de la morphologie. Elle lit la géométrie (fermeture, contours) et décide quoi DESSINER ; elle ne la modifie
  * jamais (garde : `geometryDigest` identique pour les huit modes). Un volume important peut n'être dessiné que par un trait.
  */
+/** Plafond d'un trait de la représentation graphique, en unités u : le vérificateur historique refuse > 5 u (un accent à ×2,4 atteignait 8 u). */
+const MAX_W = 4.8;
 export function reprPlan(c: StructureCtx, m: MouthGeo, x: MouthExt, lipColor: string): ReprPlan {
   const R = c.p.mouth.repr, u = c.u;
   const ink = R.lineColor ?? mix('#1a0709', lipColor, 0.3);
   const w = (0.8 + 2.6 * R.lineWeight) * u;
-  const stroke = (pts: readonly Vec[], k = 1, cap: 'round' | 'butt' = 'round'): string => el('path', { d: lineD(pts), fill: 'none', stroke: ink, 'stroke-width': w * k, 'stroke-linecap': cap, 'stroke-linejoin': 'round' });
+  const stroke = (pts: readonly Vec[], k = 1, cap: 'round' | 'butt' = 'round'): string => el('path', { d: lineD(pts), fill: 'none', stroke: ink, 'stroke-width': Math.min(MAX_W * u, w * k), 'stroke-linecap': cap, 'stroke-linejoin': 'round' });
   const upB = x.lips?.vermilion.upperBorder ?? m.upperLip.slice(0, m.closure.length);
   const loB = x.lips?.vermilion.lowerBorder ?? m.lowerLip.slice(m.closure.length).reverse();
   const rnd = mulberry32(R.seed);
@@ -52,7 +54,7 @@ export function reprPlan(c: StructureCtx, m: MouthGeo, x: MouthExt, lipColor: st
     case 'full': return { volume: false, flat: true, strokes: [el('path', { d: polyD(m.upperLip), fill: 'none', stroke: ink, 'stroke-width': w, 'stroke-linejoin': 'round' }), el('path', { d: polyD(m.lowerLip), fill: 'none', stroke: ink, 'stroke-width': w, 'stroke-linejoin': 'round' })], drawsClosure: true };
     case 'illustrative': {
       const acc = (k: Vec): string => stroke([{ x: k.x - Math.sign(k.x) * 3 * u, y: k.y }, { x: k.x + Math.sign(k.x) * 1.4 * u, y: k.y + 0.4 * u }], 1.6 + 1.2 * R.accent);
-      return { volume: false, flat: true, strokes: [el('path', { d: polyD(m.upperLip), fill: 'none', stroke: ink, 'stroke-width': w * 1.25, 'stroke-linejoin': 'round' }), stroke(m.closure, 1.3), acc(m.corners.left), acc(m.corners.right)], drawsClosure: true };
+      return { volume: false, flat: true, strokes: [el('path', { d: polyD(m.upperLip), fill: 'none', stroke: ink, 'stroke-width': Math.min(MAX_W * u, w * 1.25), 'stroke-linejoin': 'round' }), stroke(m.closure, 1.3), acc(m.corners.left), acc(m.corners.right)], drawsClosure: true };
     }
     case 'hybrid': return { volume: true, flat: false, strokes: [...pieces(upB, R.coverage * 0.8, 0.45), ...pieces(loB, R.coverage * 0.6, 0.45)], drawsClosure: false };
   }

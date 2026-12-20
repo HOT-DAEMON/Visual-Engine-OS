@@ -5,6 +5,7 @@ import type { FaceLandmarks } from '../../landmarks';
 import { inPoly, type Poly } from '../../poly';
 import type { MouthGeo } from '../types';
 import type { Bulb, OralGeo } from './types';
+import { tongueOutGeometry, tongueReach } from './oral-plus';
 import { resolveVis } from './visibility';
 
 const clamp = (x: number, a: number, b: number): number => Math.min(b, Math.max(a, x));
@@ -40,15 +41,17 @@ export function oralGeometry(p: FaceParams, lm: FaceLandmarks, base: MouthGeo): 
   const tv = p.mouth.tongue * clamp(gap / (0.05 * lm.H) - 0.3, 0, 1);
   const tVis = resolveVis(O.vis.tongue);
   let tongue: OralGeo['tongue'] = null;
-  if (tVis.present && tv > 0.05) {
+  const out = tongueOutGeometry(p, lm, base);
+  if (tVis.present && tv > 0.05 && !out) {
     const s = clamp(0.45 + 0.55 * tv, 0, 1), xc = T.twist * 0.18 * hm;
     const W = hm * (0.2 + 0.3 * T.bodyWidth) * s;
-    const Ht = gap * (0.28 + 0.42 * T.thickness + 0.4 * T.lift) * s;
     const y0 = yAt(lowerEdge, xc) + 0.3 * U;
+    const reach = tongueReach(T.position, upperEdge, O.palate.depth, xc, y0, gap);
+    const Ht = reach ? reach.height : gap * (0.28 + 0.42 * T.thickness + 0.4 * T.lift) * s;
     const k = 3 - 2 * ((T.tip + 1) / 2), sExp = 0.5 + 0.5 * ((T.tip + 1) / 2), M = 14;
     const hw = (v: number): number => W * Math.max(0, 1 - v ** k) ** sExp;
     const cx = (v: number): number => xc + T.twist * W * 0.4 * v * v + T.curl * W * 0.25 * Math.sin(Math.PI * v);
-    const cy = (v: number): number => y0 - Ht * v ** 0.85;
+    const cy = (v: number): number => y0 - Ht * v ** 0.85 - (reach ? reach.arch * Ht * Math.sin(Math.PI * v) : 0);
     const vs = Array.from({ length: M + 1 }, (_, i) => i / M);
     const anchor = { x: xc, y: (yAt(upperEdge, xc) + yAt(lowerEdge, xc)) / 2 };
     const rawBody = [...vs.map((v) => ({ x: cx(v) - hw(v), y: cy(v) })), ...[...vs].reverse().map((v) => ({ x: cx(v) + hw(v), y: cy(v) }))];
@@ -61,7 +64,7 @@ export function oralGeometry(p: FaceParams, lm: FaceLandmarks, base: MouthGeo): 
       const q = { x: cx(v) + f * hw(v), y: cy(v) };
       if (inPoly(body, q.x, q.y)) { dots.push({ c: q, rx: (0.45 + 0.5 * rnd()) * U, ry: (0.35 + 0.4 * rnd()) * U, rotDeg: 0 }); n++; }
     }
-    tongue = { body, groove: line(0, 0.06, 0.84), borderLeft: line(-0.86, 0.05, 0.9), borderRight: line(0.86, 0.05, 0.9), tip: body[M] as Vec, papillae: dots, shadow: { c: { x: xc, y: y0 - 0.12 * Ht }, rx: W * 1.05, ry: Math.max(0.6 * U, Ht * 0.22), rotDeg: 0 } };
+    tongue = { contact: reach ? reach.contact : null, body, groove: line(0, 0.06, 0.84), borderLeft: line(-0.86, 0.05, 0.9), borderRight: line(0.86, 0.05, 0.9), tip: body[M] as Vec, papillae: dots, shadow: { c: { x: xc, y: y0 - 0.12 * Ht }, rx: W * 1.05, ry: Math.max(0.6 * U, Ht * 0.22), rotDeg: 0 } };
   }
   let palate: OralGeo['palate'] = null;
   const pVis = resolveVis(O.vis.palate);
@@ -75,5 +78,5 @@ export function oralGeometry(p: FaceParams, lm: FaceLandmarks, base: MouthGeo): 
     const uvula: Bulb | null = P.softPalate > 0.1 && gap > 0.09 * lm.H ? { c: { x: 0, y: yAt(top, 0) + (0.24 + 0.2 * P.softPalate) * gap }, rx: 0.035 * hm, ry: 0.1 * gap, rotDeg: 0 } : null;
     palate = { poly: [...top, ...[...bot].reverse()], rugae, uvula };
   }
-  return tongue || palate ? { tongue, palate } : null;
+  return tongue || palate || out ? { tongue, palate, out } : null;
 }

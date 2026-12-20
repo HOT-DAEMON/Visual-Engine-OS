@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { Hex, Unit } from './primitives';
+import { ApertureLocal, MouthVis, MouthFinishVis, MouthSurface, PALETTE_NAMES, furrowsPlusShape, lipsPlusShape, tonguePlusShape } from './face-mouth-ext2';
 
 /**
  * EXTENSIONS DE LA BOUCHE (docs/MOUTH-ENGINE.md). Principe : `FaceMouth` reste l'UNIQUE source de l'existant (`upperLip`, `lowerLip`, `width`,
@@ -11,7 +12,7 @@ import { Hex, Unit } from './primitives';
  * `light` = présence du modelé (ombres, reflets). Chaque canal vaut 0 (absent) → 1 (plein). `intensity` est l'amplitude de l'élément QUAND il est
  * présent (0,5 = neutre). Un relief peut donc être présent et très discret (geo 1, intensity 0,1), ou fort mais sans trait (ink 0, intensity 1).
  */
-export const MouthVis = z.object({ geo: Unit.default(1), ink: Unit.default(1), light: Unit.default(1), intensity: Unit.default(0.5) }).strict();
+export { MouthVis };
 export type MouthVis = z.infer<typeof MouthVis>;
 const vis = (geo = 1, ink = 1, light = 1, intensity = 0.5): z.ZodDefault<typeof MouthVis> => MouthVis.default({ geo, ink, light, intensity });
 const Signed = z.number().min(-1).max(1);
@@ -36,9 +37,10 @@ export const MouthLips = z
     /** Reliefs sous la lèvre inférieure : sillon mentolabial, relief central, deux reliefs latéraux INDÉPENDANTS (bosses du mentonnier), arrondi des bosses. */
     sublabial: z.object({ sulcus: Unit.default(0.4), center: Unit.default(0.3), bumpLeft: Unit.default(0), bumpRight: Unit.default(0), roundness: Unit.default(0.5) }).strict().default({}),
     /** Sillons verticaux fins des lèvres : densité, profondeur, longueur (part de l'épaisseur), irrégularité, graine (rendu déterministe). */
-    furrows: z.object({ density: Unit.default(0.4), depth: Unit.default(0.3), length: Unit.default(0.5), irregularity: Unit.default(0.4), seed: Seed.default(1) }).strict().default({}),
+    furrows: z.object({ density: Unit.default(0.4), depth: Unit.default(0.3), length: Unit.default(0.5), irregularity: Unit.default(0.4), seed: Seed.default(1), ...furrowsPlusShape }).strict().default({}),
+    ...lipsPlusShape,
     vis: z
-      .object({ regions: vis(1, 0.5, 1, 0.5), vermilionBorder: vis(1, 0.6, 1, 0.5), furrows: vis(1, 0.5, 1, 0.5), sublabial: vis(1, 0.3, 1, 0.5), philtral: vis(1, 0.3, 1, 0.5), commissure: vis(1, 0.4, 1, 0.5), cleft: vis(1, 0.7, 1, 0.5) })
+      .object({ regions: vis(1, 0.5, 1, 0.5), vermilionBorder: vis(1, 0.6, 1, 0.5), furrows: vis(1, 0.5, 1, 0.5), sublabial: vis(1, 0.3, 1, 0.5), philtral: vis(1, 0.3, 1, 0.5), commissure: vis(1, 0.4, 1, 0.5), cleft: vis(1, 0.7, 1, 0.5), transition: vis(1, 0.4, 1, 0.5) })
       .strict()
       .default({}),
   })
@@ -50,7 +52,7 @@ export const MouthLips = z
  * relative, `irregularity` = ondulation du profil (graine `seed`). Neutre : tout à son défaut (le profil vaut exactement 1).
  */
 export const MouthAperture = z
-  .object({ span: Unit.default(1), shape: Signed.default(0), centerBias: Unit.default(0.5), edge: Unit.default(0.5), irregularity: Unit.default(0), seed: Seed.default(1) })
+  .object({ span: Unit.default(1), shape: Signed.default(0), centerBias: Unit.default(0.5), edge: Unit.default(0.5), irregularity: Unit.default(0), seed: Seed.default(1), local: ApertureLocal.default({}), lineWeight: Unit.default(0.5), vis: vis(1, 1, 1, 0.5) })
   .strict();
 
 /** C. Commissures (T1) : profondeur du modelé, pincement (−1) / étirement (+1) / 0 relâché, creux (fossette), plis courts. Tout à 0 = ombre simple historique. */
@@ -107,7 +109,7 @@ export const MouthOral = z
   .object({
     mode: z.enum(['legacy', 'anatomical']).default('legacy'),
     tongue: z
-      .object({ tip: Signed.default(0.3), bodyWidth: Unit.default(0.5), thickness: Unit.default(0.5), lift: Unit.default(0.2), curl: Signed.default(0), twist: Signed.default(0), groove: Unit.default(0.5), borders: Unit.default(0.5), papillae: Unit.default(0.2), wet: Unit.default(0.5), color: Hex.nullable().default(null) })
+      .object({ tip: Signed.default(0.3), bodyWidth: Unit.default(0.5), thickness: Unit.default(0.5), lift: Unit.default(0.2), curl: Signed.default(0), twist: Signed.default(0), groove: Unit.default(0.5), borders: Unit.default(0.5), papillae: Unit.default(0.2), wet: Unit.default(0.5), color: Hex.nullable().default(null), ...tonguePlusShape })
       .strict()
       .default({}),
     palate: z.object({ depth: Unit.default(0.5), rugae: Unit.default(0.3), softPalate: Unit.default(0.4) }).strict().default({}),
@@ -137,6 +139,10 @@ export const MouthFinish = z
     liner: z.object({ color: Hex.nullable().default(null), width: Unit.default(0.3), opacity: Unit.default(0.6) }).strict().default({}),
     luminosity: Signed.default(0),
     saturation: Signed.default(0),
+    /** Rouge à lèvres NOMMÉ (priorité : couleurs par lèvre > palette > `mouth.color`), surface (grain, sécheresse, microrelief), visibilités propres. */
+    palette: z.enum(PALETTE_NAMES).nullable().default(null),
+    surface: MouthSurface.default({}),
+    vis: MouthFinishVis.default({}),
   })
   .strict();
 

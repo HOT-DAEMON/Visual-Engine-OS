@@ -6,12 +6,13 @@ import { apertureNeutral } from './aperture';
 import { dentition } from './dentition';
 import { lipAnatomy } from './lips';
 import { oralGeometry } from './oral';
+import { surfaceActive } from './surface-plan';
 import type { MouthExt } from './types';
 
 /** `true` si une extension de la bouche demande quelque chose : sinon le rendu historique passe tel quel (identité octet pour octet). */
 export function mouthExtActive(p: FaceParams): boolean {
   const m = p.mouth, C = m.commissure;
-  return m.lips.mode !== 'legacy' || m.dentition.mode !== 'bands' || m.oral.mode !== 'legacy' || m.finish.preset !== 'off' || m.repr.mode !== 'volumetric' || C.depth > 0 || C.dimple > 0 || C.crease > 0 || C.pinch !== 0 || !apertureNeutral(m.aperture) || m.finish.upperColor !== null || m.finish.lowerColor !== null || m.finish.liner.color !== null || m.finish.luminosity !== 0 || m.finish.saturation !== 0;
+  return m.lips.mode !== 'legacy' || m.dentition.mode !== 'bands' || m.oral.mode !== 'legacy' || m.finish.preset !== 'off' || m.repr.mode !== 'volumetric' || C.depth > 0 || C.dimple > 0 || C.crease > 0 || C.pinch !== 0 || !apertureNeutral(m.aperture) || m.finish.upperColor !== null || m.finish.palette !== null || m.cavityLight.mode === 'on' || surfaceActive(m.finish.surface) || m.finish.lowerColor !== null || m.finish.liner.color !== null || m.finish.luminosity !== 0 || m.finish.saturation !== 0;
 }
 
 /** Couche d'extension de la bouche, calculée APRÈS `mouthGeometry` (qu'elle ne modifie pas) : lèvres détaillées, dentition individuelle, cavité anatomique. */
@@ -29,3 +30,4 @@ export { FAMILIES } from './dentition-families';
 export { resolveVis, visWord } from './visibility';
 export type * from './types';
 export { mouthExtDraw, type MouthDraw, type VarietyLevel } from './variety';
+export { mouthPlusDraw } from './variety-plus';

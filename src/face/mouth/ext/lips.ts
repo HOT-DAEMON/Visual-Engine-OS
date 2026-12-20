@@ -7,6 +7,7 @@ import type { NoseGeometry } from '../../nose';
 import type { Poly } from '../../poly';
 import type { MouthGeo } from '../types';
 import type { Bulb, CommissureRelief, LipAnatomy } from './types';
+import { furrowSlant, lowerRegionOffset, tensionEffects, transitionRegions } from './lips-plus';
 import { resolveVis } from './visibility';
 
 /** Sillon mentolabial EFFECTIF : il ne peut pas être au-dessus du bord bas de la lèvre (lèvre épaisse + bouche très ouverte : le sillon descend avec elle). */
@@ -47,13 +48,14 @@ export function lipAnatomy(p: FaceParams, lm: FaceLandmarks, base: MouthGeo, nos
   const R = L.regions, V = L.vermilion;
   const roll = L.roll;
   const rollK = (ui: number): number => (roll > 0 ? -0.8 * roll * (0.55 + 0.45 * bell(ui, 0.5)) : -roll * 0.45 * (0.55 + 0.45 * bell(ui, 0.5)));
-  const heightK = (V.height - 0.5) * 0.9;
+  const T = tensionEffects(L.tension);
+  const heightK = (V.height - 0.5) * 0.9 + T.height;
   const ru = u.map((ui) => {
     const cw = gauss(ui, 0.24);
     const lat = (ui < 0 ? R.lateralLeft : R.lateralRight) - 0.5;
     return clamp(rollK(ui) + heightK + 0.8 * ((R.center - 0.5) * cw + lat * (1 - cw) * bell(ui, 0.6)), -0.85, 0.7);
   });
-  const rl = u.map((ui) => clamp(rollK(ui) + heightK + L.sag * (0.45 + 0.7 * Math.abs(ui)) * (L.sag > 0 ? 1 : 0), -0.85, 0.9));
+  const rl = u.map((ui) => clamp(rollK(ui) + heightK + lowerRegionOffset(ui, L) + L.sag * (0.45 + 0.7 * Math.abs(ui)) * (L.sag > 0 ? 1 : 0), -0.85, 0.9));
   const thU = upTop.map((q, i) => Math.max(0, (upBot[i] as Vec).y - q.y));
   const thL = loTop.map((q, i) => Math.max(0, (loBot[i] as Vec).y - q.y));
   const upperBorder = upTop.map((q, i) => ({ x: q.x, y: q.y - (ru[i] as number) * (thU[i] as number) }));
@@ -86,7 +88,7 @@ export function lipAnatomy(p: FaceParams, lm: FaceLandmarks, base: MouthGeo, nos
     };
   }
   // Reliefs sous-labiaux : sillon mentolabial + relief central + deux bosses latérales indépendantes.
-  const S = L.sublabial, sY = sulcusEff(lm, base), cH = lm.chin.half;
+  const S = { ...L.sublabial, bumpLeft: clamp(L.sublabial.bumpLeft * T.sublabial, 0, 1), bumpRight: clamp(L.sublabial.bumpRight * T.sublabial, 0, 1), center: clamp(L.sublabial.center * T.sublabial, 0, 1) }, sY = sulcusEff(lm, base), cH = lm.chin.half;
   const gapY = Math.max(2 * U, sY - base.lowerLipBottomY);
   const bump = (side: -1 | 1, v: number): Bulb => ({ c: { x: side * 0.3 * cH, y: base.lowerLipBottomY + 0.42 * gapY }, rx: cH * (0.1 + 0.08 * S.roundness) * (0.5 + v), ry: gapY * (0.14 + 0.16 * v) * (0.7 + 0.6 * S.roundness), rotDeg: -side * 12 });
   const sulcus = catmullRom([{ x: -0.62 * cH, y: sY - 0.15 * gapY }, { x: -0.3 * cH, y: sY + 0.04 * gapY }, { x: 0, y: sY + 0.08 * gapY }, { x: 0.3 * cH, y: sY + 0.04 * gapY }, { x: 0.62 * cH, y: sY - 0.15 * gapY }], false, 5);
@@ -95,18 +97,19 @@ export function lipAnatomy(p: FaceParams, lm: FaceLandmarks, base: MouthGeo, nos
   const fv = resolveVis(L.vis.furrows);
   const rnd = mulberry32(L.furrows.seed);
   const furrow = (upper: boolean): Vec[][] => {
-    const n = fv.present ? Math.round(3 + L.furrows.density * 13) : 0;
+    const n = fv.present ? Math.round(3 + L.furrows.density * 13) : 0, FL = L.furrows.length * T.furrowLength;
     return Array.from({ length: n }, (_, k) => {
       const x = (-0.84 + (1.68 * (k + 0.5)) / n + (rnd() - 0.5) * 0.48 * L.furrows.irregularity) * hm;
       const i = near(x), th = (upper ? thU : thL)[i] as number;
       const b = upper ? (upperBorder[i] as Vec) : (lowerBorder[i] as Vec);
-      const len = Math.min(0.9 * th, th * (0.3 + 0.55 * L.furrows.length) * (0.75 + 0.5 * rnd() * L.furrows.irregularity));
+      const len = Math.min(0.9 * th, th * (0.3 + 0.55 * FL) * (0.75 + 0.5 * rnd() * L.furrows.irregularity));
+      const slant = furrowSlant(x / hm, len, L.furrows.orientation);
       const wig = (rnd() - 0.5) * 0.8 * U * L.furrows.irregularity;
       const dir = upper ? 1 : -1;
-      return [{ x: b.x, y: b.y }, { x: b.x + wig, y: b.y + dir * len * 0.55 }, { x: b.x - wig * 0.5, y: b.y + dir * len }];
+      return [{ x: b.x, y: b.y }, { x: b.x + wig + slant * 0.5, y: b.y + dir * len * 0.55 }, { x: b.x - wig * 0.5 + slant, y: b.y + dir * len }];
     });
   };
-  const C = p.mouth.commissure, pinch = C.pinch;
+  const C = p.mouth.commissure, pinch = clamp(C.pinch + T.pinch, -1, 1);
   const corner = (c: Vec, side: -1 | 1): CommissureRelief => ({
     c, side,
     shadow: { c: { x: c.x + side * (1.2 + 1.6 * Math.max(0, pinch)) * U, y: c.y + 0.6 * U }, rx: (3.6 + 3.4 * C.depth) * U * (1 + 0.5 * Math.max(0, pinch)), ry: (1.4 + 1.1 * C.depth) * U * (1 - 0.35 * Math.max(0, -pinch)), rotDeg: side * 18 },
@@ -114,5 +117,5 @@ export function lipAnatomy(p: FaceParams, lm: FaceLandmarks, base: MouthGeo, nos
     creases: C.crease > 0.04 ? [0, 1].map((k) => [{ x: c.x + side * 1.6 * U, y: c.y - 0.2 * U + k * 1.6 * U }, { x: c.x + side * (3 + 2 * C.crease) * U, y: c.y + (1.2 + k * 1.8) * U }, { x: c.x + side * (4.6 + 3 * C.crease) * U, y: c.y + (3 + k * 2.4) * U }]) : [],
     highlight: { c: { x: c.x - side * 3.2 * U, y: c.y - 1.8 * U }, rx: 2.4 * U, ry: 1 * U, rotDeg: -side * 10 },
   });
-  return { regions, shape, tubercle: { c: base.cupid.tubercle, rx: 0.07 * hm * (0.6 + 0.8 * R.tubercleVolume), ry: 0.018 * lm.H * (0.5 + R.tubercleVolume), rotDeg: 0 }, vermilion: { upperBorder, lowerBorder, inner: [...base.closure] }, skinOver, vermilionExtra, mucosa, philtral, cleft, sublabial, furrows: { upper: furrow(true), lower: furrow(false) }, commissures: { left: corner(base.corners.left, -1), right: corner(base.corners.right, 1) } };
+  return { regions, shape, tubercle: { c: base.cupid.tubercle, rx: 0.07 * hm * (0.6 + 0.8 * R.tubercleVolume), ry: 0.018 * lm.H * (0.5 + R.tubercleVolume), rotDeg: 0 }, vermilion: { upperBorder, lowerBorder, inner: [...base.closure] }, skinOver, vermilionExtra, mucosa, philtral, cleft, sublabial, furrows: { upper: furrow(true), lower: furrow(false) }, transition: transitionRegions(u, upperBorder, lowerBorder, L.transition), commissures: { left: corner(base.corners.left, -1), right: corner(base.corners.right, 1) } };
 }

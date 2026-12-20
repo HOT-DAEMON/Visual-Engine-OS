@@ -4,11 +4,15 @@ import { polyD } from '../../../../contact/types';
 import type { MouthGeo } from '../../../../face/mouth';
 import type { MouthExt } from '../../../../face/mouth/ext';
 import { gradientStop as stop } from '../../../../materials';
+import { resolveVis } from '../../../../face/mouth/ext';
 import { lineD } from '../../soft';
 import { blobEl, type StructureCtx } from '../kit';
 import { renderCommissures, renderLips } from './lips';
 import { resolveMaterial } from './material';
+import { renderCavityLight } from './light';
 import { renderOral } from './oral';
+import { renderSurface } from './surface';
+import { renderTongueContact, renderTongueOut } from './tongue-out';
 import { reprPlan } from './repr';
 import { GUM, renderTeeth } from './teeth';
 
@@ -27,10 +31,16 @@ export function renderMouthExtended(c: StructureCtx, m: MouthGeo, skin: string, 
   const detailed = !!x.lips && p.mouth.lips.mode === 'detailed';
   const upperP = detailed ? x.lips!.shape.upper : m.upperLip, lowerP = detailed ? x.lips!.shape.lower : m.lowerLip;
   const defs: string[] = [], out: string[] = [];
+  // Lumière de la cavité (2e passe) : ombre sur le menton d'abord (les lèvres la recouvrent), profondeur / occlusion / liseré aux étages voulus.
+  const cl = renderCavityLight(c, m, x, lip);
+  defs.push(...cl.defs);
+  out.push(...cl.chin);
   // Cavité : sombre ; plus profonde (`cavity`) = plus noire ; le palais, la langue anatomiques ou historiques viennent dessus.
   if (m.cavity.length) out.push(el('path', { d: polyD(m.cavity), fill: mix(dark, '#5a1f28', 1 - p.mouth.cavity) }));
-  if (x.oral) { const o = renderOral(c, x.oral, dark); defs.push(...o.defs); out.push(...o.markup); }
+  out.push(...cl.floor);
+  if (x.oral) { const o = renderOral(c, x.oral, dark); defs.push(...o.defs); out.push(...o.markup); if (x.oral.tongue?.contact) out.push(...renderTongueContact(c, x.oral.tongue.contact, dark)); }
   else if (m.tongue.length) out.push(el('path', { d: polyD(m.tongue), fill: mix('#c25c6a', dark, 0.25) }));
+  out.push(...cl.depth);
   if (m.gums.length) out.push(el('path', { d: polyD(m.gums), fill: mix(GUM, ra.shadow, 0.15) }));
   if (x.dentition) { const t = renderTeeth(c, x.dentition); defs.push(...t.defs); out.push(...t.gums, ...t.teeth); }
   else {
@@ -39,6 +49,7 @@ export function renderMouthExtended(c: StructureCtx, m: MouthGeo, skin: string, 
     if (m.upperTeeth.length) out.push(el('path', { d: polyD(m.upperTeeth), fill: urlRef(tg) }));
     if (m.lowerTeeth.length) out.push(el('path', { d: polyD(m.lowerTeeth), fill: mix('#efe9dd', ra.shadow, 0.3) }));
   }
+  out.push(...cl.occlusion);
   // Lèvres : modelé volumétrique (dégradé vertical) ou aplats (`full`, `illustrative`) ou rien (modes à trait seul).
   const paintLip = (poly: typeof upperP, col: string, upper: boolean): void => {
     if (plan.flat) {
@@ -61,6 +72,8 @@ export function renderMouthExtended(c: StructureCtx, m: MouthGeo, skin: string, 
   };
   paintLip(lowerP, mat.lower, false);
   paintLip(upperP, mat.upper, true);
+  if (plan.volume || plan.flat) { const sf = renderSurface(c, [{ poly: lowerP, color: mat.lower, upper: false }, { poly: upperP, color: mat.upper, upper: true }], m.halfWidth); defs.push(...sf.defs); out.push(...sf.markup); }
+  out.push(...cl.rim);
   const volumetric = plan.volume;
   if (volumetric && detailed) out.push(...renderLips(c, x.lips!, mat, dark));
   // Reflets : intensité = brillance, étalement = rugosité ; ils ne touchent JAMAIS à la couleur de base. Mat → presque rien ; très brillant → points concentrés + humidité.
@@ -79,9 +92,13 @@ export function renderMouthExtended(c: StructureCtx, m: MouthGeo, skin: string, 
     if (plan.flat && p.mouth.repr.mode === 'illustrative') out.push(el('ellipse', { cx: lt.x + dir.x * 0.12 * m.halfWidth, cy: lt.y + 0.38 * lipH, rx: 0.16 * m.halfWidth, ry: Math.max(0.7 * u, 0.1 * lipH), fill: '#ffffff', 'fill-opacity': 0.85 }));
   }
   if (mat.liner.color && volumetric) for (const poly of [upperP, lowerP]) out.push(kit.stroke(polyD(poly), mat.liner.color, (0.5 + 2.2 * mat.liner.width) * u, mat.liner.opacity, 0.35 * u));
+  // Langue sortie : par-dessus la lèvre inférieure et ses reflets (elle les masque), avant les traits de la représentation.
+  if (x.oral?.out) { const t = renderTongueOut(c, x.oral.out, dark, x.dentition ? x.dentition.upper.map((q) => q.poly) : m.upperTeeth.length ? [m.upperTeeth] : []); defs.push(...t.defs); out.push(...t.markup); }
   // Traits de la représentation graphique, puis fermeture historique (si le mode ne la dessine pas), puis commissures.
   out.push(...plan.strokes);
-  if (!plan.drawsClosure && !m.cavity.length) out.push(el('path', { d: lineD(m.closure), fill: 'none', stroke: mix(dark, lip, 0.35), 'stroke-width': 1.4 * u, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+  // Ligne de fermeture : épaisseur apparente (`aperture.lineWeight`, 0,5 = historique) et visibilité propre (`aperture.vis.ink`).
+  const AV = resolveVis(p.mouth.aperture.vis);
+  if (!plan.drawsClosure && !m.cavity.length && AV.present && AV.ink > 0) out.push(el('path', { d: lineD(m.closure), fill: 'none', stroke: mix(dark, lip, 0.35), 'stroke-width': (0.5 + p.mouth.aperture.lineWeight) * 1.4 * u, 'stroke-opacity': AV.ink === 1 && AV.amp === 1 ? undefined : Math.min(1, AV.ink * AV.amp), 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
   if (plan.drawsClosure && m.cavity.length) out.push(el('path', { d: polyD(m.cavity), fill: 'none', stroke: p.mouth.repr.lineColor ?? mix('#1a0709', lip, 0.3), 'stroke-width': (0.7 + 2 * p.mouth.repr.lineWeight) * u, 'stroke-linejoin': 'round' }));
   for (const k of [m.corners.left, m.corners.right]) out.push(blobEl(c, { c: { x: k.x + Math.sign(k.x) * 1.2 * u, y: k.y }, rx: 2.8 * u, ry: 2 * u, rotDeg: 0 }, dark, 0.3 * p.mouth.cornerFolds * detail, 1 * u));
   if (x.lips) out.push(...renderCommissures(c, x.lips, dark));

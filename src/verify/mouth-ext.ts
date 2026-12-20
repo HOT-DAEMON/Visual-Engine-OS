@@ -4,6 +4,7 @@ import type { FaceLandmarks, NoseGeometry } from '../face';
 import type { MouthGeo } from '../face/mouth';
 import type { MouthExt, Tooth } from '../face/mouth/ext';
 import { sulcusEff } from '../face/mouth/ext/lips';
+import { yAtLine } from '../face/mouth/ext/oral-plus';
 import { inPoly, polyArea } from '../face/poly';
 import type { FaceParams } from '../schema';
 import { check, type Check } from './types';
@@ -69,7 +70,8 @@ export function mouthExtAnatomyChecks(c: MouthExtContext): Check[] {
   }
   const tg = ext.oral?.tongue;
   if (tg) {
-    const floor = Math.max(...base.cavity.map((q) => q.y));
+    // Plancher LOCAL (à l'abscisse moyenne de la langue) : avec une fente rectangulaire ou un sourire, le point le plus bas de la cavité est ailleurs.
+    const N = base.closure.length, cx = tg.body.reduce((a, q) => a + q.x, 0) / tg.body.length, floor = yAtLine(base.cavity.slice(N).reverse(), cx);
     k('tongue-rests-on-floor', '>=', Math.max(...tg.body.map((q) => q.y)), floor - 0.45 * base.gapPx, 'la langue ne repose pas sur le plancher buccal (elle flotte)');
   }
   const L = ext.lips;

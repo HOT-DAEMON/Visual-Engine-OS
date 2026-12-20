@@ -37,6 +37,8 @@ export interface LipAnatomy {
   readonly sublabial: { readonly sulcus: Vec[]; readonly center: Bulb; readonly bumpLeft: Bulb; readonly bumpRight: Bulb };
   readonly furrows: { readonly upper: Vec[][]; readonly lower: Vec[][] };
   readonly commissures: { readonly left: CommissureRelief; readonly right: CommissureRelief };
+  /** Région de transition vers les commissures (peinte comme une zone d'amincissement du vermillon) ; `null` si `lips.transition` = 0. */
+  readonly transition: { readonly left: Poly; readonly right: Poly } | null;
 }
 
 export type ToothKind = 'central' | 'lateral' | 'canine' | 'premolar' | 'molar';
@@ -65,8 +67,14 @@ export interface Dentition {
   readonly spanPx: number;
 }
 
+/** Contact calculé de la langue : où la pointe ou le dos touche l'arcade supérieure (`teeth`) ou le palais (`palate`). */
+export interface TongueContact { readonly kind: 'teeth' | 'palate'; readonly c: Vec }
+/** Langue sortie au-delà des lèvres : corps, sillon, bords, pointe, racine (dans la cavité), ombres portées sur la lèvre inférieure et le menton. */
+export interface TongueOut { readonly body: Poly; readonly groove: Vec[]; readonly borderLeft: Vec[]; readonly borderRight: Vec[]; readonly tip: Vec; readonly root: Vec; readonly shadowOnLip: Bulb; readonly shadowOnChin: Bulb; readonly amount: number }
+
 export interface OralGeo {
-  readonly tongue: { readonly body: Poly; readonly groove: Vec[]; readonly borderLeft: Vec[]; readonly borderRight: Vec[]; readonly tip: Vec; readonly papillae: Bulb[]; readonly shadow: Bulb } | null;
+  readonly out: TongueOut | null;
+  readonly tongue: { readonly contact: TongueContact | null; readonly body: Poly; readonly groove: Vec[]; readonly borderLeft: Vec[]; readonly borderRight: Vec[]; readonly tip: Vec; readonly papillae: Bulb[]; readonly shadow: Bulb } | null;
   readonly palate: { readonly poly: Poly; readonly rugae: Vec[][]; readonly uvula: Bulb | null } | null;
 }
 
