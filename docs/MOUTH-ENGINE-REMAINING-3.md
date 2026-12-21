@@ -52,3 +52,13 @@ Suite de [MOUTH-ENGINE-REMAINING.md](MOUTH-ENGINE-REMAINING.md) (statut par comp
 - `caricature.grin` exige `open ≥ 0,65` et la famille `triangular` : en dessous, des dents sortent de la cavité.
 - Avertissement permanent `canine-not-shorter-than-lateral` sur `anger.snarl` et `disgust.sneer` (canines raccourcies par l'ouverture partielle).
 - À l'échelle de la tête, une bouche expressive reste discrète : gain possible par `exaggeration`.
+
+## Références `references/levres/` (18 images, ajoutées en amont pendant cette passe)
+
+**Non exploitées par la 3e passe** — il faut le dire clairement : aucune mesure n'en a été extraite. Constat visuel seulement (contact sheet examinée) :
+
+- Ce sont des **études de peinture de lèvres** (volume en plans, brillance, teintes), pas des expressions : elles concernent les passes lèvres/finition, pas la grammaire.
+- Elles montrent : brillance spéculaire marquée sur la lèvre inférieure ; teintes **hors palette naturelle** (violet sombre, rouge saturé) ; lèvres closes avec ligne de fermeture douce ; bouches entrouvertes à intérieur humide, langue et **dents espacées** (diastème) sur peaux foncées ; palettes de peau en nuanciers.
+- `references/levres/protocoles.md` est **vide** (1 octet) : aucun protocole de mesure n'a été fourni.
+
+À faire : un protocole de mesure comme celui des yeux (`references/eyes/measures-iris-photo3.json`) — ratio vermillon sup./inf., largeur/hauteur, position du point de brillance, courbure du bord de fermeture, saturation, écart des incisives — puis confronter `lipsPlus` et `finish` à ces mesures. Les familles `spaced` (diastème) et les palettes `LIP_PALETTES` sont les premiers candidats à comparer.
