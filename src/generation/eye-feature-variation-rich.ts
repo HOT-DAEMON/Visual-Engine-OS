@@ -5,6 +5,7 @@ import type { EyeLatents } from './eye-feature-variation';
 import type { EyeInput } from './random-eye-helpers';
 import { pupilVariationPatch } from './eye-pupil-variation';
 import { irisBloomPatch } from './eye-iris-variation48';
+import { irisFamilySwap } from './eye-iris-swap49';
 
 /**
  * Passe 46 — mode `eyeFeatureVariation: 'rich'` = les yeux de `'auto'` (passe 45) avec (1) des PLAGES ÉLARGIES pour les feuilles pilotées par `wear` / `moist` et (2) des leviers que la passe 45 ne faisait pas bouger.
@@ -44,7 +45,19 @@ const setP = (o: Obj, p: string, v: unknown): Obj => { const [k, ...rest] = p.sp
 export const moistWetDryBoundRich = (): number => { let m = 0; for (let i = 0; i <= 200; i++) { const x = i / 200; m = Math.max(m, lerp(0.25, 1, x) * 0.5 * (1 - x)); } return r2(m + 0.005); };
 
 /** Patch de la passe 46 : `base` = patch de la passe 45 (déjà posé sur `eye`), `lat` = latents. Retourne le patch complet (base recalé + leviers ajoutés). */
+/**
+ * Passe 49 — point d'entrée : une part des yeux reçoit un iris COMPLET d'une famille de la photo 3 à la place du sien (`irisFamilySwap`, aucune fusion) ; toute la variation (usure, pupille, cils, reflets, atomes d'iris de la famille)
+ * est alors tirée sur l'œil échangé. Les autres yeux : chemin historique. Les clés que l'échange pose (iris, pupille, reflets, fini) sont reportées dans le patch, car il se superpose à l'œil d'origine.
+ */
 export function richFeaturePatch(seed: number, finish: 'shaded' | 'flat' | 'cel', eye: Pick<EyeInput, 'kind'> & Obj, eyePx: number, lat: EyeLatents, base: Obj): Obj {
+  const sw = irisFamilySwap(seed, finish, eye); if (!sw) return richCore(seed, finish, eye, eyePx, lat, base, true);
+  const e1 = sw.eye as unknown as Obj; const e1p = obj(e1.pupil); const bp = obj(base.pupil);
+  const base1: Obj = Object.keys(bp).length ? { ...base, pupil: { ...bp, shape: e1p.shape, size: e1p.size, deform: { ...obj(bp.deform), ...obj(e1p.deform) } } } : base;   // le décentrage / l'irrégularité tirés sur la pupille d'origine restent, forme et taille sont celles de la famille
+  const out = richCore(seed, finish, e1 as Pick<EyeInput, 'kind'> & Obj, eyePx, lat, base1, false);
+  return { ...out, archetype: null, finish: 'shaded', iris: out.iris ?? e1.iris, pupil: { ...e1p, ...obj(out.pupil) }, highlights: out.highlights ?? e1.highlights };
+}
+
+function richCore(seed: number, finish: 'shaded' | 'flat' | 'cel', eye: Pick<EyeInput, 'kind'> & Obj, eyePx: number, lat: EyeLatents, base: Obj, bloom: boolean): Obj {
   if (eye.kind !== 'eye') return base;
   const rnd = mulberry32((seed ^ RICH_SALT) >>> 0); const u = Array.from({ length: 40 }, () => rnd());
   const I = { ap: 0, repS: 1, repI: 2, band: 3, bandV: 4, resp: 5, light: 6, follow: 7, followOn: 8, ll: 9, lt: 10, ld: 11, lo: 12, lv: 13, lc: 14, lsw: 15, liner: 16, lth: 17, lwl: 18, lwa: 19, llift: 20, lcur: 21, lsh: 22, lreach: 23, lgloss: 24, lstart: 25, lpeak: 26, a0: 27 } as const;
@@ -91,10 +104,15 @@ export function richFeaturePatch(seed: number, finish: 'shaded' | 'flat' | 'cel'
     d = set(d, 'accent.reach', (v) => v + j(7, 0.1), 0.1, 1); d = set(d, 'accent.spikes', (v) => v + j(8, 4), 6, 48, true); d = set(d, 'accent.opacity', (v) => v + j(9, 0.1), 0.2, 1);
     d = set(d, 'limbal.width', (v) => v + j(10, 0.03), 0.05, 0.5); d = set(d, 'limbal.strength', (v) => v + j(11, 0.08) - 0.25 * wear * v, 0.2, 1); d = set(d, 'topShade', (v) => v + j(12, 0.1), 0.1, 1);
     d = set(d, 'bottomGlow.strength', (v) => v + j(13, 0.1), 0.1, 1); d = set(d, 'pupilHalo', (v) => v + j(14, 0.08), 0.05, 1); d = set(d, 'sparkles', (v) => v + j(15, 2), 0, 16, true); d = set(d, 'facets.count', (v) => v + j(16, 3), 6, 36, true);
+    // passe 49 : l'iris de la réf. 10 (ice-star : constellation ; fire-halo : braises) varie DANS sa famille — nombre d'étoiles sur le pourtour, taille, allongement radial, brillance, pétales sombres, grains, bras ; braises : nombre, taille, dispersion, traînée
+    d = set(d, 'constellation.count', (v) => v + Math.round(j(17, 2.4)), 5, 12, true); d = set(d, 'constellation.ringRho', (v) => v + j(18, 0.05), 0.6, 0.88); d = set(d, 'constellation.size', (v) => v + j(19, 0.03), 0.09, 0.2); d = set(d, 'constellation.radial', (v) => v + j(20, 0.3), 1, 2.2);
+    d = set(d, 'constellation.glow', (v) => v + j(21, 0.2), 0.2, 1); d = set(d, 'constellation.spokes', (v) => v + j(22, 0.25), 0.1, 1); d = set(d, 'constellation.petals', (v) => v + j(23, 0.2), 0.3, 1); d = set(d, 'constellation.specks', (v) => v + Math.round(j(24, 10)), 8, 48, true); d = set(d, 'constellation.jitter', (v) => v + j(25, 5), 2, 20);
+    d = set(d, 'embers.count', (v) => v + Math.round(j(26, 12)), 16, 80, true); d = set(d, 'embers.size', (v) => v + j(27, 0.008), 0.01, 0.04); d = set(d, 'embers.spread', (v) => v + j(28, 0.12), 0.1, 0.5); d = set(d, 'embers.streak', (v) => v + j(29, 0.2), 0.2, 0.9); d = set(d, 'arcs.count', (v) => v + Math.round(j(30, 2.4)), 5, 14, true);
     patch.iris = { ...iris, detail: d };
   }
   void lod;
   // 7. passe 47 : silhouette et profondeur de la pupille, reflets, inclinaison de la caroncule (flux dérivé propre, ajouté en fin)
   // 8. passe 48 : iris-fleur et trame de points (flux dérivé propre, ajouté en fin ; après la pupille : la fleur lit la pupille déjà tirée)
-  return irisBloomPatch(seed, finish, eye, pupilVariationPatch(seed, finish, eye, patch, wear));
+  const pv = pupilVariationPatch(seed, finish, eye, patch, wear);
+  return bloom ? irisBloomPatch(seed, finish, eye, pv) : pv;   // passe 49 : un iris de la photo 3 n'est jamais complété par la fleur (une référence = un iris)
 }

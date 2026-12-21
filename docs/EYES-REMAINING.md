@@ -65,3 +65,12 @@ Archives déplacées telles quelles ; leurs points ouverts encore valables sont 
 - ✅ Têtes en rotation : `HostEye.look` (fleur, trame, profondeur de pupille, reflets ronds, profil du bord). ⬜ miroir du côté gauche, cils et caroncule inclinée de l'hôte.
 - ✅ Vérification `eye-lids48.ts`, `eye-iris48.ts` (géométrie / anatomie / style). ⬜ reflets non relus sur un large échantillon, erreurs préexistantes de `verifyEye`, fichiers hors yeux non rejoués.
 - ⬜ Pupilles multiples (3 disques) encore noires et plates : à rendre organiques comme les pupilles simples de la passe 47.
+
+### Passe 49 (`EYES-PASS-49.md`)
+- ✅ 04 Iris : 4 familles à part (réfs 41, 44, 45a, 45b), mesurées, variées dans la famille ; atome `emblem` ; iris de la réf. 10 varié (constellation, braises). ✅ trame (réf. 44) = son propre iris. ⬜ fleur (réfs 30 / 33 / 34) encore greffée sur d'autres iris : à convertir en famille à part.
+- ✅ 05 Pupille : pupilles multiples organiques (`taper`, `aim`, `scatter`, `satellite`, `orbit`), cœur et liseré par pupille ; vérification `eye-pupil49.ts`. ⬜ pont organique entre pupilles ; pupilles multiples non relues sur un large échantillon.
+- ⬜ Réfs 35 à 40, 42, 43, 46 non exploitées (la 42 montre des pupilles en points et une roue). ⬜ Centre / rayon d'iris des réfs 41 / 44 / 45 annotés à la main ; aucun reflet mesuré.
+- ⬜ Les nouvelles familles n'existent que dans le mode `rich` (pas dans les galeries d'identités). ⬜ Tête en rotation : `eye-host-tex.ts` ne connaît ni `emblem` ni pupilles organiques ; miroir de la fleur, cils et caroncule de l'hôte non faits.
+- ⬜ 01 Paupières : marge palpébrale (bande claire sous le trait), pli supérieur plus explicite. ⬜ Fini `flat` : aucun atome d'iris (les artefacts de rotation imposent l'ombré).
+- ⬜ `halftone-dot-px` : corrigé par élagage, non mesuré sur les 80 yeux ; ⬜ resvg : cause exacte du plantage non isolée (seuil étoile ≥ 0,84 + reflet graphique).
+

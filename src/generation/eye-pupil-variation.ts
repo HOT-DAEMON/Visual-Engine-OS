@@ -27,6 +27,7 @@ export const CORE_MIN_CONTRAST = 0.008;
 const deepen = (c: string, tint: string): string => { let k = c; for (let i = 0; i < 8 && luminance(k) > CORE_MAX_LUMINANCE; i++) k = darken(k, 0.3); for (let i = 0; i < 8 && luminance(k) < CORE_MIN_LUMINANCE; i++) k = mix(k, tint, 0.15); return k; };
 const clamp = (v: number, a: number, b: number): number => Math.min(b, Math.max(a, v));
 const lerp = (a: number, b: number, t: number): number => a + (b - a) * clamp(t, 0, 1);
+const pick = <T>(xs: readonly T[], t: number): T => xs[Math.min(xs.length - 1, Math.floor(t * xs.length))]!;
 
 /** Part de chaque silhouette (somme 1) : la ronde reste la majorité (visages humains), le reste donne la variété. */
 export const PUPIL_SHARES: readonly (readonly [string, number])[] = [['keep', 0.56], ['lens', 0.12], ['teardrop', 0.07], ['sparkle', 0.07], ['flower', 0.05], ['crescent', 0.04], ['heart', 0.04], ['multiple', 0.03], ['hidden', 0.02]];
@@ -52,7 +53,7 @@ const LAYOUTS: readonly (readonly (readonly [number, number, number, Obj])[])[] 
 export function pupilVariationPatch(seed: number, finish: 'shaded' | 'flat' | 'cel', eye: Obj, patch: Obj, wear: number): Obj {
   const out: Obj = { ...patch };
   const rnd = mulberry32((seed ^ PUPIL47_SALT) >>> 0); const u = Array.from({ length: 32 }, () => rnd());
-  const I = { shape: 0, size: 1, orient: 2, count: 3, curve: 4, inner: 5, coreOn: 6, coreHue: 7, coreSize: 8, focus: 9, rimOn: 10, rimW: 11, shade: 12, hlOn: 13, hlLayout: 14, hlJit: 15, hlSize: 16, hlThird: 17, tilt: 18, hlShape: 19 } as const;
+  const I = { shape: 0, size: 1, orient: 2, count: 3, curve: 4, inner: 5, coreOn: 6, coreHue: 7, coreSize: 8, focus: 9, rimOn: 10, rimW: 11, shade: 12, hlOn: 13, hlLayout: 14, hlJit: 15, hlSize: 16, hlThird: 17, tilt: 18, hlShape: 19, mCount: 20, mLayout: 21, mLead: 22, mSat: 23, mScale: 24, mTaper: 25, mAim: 26, mScatter: 27 } as const;
   // 4. canthus interne (tout œil à caroncule, même en encre : le tirage est indépendant du fini)
   const canthi = { ...obj(eye.canthi), ...obj(patch.canthi) }; const inner = obj(canthi.inner);
   if (Number(inner.caruncle ?? 0.5) > 0 && inner.tilt === undefined) out.canthi = { ...canthi, inner: { ...inner, tilt: r2(lerp(6, 18, u[I.tilt]!)) } };
@@ -64,6 +65,7 @@ export function pupilVariationPatch(seed: number, finish: 'shaded' | 'flat' | 'c
   const hidden = pupilOccludedByStar({ pupil: { size: Number(base.size ?? 0.36) }, highlights: { list: hlList } } as never);
   const pupil: Obj = { ...base }; const lobes = { ...obj(base.lobes) }; const resp = obj(base.response);
   const shapeIsRound = String(base.shape ?? 'round') === 'round';
+  const multi = kind === 'multiple' && shapeIsRound && !hidden;   // passe 49 : le groupe de pupilles reçoit toujours cœur et liseré
   // 1. silhouette (seule une pupille ronde de départ est remplacée : une pupille déjà non humaine de l'identité est respectée)
   if (shapeIsRound && !hidden) {
     const size = r2(lerp(0.34, 0.48, u[I.size]!)); const tiltDeg = r2((u[I.orient]! - 0.5) * 24);
@@ -73,15 +75,20 @@ export function pupilVariationPatch(seed: number, finish: 'shaded' | 'flat' | 'c
     else if (kind === 'crescent') { pupil.shape = 'crescent'; pupil.size = r2(size + 0.06); pupil.orientationDeg = r2(-30 + u[I.orient]! * 60); pupil.response = { model: 'fixed', light: 0.5, follow: 0 }; }
     else if (kind === 'sparkle') { pupil.shape = 'star'; pupil.size = r2(size + 0.08); pupil.lobes = { ...lobes, count: [4, 5, 6, 8][Math.floor(u[I.count]! * 4)]!, inner: r2(lerp(0.3, 0.5, u[I.inner]!)), curve: r2(lerp(-0.7, -0.3, u[I.curve]!)), rounding: 0.2 }; pupil.response = { model: 'fixed', light: 0.5, follow: 0 }; }
     else if (kind === 'flower') { pupil.shape = 'star'; pupil.size = r2(size + 0.04); pupil.lobes = { ...lobes, count: 5 + Math.floor(u[I.count]! * 3), inner: r2(lerp(0.55, 0.7, u[I.inner]!)), curve: r2(lerp(0.3, 0.7, u[I.curve]!)), rounding: 0.5 }; pupil.response = { model: 'fixed', light: 0.5, follow: 0 }; }
-    else if (kind === 'multiple') { pupil.multiple = { count: u[I.count]! < 0.5 ? 2 : 3, layout: u[I.count]! < 0.5 ? 'line' : 'ring', spread: r2(lerp(0.32, 0.42, u[I.inner]!)), scale: 0.5 }; pupil.size = r2(size * 0.8); }
+    else if (kind === 'multiple') {   // passe 49 : une maîtresse et des satellites (taille, silhouette, orientation et dispersion propres), plus des clones de disques identiques
+      const n = [2, 3, 3, 4][Math.floor(u[I.mCount]! * 4)]!; const layout = n === 2 ? (u[I.mLayout]! < 0.5 ? 'line' : 'stack') : u[I.mLayout]! < 0.6 ? 'orbit' : 'ring';
+      const lead = pick(['round', 'round', 'teardrop'], u[I.mLead]!); const satellite = pick(['teardrop', 'crescent', 'heart', 'round', 'lens', 'teardrop'], u[I.mSat]!);
+      pupil.multiple = { count: n, layout, spread: r2(lerp(0.36, 0.46, u[I.inner]!)), scale: r2(lerp(0.7, 0.85, u[I.mScale]!)), taper: r2(lerp(0.45, 0.85, u[I.mTaper]!)), aim: r2(lerp(-0.7, 0.9, u[I.mAim]!)), scatter: r2(lerp(0.25, 0.65, u[I.mScatter]!)), satellite };
+      pupil.shape = lead; pupil.size = r2(size * 0.85); pupil.orientationDeg = lead === 'round' ? 0 : tiltDeg; if (lead !== 'round') pupil.response = { model: 'fixed', light: 0.5, follow: 0 };   // une maîtresse ronde garde la réponse lumineuse de l'œil (règle `pupil-response-matches-shape`)
+    }
     else if (kind === 'hidden' && finish === 'cel') pupil.visible = false;
   }
   // 2. profondeur : cœur teinté dérivé de l'iris (assombri ou viré vers le complémentaire), liseré de lumière, ombre de paupière couplée à castShadow
   if (pupil.visible !== false && !hidden) {
     const depth: Obj = {};
     let fillL = 0.004; try { fillL = luminance(dominantColor((base.fill ?? { type: 'solid', color: '#07090f' }) as never)); } catch { /* fond par défaut */ }
-    if (finish === 'shaded' && u[I.coreOn]! < 0.72) { depth.core = deepen(u[I.coreHue]! < 0.6 ? darken(tint, 0.62) : darken(mix(tint, '#5b2a6b', 0.45), 0.5), tint); depth.coreSize = r2(lerp(0.45, 0.8, u[I.coreSize]!)); depth.focus = r2(lerp(0.1, 0.6, u[I.focus]!)); depth.coreOpacity = 0.85; if (Math.abs(luminance(depth.core as string) - fillL) < CORE_MIN_CONTRAST) { for (const k of ['core', 'coreSize', 'focus', 'coreOpacity']) delete depth[k]; } }
-    if (finish === 'shaded' && u[I.rimOn]! < 0.4) { depth.rim = lighten(tint, 0.4); depth.rimWidth = r2(lerp(0.05, 0.14, u[I.rimW]!)); depth.rimOpacity = r2(lerp(0.3, 0.55, u[I.rimW]!)); }
+    if (finish === 'shaded' && (u[I.coreOn]! < 0.72 || multi)) { depth.core = deepen(u[I.coreHue]! < 0.6 ? darken(tint, 0.62) : darken(mix(tint, '#5b2a6b', 0.45), 0.5), tint); depth.coreSize = r2(lerp(0.45, 0.8, u[I.coreSize]!)); depth.focus = r2(lerp(0.1, 0.6, u[I.focus]!)); depth.coreOpacity = 0.85; if (Math.abs(luminance(depth.core as string) - fillL) < CORE_MIN_CONTRAST) { for (const k of ['core', 'coreSize', 'focus', 'coreOpacity']) delete depth[k]; } }
+    if (finish === 'shaded' && (u[I.rimOn]! < 0.4 || multi)) { depth.rim = lighten(tint, 0.4); depth.rimWidth = r2(multi ? lerp(0.03, 0.07, u[I.rimW]!) : lerp(0.05, 0.14, u[I.rimW]!)); depth.rimOpacity = r2(multi ? lerp(0.22, 0.4, u[I.rimW]!) : lerp(0.3, 0.55, u[I.rimW]!)); }   // un groupe de petites pupilles : liseré fin (pas de rondelle)
     const cast = Number(obj(obj(out.appearance).shading).castShadow ?? 0);
     if (cast > 0 && finish === 'shaded' && depth.core !== undefined) depth.shade = r2(clamp(0.15 + 0.6 * cast + 0.15 * wear, 0, 0.8));   // l'ombre de paupière se lit sur le cœur teinté ; sur un aplat noir elle serait invisible (règle `pupil-shade-visible`)
     if (Object.keys(depth).length) pupil.depth = depth;

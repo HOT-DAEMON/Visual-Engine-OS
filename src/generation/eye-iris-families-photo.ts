@@ -61,6 +61,8 @@ export interface PhotoIris {
   readonly pupilFollow?: number;
   /** Canthus INTERNE mesuré sur la référence de la famille (passe 32, `references/eyes/measures-canthi.json`) : appliqué par `applyIrisPreset` à la forme réelle de l'œil. Absent : canthi de l'œil gardés. */
   readonly canthus?: CanthusMeasure;
+  /** Passe 49 : pupille ramenée au centre de l'iris (`pupil.center` = 0) — l'emblème (croissant, anneau solaire) l'enveloppe et n'a pas de sens décentrée. Absent : le décentrage de l'œil est gardé. */
+  readonly centered?: boolean;
 }
 
 /** Mesures de canthus d'une référence (en rayons d'iris R) : `innerAngleDeg` / `outerAngleDeg` = angle d'ouverture du canthus (cordes de 0,1 w) — SEULS les angles dont l'incertitude mesurée respecte la règle d'adoption de `measure_canthi.py` (passe 34) ; `caruncle` = teinte médiane et largeur / R de la caroncule visible. */

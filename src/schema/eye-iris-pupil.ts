@@ -303,6 +303,31 @@ export const IrisDetail = z
       .strict()
       .optional(),
     /**
+     * EMBLÈME (passe 49, opt-in ; réf. 45 : iris-soleil et iris-lune) : `rays` rayons alternés (longs droits / courts ondulés, `wave`) de `rayInner` à `rayReach` (fractions du rayon, `rayInner` remonté au bord de la pupille), `rayWidth` = largeur de base,
+     * `alternate` = raccourcissement des rayons courts ; `disc` = anneau de disque solaire autour de la pupille (0 = aucun, remonté à son bord) ; `moon` = rayon du croissant de lune qui épouse la pupille (0 = aucun ; `moonBite` = rayon du cercle
+     * qui le creuse, `moonDeg` = direction de l'ouverture) ; `stars` petites étoiles à 4 branches (graine dédiée) ; teintes `null` = palette éclaircie.
+     */
+    emblem: z
+      .object({
+        rays: z.number().int().min(0).max(24).default(12),
+        rayInner: z.number().min(0.1).max(0.6).default(0.38),
+        rayReach: z.number().min(0.4).max(0.95).default(0.86),
+        rayWidth: z.number().min(0.03).max(0.16).default(0.07),
+        wave: Unit.default(0.6),
+        alternate: Unit.default(0.45),
+        rayTint: Hex.nullable().default(null),
+        disc: z.number().min(0).max(0.5).default(0.28),
+        discRing: Unit.default(0.6),
+        moon: z.number().min(0).max(0.5).default(0),
+        moonBite: z.number().min(0.5).max(0.95).default(0.8),
+        moonDeg: z.number().min(-180).max(180).default(0),
+        moonTint: Hex.nullable().default(null),
+        stars: z.number().int().min(0).max(8).default(0),
+        opacity: Unit.default(0.85),
+      })
+      .strict()
+      .optional(),
+    /**
      * TRAME DE POINTS (passe 48, opt-in ; réf. 44) : réseau de points (ou de losanges) de pas `pitch` (fraction du rayon), tourné de `angle`, de rayon maximal `size` × pas du côté où pointe `axisDeg` (degrés, −90 = haut),
      * réduit de `falloff` du côté opposé ; `color` null = palette éclaircie.
      */

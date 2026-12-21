@@ -24,6 +24,8 @@ export const PRUNE: Readonly<Record<string, readonly (readonly [string, unknown]
   'cast-shadow-visible': [['appearance.shading.castShadow', 0]], 'band-visible': [['appearance.shading.highlightBand', 0]], 'band-clear-of-pupil': [['appearance.shading.highlightBand', 0]],
   'reflection-visible': [['appearance.reflection.intensity', 0.5], ['appearance.reflection.size', 0.5]], 'reflection-scale-bounded': [['appearance.reflection.size', 0.5]],
   'pupil-follow-shift-visible': [['iris.pupilFollow', 0]],   // la réponse lumineuse déplace trop peu les anneaux à cette taille : le suivi est retiré, la réponse pupillaire reste
+  // passe 49 : atomes de la photo 3 invisibles à cette taille (trame trop fine, rayons / croissant sub-pixel, emblème sans contraste) : l'atome est retiré, l'iris de la famille reste
+  'halftone-dot-px': [['iris.detail.halftone', undefined]], 'halftone-dots': [['iris.detail.halftone', undefined]], 'emblem-ray-px': [['iris.detail.emblem.rays', 0]], 'emblem-moon-px': [['iris.detail.emblem.moon', 0]], 'emblem-has-content': [['iris.detail.emblem', undefined]], 'emblem-contrast': [['iris.detail.emblem', undefined]],
   'epicanthus-curvature-visible': [['epicanthicFold.curvature', 0.5]], 'epicanthus-curvature-has-fold': [['epicanthicFold.curvature', 0.5]],
 };
 /** Règles à remise à zéro EN ÉCHELLE (passe 46) : un seul échelon (le premier pas encore atteint) par tour, du moins au plus destructeur. */

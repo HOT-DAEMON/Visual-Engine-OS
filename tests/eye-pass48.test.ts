@@ -92,10 +92,10 @@ describe('passe 48 : iris-fleur et trame de points', () => {
 
 describe('passe 48 : variation (mode rich) et têtes en rotation', () => {
   const eyes = (n: number): any[] => { const out: any[] = []; for (let s = 1; s <= n; s++) for (const o of generateRandomFace(s, { id: 'f0', transform: { x: 400, y: 440, scale: 1 }, eyePreset: 'full' } as never).objects) if ((o as any).kind === 'eye') out.push(o); return out; };
-  it('le tirage donne un atome à ≈ 26 % des yeux (400 graines), déterministe', () => {
+  it('le tirage greffe la fleur à ≈ 12 % des yeux (400 graines), jamais la trame (passe 49 : elle vit dans son propre iris), déterministe', () => {
     const hit = (sd: number): boolean => { const p: any = irisBloomPatch(sd, 'shaded', { iris: {}, pupil: {}, highlights: {} }, {}); return !!(p.iris?.detail?.flower || p.iris?.detail?.halftone); };
     let n = 0, f = 0, h = 0; for (let sd = 1; sd <= 400; sd++) { if (hit(sd)) n++; const p: any = irisBloomPatch(sd, 'shaded', { iris: {}, pupil: {}, highlights: {} }, {}); if (p.iris?.detail?.flower) f++; if (p.iris?.detail?.halftone) h++; }
-    expect(n / 400).toBeGreaterThan(0.2); expect(n / 400).toBeLessThan(0.32); expect(f).toBeGreaterThan(20); expect(h).toBeGreaterThan(20);
+    expect(n / 400).toBeGreaterThan(0.08); expect(n / 400).toBeLessThan(0.17); expect(f).toBeGreaterThan(20); expect(h).toBe(0);
     expect(JSON.stringify(irisBloomPatch(9, 'shaded', { iris: {}, pupil: {} }, {}))).toBe(JSON.stringify(irisBloomPatch(9, 'shaded', { iris: {}, pupil: {} }, {})));
   });
   it('visages tirés en mode full : les yeux à atome ne sortent aucune erreur de la passe 48', () => {

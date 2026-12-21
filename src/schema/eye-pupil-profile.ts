@@ -54,11 +54,20 @@ export const PupilLobes = z
 export const PupilMultiple = z
   .object({
     count: z.number().int().min(1).max(5).default(1),
-    layout: z.enum(['ring', 'line', 'stack']).default('ring'),
+    /** `orbit` (passe 49) : la première pupille (maîtresse) au centre, les autres en anneau autour d'elle. */
+    layout: z.enum(['ring', 'line', 'stack', 'orbit']).default('ring'),
     /** Écartement des pupilles par rapport au centre, relatif au rayon de l'iris. */
     spread: z.number().min(0.1).max(0.8).default(0.45),
     /** Taille de chaque pupille relativement à la pupille seule. */
     scale: z.number().min(0.25).max(1).default(0.55),
+    /** Passe 49 — la première pupille est la MAÎTRESSE : les suivantes rapetissent de `taper` × 60 % (0 = clones de même taille, rendu historique). */
+    taper: Unit.default(0),
+    /** Passe 49 — orientation de chaque pupille selon sa place : rotation = `aim` × angle polaire de son décalage (1 = l'axe pointe vers l'extérieur, −1 = vers l'intérieur ; 0 = toutes alignées). Sans effet sur un disque rond. */
+    aim: z.number().min(-1).max(1).default(0),
+    /** Passe 49 — dispersion organique à graine : position (± 25 % de `spread`), taille (± 25 %) et rotation (± 15°) de chaque pupille (0 = disposition géométrique exacte). */
+    scatter: Unit.default(0),
+    /** Passe 49 — silhouette des pupilles SATELLITES (la maîtresse garde `shape`) : `same` = toutes identiques (rendu historique). */
+    satellite: z.enum(['same', 'round', 'lens', 'teardrop', 'heart', 'crescent']).default('same'),
   })
   .strict();
 

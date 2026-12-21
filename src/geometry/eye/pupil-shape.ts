@@ -15,6 +15,8 @@ export type Contour = readonly Vec[];
 export const IRIS_FIT = 0.95;
 const ARC_SAMPLES = 64;
 const TAU = Math.PI * 2;
+/** Graine dédiée de la dispersion des pupilles multiples (passe 49). */
+export const MULTI49_SALT = 0x49a0b1c5;
 
 /** Rayon pupillaire minimal accepté par la réponse lumineuse (évite une pupille de largeur nulle). */
 const MIN_SIZE = 0.05;
@@ -101,16 +103,21 @@ function teardrop(): Vec[] {
 function heart(): Vec[] {
   return fitUnit(Array.from({ length: SAMPLES }, (_, i) => { const t = (i / SAMPLES) * TAU; return { x: 16 * Math.sin(t) ** 3, y: -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) }; }));
 }
-/** Croissant : cercle de rayon 1 moins un cercle de rayon 0,82 décalé de 0,4 vers la droite ; ouverture à droite, pointes en haut et en bas. */
-function crescent(): Vec[] {
-  const d = 0.4; const r = 0.82; const xi = (1 - r * r + d * d) / (2 * d); const yi = Math.sqrt(Math.max(0, 1 - xi * xi));
+/**
+ * Croissant BRUT (repère d'origine, non recadré) : cercle de rayon 1 centré à l'origine moins un cercle de rayon `r` centré en (`d`, 0) ; ouverture à droite, pointes en haut et en bas.
+ * Source UNIQUE du croissant de la pupille (`crescent`, recadré) et du croissant de l'emblème d'iris (passe 49, `moon`) : le cercle qui creuse est alors concentrique à la pupille.
+ */
+export function crescentRaw(d = 0.4, r = 0.82): Vec[] {
+  const xi = (1 - r * r + d * d) / (2 * d); const yi = Math.sqrt(Math.max(0, 1 - xi * xi));
   const th0 = Math.atan2(yi, xi); const beta = Math.PI - Math.atan2(yi, xi - d);
   const half = SAMPLES / 2;
   const outer = Array.from({ length: half + 1 }, (_, i) => { const a = th0 + (i / half) * (TAU - 2 * th0); return { x: Math.cos(a), y: Math.sin(a) }; });
   const psiL = -Math.PI + beta;
   const inner = Array.from({ length: half - 1 }, (_, i) => { const a = psiL - ((i + 1) / half) * 2 * beta; return { x: d + r * Math.cos(a), y: r * Math.sin(a) }; });
-  return fitUnit([...outer, ...inner]);
+  return [...outer, ...inner];
 }
+/** Croissant de la pupille : `crescentRaw` recadré sur sa boîte, rayon maximal 1. */
+function crescent(): Vec[] { return fitUnit(crescentRaw()); }
 /**
  * Courbure des côtés d'un polygone fermé : chaque côté devient un arc quadratique dont la flèche vaut `curve × 0,35 × longueur du côté`, orientée vers l'EXTÉRIEUR (curve > 0 : convexe) ou l'intérieur (curve < 0 : concave,
  * pointes effilées). Les sommets sont conservés ; 8 points par côté.
@@ -194,28 +201,38 @@ export function pupilContours(pupil: Pupil, size: number, irisRx: number, irisRy
   const { squash, skew, irregularity: irr } = pupil.deform;
   const noise = irr > 0 ? irregularity(seed, irr) : null;
   const a = (pupil.orientationDeg * Math.PI) / 180;
-  const ca = Math.cos(a);
-  const sa = Math.sin(a);
   const sx = 1 + squash * 0.5; // largeur compensée : l'aire varie peu quand la pupille s'écrase
   const sy = 1 - squash;
   const unit = unitProfile(pupil);
-
-  const one = (scale: number): Vec[] =>
-    unit.map((u) => {
-      const r = noise ? noise(Math.atan2(u.y, u.x)) : 1;
-      let x = u.x * r * rx * scale * sx;
-      const y0 = u.y * r * ry * scale * sy;
-      x += skew * y0 * (rx / Math.max(ry, 1e-6));
-      return { x: x * ca - y0 * sa, y: x * sa + y0 * ca };
-    });
-
   const n = pupil.multiple.count;
-  const offsets: Vec[] = [];
   const m = pupil.multiple;
+  const organic = n > 1 && (m.taper > 0 || m.aim !== 0 || m.scatter > 0 || m.satellite !== 'same');
+  const sat = organic && m.satellite !== 'same' ? m.satellite : null;
+  const satUnit = sat ? unitProfile({ ...pupil, shape: sat }) : null;
+  const satRadii = sat ? baseRadii(sat, size, irisRx, irisRy) : null;
+
+  // Passe 49 — une pupille : profil (maîtresse ou satellite), échelle, rotation propre `extra` (rad). Sans option organique : chemin historique.
+  const one = (scale: number, i = 0, extra = 0): Vec[] => {
+    const useSat = satUnit !== null && i > 0;
+    const prof = useSat ? satUnit! : unit; const rx2 = useSat ? satRadii!.rx : rx; const ry2 = useSat ? satRadii!.ry : ry;
+    const ea = a + extra; const cea = Math.cos(ea); const sea = Math.sin(ea);
+    return prof.map((u) => {
+      const r = noise ? noise(Math.atan2(u.y, u.x)) : 1;
+      let x = u.x * r * rx2 * scale * sx;
+      const y0 = u.y * r * ry2 * scale * sy;
+      x += skew * y0 * (rx2 / Math.max(ry2, 1e-6));
+      return { x: x * cea - y0 * sea, y: x * sea + y0 * cea };
+    });
+  };
+
+  const offsets: Vec[] = [];
   if (n === 1) offsets.push({ x: 0, y: 0 });
   else
     for (let i = 0; i < n; i++) {
-      if (m.layout === 'ring') {
+      if (m.layout === 'orbit') {
+        const t = -Math.PI / 2 + ((i - 1) / Math.max(1, n - 1)) * TAU;
+        offsets.push(i === 0 ? { x: 0, y: 0 } : { x: Math.cos(t) * m.spread * irisRx, y: Math.sin(t) * m.spread * irisRy });
+      } else if (m.layout === 'ring') {
         const t = -Math.PI / 2 + (i / n) * TAU;
         offsets.push({ x: Math.cos(t) * m.spread * irisRx, y: Math.sin(t) * m.spread * irisRy });
       } else {
@@ -226,7 +243,17 @@ export function pupilContours(pupil: Pupil, size: number, irisRx: number, irisRy
   const scale = n === 1 ? 1 : m.scale;
   const cx = pupil.center.x * irisRx;
   const cy = pupil.center.y * irisRy;
-  let raw = offsets.map((o) => one(scale).map((p) => ({ x: p.x + o.x + cx, y: p.y + o.y + cy })));
+  // Passe 49 — dispersion (graine dédiée), rotation selon la place (`aim`), maîtresse + satellites rapetissés (`taper`) : paramètres lus ici SEULEMENT, source unique du rendu et de la vérification.
+  const rnd = organic && m.scatter > 0 ? mulberry32((seed ^ MULTI49_SALT) >>> 0) : null;
+  let raw = offsets.map((o, i) => {
+    if (!organic) return one(scale).map((p) => ({ x: p.x + o.x + cx, y: p.y + o.y + cy }));
+    const j = rnd ? [rnd() - 0.5, rnd() - 0.5, rnd() - 0.5, rnd() - 0.5] : [0, 0, 0, 0];
+    const dx = j[0]! * 0.5 * m.scatter * m.spread * irisRx; const dy = j[1]! * 0.5 * m.scatter * m.spread * irisRy;
+    const sc = scale * (1 - m.taper * 0.6 * (n > 1 ? (m.layout === 'orbit' ? (i > 0 ? 1 : 0) : i / (n - 1)) : 0)) * (1 + j[2]! * 0.5 * m.scatter);
+    const polar = Math.atan2(o.y / Math.max(irisRy, 1e-6), o.x / Math.max(irisRx, 1e-6)) + Math.PI / 2;   // 0 = pupille en haut
+    const extra = m.aim * polar + j[3]! * 0.3 * m.scatter * Math.PI * 0.5;
+    return one(sc, i, extra).map((p) => ({ x: p.x + o.x + dx + cx, y: p.y + o.y + dy + cy }));
+  });
 
   // Invariant : tout point dans l'iris. Une seule réduction homogène (autour du centre de l'iris) si besoin.
   let worst = 0;

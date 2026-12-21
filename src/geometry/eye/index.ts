@@ -4,7 +4,7 @@ export { cubicAt, pointInPolygon } from './primitives';
 export type { OpeningGeometry, Frame } from './opening';
 export { openingGeometry, upperFrame, lowerFrame } from './opening';
 export { creaseCurve, cubicTopY, CREASE_FOLLOW } from './crease';
-export { pupilContours, effectivePupilSize, pupilLightLevel, pupilResponseFactor, isLegacyPupil, baseRadii, unitProfile, chaikin, IRIS_FIT, type Contour, type PupilContours } from './pupil-shape';
+export { pupilContours, crescentRaw, MULTI49_SALT, effectivePupilSize, pupilLightLevel, pupilResponseFactor, isLegacyPupil, baseRadii, unitProfile, chaikin, IRIS_FIT, type Contour, type PupilContours } from './pupil-shape';
 export type { Lash } from './lashes';
 export { upperLashes, lowerLashes, eyeLashSet } from './lashes';
 export type { BrowGeometry, Hair } from './eyebrow';
