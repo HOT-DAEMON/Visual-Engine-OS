@@ -4,11 +4,12 @@ import type { Clump } from '../src/hair-grammar/hime/clump';
 import { containClump, containLocks, snapClump, CONTAIN } from '../src/hair-grammar/sleek/contain';
 import { buildSleek } from '../src/hair-grammar/sleek/build';
 import { sleekProfileOf } from '../src/hair-grammar/sleek/profile';
-import { sampleBob, bobToSleek } from '../src/hair-grammar/bob/spec';
-import { sampleSleek, type SleekSpec } from '../src/hair-grammar/sleek/spec';
+import { sampleBob } from '../src/hair-grammar/bob/spec';
+import { type SleekSpec } from '../src/hair-grammar/sleek/spec';
 import { sampleWavy, wavyToSleek } from '../src/hair-grammar/wavy/spec';
 import { verifySleek } from '../src/hair-grammar/sleek/verify';
 import { CONTAIN43, domeMetrics, skullExcess, verifyPass43 } from '../src/hair-grammar/sleek/verify43';
+import { bobToSleek, sampleSleek } from './pass44-regime';   // passe 45 : régime de la passe 44 (sans `blade45` / `panel45`)
 
 const fams: Record<string, (s: number) => SleekSpec> = { longs: sampleSleek, carré: (s) => bobToSleek(sampleBob(s)), 'carré ondulé': (s) => wavyToSleek(sampleWavy(s, 'bob')), 'long ondulé': (s) => wavyToSleek(sampleWavy(s, 'long')) };
 const SEEDS = Array.from({ length: 12 }, (_, i) => i + 1);

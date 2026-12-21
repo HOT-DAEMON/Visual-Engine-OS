@@ -116,8 +116,8 @@ export function sleekLook(B: SleekBuild): SleekLook {
   for (const c of B.fork) lay(c, 'curtain', false, undefined);   // passe 38 : sous-mèches de la retombée fourchue, peintes DERRIÈRE leur mère : la racine reste cachée, seule la partie qui diverge dépasse (peintes devant, la racine se lisait comme une gousse collée)
   for (const c of B.curt) lay(c, 'curtain', false, S.wavy || S.finish ? undefined : bd?.side[c.sg < 0 ? 0 : 1]);   // passe 33 : sur des mèches ondulées, une bande de reflet RECTILIGNE à travers le groupe est un autocollant (constaté au rendu) :
   for (const c of B.crown) lay(c, 'crown', !S.wavy, S.wavy ? undefined : bd?.cap);
-  for (const b of B.bang.filter((x) => x.layer === 1)) lay(b, 'bang-back', !S.wavy, S.wavy ? undefined : bd?.cap);
-  for (const b of B.bang.filter((x) => x.layer === 0)) lay(b, 'bang', !S.wavy, S.wavy ? undefined : bd?.cap);
+  for (const b of B.bang.filter((x) => x.layer === 1)) { for (const k of B.kids.filter((q) => q.mother === b)) lay(k, 'bang-back', !S.wavy, S.wavy ? undefined : bd?.cap); lay(b, 'bang-back', !S.wavy, S.wavy ? undefined : bd?.cap); }   // passe 45 : sous-mèches peintes DERRIÈRE leur mère
+  for (const b of B.bang.filter((x) => x.layer === 0)) { for (const k of B.kids.filter((q) => q.mother === b)) lay(k, 'bang', !S.wavy, S.wavy ? undefined : bd?.cap); lay(b, 'bang', !S.wavy, S.wavy ? undefined : bd?.cap); }
   if (bd && S.glow && !S.wavy) acc.push(...capGlow(B, bd.cap.curve));   // passe 44 : halo des fragments de reflet de calotte, PAR-DESSUS les mèches (semi-transparent)
   const ribbons = [...part(S, 0)]; ribbons.push(...wisps(S, g, ribbons.length)); if (S.strays) ribbons.push(...strayRibbons(S, B.curt, ribbons.length, [...B.crown, ...B.bang]));   // passe 35 : flux propre à `strays` (aucun tirage dans `g`)
   return { accessories: acc, ribbons };

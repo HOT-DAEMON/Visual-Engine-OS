@@ -3,17 +3,18 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import M from '../src/hair-grammar/bob/bob-measures.json';
 import { BOB_COLOR, BOB_CONTRAST_GROWTH, BOB_MEASURED, BOB_SAMPLES, FH } from '../src/hair-grammar/bob/refs';
-import { BOB_RANGES, bobToSleek, sampleBob } from '../src/hair-grammar/bob/spec';
+import { BOB_RANGES, bobToSleek as bobToSleekNow, sampleBob } from '../src/hair-grammar/bob/spec';
 import { BOB_BOUNDS, bobDescriptors, verifyBob } from '../src/hair-grammar/bob/verify';
 import { bobProfile, napeBackingOf, napeRing } from '../src/hair-grammar/bob/profile';
 import { BOB_LIMITS } from '../src/hair-grammar/bob/limits';
-import { sampleSleek } from '../src/hair-grammar/sleek/spec';
+
 import { buildSleek } from '../src/hair-grammar/sleek/build';
 import { sleekProfileOf } from '../src/hair-grammar/sleek/profile';
 import { selfCrossings } from '../src/hair-grammar/buns/verify';
 import { clearRepresentations } from '../src/hair-grammar/repr/registry';
 import { ensureGenerated, genId } from '../src/hair-grammar/puff/generated';
 import { verifyRibbonAnatomy, verifyRibbonGeometry, verifyRibbonStyle } from '../src/hair-grammar/ribbon-verify';
+import { bobToSleek, sampleSleek } from './pass44-regime';   // passe 45 : régime de la passe 44 (sans `blade45` / `panel45`)
 
 describe('famille « carré » (bob) — passe 31', () => {
   it('les mesures embarquées viennent du JSON de mesure de la réf. 06 (aucune édition à la main) et portent leur statut', () => {
@@ -36,7 +37,7 @@ describe('famille « carré » (bob) — passe 31', () => {
   it('60 graines sans défaut sur les quatre couches (géométrie, anatomie, style, famille)', () => { for (let s = 1; s <= 60; s++) expect(verifyBob(sampleBob(s)), `graine ${s}`).toEqual([]); });
   it('anneau de nuque simple et plus court que les côtés (60 graines) ; la nuque est dans `jawBacking`, jamais dans les masses pleines', () => {
     for (let s = 1; s <= 60; s++) { const K = buildSleek(bobToSleek(sampleBob(s))); expect(selfCrossings(napeRing(K)), `graine ${s}`).toBe(0); expect(napeBackingOf(K).length).toBeGreaterThan(10); }
-    clearRepresentations(); const rep = ensureGenerated('bob', 3); expect(rep.jawBacking?.length).toBeGreaterThan(10); expect(JSON.stringify(rep.faithful!.solids)).toBe(JSON.stringify(sleekProfileOf(buildSleek(bobToSleek(sampleBob(3))), BOB_LIMITS).solids));   // les masses pleines sont celles de la calotte : rien n'y a été ajouté pour la nuque
+    clearRepresentations(); const rep = ensureGenerated('bob', 3); expect(rep.jawBacking?.length).toBeGreaterThan(10); expect(JSON.stringify(rep.faithful!.solids)).toBe(JSON.stringify(sleekProfileOf(buildSleek(bobToSleekNow(sampleBob(3))), BOB_LIMITS).solids));   // les masses pleines sont celles de la calotte : rien n'y a été ajouté pour la nuque
   });
   it('le vérificateur MORD : ourlet, largeur, sens des pointes, nuque, couches et matière hors famille sont refusés', () => {
     const B = sampleBob(3);

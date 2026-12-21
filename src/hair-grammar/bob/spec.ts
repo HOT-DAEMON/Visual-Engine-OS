@@ -41,7 +41,7 @@ export function bobToSleek(B: BobSpec): SleekSpec {
     const grow = 1 + Math.max(0, B.lenStep) * (B.layers - 1);   // la couche la plus longue fixe l'ourlet : `hem` est la hauteur du BAS visible (descripteur mesuré sur la sortie), pas celle de la couche avant
     return { n: B.layers, len: Math.max(0.2, (hemSide - base.jawT) / grow), w: B.lockW, drift: B.drift * (1 + j), wave: B.wave * (1 + j), fanTop: B.fanTop * (1 + 0.5 * j), fanTip: B.fanTip * (1 + 0.5 * j), rootStep: B.rootStep, lenStep: B.lenStep, tail: B.tail * (1 + j) };
   };
-  const S0: SleekSpec = { ...base, sideFlare: B.flare, curtains: [cur(0), cur(1)], mat: { ...base.mat, tipShade: B.tipShade } };
+  const S0: SleekSpec = { ...base, panel45: undefined, sideFlare: B.flare, curtains: [cur(0), cur(1)], mat: { ...base.mat, tipShade: B.tipShade } };
   // `flare` est une BORNE demandée : l'évasement du crâne ne doit pas dépasser le bord extérieur réel des rideaux à la mâchoire (sinon son angle saille en pointe aux tempes : constaté au rendu, 6 graines sur 6)
   const outer = Math.min(...[-1, 1].map((sg) => { let m = 0; for (const c of curtainLocks({ ...S0, p39: undefined })) if (c.sg === sg) for (const dt of [-0.04, 0, 0.04]) for (const x of crossings(slice(c.clump, 0, 1, 1, 0, 0), S0.jawT + dt)) m = Math.max(m, Math.abs(x)); return m; }));
   // passe 41 : `hem` est posé APRÈS cette calibration (elle se lit à la mâchoire, hors de l'ourlet) : retirer `hem` redonne `sideFlare` et donc les octets de la passe 40

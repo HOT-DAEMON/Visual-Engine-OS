@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { sampleSleek } from '../src/hair-grammar/sleek/spec';
-import { sampleBob, bobToSleek } from '../src/hair-grammar/bob/spec';
+
+import { sampleBob } from '../src/hair-grammar/bob/spec';
 import { sampleWavy, wavyToSleek, WAVY_RANGES } from '../src/hair-grammar/wavy/spec';
 import { buildSleek } from '../src/hair-grammar/sleek/build';
 import { sleekLook } from '../src/hair-grammar/sleek/look';
@@ -52,6 +52,7 @@ describe('passe 36 — racine accrochée (sleek, bob), reflets en rubans le long
 });
 
 import { verifyWavy } from '../src/hair-grammar/wavy/verify';
+import { bobToSleek, sampleSleek } from './pass44-regime';   // passe 45 : régime de la passe 44 (sans `blade45` / `panel45`)
 describe('passe 36 — couche de vérification : reflets', () => {
   it('120 têtes (60 carrés, 60 longues) : aucune alerte de reflet ni de fils', () => {
     for (const l of ['bob', 'long'] as const) for (let s = 1; s <= 60; s++) { const bad = verifyWavy(sampleWavy(s, l)).filter((i) => /reflet|fil/.test(i.detail)); expect(bad, `${l} ${s}`).toEqual([]); }

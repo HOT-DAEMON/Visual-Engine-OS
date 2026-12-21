@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { sampleSleek } from '../src/hair-grammar/sleek/spec';
+
 import type { SleekSpec } from '../src/hair-grammar/sleek/spec';
-import { sampleBob, bobToSleek } from '../src/hair-grammar/bob/spec';
+import { sampleBob } from '../src/hair-grammar/bob/spec';
 import { buildSleek } from '../src/hair-grammar/sleek/build';
 import { sleekDescriptors, verifySleek } from '../src/hair-grammar/sleek/verify';
 import { ROUGH_RANGES } from '../src/hair-grammar/sleek/rough';
@@ -11,6 +11,7 @@ import { slitShape, verifyPass40, CUT40 } from '../src/hair-grammar/sleek/verify
 import { TIPW_MAX, TIPW_MIN } from '../src/hair-grammar/sleek/cut';
 import { makeClump, widthAt } from '../src/hair-grammar/hime/clump';
 import { fingerprint } from '../scripts/hair-grammar/fingerprint-pass39';
+import { bobToSleek, sampleSleek } from './pass44-regime';   // passe 45 : régime de la passe 44 (sans `blade45` / `panel45`)
 
 const NOCUT = (S: SleekSpec): SleekSpec => ({ ...(S.p39 ? ({ ...S, p39: { ...S.p39, cut: undefined } } as SleekSpec) : S), hem: undefined, crisp: undefined, contain: undefined });   // passe 41 : `hem` aussi retiré (rejeu fidèle aux empreintes de la passe 39)
 const med = (a: number[]): number => [...a].sort((x, y) => x - y)[Math.floor((a.length - 1) / 2)] as number;

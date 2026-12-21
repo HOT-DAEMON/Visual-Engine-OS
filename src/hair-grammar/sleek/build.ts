@@ -5,6 +5,8 @@ import { forkLocks } from './fall';
 import type { SleekSpec } from './spec';
 import type { JointModel } from '../puff/verify';
 import { containLocks } from './contain';
+import { bladeLocks } from './blade45';
+import { panelKids, type Kid, type Mother } from './panel45';
 
 /**
  * ASSEMBLAGE d'une graine de la famille « longs lisses à mèches fuselées » : toutes les pièces géométriques sont calculées UNE fois (mèches de frange, de couronne, rideaux, ouverture, anneau, jonction) et partagées par le profil, le rendu de matière et
@@ -12,6 +14,7 @@ import { containLocks } from './contain';
  */
 export interface SleekBuild {
   readonly S: SleekSpec; readonly bang: readonly Lock[]; readonly crown: readonly Lock[]; readonly curt: readonly (Lock & { k: number })[];
+  readonly kids: readonly Kid[];   // passe 45 : sous-mèches nées sur les panneaux de frange (vide sans `S.panel45`)
   readonly fork: readonly Lock[];   // passe 38 : sous-mèches de la retombée fourchue (vide sans `S.fall`)
   readonly op: readonly P2[]; readonly ring: P2[]; readonly joint: JointModel; readonly side: { sg: 1 | -1; ring: P2[] }[];
 }
@@ -39,7 +42,7 @@ export function trimWall(S: SleekSpec, ring: P2[], curt: readonly (Lock & { k: n
 const CACHE = new WeakMap<SleekSpec, SleekBuild>();
 export function buildSleek(S: SleekSpec): SleekBuild {
   const hit = CACHE.get(S); if (hit) return hit;
-  const bang = [...containLocks(S, bangLocks(S))]; const crown = [...containLocks(S, crownLocks(S), true)]; const curt = curtainLocks(S); const fork = forkLocks(S, curt); const op = sleekOpening(S, bang);   // passe 43 : `containLocks` rend les mêmes mèches sans `S.contain`
-  const b: SleekBuild = { S, bang, crown, curt, fork, op, ring: trimWall(S, sleekRing(S, 1, 0, op), curt), joint: sleekJoint(S, op), side: sideBacking(S, curt) };
+  const bang = [...containLocks(S, bangLocks(S))]; const crown = [...containLocks(S, crownLocks(S), true)]; const curt = bladeLocks(S, curtainLocks(S), 4507, false, 0.45); const fork = bladeLocks(S, forkLocks(S, curt), 4801, false, 0.7); const kids = S.panel45 ? panelKids(S, bang as Mother[]) : []; const op = sleekOpening(S, kids.length ? [...bang, ...kids] : bang);   // passe 43 : `containLocks` rend les mêmes mèches sans `S.contain`
+  const b: SleekBuild = { S, bang, crown, curt, kids, fork, op, ring: trimWall(S, sleekRing(S, 1, 0, op), curt), joint: sleekJoint(S, op), side: sideBacking(S, curt) };
   CACHE.set(S, b); return b;
 }

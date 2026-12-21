@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createHash } from 'node:crypto';
-import { sampleSleek, SLEEK_RANGES, type SleekSpec } from '../src/hair-grammar/sleek/spec';
-import { sampleBob, bobToSleek } from '../src/hair-grammar/bob/spec';
+import { SLEEK_RANGES, type SleekSpec } from '../src/hair-grammar/sleek/spec';
+import { sampleBob } from '../src/hair-grammar/bob/spec';
 import { sampleWavy, wavyToSleek } from '../src/hair-grammar/wavy/spec';
 import { buildSleek } from '../src/hair-grammar/sleek/build';
 import { sleekLook } from '../src/hair-grammar/sleek/look';
@@ -9,6 +9,7 @@ import { bobProfileOf, napeRing, napeBandsOf } from '../src/hair-grammar/bob/pro
 import { verifyBob } from '../src/hair-grammar/bob/verify';
 import { verifySleek } from '../src/hair-grammar/sleek/verify';
 import { sleekProfileOf } from '../src/hair-grammar/sleek/profile';
+import { bobToSleek, sampleSleek } from './pass44-regime';   // passe 45 : régime de la passe 44 (sans `blade45` / `panel45`)
 
 /** Empreinte des pièces peintes + du profil (nuque comprise) de 12 graines. */
 const fp = (mk: (s: number) => SleekSpec): string => { const h = createHash('sha256'); for (let s = 1; s <= 12; s++) { const B = buildSleek(mk(s)); h.update(JSON.stringify(sleekLook(B))); h.update(JSON.stringify(bobProfileOf(B))); } return h.digest('hex').slice(0, 16); };

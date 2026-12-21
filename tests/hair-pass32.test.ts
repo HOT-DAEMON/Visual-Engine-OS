@@ -6,9 +6,9 @@ import { ringT } from '../src/hair-grammar/sleek/look';
 import { AXIS_U, CROWN_V } from '../src/hair-grammar/puff/puff';
 import { buildSleek } from '../src/hair-grammar/sleek/build';
 import { sleekProfileOf } from '../src/hair-grammar/sleek/profile';
-import { sampleSleek, type SleekSpec } from '../src/hair-grammar/sleek/spec';
+import { type SleekSpec } from '../src/hair-grammar/sleek/spec';
 import { SLEEK_BOUNDS, verifySleek } from '../src/hair-grammar/sleek/verify';
-import { sampleBob, bobToSleek } from '../src/hair-grammar/bob/spec';
+import { sampleBob } from '../src/hair-grammar/bob/spec';
 import { bobProfile, bobProfileOf, napeBandsOf } from '../src/hair-grammar/bob/profile';
 import { verifyBob } from '../src/hair-grammar/bob/verify';
 import { selfCrossings } from '../src/hair-grammar/buns/verify';
@@ -16,6 +16,7 @@ import { clearRepresentations } from '../src/hair-grammar/repr/registry';
 import { ensureGenerated } from '../src/hair-grammar/puff/generated';
 import { restituteScene } from '../src/hair-grammar/repr/restitute';
 import type { RibbonProfile } from '../src/hair-grammar/ribbon';
+import { bobToSleek, sampleSleek } from './pass44-regime';   // passe 45 : régime de la passe 44 (sans `blade45` / `panel45`)
 
 const vertical = (s: number, w = 0.1): ReturnType<typeof makeLock> => makeLock({ root: [s, 0.05], tip: [s, 0.6], fanTop: 0, fanTip: 0, peakW: w, tail: 0.1 });
 const med = (a: number[]): number => [...a].sort((x, y) => x - y)[(a.length - 1) >> 1] as number;

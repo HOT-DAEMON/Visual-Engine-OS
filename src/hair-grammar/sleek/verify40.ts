@@ -33,7 +33,7 @@ export function verifyPass40(S: SleekSpec, B: SleekBuild, tipRatios: readonly nu
   const C = S.p39?.cut; if (!C) return out; const K = ROUGH_RANGES;
   const chk = (name: string, v: number, r: readonly [number, number]): void => { if (!(v >= r[0] - 1e-9 && v <= r[1] + 1e-9)) add('family', `p39.cut.${name} ${v.toFixed(4)} hors de la plage ${r[0].toFixed(4)}…${r[1].toFixed(4)}`); };
   chk('gapMed', C.gapMed, K.gapMed); chk('gapSig', C.gapSig, K.gapSig); chk('flat', C.flat, K.flat); chk('jit', C.jit, K.jit);
-  if (S.sweep || S.wavy) return out;
+  if (S.sweep || S.wavy || S.panel45) return out;
   const blunt = tipRatios.filter((r) => r >= CUT40.bluntRatio).length; const wisps = tipRatios.filter((r) => r < CUT40.wisp).length;
   if (tipRatios.length && blunt / tipRatios.length < CUT40.bluntShare) add('style', `frange coupée : ${blunt} mèche(s) sur ${tipRatios.length} à bout franc (≥ ${CUT40.bluntRatio * 100} % de la largeur) : moins de ${CUT40.bluntShare * 100} %, ce sont des pointes, pas une coupe`);
   tipRatios.forEach((r, i) => { if (r > TIPW_MAX + 0.05) add('family', `mèche ${i} : bout à ${(r * 100).toFixed(0)} % de la largeur (> ${(TIPW_MAX + 0.05) * 100} %) : un bloc carré, pas une mèche`); });

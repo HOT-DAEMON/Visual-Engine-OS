@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { sampleSleek } from '../src/hair-grammar/sleek/spec';
-import { sampleBob, bobToSleek } from '../src/hair-grammar/bob/spec';
+
+import { sampleBob } from '../src/hair-grammar/bob/spec';
 import { sampleWavy, wavyToSleek } from '../src/hair-grammar/wavy/spec';
 import { buildSleek } from '../src/hair-grammar/sleek/build';
 import { sleekLook } from '../src/hair-grammar/sleek/look';
@@ -11,6 +11,7 @@ import { SLIT39, capStats, slitStats, verifyPass39 } from '../src/hair-grammar/s
 import { verifySleek } from '../src/hair-grammar/sleek/verify';
 import { slice } from '../src/hair-grammar/hime/clump';
 import { selfCrossings } from '../src/hair-grammar/buns/verify';
+import { bobToSleek, sampleSleek } from './pass44-regime';   // passe 45 : régime de la passe 44 (sans `blade45` / `panel45`)
 
 const OLD = <T extends object>(S: T): T => ({ ...S, p39: undefined });
 const med = (a: number[]): number => [...a].sort((x, y) => x - y)[Math.floor((a.length - 1) / 2)] as number;

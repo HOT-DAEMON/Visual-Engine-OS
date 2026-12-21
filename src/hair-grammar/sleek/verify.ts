@@ -17,6 +17,7 @@ import { verifyPass38 } from './verify38';
 import { verifyPass41 } from './verify41';
 import { verifyPass42 } from './verify42';
 import { verifyPass43 } from './verify43';
+import { verifyPass45 } from './verify45';
 
 /**
  * COUCHE DE VÉRIFICATION DE LA FAMILLE « LONGS LISSES À MÈCHES FUSELÉES » (passe 30) — quatre couches, toutes sur la SORTIE du générateur (mèches, ouverture, anneau, pièces peintes), jamais sur la spécification seule.
@@ -89,11 +90,11 @@ export function verifySleek(S: SleekSpec, P: RibbonProfile = sleekProfileOf(buil
   if (D.nFront < K.minFront) add('family', `${D.nFront} mèche(s) de frange avant : au moins ${K.minFront}`);
   if (!S.sweep && !(D.bangH >= K.bangH[0] - (S.p39?.cut ? CUT_RAISE : 0) && D.bangH <= K.bangH[1]))   // passe 40 : la coupe franche remonte la ligne de pointes de CUT_RAISE pour que le bord garde la hauteur de la passe 39 ; la borne basse du descripteur suit   // frange rideau (passe 33) : sa hauteur est un profil (open → edge), vérifié par `wavy/verify.ts`
     add('family', `hauteur de frange ${D.bangH.toFixed(3)} H hors de la famille [${K.bangH[0].toFixed(3)}, ${K.bangH[1].toFixed(3)}]`);
-  if (!S.sweep && !(D.tipGap >= K.tipGap[0] && D.tipGap <= K.tipGap[1])) add('family', `écart moyen entre pointes ${D.tipGap.toFixed(3)} H hors de la famille [${K.tipGap[0].toFixed(3)}, ${K.tipGap[1].toFixed(3)}]`);
+  if (!S.sweep && !S.panel45 && !(D.tipGap >= K.tipGap[0] && D.tipGap <= K.tipGap[1])) add('family', `écart moyen entre pointes ${D.tipGap.toFixed(3)} H hors de la famille [${K.tipGap[0].toFixed(3)}, ${K.tipGap[1].toFixed(3)}]`);
   if (S.p39 && !S.sweep && !(S.bangTail >= MS.tail[0] * 0.6 * 0.85 && S.bangTail <= MS.tail[1] * 1.6 * 1.15)) add('family', `queue nominale ${S.bangTail.toFixed(3)} H hors de la famille`);   // passe 39 : la queue de chaque mèche est tirée à queue lourde (fentes mesurées, verify39) : on borne le descripteur NOMINAL, la sortie l'est par les fentes
   if (!S.p39) D.tails.forEach((t, i) => { if (!(t >= K.tail[0] && t <= K.tail[1])) add('family', `queue de la mèche ${i} : ${t.toFixed(3)} H hors de la famille [${K.tail[0].toFixed(3)}, ${K.tail[1].toFixed(3)}]`); });
   // passe 40 : le plafond « pointe franche » (≤ 15 %) venait de mèches isolées effilées, pas du bord de la frange (réf. 60 : bout coupé, largeur à 0,3-0,9 de la mèche) ; en coupe franche il ne vaut plus que pour les mèches qui restent effilées et la couche verify40 contrôle la part de bouts francs
-  D.tipRatios.forEach((r, i) => { if (!S.p39?.cut && r > K.tipRatio) add('family', `mèche ${i} : pointe à ${(r * 100).toFixed(0)} % de la largeur max (> ${K.tipRatio * 100} %) : pas une pointe franche`); });
+  D.tipRatios.forEach((r, i) => { if (!S.p39?.cut && !S.panel45 && r > K.tipRatio) add('family', `mèche ${i} : pointe à ${(r * 100).toFixed(0)} % de la largeur max (> ${K.tipRatio * 100} %) : pas une pointe franche`); });
   const m = S.mat; const chk = (name: string, v: number, r: readonly [number, number]): void => { if (v < r[0] - 1e-9 || v > r[1] + 1e-9) add('family', `matière ${name} ${v.toFixed(3)} hors de la plage ${r[0].toFixed(3)}…${r[1].toFixed(3)}`); };
   chk('hlU', m.hlU, MS.hlU); chk('hlW', m.hlW, MS.hlW); chk('troughAfter', m.troughAfter, MS.troughAfter); chk('recovery', m.recovery, MS.recovery); chk('trough', 1 - m.trough, MS.troughRatio);
   if (S.finish) { chk('finish.len', S.finish.len, SLEEK_RANGES.finLen); chk('finish.kw', S.finish.kw, SLEEK_RANGES.finKw); chk('finish.step', S.finish.step, SLEEK_RANGES.finStep); }
@@ -103,6 +104,7 @@ export function verifySleek(S: SleekSpec, P: RibbonProfile = sleekProfileOf(buil
   out.push(...verifyPass38(S, B, P));   // passe 38 : modelé continu et retombée fourchue (verify38.ts)
   out.push(...verifyPass41(S, B));   // passe 41 : ourlet des rideaux du carré / des ondulés (verify41.ts) ; sans `S.hem`, aucune exigence
   out.push(...verifyPass42(S, P));   // passe 42 : tranches à coins vifs et glissement de ton (verify42.ts) ; sans `S.crisp`, aucune exigence
+  out.push(...verifyPass45(S, B));   // passe 45 : frange en panneaux et lames à largeur variable (verify45.ts) ; sans `S.panel45`, aucune exigence
   out.push(...verifyPass43(S, B, P));   // passe 43 : contenance de la calotte dans le dôme (verify43.ts) ; sans `S.contain`, aucune exigence
   void lockLength; return out;
 }

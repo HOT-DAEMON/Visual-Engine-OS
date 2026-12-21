@@ -6,6 +6,8 @@ import type { CastSpec } from './cast';
 import { sampleRough, type RoughSpec } from './rough';
 import type { HemSpec } from './hem';
 import { sampleGlow, type GlowSpec } from './glow';
+import { sampleBlade, type BladeSpec } from './blade45';
+import { samplePanel45, type Panel45Spec } from './panel45';
 
 /**
  * SPÉCIFICATION DE LA FAMILLE « LONGS LISSES À MÈCHES FUSELÉES » (passe 30). Les contrôles sont des GRANDEURS (mesurées sur la référence 60 quand c'est écrit « mesuré ») : hauteur de frange, écart entre pointes, effilage, matière du reflet ;
@@ -55,6 +57,8 @@ export interface SmoothSpec { readonly glide: number }
  */
 export interface FallSpec { readonly split: number; readonly spread: number; readonly drop: number; readonly childW: number; readonly two: number }
 export interface SleekSpec {
+  readonly blade45?: BladeSpec;   // passe 45 : mèches en lames à largeur variable (rideaux, sous-mèches : `blade45.ts`, docs/HAIR-PASS45.md) ; absent = passe 44 octet pour octet
+  readonly panel45?: Panel45Spec;   // passe 45 : frange en PANNEAUX de la réf. 04 (`panel45.ts`) au lieu de la coupe franche de la 60 ; exige `blade45` ; absent = coupe franche de la passe 44
   readonly glow?: GlowSpec;   // passe 44 : halo des reflets de calotte (`glow.ts`, docs/HAIR-PASS44-LOOK.md) ; absent = passe 43 octet pour octet
   readonly contain?: { readonly margin: number };   // passe 43 : mèches de calotte / frange ramenées DANS le dôme (`contain.ts`, docs/HAIR-PASS43.md) ; absent = passe 42 octet pour octet
   readonly crisp?: boolean;   // passe 42 : tranches de mèches à coins vifs (`blade.ts#crispPath`, docs/HAIR-PASS42-CRISP.md) ; absent = contours lissés de la passe 41 octet pour octet
@@ -96,5 +100,5 @@ export function sampleSleek(seed: number): SleekSpec {
   const mat: MatSpec = { base: u(R.base), drift: u(R.drift), rootAO: u(R.rootAO), tipShade: u(R.tipShade), cyl: u(R.cyl), fibres: Math.round(u(R.fibres)), fibreContrast: u(R.fibreContrast), hlU: u(MS.hlU), hlW: u(MS.hlW), hlGain: u(R.hlGain), hlOff: u(R.hlOff), teeth: Math.round(u(MS.teeth)),
     amp: u(MS.combAmp), trough: 1 - u(MS.troughRatio), troughAfter: u(MS.troughAfter), recovery: u(MS.recovery), hlCover: u(R.hlCover), spread: u(R.spread), ...cel };
   return { domeTop: u(D.domeTop) - u(R.lift), rD: u(R.rD), tSide: u(R.tSide), jawT: u(R.jawT), fringeT: u(R.fringeT), bangHalf: u(R.bangHalf), partOff: u(R.partOff), edgeDrop: u(R.edgeDrop), edgeJit: u(R.edgeJit), bevel: u(R.bevel),
-    tipSp: u(R.tipSp), bangTail: u(R.bangTail), bangPeak: u(R.bangPeak), backUp: u(R.backUp), asym, curtains: [cur(0), cur(1)], crownN: Math.round(u(R.crownN)), wisps: Math.round(u(R.wisps)), mat, arcT: u(R.arcT), arcAmp: u(R.arcAmp), seed, rootFit: true, finish, fall, p39: sampleRough(seed), crisp: true, contain: { margin: 0.004 }, glow: sampleGlow(seed) };   // passe 39 : tiré dans son flux (seed × 6007 + 2999), après tous les autres
+    tipSp: u(R.tipSp), bangTail: u(R.bangTail), bangPeak: u(R.bangPeak), backUp: u(R.backUp), asym, curtains: [cur(0), cur(1)], crownN: Math.round(u(R.crownN)), wisps: Math.round(u(R.wisps)), mat, arcT: u(R.arcT), arcAmp: u(R.arcAmp), seed, rootFit: true, finish, fall, p39: sampleRough(seed), crisp: true, contain: { margin: 0.004 }, glow: sampleGlow(seed), blade45: sampleBlade(seed), panel45: samplePanel45(seed) };   // passe 39 : tiré dans son flux (seed × 6007 + 2999), après tous les autres
 }

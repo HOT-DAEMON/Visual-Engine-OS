@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { CUT_RAISE } from '../src/hair-grammar/sleek/cut';
 import { REF60 } from '../src/hair-grammar/sleek/sleek-data';
 import { SAMPLES, SLEEK_MEASURED } from '../src/hair-grammar/sleek/refs';
-import { SLEEK_RANGES, sampleSleek } from '../src/hair-grammar/sleek/spec';
+import { SLEEK_RANGES } from '../src/hair-grammar/sleek/spec';
 import { SLEEK_BOUNDS, sleekDescriptors, verifySleek } from '../src/hair-grammar/sleek/verify';
 import { buildSleek } from '../src/hair-grammar/sleek/build';
 import { sleekProfile } from '../src/hair-grammar/sleek/profile';
@@ -18,6 +18,7 @@ import { Appearance } from '../src/schema';
 import { hairPalette } from '../src/hair-grammar/repr/restitute';
 import { ensureGenerated, genId } from '../src/hair-grammar/puff/generated';
 import { verifyRibbonAnatomy, verifyRibbonGeometry, verifyRibbonStyle } from '../src/hair-grammar/ribbon-verify';
+import { sampleSleek } from './pass44-regime';   // passe 45 : régime de la passe 44 (sans `blade45` / `panel45`)
 
 describe('famille « longs lisses à mèches fuselées » (passe 30)', () => {
   it('les données mesurées embarquées viennent du JSON de mesure (aucune édition à la main)', () => {

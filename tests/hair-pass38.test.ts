@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createHash } from 'node:crypto';
-import { sampleSleek, SLEEK_RANGES, type SleekSpec } from '../src/hair-grammar/sleek/spec';
-import { sampleBob, bobToSleek } from '../src/hair-grammar/bob/spec';
+import { SLEEK_RANGES, type SleekSpec } from '../src/hair-grammar/sleek/spec';
+import { sampleBob } from '../src/hair-grammar/bob/spec';
 import { buildSleek, trimWall } from '../src/hair-grammar/sleek/build';
 import { sleekProfileOf } from '../src/hair-grammar/sleek/profile';
 import { bobProfileOf, napeHemOffset, napeHemSmooth } from '../src/hair-grammar/bob/profile';
@@ -10,6 +10,7 @@ import { verifyPass38, maxToneStep, TONE_STEP_MAX } from '../src/hair-grammar/sl
 import { at, slice } from '../src/hair-grammar/hime/clump';
 import { crossings, type P2 } from '../src/hair-grammar/puff/kit';
 import { selfCrossings } from '../src/hair-grammar/buns/verify';
+import { bobToSleek, sampleSleek } from './pass44-regime';   // passe 45 : régime de la passe 44 (sans `blade45` / `panel45`)
 
 const h = (o: unknown): string => createHash('sha1').update(JSON.stringify(o)).digest('hex').slice(0, 10);
 /** Spécification « passe 37 » : les descripteurs de la passe 38 retirés (`finish.smooth`, `fall`). */

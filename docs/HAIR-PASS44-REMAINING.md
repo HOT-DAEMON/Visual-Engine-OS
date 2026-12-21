@@ -11,7 +11,7 @@
 - Base du cou plate en rendu sans corps (artefact de test, pas de moteur de corps attaché).
 
 ## Aspect des mèches (« blocs »)
-- Mèches effilées à largeur variable et dégradé longitudinal pour rideaux/frange (réf. 04 : mèches effilées de longueurs variées ; réf. 60 : reflet à lisière peignée).
+- ~~Mèches effilées à largeur variable pour rideaux/frange~~ — FAIT en passe 45 (docs/HAIR-PASS45.md ; reste : dégradé longitudinal du ton le long de la mèche, reflet à lisière peignée de la réf. 60 ; voir docs/HAIR-PASS45-REMAINING.md).
 - Ourlet arrière : lissage borné (essai Catmull-Rom abandonné, voir LOOK §3).
 - Reflets de couronne hime : remplacer la chaîne de rectangles par une bande peignée.
 - Halo : étendre aux autres familles seulement après lecture d'une référence qui le montre.

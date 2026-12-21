@@ -50,7 +50,7 @@ export function verifyPass39(S: SleekSpec, B: SleekBuild, P: RibbonProfile): Sle
   chk('fringe.slitMax', p.fringe.slitMax, K.slitMax); chk('fringe.deep', p.fringe.deep, K.deep); chk('fringe.tiny', p.fringe.tiny, K.tiny);
   chk('edge.amp', p.edge.amp, K.edgeAmp); chk('edge.cycles', p.edge.cycles, K.edgeCycles); chk('edge.from', p.edge.from, K.edgeFrom);
   chk('depth.plane', p.depth.plane, K.plane); chk('skin.s2', p.depth.skin.s2, K.skinS2); chk('skin.a1', p.depth.skin.a1, K.skinA1); chk('skin.a2', p.depth.skin.a2, K.skinA2); chk('skin.gray', p.depth.skin.gray, K.skinGray);
-  if (!S.sweep && !S.wavy) {   // frange à mèches (le rideau et les ondulés ont leur propre bord : wavy/verify.ts)
+  if (!S.sweep && !S.wavy && !S.panel45) {   // passe 45 : en panneaux (réf. 04) le bord n'est pas la coupe à fentes de la 60 (verify45.ts) ; frange à mèches (le rideau et les ondulés ont leur propre bord : wavy/verify.ts)
     const L = slitStats(B.op, S.partOff);
     if (L.n < SLIT39.minN) add('family', `${L.n} fente(s) de frange : au moins ${SLIT39.minN} (un bord sans une fente est un bandeau)`);
     if (L.maxOffPart > SLIT39.maxDepth) add('family', `fente de ${L.maxOffPart.toFixed(3)} H (> ${SLIT39.maxDepth}) : un triangle, pas une fente (réf. 60 : max 0,049 H)`);

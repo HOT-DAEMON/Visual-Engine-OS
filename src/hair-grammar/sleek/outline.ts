@@ -10,6 +10,7 @@ import type { SleekSpec, SweepSpec } from './spec';
 import { hemRetreat } from './hem';
 import { slitDepth, slitTailOf, smoothNoise, swayOuter } from './rough';
 import { CUT_RAISE, cutGauss, cutRow } from './cut';
+import { panelBangs } from './panel45';
 
 /**
  * GÉOMÉTRIE DE LA FAMILLE « LONGS LISSES À MÈCHES FUSELÉES » (passe 30), repère (s, t) de la tête. Ce qui change par rapport à la hime (passe 29) :
@@ -28,13 +29,14 @@ export const domeAt = (S: SleekSpec, x: number): number => S.tSide - (S.tSide - 
 /** Bord bas de la frange SANS pointes : plat au centre (mesuré : ± 0,05 W), descend vers les tempes (mesuré : 0,15-0,25 W au-delà de 0,36 W), incliné de `bevel`. */
 export function baseEdge(S: SleekSpec, s: number): number { const a = Math.abs(s); return Math.min(EDGE_MAX, S.fringeT + S.bevel * clamp(s, -0.3, 0.3)) + S.edgeDrop * sm((a - SIDE_FREE) / 0.07); }
 
-export interface Lock { readonly clump: Clump; readonly layer: 0 | 1; readonly s: number; readonly sg: 1 | -1 }
+export interface Lock { readonly clump: Clump; readonly layer: 0 | 1; readonly s: number; readonly sg: 1 | -1; readonly split?: boolean }
 /** Mèches de frange, deux plans : `layer` 1 = arrière (plus larges, pointes plus HAUTES de `backUp`), 0 = avant (pointes dentées de `edgeJit`, une mèche longue de temps en temps). Racine près de la raie, éventail mesuré (hime/refs). */
 /** Réduction de l'écart entre paquets de mèches de frange (passe 39), étalonnée sur la profondeur de fente de la sortie (cf. docs/HAIR-PASS39.md). */
 export const GAP39 = 0.75;
 export const WISP_KEEP = 0.3;   // part des « mèches longues » conservées en mode coupe (passe 40)
 interface BangPlan { readonly s: number; readonly sg: 1 | -1; readonly root: P2; readonly tip: P2; readonly fanTop: number; readonly fanTip: number; readonly peakW: number; readonly tail: number; readonly tail0: number; readonly wave: number; readonly wavePhase: number; readonly hook: number; readonly same: boolean; readonly d: number; readonly D: number; readonly wisp: boolean }
 export function bangLocks(S: SleekSpec): Lock[] {
+  if (S.panel45 && S.blade45 && !S.sweep) return panelBangs(S);   // passe 45 : frange en panneaux (réf. 04) ; sans `panel45` la coupe franche de la 60 (passe 40)
   if (S.sweep) return sweepLocks(S);   // passe 33 : frange rideau (le tirage `seed × 211 + 5` n'est pas touché : les graines sans `sweep` gardent leurs octets)
   const g = prng(S.seed * 211 + 5); const out: Lock[] = []; const gf = S.p39 ? prng(S.seed * 8191 + 53) : null;   // passe 39 : flux NEUF pour la profondeur des fentes (aucun tirage de `g` n'est déplacé)
   const C = S.p39?.cut; const gc = C ? prng(S.seed * 9173 + 811) : null; const slow = C ? smoothNoise(S.seed * 31 + 17, 0.35) : null;   // passe 40 : flux NEUF pour le bout coupé ; `C` absent ⇒ sortie de la passe 39 octet pour octet
