@@ -1,0 +1,194 @@
+[
+ {
+  "id": "X-m4-o3-e06-d1",
+  "morphologie": "mâchoire étroite + menton fin",
+  "articulation": "maximale",
+  "expression": "surprise.gasp",
+  "dentition": "square",
+  "lumiere": "frontale"
+ },
+ {
+  "id": "X-m7-o2-e01-d4",
+  "morphologie": "visage rond",
+  "articulation": "moyenne",
+  "expression": "laugh.open",
+  "dentition": "spaced",
+  "lumiere": "frontale"
+ },
+ {
+  "id": "X-m6-o1-e00-d5",
+  "morphologie": "menton reculé",
+  "articulation": "entrouverte",
+  "expression": "smile.wide",
+  "dentition": "irregular",
+  "lumiere": "du haut"
+ },
+ {
+  "id": "X-m1-o0-e03-d2",
+  "morphologie": "menton court + mâchoire étroite",
+  "articulation": "fermée",
+  "expression": "anger.snarl",
+  "dentition": "shark",
+  "lumiere": "du bas"
+ },
+ {
+  "id": "X-m0-o3-e10-d1",
+  "morphologie": "défaut",
+  "articulation": "maximale",
+  "expression": "pain.wince",
+  "dentition": "square",
+  "lumiere": "latérale"
+ },
+ {
+  "id": "X-m3-o2-e05-d0",
+  "morphologie": "mâchoire large + menton large",
+  "articulation": "moyenne",
+  "expression": "contempt.smirk",
+  "dentition": "natural",
+  "lumiere": "frontale"
+ },
+ {
+  "id": "X-m2-o1-e04-d1",
+  "morphologie": "menton long",
+  "articulation": "entrouverte",
+  "expression": "anger.clenched",
+  "dentition": "square",
+  "lumiere": "du bas"
+ },
+ {
+  "id": "X-m5-o0-e07-d0",
+  "morphologie": "menton projeté",
+  "articulation": "fermée",
+  "expression": "fear.scream",
+  "dentition": "natural",
+  "lumiere": "dramatique"
+ },
+ {
+  "id": "X-m4-o3-e14-d5",
+  "morphologie": "mâchoire étroite + menton fin",
+  "articulation": "maximale",
+  "expression": "disgust.sneer",
+  "dentition": "irregular",
+  "lumiere": "dramatique"
+ },
+ {
+  "id": "X-m7-o2-e09-d4",
+  "morphologie": "visage rond",
+  "articulation": "moyenne",
+  "expression": "defiance.tight",
+  "dentition": "spaced",
+  "lumiere": "dramatique"
+ },
+ {
+  "id": "X-m6-o1-e08-d3",
+  "morphologie": "menton reculé",
+  "articulation": "entrouverte",
+  "expression": "disgust.retch",
+  "dentition": "continuous",
+  "lumiere": "du haut"
+ },
+ {
+  "id": "X-m1-o0-e11-d4",
+  "morphologie": "menton court + mâchoire étroite",
+  "articulation": "fermée",
+  "expression": "speech.AH",
+  "dentition": "spaced",
+  "lumiere": "frontale"
+ },
+ {
+  "id": "X-m0-o3-e02-d1",
+  "morphologie": "défaut",
+  "articulation": "maximale",
+  "expression": "sadness.crying",
+  "dentition": "square",
+  "lumiere": "du bas"
+ },
+ {
+  "id": "X-m3-o2-e13-d0",
+  "morphologie": "mâchoire large + menton large",
+  "articulation": "moyenne",
+  "expression": "caricature.grin",
+  "dentition": "natural",
+  "lumiere": "dramatique"
+ },
+ {
+  "id": "X-m2-o1-e12-d5",
+  "morphologie": "menton long",
+  "articulation": "entrouverte",
+  "expression": "smile.restrained",
+  "dentition": "irregular",
+  "lumiere": "latérale"
+ },
+ {
+  "id": "X-m5-o0-e15-d4",
+  "morphologie": "menton projeté",
+  "articulation": "fermée",
+  "expression": "fear.tremble",
+  "dentition": "spaced",
+  "lumiere": "du bas"
+ },
+ {
+  "id": "X-m4-o3-e06-d3",
+  "morphologie": "mâchoire étroite + menton fin",
+  "articulation": "maximale",
+  "expression": "surprise.gasp",
+  "dentition": "continuous",
+  "lumiere": "latérale"
+ },
+ {
+  "id": "X-m7-o2-e01-d2",
+  "morphologie": "visage rond",
+  "articulation": "moyenne",
+  "expression": "laugh.open",
+  "dentition": "shark",
+  "lumiere": "frontale"
+ },
+ {
+  "id": "X-m6-o1-e00-d3",
+  "morphologie": "menton reculé",
+  "articulation": "entrouverte",
+  "expression": "smile.wide",
+  "dentition": "continuous",
+  "lumiere": "frontale"
+ },
+ {
+  "id": "X-m1-o0-e03-d2",
+  "morphologie": "menton court + mâchoire étroite",
+  "articulation": "fermée",
+  "expression": "anger.snarl",
+  "dentition": "shark",
+  "lumiere": "du haut"
+ },
+ {
+  "id": "X-m0-o3-e10-d5",
+  "morphologie": "défaut",
+  "articulation": "maximale",
+  "expression": "pain.wince",
+  "dentition": "irregular",
+  "lumiere": "latérale"
+ },
+ {
+  "id": "X-m3-o2-e05-d4",
+  "morphologie": "mâchoire large + menton large",
+  "articulation": "moyenne",
+  "expression": "contempt.smirk",
+  "dentition": "spaced",
+  "lumiere": "du bas"
+ },
+ {
+  "id": "X-m2-o1-e04-d5",
+  "morphologie": "menton long",
+  "articulation": "entrouverte",
+  "expression": "anger.clenched",
+  "dentition": "irregular",
+  "lumiere": "frontale"
+ },
+ {
+  "id": "X-m5-o0-e07-d2",
+  "morphologie": "menton projeté",
+  "articulation": "fermée",
+  "expression": "fear.scream",
+  "dentition": "shark",
+  "lumiere": "frontale"
+ }
+]

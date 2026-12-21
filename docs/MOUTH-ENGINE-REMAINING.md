@@ -1,6 +1,6 @@
 # Moteur de bouche : statut point par point et reste à faire
 
-Suite de [MOUTH-ENGINE.md](MOUTH-ENGINE.md). **Mis à jour après la 2e passe** (lumière de cavité, lèvres 2, surface, langue 2, vérification 2 : voir les liens en bas). Légende : **Fait** (implémenté + testé + planche) · **Partiel** (voir note) · **Non fait**. Les noms de sections suivent `TODO-MOUTH-RENFORCEMENT.md`.
+Suite de [MOUTH-ENGINE.md](MOUTH-ENGINE.md). **Mis à jour après la 3e passe** (grammaire expressive T4, lien yeux ↔ bouche, vérification 3, matrice croisée frontale : voir [REMAINING-3](MOUTH-ENGINE-REMAINING-3.md) pour le détail phrase par phrase et les liens en bas). Légende : **Fait** (implémenté + testé + planche) · **Partiel** (voir note) · **Non fait**. Les noms de sections suivent `TODO-MOUTH-RENFORCEMENT.md`.
 
 ## A. Anatomie des lèvres
 
@@ -108,9 +108,9 @@ Critiquée et remplacée (voir [MOUTH-ENGINE.md](MOUTH-ENGINE.md)) : sous-objets
 
 **Fait** ([LIGHT](MOUTH-ENGINE-LIGHT.md), planches 14 et 21). Le document parle de « 5 éclairages » mais en énumère **six** (frontal, latéral, supérieur, inférieur, contre-jour, dramatique) : les six sont produits. Le **contre-jour est simulé** (`cavityLight.backlit`) : la lumière de scène a une élévation minimale de 10° et ne peut pas passer derrière la tête. **Non fait** : lumière qui traverse réellement les dents (translucidité de l'émail à contre-jour), réflexion de la lumière rouge de la langue sur les dents.
 
-## D. Expressions (T4) — Non fait
+## D. Expressions (T4) — **Fait** (poses statiques) ; temporalité non faite
 
-Seule l'**intégration** avec les 7 axes existants est montrée (planche 12 : sourire, grimace, colère, surprise, dégoût, dédain, « ooh »). Les 14 familles (rire, tristesse, peur, douleur, parole, défiance, caricature…) ne sont pas une grammaire. La dette `mouthFor` (ancien générateur) ↔ déformations structurées n'est pas résorbée.
+Grammaire à 12 familles et 55 variantes, combinables, avec côté, asymétrie générique, exagération, tremblement et visèmes ([GRAMMAR](MOUTH-ENGINE-GRAMMAR.md), [FAMILIES](MOUTH-ENGINE-GRAMMAR-FAMILIES.md), planches 24-28). Dette `mouthFor` : **résorbée côté API** (`mouthForEmotion` traduit les 13 émotions d'yeux) mais `random-face` utilise toujours `mouthFor` (graines historiques préservées ; il plante sur `anguished`). Reste : joues et menton propres, expressions **dans le temps** (T7), 20 familles × combinaisons mesurées (55 variantes + 8 combinaisons montrées, pas de balayage de combinaisons).
 
 ## E. Liberté artistique
 
@@ -126,13 +126,13 @@ Condyle, interpolation temporelle, visèmes, lip-sync.
 |---|---|---|
 | Anatomie | 48 morphologies | 45 + 24 (2e passe : planches 15 et 16) |
 | Variété | 1 000 graines | 40 × 3 niveaux + 40 historiques (graines 1000-1039) ; la 2e passe est balayée sur 3 niveaux × 40 graines par la vérification |
-| Expressions | 20 familles et combinaisons | 8 (axes existants) |
+| Expressions | 20 familles et combinaisons | 8 (axes existants) + 55 variantes en 12 familles + 8 combinaisons (planches 24-28, 30) |
 | Dentition | 100 configurations | 100 (planche 13, graines 2000-2099) + 21 (planches 04-05) |
 | Matériaux | pigments, brillances, éclairages | 21 (planche 07) + 22 palettes + 12 surfaces + 8 visibilités + 6 éclairages de cavité |
 | Rotation | 0°…90° et plus | 0 |
 | Intégration | plusieurs visages complets | 8 (planche 09) + 8 (planche 21) |
 | Régression | toutes les anciennes morphologies | `regress.ts check` : 34 cas, verdict inchangé |
-| Matrice croisée (morphologie × articulation × expression × rotation × dentition × lumière × rendu) | — | Non fait (seule la lumière × cavité est croisée, planche 14 ; vérification pixel dans [VERIFY-2](MOUTH-ENGINE-VERIFY-2.md)) |
+| Matrice croisée (morphologie × articulation × expression × rotation × dentition × lumière × rendu) | — | **Partielle** : morphologie × articulation × expression × dentition = 3 072 cas géométriques, 0 problème ; lumière échantillonnée (24 cas rendus). **Rotation et ¾/profil : non faits** ([MATRIX](MOUTH-ENGINE-MATRIX.md)) |
 
 ## Problèmes connus
 
@@ -143,6 +143,10 @@ Condyle, interpolation temporelle, visèmes, lip-sync.
 - Le contrôle « langue sur le plancher » comparait au point le plus bas de la cavité : faux positif corrigé (plancher local). Les traits de la représentation graphique pouvaient atteindre 8 u : plafonnés à 4,8 u (verdict visuel `regress.ts` inchangé).
 - Éclairage : peu d'effet sur le modelé des lèvres de face (inchangé) ; la cavité, elle, réagit désormais.
 - Contact « palais » : c'est la **pointe** qui atteint la voûte ; le dos arqué ne produit pas de second point de contact.
+
+## 3e passe : documents
+
+[GRAMMAR](MOUTH-ENGINE-GRAMMAR.md) · [FAMILIES](MOUTH-ENGINE-GRAMMAR-FAMILIES.md) · [VERIFY-3](MOUTH-ENGINE-VERIFY-3.md) · [MATRIX](MOUTH-ENGINE-MATRIX.md) · [REMAINING-3](MOUTH-ENGINE-REMAINING-3.md) · preuves : `artefacts/mouth-engine-3/`
 
 ## 2e passe : documents
 

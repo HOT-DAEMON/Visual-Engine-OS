@@ -1,0 +1,121 @@
+{
+ "threshold": 0.35,
+ "variants": 55,
+ "confusablePairs": [
+  {
+   "a": "smile.slight",
+   "b": "smile.restrained",
+   "d": 0.22
+  },
+  {
+   "a": "anger.clenched",
+   "b": "pain.wince",
+   "d": 0.32
+  },
+  {
+   "a": "surprise.gasp",
+   "b": "speech.OH",
+   "d": 0.23
+  },
+  {
+   "a": "surprise.gasp",
+   "b": "speech.TH",
+   "d": 0.29
+  },
+  {
+   "a": "surprise.gasp",
+   "b": "speech.L",
+   "d": 0.29
+  },
+  {
+   "a": "surprise.shock",
+   "b": "speech.AH",
+   "d": 0.25
+  },
+  {
+   "a": "surprise.awe",
+   "b": "speech.FV",
+   "d": 0.32
+  },
+  {
+   "a": "surprise.awe",
+   "b": "speech.TH",
+   "d": 0.17
+  },
+  {
+   "a": "surprise.awe",
+   "b": "speech.L",
+   "d": 0.28
+  },
+  {
+   "a": "surprise.oh",
+   "b": "speech.OO",
+   "d": 0.31
+  },
+  {
+   "a": "surprise.oh",
+   "b": "speech.OH",
+   "d": 0.32
+  },
+  {
+   "a": "fear.tremble",
+   "b": "speech.FV",
+   "d": 0.32
+  },
+  {
+   "a": "fear.tremble",
+   "b": "pain.tremor",
+   "d": 0.19
+  },
+  {
+   "a": "fear.freeze",
+   "b": "pain.tremor",
+   "d": 0.25
+  },
+  {
+   "a": "disgust.retch",
+   "b": "disgust.gag",
+   "d": 0.24
+  },
+  {
+   "a": "defiance.tight",
+   "b": "speech.MBP",
+   "d": 0.08
+  },
+  {
+   "a": "defiance.jawSet",
+   "b": "speech.rest",
+   "d": 0.26
+  },
+  {
+   "a": "defiance.jawSet",
+   "b": "speech.FV",
+   "d": 0.33
+  },
+  {
+   "a": "speech.rest",
+   "b": "speech.FV",
+   "d": 0.3
+  },
+  {
+   "a": "speech.rest",
+   "b": "speech.SZ",
+   "d": 0.34
+  },
+  {
+   "a": "speech.AH",
+   "b": "speech.L",
+   "d": 0.35
+  },
+  {
+   "a": "speech.TH",
+   "b": "speech.L",
+   "d": 0.14
+  },
+  {
+   "a": "pain.wince",
+   "b": "pain.grit",
+   "d": 0.27
+  }
+ ]
+}

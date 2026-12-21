@@ -1,0 +1,11 @@
+{
+ "dimensions": {
+  "morphologies": 8,
+  "articulations": 4,
+  "expressions": 16,
+  "dentitions": 6
+ },
+ "total": 3072,
+ "problems": 0,
+ "failures": []
+}

@@ -1,6 +1,6 @@
 # Moteur de bouche étendu — vue d'ensemble
 
-Extension du moteur de bouche structuré, issue de `TODO-MOUTH-RENFORCEMENT.md`. Suites : [lèvres](MOUTH-ENGINE-LIPS.md) · [dents et cavité](MOUTH-ENGINE-DENTITION.md) · [rendu](MOUTH-ENGINE-RENDER.md) · [vérification et variété](MOUTH-ENGINE-VERIFY.md) · [reste à faire](MOUTH-ENGINE-REMAINING.md). **2e passe** : [lumière de la cavité](MOUTH-ENGINE-LIGHT.md) · [lèvres 2](MOUTH-ENGINE-LIPS-2.md) · [surface et palette](MOUTH-ENGINE-SURFACE.md) · [langue 2](MOUTH-ENGINE-ORAL-2.md) · [vérification 2](MOUTH-ENGINE-VERIFY-2.md). Preuves visuelles : `artefacts/mouth-engine/` (1re passe) et `artefacts/mouth-engine-2/` (2e passe).
+Extension du moteur de bouche structuré, issue de `TODO-MOUTH-RENFORCEMENT.md`. Suites : [lèvres](MOUTH-ENGINE-LIPS.md) · [dents et cavité](MOUTH-ENGINE-DENTITION.md) · [rendu](MOUTH-ENGINE-RENDER.md) · [vérification et variété](MOUTH-ENGINE-VERIFY.md) · [reste à faire](MOUTH-ENGINE-REMAINING.md). **2e passe** : [lumière de la cavité](MOUTH-ENGINE-LIGHT.md) · [lèvres 2](MOUTH-ENGINE-LIPS-2.md) · [surface et palette](MOUTH-ENGINE-SURFACE.md) · [langue 2](MOUTH-ENGINE-ORAL-2.md) · [vérification 2](MOUTH-ENGINE-VERIFY-2.md). **3e passe (expressions)** : [grammaire](MOUTH-ENGINE-GRAMMAR.md) · [familles](MOUTH-ENGINE-GRAMMAR-FAMILIES.md) · [vérification 3](MOUTH-ENGINE-VERIFY-3.md) · [matrice](MOUTH-ENGINE-MATRIX.md) · [reste 3](MOUTH-ENGINE-REMAINING-3.md). Preuves visuelles : `artefacts/mouth-engine/` (1re passe), `artefacts/mouth-engine-2/` (2e passe) et `artefacts/mouth-engine-3/` (3e passe).
 
 ## Principe
 
@@ -33,7 +33,8 @@ Le document propose `LipSystem`, `LipMorphologySpec`, `LipContourSpec`, `LipVisi
 | Générateur de variété (3 niveaux) | `src/face/mouth/ext/variety.ts` |
 | Rendu étendu | `src/render/face/structure/mouth-ext/` (`index`, `lips`, `teeth`, `oral`, `material`, `repr`) |
 | Vérification (3 couches) | `src/verify/mouth-ext.ts` |
-| Tests | `tests/mouth-ext-*.test.ts`, `tests/helpers-mouth-ext.ts` |
+| Tests | `tests/mouth-ext-*.test.ts`, `tests/helpers-mouth-ext.ts`, `tests/mouth-grammar.test.ts` (3e passe) |
+| Grammaire expressive (3e passe) | `src/face/mouth/grammar/`, `src/schema/face-mouth-grammar.ts`, `src/verify/mouth-expression*.ts`, `scripts/artefacts-mouth-ext-4.ts`, `scripts/lib/{mouth-matrix,mouth-boards-3}.ts` |
 | Planches | `scripts/artefacts-mouth-ext.ts`, `scripts/artefacts-mouth-ext-2.ts`, `scripts/artefacts-mouth-ext-3.ts` (2e passe), `scripts/lib/{mouth-boards,mouth-boards-2,mouth-pixels,mouth-proof-overlay,diversity}.ts` |
 
 Branchement : `renderStructure` appelle `renderMouthExtended` **seulement si** `mouthExtActive(p)` ; sinon le rendu historique (`mouth.ts`) passe tel quel et reste le référent neutre.
