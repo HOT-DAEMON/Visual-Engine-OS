@@ -18,6 +18,7 @@ import { verifyPass41 } from './verify41';
 import { verifyPass42 } from './verify42';
 import { verifyPass43 } from './verify43';
 import { verifyPass45 } from './verify45';
+import { verifyPass46 } from './verify46';
 
 /**
  * COUCHE DE VÉRIFICATION DE LA FAMILLE « LONGS LISSES À MÈCHES FUSELÉES » (passe 30) — quatre couches, toutes sur la SORTIE du générateur (mèches, ouverture, anneau, pièces peintes), jamais sur la spécification seule.
@@ -105,6 +106,7 @@ export function verifySleek(S: SleekSpec, P: RibbonProfile = sleekProfileOf(buil
   out.push(...verifyPass41(S, B));   // passe 41 : ourlet des rideaux du carré / des ondulés (verify41.ts) ; sans `S.hem`, aucune exigence
   out.push(...verifyPass42(S, P));   // passe 42 : tranches à coins vifs et glissement de ton (verify42.ts) ; sans `S.crisp`, aucune exigence
   out.push(...verifyPass45(S, B));   // passe 45 : frange en panneaux et lames à largeur variable (verify45.ts) ; sans `S.panel45`, aucune exigence
+  out.push(...verifyPass46(S, B));   // passe 46 : ourlet de nuque en grands lobes irréguliers (verify46.ts) ; sans `S.nape46`, aucune exigence
   out.push(...verifyPass43(S, B, P));   // passe 43 : contenance de la calotte dans le dôme (verify43.ts) ; sans `S.contain`, aucune exigence
   void lockLength; return out;
 }

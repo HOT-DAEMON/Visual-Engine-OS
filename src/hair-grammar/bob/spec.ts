@@ -5,6 +5,7 @@ import { curtainLocks } from '../sleek/outline';
 import { sampleSleek, type CurtainSpec, type SleekSpec } from '../sleek/spec';
 import { BOB_MEASURED } from './refs';
 import { sampleHem } from '../sleek/hem';
+import { sampleNape46 } from '../sleek/nape46';
 
 /**
  * DESCRIPTEURS ATOMIQUES DE LA FAMILLE « CARRÉ » (passe 31). Une coupe n'est pas un calque : c'est un jeu de descripteurs, chacun sur une plage, que le générateur traduit en mèches (frange, couronne et matière : celles de `sleek`, réutilisées ; rideaux : propres au carré).
@@ -45,6 +46,6 @@ export function bobToSleek(B: BobSpec): SleekSpec {
   // `flare` est une BORNE demandée : l'évasement du crâne ne doit pas dépasser le bord extérieur réel des rideaux à la mâchoire (sinon son angle saille en pointe aux tempes : constaté au rendu, 6 graines sur 6)
   const outer = Math.min(...[-1, 1].map((sg) => { let m = 0; for (const c of curtainLocks({ ...S0, p39: undefined })) if (c.sg === sg) for (const dt of [-0.04, 0, 0.04]) for (const x of crossings(slice(c.clump, 0, 1, 1, 0, 0), S0.jawT + dt)) m = Math.max(m, Math.abs(x)); return m; }));
   // passe 41 : `hem` est posé APRÈS cette calibration (elle se lit à la mâchoire, hors de l'ourlet) : retirer `hem` redonne `sideFlare` et donc les octets de la passe 40
-  const S: SleekSpec = { ...S0, hem: sampleHem(B.seed), sideFlare: Math.max(0, Math.min(B.flare, outer - 0.04 - S0.rD - 0.025)) };
+  const S: SleekSpec = { ...S0, hem: sampleHem(B.seed), nape46: sampleNape46(B.seed), sideFlare: Math.max(0, Math.min(B.flare, outer - 0.04 - S0.rD - 0.025)) };
   CACHE.set(B, S); return S;
 }

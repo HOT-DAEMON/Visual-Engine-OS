@@ -23,3 +23,5 @@
 - Les planchers de `verify45` sont déduits, pas mesurés (voir MEASURE). Pas de contrôle de « lisibilité » du dessin (impression de peigne) : la comparaison reste visuelle (`artefacts/hair-pass45/`).
 - Le calibrage (`scripts/hair-grammar/calibrate-pass45.ts`) ne couvre que 60-80 graines ; étendre à 200 comme en passe 38.
 - `tests/pass44-regime.ts` fige les anciens tests sur le régime 44 : à l'avenir, retirer ce filtre test par test quand leur domaine passe au régime 45.
+
+Suite : passe 46 (nuque) → `HAIR-PASS46.md`, `HAIR-PASS46-REMAINING.md`.

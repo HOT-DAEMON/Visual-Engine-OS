@@ -8,6 +8,7 @@ import type { HemSpec } from './hem';
 import { sampleGlow, type GlowSpec } from './glow';
 import { sampleBlade, type BladeSpec } from './blade45';
 import { samplePanel45, type Panel45Spec } from './panel45';
+import type { Nape46Spec } from './nape46';
 
 /**
  * SPÉCIFICATION DE LA FAMILLE « LONGS LISSES À MÈCHES FUSELÉES » (passe 30). Les contrôles sont des GRANDEURS (mesurées sur la référence 60 quand c'est écrit « mesuré ») : hauteur de frange, écart entre pointes, effilage, matière du reflet ;
@@ -57,6 +58,7 @@ export interface SmoothSpec { readonly glide: number }
  */
 export interface FallSpec { readonly split: number; readonly spread: number; readonly drop: number; readonly childW: number; readonly two: number }
 export interface SleekSpec {
+  readonly nape46?: Nape46Spec;   // passe 46 : ourlet de nuque en grands lobes irréguliers au lieu de la rangée de dents égales (`nape46.ts`, docs/HAIR-PASS46.md) ; absent = passe 45 octet pour octet
   readonly blade45?: BladeSpec;   // passe 45 : mèches en lames à largeur variable (rideaux, sous-mèches : `blade45.ts`, docs/HAIR-PASS45.md) ; absent = passe 44 octet pour octet
   readonly panel45?: Panel45Spec;   // passe 45 : frange en PANNEAUX de la réf. 04 (`panel45.ts`) au lieu de la coupe franche de la 60 ; exige `blade45` ; absent = coupe franche de la passe 44
   readonly glow?: GlowSpec;   // passe 44 : halo des reflets de calotte (`glow.ts`, docs/HAIR-PASS44-LOOK.md) ; absent = passe 43 octet pour octet

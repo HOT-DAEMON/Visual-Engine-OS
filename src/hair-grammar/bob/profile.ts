@@ -5,6 +5,7 @@ import { buildSleek, type SleekBuild } from '../sleek/build';
 import { sleekProfileOf } from '../sleek/profile';
 import { toUV } from '../sleek/outline';
 import { prng } from '../vec';
+import { napeHem46 } from '../sleek/nape46';
 import { BOB_LIMITS } from './limits';
 import { bobToSleek, type BobSpec } from './spec';
 
@@ -35,6 +36,7 @@ export function napeHemOffset(S: SleekBuild['S']): (a: number) => number {
  * Invariant du carré préservé : un filtre de moyenne ne dépasse jamais le MAXIMUM du signal, donc la nuque ne descend pas plus bas que l'ourlet non lissé le plus bas (verifié par `verifyBob`). Absent = passe 37 octet pour octet.
  */
 export function napeHemSmooth(S: SleekBuild['S']): (a: number) => number {
+  if (S.nape46) return napeHem46(S.nape46);   // passe 46 : grands lobes irréguliers (déjà lisses : ni gaussienne ni rangée de tentes)
   const raw = napeHemOffset(S); if (!S.finish?.smooth) return raw;
   const M = 240; const sig = 0.011 * M; const R = Math.ceil(3 * sig); const ker: number[] = []; let ks = 0; for (let i = -R; i <= R; i++) { const w = Math.exp(-(i * i) / (2 * sig * sig)); ker.push(w); ks += w; }
   const v: number[] = []; for (let i = 0; i <= M; i++) { const r = raw(Math.min(1 - 1e-6, Math.max(1e-6, i / M))); v.push(Number.isFinite(r) ? r : 0); }   // `raw` rend NaN en a = 1 (tente légèrement négative sous `pow`) : jamais échantillonné avant, on borne
@@ -48,7 +50,7 @@ export function napeRing(B: SleekBuild): P2[] {
   const rnd = (t: number): number => (S.wavy || S.finish ? 1 - 0.14 * Math.pow(Math.max(0, (t - (hem - 0.16)) / 0.16), 2) : 1);   // ondulés : coins du bas ARRONDIS (un panneau à angle droit se lit comme un drapeau)
   const L: P2[] = []; const R: P2[] = []; for (let i = 0; i <= N; i++) { const t = lerp(t0, hem, i / N); L.push([-ext(-1, t) * rnd(t), t]); R.push([ext(1, t) * rnd(t), t]); }
   const out: P2[] = [...L]; const xl = (L[N] as P2)[0]; const xr = (R[N] as P2)[0]; const M = 12;
-  if (S.wavy || S.finish) { const off = napeHemSmooth(S); const MM = 96; for (let i = 1; i < MM; i++) { const a = i / MM; out.push([lerp(xl, xr, a), hem + 0.025 * Math.sin(Math.PI * a) + off(a)]); } return [...out, ...R.reverse()]; }
+  if (S.wavy || S.finish) { const off = napeHemSmooth(S); const MM = S.nape46 ? 200 : 96; for (let i = 1; i < MM; i++) { const a = i / MM; out.push([lerp(xl, xr, a), hem + 0.025 * Math.sin(Math.PI * a) + off(a)]); } return [...out, ...R.reverse()]; }
   for (let i = 1; i < M; i++) { const a = i / M; out.push([lerp(xl, xr, a), hem + 0.025 * Math.sin(Math.PI * a)]); }
   return [...out, ...R.reverse()];
 }
