@@ -9,11 +9,15 @@ import { SILL_R, noseField, sillOffset, type NoseField } from './sdf';
  */
 const STEP = 0.0025, SCAN = 0.0003;
 
-/** Hauteur y (U, vers le bas) du dessous du nez dans le plan médian de la columelle, à la profondeur z. */
+/**
+ * Hauteur y (U, vers le bas) du PROFIL du dessous de la columelle à la profondeur z : le plus bas du plan médian et des axes des deux crus médiaux.
+ * Le seul plan médian est le fond de leur sillon, pas le contour que l'on voit de profil.
+ */
 function undersideY(F: NoseField, z: number): number {
-  const x = F.anchors.columella[0].x;
-  for (let y = F.box.y1; y >= F.box.y0; y -= SCAN) if (F.sdf(x, y, z) < 0) return y;
-  return NaN;
+  const x = F.anchors.columella[0].x, gap = F.anchors.cruraGap;
+  let low = NaN;
+  for (const dx of gap > 0 ? [-gap, 0, gap] : [0]) for (let y = F.box.y1; y >= F.box.y0; y -= SCAN) if (F.sdf(x + dx, y, z) < 0) { if (!(low >= y)) low = y; break; }
+  return low;
 }
 
 /**

@@ -29,7 +29,7 @@ describe('opt-in et schéma', () => {
     expect(buildParts(specOf(volumeCase('droit'))).filter((m) => m.id === PART.nose)).toHaveLength(1);
   });
   it('valeurs par défaut et bornes', () => {
-    expect(NoseVolume.parse({})).toEqual({ skin: 0.5, depth: 0.55, septum: 0, gloss: 0.5, shadow: 0.24, depthSkew: 0, columella: { thickness: 0.5 }, vault: { bone: 0, cartilage: 0 }, alarRim: 0, material: { bounce: 0.5, core: 0.6, crease: 0.6, roughness: { tip: 0.35, alae: 0.7 } } });
+    expect(NoseVolume.parse({})).toEqual({ skin: 0.5, depth: 0.55, septum: 0, gloss: 0.5, shadow: 0.24, depthSkew: 0, columella: { thickness: 0.5, relief: 0.2, crura: 0.2 }, vault: { bone: 0, cartilage: 0 }, alarRim: 0, infratip: 0, sill: 0, lateralCrus: { width: 0.5, cephalic: 0, asymmetry: 0 }, skinRegions: { dorsum: 0, tip: 0, alae: 0 }, fat: { supratip: 0, alarLobule: 0 }, septalDorsum: 0, domeSkew: 0, material: { bounce: 0.5, core: 0.6, crease: 0.6, roughness: { tip: 0.35, alae: 0.7 } } });
     expect(() => NoseVolume.parse({ vault: { bone: 2 } })).toThrow();
     expect(() => NoseVolume.parse({ alarRim: -2 })).toThrow();
     expect(() => NoseVolume.parse({ material: { roughness: { bridge: 0.5 } } })).toThrow();   // retiré : aucun effet visible
@@ -37,6 +37,8 @@ describe('opt-in et schéma', () => {
     expect(() => NoseVolume.parse({ columella: { thickness: -1 } })).toThrow();
     expect(() => NoseVolume.parse({ septum: 2 })).toThrow();
     expect(() => NoseVolume.parse({ inconnu: 1 })).toThrow();
+    // charpente (anatomy.ts) : chaque levier borné à [0, 1] ou [−1, 1], aucun champ inconnu toléré
+    for (const bad of [{ lateralCrus: { width: 2 } }, { lateralCrus: { cephalic: -2 } }, { lateralCrus: { asymmetry: 2 } }, { skinRegions: { tip: 2 } }, { fat: { supratip: -2 } }, { fat: { alarLobule: 2 } }, { septalDorsum: 2 }, { domeSkew: -2 }, { columella: { relief: 2 } }, { columella: { crura: -1 } }, { lateralCrus: { inconnu: 1 } }, { fat: { inconnu: 1 } }]) expect(() => NoseVolume.parse(bad), JSON.stringify(bad)).toThrow();
   });
 });
 

@@ -16,6 +16,7 @@ import { noseVolumeCast, noseVolumeTones } from './verify-lit';
 import { noseVolumeLights } from './verify-lights';
 import { noseVolumeViews } from './verify-views';
 import { noseVolumeTransition } from './verify-transition';
+import { noseVolumeFrame } from './verify-anatomy';
 
 /**
  * VÉRIFICATION DU NEZ VOLUMÉTRIQUE en trois couches (`docs/NOSE-VOLUME-VERIFY.md`). Les bornes sont des CHOIX de canon et de style calibrés sur les rendus de ce moteur,
@@ -34,6 +35,7 @@ export function noseVolumeGeometry(s: HeadTurnSpec): Check[] {
     check(G, 'vol.nose.contour', 'Ailes dans le contour de la joue à 30° : débordement (U)', volumeOverflow(s, 30), 0, 0.02),
     ...noseVolumeCast(s),
     ...noseVolumeTransition(s),
+    ...noseVolumeFrame(s),
   ];
 }
 
