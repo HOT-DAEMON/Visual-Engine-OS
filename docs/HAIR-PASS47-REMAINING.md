@@ -25,3 +25,5 @@
 ## Hors périmètre de cette passe
 - Les mèches en bandes de `bob`, `wavybob`, `wavylong`, `sleek` ne sont PAS corrigées. Piste : leur appliquer les lentilles et pointes de `sweep/curves.ts`, famille par famille, avec leurs tests d'empreinte.
 - Aucune relecture artistique indépendante : la beauté reste un jugement à l'œil.
+
+> Suite : `HAIR-PASS48.md`, `HAIR-PASS48-REMAINING.md`.

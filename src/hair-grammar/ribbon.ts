@@ -37,7 +37,11 @@ export interface Accessory { readonly kind: string; readonly ring: readonly (rea
   // passe 34 — OMBRE PORTÉE : une pièce peut être découpée par un autre anneau (`clip`) et semi-transparente (`opacity` ∈ ]0, 1]). Absents = pièce opaque non découpée, mêmes octets qu'avant.
   readonly clip?: readonly (readonly [number, number])[]; readonly opacity?: number;
   // passe 42 — COINS VIFS : tracé `crispPath` (les coins de la coupe d'une tranche de mèche restent des coins). Absent = `smoothPath` d'avant, mêmes octets.
-  readonly crisp?: boolean }
+  readonly crisp?: boolean;
+  // passe 48 — MODELÉ : dégradé linéaire PROPRE à la pièce (axe `a` → `b` en (u, v) du profil, stops [position 0-1, gris, opacité]) : les gris passent par la palette des cheveux, le modelé suit donc toute teinte.
+  // `ink` : la pièce prend l'encre de la palette (trait posé PAR-DESSUS les masses : les rubans, eux, sont peints avant les pièces). Absents = aplat d'avant, mêmes octets.
+  readonly grad?: PieceGradient; readonly ink?: boolean }
+export interface PieceGradient { readonly a: readonly [number, number]; readonly b: readonly [number, number]; readonly stops: readonly (readonly [number, number, number?])[] }
 /** Couleur médiane observée par gris d'extraction (croissant) et couleur de l'encre. */
 export interface ObservedPalette { readonly ink: string; readonly lut: readonly (readonly [number, string])[] }
 

@@ -1,5 +1,5 @@
 import type { HairLock } from '../../face/hair/types';
-import type { RibbonProfile } from '../ribbon';
+import type { RibbonProfile, PieceGradient } from '../ribbon';
 
 /**
  * CONTRAT DE REPRÉSENTATION COMMUN aux deux méthodes capillaires (docs/HAIR-REPR.md). Ni l'une ni l'autre n'est supprimée, aucune n'est forcée dans le format de l'autre :
@@ -33,6 +33,8 @@ export interface RibbonLink { readonly ribbon: number; readonly lock: number; re
 /** Lien masse pleine (`SolidMass`, rang d'index `solid` dans `faithful.solids`) → mèche : mêmes règles que `RibbonLink` (racine et profondeur jamais supposées). */
 export interface SolidLink { readonly solid: number; readonly lock: number; readonly relation: LinkRelation; readonly rootKnown: false; readonly depthKnown: false }
 
+/** Pièce du fond sous le visage : mêmes remplissages que les pièces du profil (aplat, dégradé, encre, opacité). */
+export interface BackingBand { readonly ring: readonly (readonly [number, number])[]; readonly gray: number; readonly grad?: PieceGradient; readonly ink?: boolean; readonly opacity?: number }
 export interface HairRepresentation {
   readonly id: string;
   /** Coiffure qui retombe DERRIÈRE la mâchoire (afro, longs) : anneau (u,v ; repère du profil fidèle) du visage de la référence, rempli de la couleur d'encre SOUS le visage du moteur pour combler l'écart entre un menton du moteur plus pointu et la masse extraite. Jamais pour un chignon ou une queue (la nuque doit rester visible). */
@@ -40,7 +42,9 @@ export interface HairRepresentation {
   /** Gris (échelle des tons de la coiffure) du fond sous le visage, quand la référence n'a pas de bandes iso-ton : sans lui le fond prend l'encre de la palette (bordeaux), d'une autre teinte que les cheveux (constaté sur le carré, passe 31). Absent : comportement inchangé de toutes les autres familles. */
   readonly jawBackingGray?: number;
   /** Modelé du fond sous le visage (passe 32) : polygones (u,v) peints PAR-DESSUS le fond uni, dans le même masque (le visage du moteur les découpe), du plus haut au plus bas, chacun avec son gris. Sert à donner un dégradé à la nuque d'un carré (ombre portée de la tête près de la mâchoire, lumière vers l'ourlet) au lieu d'un aplat. Absent : fond uni, comportement inchangé. */
-  readonly jawBackingBands?: readonly { readonly ring: readonly (readonly [number, number])[]; readonly gray: number }[];
+  readonly jawBackingBands?: readonly BackingBand[];
+  /** Palette appliquée quand l'hôte ne précise pas `hair.reference.colors` (passe 48). Absent : palette historique, comportement inchangé. */
+  readonly defaultColors?: 'rich' | 'lacquer';
   /** Plus long bord rectiligne toléré / hauteur de tête (défaut : `RENDER_LIMITS.straightEdge`). Relevé seulement quand la référence MONTRE des mèches pendantes presque verticales (locks, tresses) : un bord de mèche vertical à < 1 px près n'est pas une tache rectangulaire (docs/HAIR-SEGMENT-REMAINING.md). */
   readonly straightEdgeMax?: number;
   readonly tiers: readonly ReprTier[];

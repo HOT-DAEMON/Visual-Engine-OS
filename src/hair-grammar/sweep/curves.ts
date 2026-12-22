@@ -22,24 +22,22 @@ export function lens(c: Cubic, w: number, skew = 0.8, n = 22): P2[] {
   }
   return [...L, ...R.slice(1, -1).reverse()];
 }
-/** Bande de reflet « déchirée » (réf. 05) : bord haut lisse le long de l'épine, bord bas en dents anguleuses INÉGALES qui descendent avec le flux. */
-export function torn(c: Cubic, w: number, teeth: number, g: () => number): { ring: P2[]; depths: number[] } {
-  const top: P2[] = []; const low: P2[] = []; const depths: number[] = [];
-  const taper = (u: number): number => Math.max(0, Math.sin(Math.PI * u)) ** 0.6;
-  for (let i = 0; i <= 24; i++) { const u = i / 24; const p = bez(c, u); top.push([p[0], p[1] - 0.22 * w * taper(u)]); }
-  for (let i = 0; i < teeth; i++) {
-    const a = (i + 0.15 + 0.2 * g()) / teeth; const b = (i + 0.65 + 0.3 * g()) / teeth; const d = w * (0.35 + 0.95 * g()) * taper(b);
-    const pa = bez(c, Math.min(1, a)); const pb = bez(c, Math.min(1, b)); depths.push(d);
-    low.push([pa[0], pa[1] + 0.12 * w * taper(a)], [pb[0], pb[1] + d]);
-  }
-  return { ring: [...top, ...low.reverse()], depths };
-}
-/** Décalage d'un anneau vers l'intérieur de `d` (normales aux sommets) : laisse un liseré d'encre autour de la nappe. */
-export function inset(ring: readonly P2[], d: number): P2[] {
+/** Décalage d'un anneau vers l'intérieur de `d` (normales aux sommets) : laisse un liseré d'encre autour de la nappe. `d` fonction du point = épaisseur de trait VARIABLE (passe 48). */
+export function inset(ring: readonly P2[], d: number | ((p: P2) => number)): P2[] {
   let area = 0; for (let i = 0; i < ring.length; i++) { const a = ring[i] as P2; const b = ring[(i + 1) % ring.length] as P2; area += a[0] * b[1] - b[0] * a[1]; }
   const k = area > 0 ? 1 : -1;
   return ring.map((p, i) => {
     const a = ring[(i - 1 + ring.length) % ring.length] as P2; const b = ring[(i + 1) % ring.length] as P2; const m = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
-    return [p[0] - (k * d * (b[1] - a[1])) / m, p[1] + (k * d * (b[0] - a[0])) / m] as P2;
+    const e = typeof d === 'number' ? d : d(p);
+    return [p[0] - (k * e * (b[1] - a[1])) / m, p[1] + (k * e * (b[0] - a[0])) / m] as P2;
   });
+}
+
+/** Pointe EN CROCHET entre `a` (ventre, qui bombe vers l'extérieur) et `b` (côté vers lequel la pointe se recourbe). La pointe est bornée strictement entre les deux abscisses : les deux bords ne se recoupent pas. */
+export function hookTip(a: P2, tip: P2, b: P2, d: 1 | -1): { path: P2[]; tip: P2 } {
+  const lo = a[0] + d * 0.035; const hi = b[0] - d * 0.016;
+  const s = d > 0 ? Math.max(Math.min(tip[0], hi), Math.min(lo, hi)) : Math.min(Math.max(tip[0], hi), Math.max(lo, hi)); const t: P2 = [s, tip[1]];
+  const reach = Math.min(0.055, Math.abs(s - a[0]) * 0.8);
+  const path = chain([a, [a[0] + d * 0.006, a[1] + (t[1] - a[1]) * 0.62], [s - d * reach, t[1] + 0.006], t], [t, [s - d * reach * 0.2, t[1] - 0.045], [b[0] - d * 0.006, t[1] + (b[1] - t[1]) * 0.55], b]);
+  return { path, tip: t };
 }
