@@ -91,7 +91,7 @@ describe('passe 49 : iris de la photo 3 (réfs 41, 44, 45a, 45b) — un iris par
   }, 120_000);
   it('échange : ≈ 16 % des yeux, toutes les familles, jamais en flat / cel, jamais sur une constellation ou des braises', () => {
     const eye: Obj = JSON.parse(JSON.stringify(generateExtraEye(6))); let n = 0; const fam = new Set<string>();
-    for (let s = 1; s <= 400; s++) { const r = irisFamilySwap(s, 'shaded', eye); if (r) { n++; fam.add(r.family); } expect(irisFamilySwap(s, 'flat', eye)).toBeNull(); expect(irisFamilySwap(s, 'cel', eye)).toBeNull(); }
+    for (let s = 1; s <= 400; s++) { const r = irisFamilySwap(s, 'shaded', eye); if (r && (PHOTO3_IRIS_FAMILIES as readonly string[]).includes(r.family)) { n++; fam.add(r.family); }   /* passe 50 : les familles de la photo 4 viennent d'un second flux, en plus de ces 16 % (voir tests/eye-pass50.test.ts) */ expect(irisFamilySwap(s, 'flat', eye)).toBeNull(); expect(irisFamilySwap(s, 'cel', eye)).toBeNull(); }
     expect(n / 400).toBeGreaterThan(IRIS49_SHARE - 0.05); expect(n / 400).toBeLessThan(IRIS49_SHARE + 0.05); expect(fam.size).toBe(4);
     const ice = { ...eye, iris: { ...eye.iris, detail: { ...(eye.iris.detail ?? {}), constellation: { count: 8 } } } }; for (let s = 1; s <= 200; s++) expect(irisFamilySwap(s, 'shaded', ice)).toBeNull();
   });

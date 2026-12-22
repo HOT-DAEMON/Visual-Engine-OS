@@ -47,7 +47,7 @@ type Highlights = NonNullable<NonNullable<EyeInput['highlights']>['list']>;
 type Detail = NonNullable<NonNullable<EyeInput['iris']>['detail']>;
 export interface PhotoIris {
   readonly layers: Layers; readonly highlights: Highlights; readonly detail: Detail;
-  readonly pupil: { readonly shape: 'round'; readonly size: number; readonly squash: number };
+  readonly pupil: { readonly shape: 'round' | 'star'; readonly size: number; readonly squash: number };
   readonly irisAspect: number | null; readonly limbalRing: number; readonly fibers: number;
   /** Lueur d'iris (`iris.glow`) : teinte de la famille, pas le bleu glacé par défaut du schéma (qui délavait les iris chauds). */
   readonly glow: { readonly color: string; readonly strength: number } | null;
@@ -63,6 +63,8 @@ export interface PhotoIris {
   readonly canthus?: CanthusMeasure;
   /** Passe 49 : pupille ramenée au centre de l'iris (`pupil.center` = 0) — l'emblème (croissant, anneau solaire) l'enveloppe et n'a pas de sens décentrée. Absent : le décentrage de l'œil est gardé. */
   readonly centered?: boolean;
+  /** Passe 50 : style de la pupille propre à la famille, fusionné sur `pupil` (remplissage, profil à sommets, profondeur, visibilité) : étoile rouge de la réf. 38, pupille crème de la réf. 37, pupille absente des réfs 36b / 42. Absent : pupille de l'œil gardée. */
+  readonly pupilStyle?: { readonly fill?: { readonly type: 'solid'; readonly color: string }; readonly visible?: boolean; readonly lobes?: { readonly count: number; readonly inner: number; readonly rounding?: number; readonly curve?: number }; readonly depth?: Record<string, unknown>; readonly orientationDeg?: number };
 }
 
 /** Mesures de canthus d'une référence (en rayons d'iris R) : `innerAngleDeg` / `outerAngleDeg` = angle d'ouverture du canthus (cordes de 0,1 w) — SEULS les angles dont l'incertitude mesurée respecte la règle d'adoption de `measure_canthi.py` (passe 34) ; `caruncle` = teinte médiane et largeur / R de la caroncule visible. */

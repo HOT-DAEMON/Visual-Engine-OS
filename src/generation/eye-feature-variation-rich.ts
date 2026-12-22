@@ -4,8 +4,8 @@ import { WEAR_RANGES, WEAR_RANGES_RICH } from './eye-wear-ranges';
 import type { EyeLatents } from './eye-feature-variation';
 import type { EyeInput } from './random-eye-helpers';
 import { pupilVariationPatch } from './eye-pupil-variation';
-import { irisBloomPatch } from './eye-iris-variation48';
 import { irisFamilySwap } from './eye-iris-swap49';
+import { ENV_OF_IRIS, envelopeFamilyPick, envelopeLids, envelopeRnd } from './eye-envelope-families50';
 
 /**
  * Passe 46 — mode `eyeFeatureVariation: 'rich'` = les yeux de `'auto'` (passe 45) avec (1) des PLAGES ÉLARGIES pour les feuilles pilotées par `wear` / `moist` et (2) des leviers que la passe 45 ne faisait pas bouger.
@@ -50,14 +50,22 @@ export const moistWetDryBoundRich = (): number => { let m = 0; for (let i = 0; i
  * est alors tirée sur l'œil échangé. Les autres yeux : chemin historique. Les clés que l'échange pose (iris, pupille, reflets, fini) sont reportées dans le patch, car il se superpose à l'œil d'origine.
  */
 export function richFeaturePatch(seed: number, finish: 'shaded' | 'flat' | 'cel', eye: Pick<EyeInput, 'kind'> & Obj, eyePx: number, lat: EyeLatents, base: Obj): Obj {
-  const sw = irisFamilySwap(seed, finish, eye); if (!sw) return richCore(seed, finish, eye, eyePx, lat, base, true);
+  const sw = irisFamilySwap(seed, finish, eye); const out = richIris(seed, finish, eye, eyePx, lat, base, sw);
+  if (eye.kind !== 'eye') return out;
+  // Passe 50 : enveloppe palpébrale (fard, marge, pli renforcé) d'une famille de référence, tirée sur un flux dédié ; appariée à l'iris échangé de la même référence.
+  const fam = envelopeFamilyPick(seed, sw ? (ENV_OF_IRIS[sw.family] ?? null) : null); if (!fam) return out;
+  return { ...out, lids: envelopeLids(fam, envelopeRnd(seed), obj(out.lids ?? eye.lids), eyePx, Number(obj(eye.shape).height) / Number(obj(eye.shape).width) || 0.45) };
+}
+
+function richIris(seed: number, finish: 'shaded' | 'flat' | 'cel', eye: Pick<EyeInput, 'kind'> & Obj, eyePx: number, lat: EyeLatents, base: Obj, sw: ReturnType<typeof irisFamilySwap>): Obj {
+  if (!sw) return richCore(seed, finish, eye, eyePx, lat, base);
   const e1 = sw.eye as unknown as Obj; const e1p = obj(e1.pupil); const bp = obj(base.pupil);
-  const base1: Obj = Object.keys(bp).length ? { ...base, pupil: { ...bp, shape: e1p.shape, size: e1p.size, deform: { ...obj(bp.deform), ...obj(e1p.deform) } } } : base;   // le décentrage / l'irrégularité tirés sur la pupille d'origine restent, forme et taille sont celles de la famille
-  const out = richCore(seed, finish, e1 as Pick<EyeInput, 'kind'> & Obj, eyePx, lat, base1, false);
+  const base1: Obj = Object.keys(bp).length ? { ...base, pupil: { ...bp, shape: e1p.shape, size: e1p.size, deform: { ...obj(bp.deform), ...obj(e1p.deform) }, ...(['visible', 'fill', 'lobes', 'orientationDeg'] as const).reduce<Obj>((a, k) => (e1p[k] !== undefined ? { ...a, [k]: e1p[k] } : a), {}), ...(e1p.depth ? { depth: { ...obj(bp.depth), ...obj(e1p.depth) } } : {}) } } : base;   // passe 50 : le style de pupille de la famille (visible, remplissage, lobes, profondeur) l'emporte sur celui de l'œil d'origine   // le décentrage / l'irrégularité tirés sur la pupille d'origine restent, forme et taille sont celles de la famille
+  const out = richCore(seed, finish, e1 as Pick<EyeInput, 'kind'> & Obj, eyePx, lat, base1);
   return { ...out, archetype: null, finish: 'shaded', iris: out.iris ?? e1.iris, pupil: { ...e1p, ...obj(out.pupil) }, highlights: out.highlights ?? e1.highlights };
 }
 
-function richCore(seed: number, finish: 'shaded' | 'flat' | 'cel', eye: Pick<EyeInput, 'kind'> & Obj, eyePx: number, lat: EyeLatents, base: Obj, bloom: boolean): Obj {
+function richCore(seed: number, finish: 'shaded' | 'flat' | 'cel', eye: Pick<EyeInput, 'kind'> & Obj, eyePx: number, lat: EyeLatents, base: Obj): Obj {
   if (eye.kind !== 'eye') return base;
   const rnd = mulberry32((seed ^ RICH_SALT) >>> 0); const u = Array.from({ length: 40 }, () => rnd());
   const I = { ap: 0, repS: 1, repI: 2, band: 3, bandV: 4, resp: 5, light: 6, follow: 7, followOn: 8, ll: 9, lt: 10, ld: 11, lo: 12, lv: 13, lc: 14, lsw: 15, liner: 16, lth: 17, lwl: 18, lwa: 19, llift: 20, lcur: 21, lsh: 22, lreach: 23, lgloss: 24, lstart: 25, lpeak: 26, a0: 27 } as const;
@@ -112,7 +120,6 @@ function richCore(seed: number, finish: 'shaded' | 'flat' | 'cel', eye: Pick<Eye
   }
   void lod;
   // 7. passe 47 : silhouette et profondeur de la pupille, reflets, inclinaison de la caroncule (flux dérivé propre, ajouté en fin)
-  // 8. passe 48 : iris-fleur et trame de points (flux dérivé propre, ajouté en fin ; après la pupille : la fleur lit la pupille déjà tirée)
-  const pv = pupilVariationPatch(seed, finish, eye, patch, wear);
-  return bloom ? irisBloomPatch(seed, finish, eye, pv) : pv;   // passe 49 : un iris de la photo 3 n'est jamais complété par la fleur (une référence = un iris)
+  // 8. passe 50 : la greffe de la fleur (passe 48, 12 % des yeux) est SUPPRIMÉE : la fleur vit dans ses trois familles (forget-me-not, sakura, camellia ; une référence = un iris)
+  return pupilVariationPatch(seed, finish, eye, patch, wear);
 }

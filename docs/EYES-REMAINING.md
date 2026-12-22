@@ -74,3 +74,13 @@ Archives déplacées telles quelles ; leurs points ouverts encore valables sont 
 - ⬜ 01 Paupières : marge palpébrale (bande claire sous le trait), pli supérieur plus explicite. ⬜ Fini `flat` : aucun atome d'iris (les artefacts de rotation imposent l'ombré).
 - ⬜ `halftone-dot-px` : corrigé par élagage, non mesuré sur les 80 yeux ; ⬜ resvg : cause exacte du plantage non isolée (seuil étoile ≥ 0,84 + reflet graphique).
 
+### Passe 50 (`EYES-PASS-50.md`)
+- ✅ 04 Iris : 13 familles à part (réfs 30, 33, 34, 36a / b / c, 37, 38, 40, 42a, 42c, 43, 46), mesurées, variées dans la famille ; fleur = 3 familles, **greffe supprimée** ; atome `motifs`, `flower.whorl`, `pupilStyle`. ⬜ réfs 35 et 39 sans iris ; sous-iris pluie et neige de la réf. 42 ; contour d'iris festonné de la réf. 37 (le liseré est dessiné dans un disque rond) ; la roue (42a) lit encore « pales » plus que « branches ».
+- ✅ 01 Paupières : marge palpébrale (`lids.margin`), pli renforcé et double pli (`crease.weight / echo`), fard (`lids.shadow`), 14 familles d'enveloppe. ⬜ **silhouettes d'ouverture tracées sur les références** (les familles gardent la forme de l'identité) ; ⬜ le fard est un dôme dégradé, pas un lavis qui épouse le pli ; ⬜ marge et fard ignorent l'anisotropie des têtes tournées (`jac`).
+- ✅ Fini `flat` : les motifs sont dessinés. ⬜ fibres, lueurs et dégradés d'iris restent retirés en `flat`.
+- ✅ Têtes en rotation : motifs et couronne de la fleur. ⬜ pupille en étoile / remplissage de famille, miroir de la fleur, cils, caroncule et emblème de l'hôte ; ⬜ le fard et la marge ne sont pas peints par l'hôte.
+- ✅ Vérification `eye-dressing50.ts`. ⬜ bornes interprétées (aucune référence ne les mesure).
+- ⬜ Reflets des réfs 41 / 44 / 45 mesurés (JSON) mais non adoptés. ⬜ `halftone-dot-px` non mesuré sur les 80 yeux ; ⬜ resvg : cause du plantage non isolée (étoiles toujours plafonnées à 0,72).
+- ⬜ Points de pigment du fard absents à l'échelle d'un visage (≥ 140 px d'œil seulement). ⬜ Têtes : les familles forcées n'ont pas été comparées à un échantillon large de têtes naturelles (4 seulement).
+- ⬜ Non rejoués : fichiers hors yeux (cheveux, corps, nez) ; `face-variety` (2 échecs préexistants) ; passe 46 (2 délais dépassés, préexistants).
+

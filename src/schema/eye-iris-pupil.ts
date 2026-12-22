@@ -299,6 +299,8 @@ export const IrisDetail = z
         core: Hex.nullable().default(null),
         coreSize: z.number().min(0.02).max(0.2).default(0.07),
         opacity: Unit.default(0.92),
+        /** Passe 50 : seconde couronne de pétales (corolle de la réf. 34, pétales qui se recouvrent) : `reach` = portée en fraction de la première, `tint` null = pétales éclaircis ; absent = une seule couronne (octet pour octet). Décalée d'un demi-pétale. */
+        whorl: z.object({ reach: z.number().min(0.3).max(0.9).default(0.62), tint: Hex.nullable().default(null), opacity: Unit.default(0.9) }).strict().optional(),
       })
       .strict()
       .optional(),
@@ -343,6 +345,48 @@ export const IrisDetail = z
         opacity: Unit.default(0.6),
       })
       .strict()
+      .optional(),
+    /**
+     * MOTIFS (passe 50, opt-in ; réfs 36 / 37 / 42 / 43 : disques, rosaces, roues, soleils, cratères, étoiles de galaxie, gouttes) : liste (≤ 6) de motifs concentriques à l'iris, dessinés dans l'ordre, sous la pupille.
+     * `rosette` : contour r(θ) = inner + (outer − inner) × |cos(petals·θ/2)|^sharp (petals = 0 : disque / anneau de rayon `outer`) ; `sharp` < 1 = festons arrondis, > 1 = rayons pointus ; rempli (`fill`) et / ou tracé (`stroke`).
+     * `beads` : `count` perles réparties sur l'anneau `rho` (écart radial `spread`, aléatoire à graine propre), rayon `size`, allongées radialement par `elong` (> 1 = gouttes dirigées vers l'extérieur, `taper` = pointe), taille variable `jitter`. Teintes null = palette éclaircie de l'iris.
+     * Rayons et tailles en fraction du rayon d'iris ; tout motif dont le rayon intérieur passerait sous le bord de la pupille y est remonté (il la suit comme l'emblème).
+     */
+    motifs: z
+      .array(
+        z.discriminatedUnion('kind', [
+          z
+            .object({
+              kind: z.literal('rosette'),
+              petals: z.number().int().min(0).max(24).default(8),
+              inner: z.number().min(0).max(0.95).default(0.5),
+              outer: z.number().min(0.1).max(1).default(0.8),
+              sharp: z.number().min(0.3).max(6).default(1),
+              twist: z.number().min(-180).max(180).default(0),
+              fill: Hex.nullable().default(null),
+              stroke: Hex.nullable().default(null),
+              strokeWidth: z.number().min(0.004).max(0.1).default(0.02),
+              opacity: Unit.default(0.9),
+            })
+            .strict(),
+          z
+            .object({
+              kind: z.literal('beads'),
+              count: z.number().int().min(1).max(64).default(8),
+              rho: z.number().min(0.05).max(0.98).default(0.6),
+              spread: z.number().min(0).max(0.5).default(0),
+              size: z.number().min(0.01).max(0.3).default(0.05),
+              elong: z.number().min(0.5).max(3).default(1),
+              taper: Unit.default(0),
+              jitter: Unit.default(0.3),
+              twist: z.number().min(-180).max(180).default(0),
+              fill: Hex.nullable().default(null),
+              opacity: Unit.default(0.9),
+            })
+            .strict(),
+        ]),
+      )
+      .max(6)
       .optional(),
   })
   .strict();

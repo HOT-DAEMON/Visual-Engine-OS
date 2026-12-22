@@ -1,0 +1,79 @@
+import { lighten } from '../../core/color';
+import { mulberry32 } from '../../core/prng';
+import { el } from '../../core/svg';
+import type { z } from 'zod';
+import type { IrisDetail as IrisDetailSchema } from '../../schema/eye-iris-pupil';
+import { irisLod } from '../../geometry/eye';
+import { irisPupilRho } from '../../geometry/eye/pupil-follow';
+import { subPixel, type IrisFrame, type IrisPalette } from './iris-strands';
+
+type Motif = NonNullable<z.infer<typeof IrisDetailSchema>['motifs']>[number];
+export type RosetteMotif = Extract<Motif, { kind: 'rosette' }>;
+export type BeadsMotif = Extract<Motif, { kind: 'beads' }>;
+type Pt = { x: number; y: number };
+const TAU = Math.PI * 2;
+const f2 = (n: number): string => (Math.round(n * 100) / 100).toString();
+const poly = (p: readonly Pt[]): string => `M${p.map((q) => `${f2(q.x)},${f2(q.y)}`).join('L')}Z`;
+
+/** Graine dédiée des perles (flux `seed ^ MOTIF_SALT ^ rang du motif`) : ne touche à aucun autre tirage de l'iris. */
+export const MOTIF_SALT = 0x50a7c3d1;
+/** Plancher du rayon intérieur au-dessus du bord de la pupille (fraction de l'iris) : un motif naît à son bord et la suit. */
+export const MOTIF_PUPIL_GAP = 0.02;
+
+/** Rayons effectifs d'une rosace : `inner` remonté au bord de la pupille (0 = disque plein), `outer` au moins 0,05 au-dessus. Source UNIQUE du rendu, de la vérification et de la tête en rotation. */
+export function rosetteRadii(o: RosetteMotif, rhoP: number): { readonly inner: number; readonly outer: number } {
+  if (o.petals === 0) return { inner: 0, outer: o.outer };   // disque / anneau : seul `outer` compte
+  const inner = o.inner > 0 ? Math.max(o.inner, rhoP + MOTIF_PUPIL_GAP) : 0;
+  return { inner, outer: Math.min(1, Math.max(o.outer, inner + 0.05)) };
+}
+/** Rayon de la rosace dans la direction θ (repère de l'iris, 0 = droite) : `petals` = 0 → disque ; sinon festons (`sharp` < 1) ou rayons (`sharp` > 1). */
+export function rosetteRadius(o: RosetteMotif, rhoP: number, theta: number): number {
+  const { inner, outer } = rosetteRadii(o, rhoP);
+  if (o.petals === 0) return outer;
+  const c = Math.abs(Math.cos((o.petals * (theta - (o.twist * Math.PI) / 180)) / 2));
+  return inner + (outer - inner) * c ** o.sharp;
+}
+/** Contour fermé (96 sommets) de la rosace, repère de l'iris. */
+export function rosetteOutline(f: IrisFrame, o: RosetteMotif, rhoP: number): Pt[] {
+  const N = 96; const out: Pt[] = [];
+  for (let i = 0; i < N; i++) { const a = -Math.PI / 2 + (i / N) * TAU; out.push(f.at(rosetteRadius(o, rhoP, a + Math.PI / 2), a)); }
+  return out;
+}
+
+/** Perles : centres tirés à graine propre sur l'anneau `rho` (± `spread`), rayon `size` (± `jitter`), contour = ellipse allongée radialement de `elong`, pointue vers l'extérieur de `taper`. */
+export function beadsOutlines(f: IrisFrame, o: BeadsMotif, rhoP: number, seed: number, rank: number): { readonly c: Pt; readonly rho: number; readonly size: number; readonly pts: Pt[] }[] {
+  const rnd = mulberry32((seed ^ MOTIF_SALT ^ (rank * 0x9e3779b1)) >>> 0); const out: { c: Pt; rho: number; size: number; pts: Pt[] }[] = [];
+  const phase = (o.twist * Math.PI) / 180;
+  for (let i = 0; i < o.count; i++) {
+    const a = phase + (i / o.count) * TAU + (rnd() - 0.5) * (TAU / o.count) * o.jitter; const rho = Math.min(0.97, Math.max(rhoP + MOTIF_PUPIL_GAP + 0.02, o.rho + (rnd() - 0.5) * 2 * o.spread));
+    const size = o.size * (1 + (rnd() - 0.5) * 2 * o.jitter); const ca = Math.cos(a); const sa = Math.sin(a); const A = size * o.elong; const B = size; const pts: Pt[] = [];
+    for (let k = 0; k < 20; k++) {
+      const p = (k / 20) * TAU; const cp = Math.cos(p); const lx = A * cp; const ly = B * Math.sin(p) * (1 - 0.85 * o.taper * Math.max(0, cp) ** 1.4);
+      const ux = rho * ca + lx * ca - ly * sa; const uy = rho * sa + lx * sa + ly * ca; pts.push({ x: f.c.x + ux * f.rx, y: f.c.y + uy * f.ry });
+    }
+    out.push({ c: f.at(rho, a), rho, size, pts });
+  }
+  return out;
+}
+
+/** Bord de la pupille vu par les motifs : 0 quand la pupille est INVISIBLE (`pupil.visible` = false : lune, roue, soleil — le motif central ne doit pas être caché par une pupille qui n'est pas dessinée), sinon son rayon d'iris. */
+export const motifPupilRho = (pupil: { readonly shape: string; readonly size: number; readonly visible?: boolean }): number => (pupil.visible === false ? 0 : irisPupilRho(pupil.shape as never, pupil.size));
+
+/** Rayon maximal (fraction de l'iris) atteint par un motif : sert à la vérification « dans l'iris ». */
+export const motifReach = (o: Motif, rhoP: number): number => (o.kind === 'rosette' ? rosetteRadii(o, rhoP).outer : Math.min(0.97, o.rho + o.spread) + o.size * (1 + o.jitter) * Math.max(1, o.elong));
+
+/** MOTIFS (passe 50) : chaque motif dans l'ordre de la liste, sous la pupille ; rien ici ne dépend d'une référence (les familles donnent les valeurs). */
+export function motifs(f: IrisFrame, pal: IrisPalette, list: readonly Motif[], rhoP: number, seed: number): string {
+  const out: string[] = []; const minPx = irisLod(f.pxPerUnit === null ? null : 1).minAtomPx;
+  list.forEach((m, rank) => {
+    if (m.kind === 'rosette') {
+      const fill = m.fill ?? (m.stroke ? null : lighten(pal.light, 0.5)); const d = poly(rosetteOutline(f, m, rhoP));
+      if (fill) out.push(el('path', { d, fill, 'fill-opacity': m.opacity }));
+      if (m.stroke && !subPixel(f, m.strokeWidth * f.rx, minPx)) out.push(el('path', { d, fill: 'none', stroke: m.stroke, 'stroke-width': +(f.rx * m.strokeWidth).toFixed(3), 'stroke-opacity': m.opacity, 'stroke-linejoin': 'round' }));
+    } else if (!subPixel(f, m.size * f.rx * 0.6, minPx)) {
+      const fill = m.fill ?? lighten(pal.light, 0.7);
+      for (const b of beadsOutlines(f, m, rhoP, seed, rank)) out.push(el('path', { d: poly(b.pts), fill, 'fill-opacity': m.opacity }));
+    }
+  });
+  return out.length ? el('g', {}, out) : '';
+}

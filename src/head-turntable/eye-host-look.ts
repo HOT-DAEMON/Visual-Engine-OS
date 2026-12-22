@@ -19,6 +19,12 @@ export function irisAtoms(l: HostEyeLook, c: RGB, nx: number, ny: number, rho: n
     out = mix(out, mix(deep, [0, 0, 0], 0.35), 0.85 * f.gap);
     if (f.petals.some((p) => inPoly(p as { x: number; y: number }[], nx, ny))) { const t = clamp(rho / f.reach, 0, 1); const tint = hex(f.tint); out = mix(out, t < 0.55 ? mix(tint, mid, 0.55 * (1 - t / 0.55)) : mix(tint, WHITE, 0.3 * ((t - 0.55) / 0.45)), f.opacity); }
   }
+  if (f?.whorl && rho < f.reach * 0.94 && f.whorl.petals.some((p) => inPoly(p as { x: number; y: number }[], nx, ny))) out = mix(out, hex(f.whorl.tint), f.whorl.opacity);   // passe 50 : seconde couronne
+  for (const m of l.motifs ?? []) {   // passe 50 : motifs (rosaces / perles) dans l'ordre, sous la pupille
+    const fillHit = m.fill !== null && m.polys.some((p) => inPoly(p as { x: number; y: number }[], nx, ny));
+    if (fillHit) out = mix(out, hex(m.fill as string), m.opacity);
+    if (m.stroke !== null && m.polys.some((p) => nearPolyEdge(p, nx, ny, m.strokeWidth / 2))) out = mix(out, hex(m.stroke), m.opacity);
+  }
   const h = l.halftone;
   if (h && halftoneCovers({ pitch: h.pitch, angle: h.angle, size: h.size, falloff: h.falloff, axisDeg: h.axisDeg, shape: h.shape, color: null, opacity: h.opacity }, nx, ny)) out = mix(out, hex(h.color), h.opacity);
   return out;
@@ -44,4 +50,14 @@ export function upperInk(e: HostEye, x: number, x0: number, x1: number): { k: nu
   const ed = e.look?.edge; if (!ed) return { k: 1, cut: false };
   const u = clamp((x - x0) / Math.max(1e-9, x1 - x0), 0, 1);
   return { k: upperProfile48(u, ed.innerClear, ed.tarsalPeak), cut: u < INNER_CLEAR_TRIM * ed.innerClear - 1e-9 };
+}
+
+/** Le point (nx, ny) est-il à moins de `d` du contour fermé `p` (distance au segment le plus proche) ? Trait des rosaces tracées (`motifs[].stroke`). */
+function nearPolyEdge(p: readonly { x: number; y: number }[], nx: number, ny: number, d: number): boolean {
+  for (let i = 0; i < p.length; i++) {
+    const a = p[i]!; const b = p[(i + 1) % p.length]!; const vx = b.x - a.x; const vy = b.y - a.y; const L = vx * vx + vy * vy;
+    const t = L > 0 ? clamp(((nx - a.x) * vx + (ny - a.y) * vy) / L, 0, 1) : 0;
+    if (Math.hypot(nx - (a.x + vx * t), ny - (a.y + vy * t)) <= d) return true;
+  }
+  return false;
 }

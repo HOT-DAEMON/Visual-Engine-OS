@@ -23,6 +23,7 @@ import { checkPupil47 } from './eye-pupil47';
 import { checkLids48 } from './eye-lids48';
 import { checkIris48 } from './eye-iris48';
 import { checkIris49 } from './eye-iris49';
+import { checkDressing50 } from './eye-dressing50';
 import { checkPupil49 } from './eye-pupil49';
 import { checkFeatureVariation } from './eye-variation45';
 import { checkRichVariation } from './eye-variation46';
@@ -134,6 +135,7 @@ export function verifyEye(input: unknown, light: LightVector = lightVector(REFER
   const lashTh = eye.lids.thickness * eye.shape.height;
   const lashCheck = checkEyeLashes(eye, g, lashTh, eyeLashSet(lodEye, g, lashTh, edges, turned?.jac ?? null), fr?.upper ?? ((t) => upperFrame(g, t)), fr?.lower ?? ((t) => lowerFrame(g, t)), poly); // cils : géométrie / anatomie / style (eye-lashes.ts)
   out.push(...lashCheck.checks);
+  if (eye.lids.margin || eye.lids.shadow || eye.lids.crease.echo > 0 || eye.iris.detail?.motifs?.length) out.push(...checkDressing50(eye, g, poly, fr?.upper ?? ((t) => upperFrame(g, t)), fr?.lower ?? ((t) => lowerFrame(g, t)), lashTh, withAutoLod(eye, 1, apparentWidthRatio(g0, turned)).eyePx / eye.shape.width, eyeLashSet(lodEye, g, lashTh, edges, turned?.jac ?? null).lower.map((l) => l.base)));   // passe 50 : marge, fard, double pli, motifs d'iris
   out.push(...checkCanthusLines(lodEye, g, lashTh, poly, isFlat(lodEye))); // plis des canthi (07G) : géométrie, anatomie, style
   {   // passe 25 : paupière inférieure (01C / 01F), plica semilunaris (02D), projection cornéenne (03G) — mêmes fonctions que le rendu, sur le bord réellement dessiné
     const ppu = withAutoLod(eye, 1, apparentWidthRatio(g0, turned)).eyePx / eye.shape.width;

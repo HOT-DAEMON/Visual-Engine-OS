@@ -41,3 +41,4 @@ export { orbitOf, TROUGH_SLOPE_DEG, type OrbitGeometry, type OrbitZone, type Orb
 
 export { orbitMargin, expectedCrestW, UPPER_CREST_W, MARGIN_END_FADE, MARGIN_END_SPAN, MARGIN_SAMPLES, MARGIN_UPPER_THICK_W, MARGIN_LOWER_THICK_W, MARGIN_CREASE_CLEARANCE_W, MARGIN_BULGE_CLEARANCE_W, MARGIN_WEIGHTS, upperProfile as marginUpperProfile, lowerProfile as marginLowerProfile, type MarginBand, type MarginGeometry, type MarginCtx } from './orbit-margin';
 export { LOWER_CREST_W, LOWER_FOLD_FIRST_W } from './periocular-ref';
+export { marginBand, marginShiftedFrame, marginWidthAt, lowerStrokeHalf, shadowOutline, shadowLowerOutline, shadowDots, shadowHeightAt, creaseRibbon, creaseEchoOffset, SHADOW_WING, DRESSING_STEPS } from './lid-dressing';

@@ -1,6 +1,7 @@
 import { dominantColor, gradientDef, type CompiledSurface, type Surface } from '../../materials';
 import { urlRef } from '../../core/svg';
 import { Appearance, type EyeSpec } from '../../schema';
+import { IrisDetail } from '../../schema/eye-iris-pupil';
 
 /**
  * FINI « FLAT » (`EyeSpec.finish === 'flat'`) : l'œil est dessiné en APLATS FRANCS, comme les références au trait (réfs 12, 13, 17 de references/eyes :
@@ -35,7 +36,8 @@ export function flattenEye(eye: EyeSpec): EyeSpec {
       fibers: 0,
       limbalRing: 0,
       glow: null,
-      detail: null,
+      // Passe 50 : les MOTIFS (rosaces, perles) sont des aplats francs : ils survivent au fini plat / cel (rien d'autre du détail d'iris : fibres, lueurs, dégradés restent retirés).
+      detail: eye.iris.detail?.motifs?.length ? IrisDetail.parse({ density: 0, contrast: 0, fibreFlatten: 1, collarette: null, innerZone: null, crypts: 0, sparkles: 0, bottomGlow: null, pupilHalo: 0, motifs: eye.iris.detail.motifs }) : null,
       layers: flatLayers,
       material: { ...eye.iris.material, base: solid(dominantColor(eye.iris.material.base)), metallic: 0, clearcoat: 0, roughness: 1, emission: undefined },
     },

@@ -5,12 +5,14 @@ import { openingGeometry, openingPolygon, sampleCubic } from '../src/geometry/ey
 import { followIris } from '../src/geometry/eye/pupil-follow';
 import { resolveEye } from '../src/render/eye/eye';
 import { INNER_CLEAR_SPAN, TARSAL_PEAK_AT, upperEdgeWidth } from '../src/render/eye/lid-edge-render';
+import { richFeaturePatch } from '../src/generation/eye-feature-variation-rich';
+import { eyeLatents } from '../src/generation/eye-feature-variation';
+import { irisFamilySwap } from '../src/generation/eye-iris-swap49';
 import { flowerOutlines, petalBulge } from '../src/render/eye/iris-flower';
 import { halftoneCovers, halftoneDots } from '../src/render/eye/iris-halftone';
 import { irisFrame } from '../src/render/eye/iris-strands';
 import { hostEyeLook } from '../src/render/head-3d-eye-look';
 import { caruncleCovered } from '../src/verify/eye-lids48';
-import { irisBloomPatch } from '../src/generation/eye-iris-variation48';
 import { EyeSpec } from '../src/schema';
 import { verifyEye } from '../src/verify/eye';
 
@@ -92,11 +94,10 @@ describe('passe 48 : iris-fleur et trame de points', () => {
 
 describe('passe 48 : variation (mode rich) et têtes en rotation', () => {
   const eyes = (n: number): any[] => { const out: any[] = []; for (let s = 1; s <= n; s++) for (const o of generateRandomFace(s, { id: 'f0', transform: { x: 400, y: 440, scale: 1 }, eyePreset: 'full' } as never).objects) if ((o as any).kind === 'eye') out.push(o); return out; };
-  it('le tirage greffe la fleur à ≈ 12 % des yeux (400 graines), jamais la trame (passe 49 : elle vit dans son propre iris), déterministe', () => {
-    const hit = (sd: number): boolean => { const p: any = irisBloomPatch(sd, 'shaded', { iris: {}, pupil: {}, highlights: {} }, {}); return !!(p.iris?.detail?.flower || p.iris?.detail?.halftone); };
-    let n = 0, f = 0, h = 0; for (let sd = 1; sd <= 400; sd++) { if (hit(sd)) n++; const p: any = irisBloomPatch(sd, 'shaded', { iris: {}, pupil: {}, highlights: {} }, {}); if (p.iris?.detail?.flower) f++; if (p.iris?.detail?.halftone) h++; }
-    expect(n / 400).toBeGreaterThan(0.08); expect(n / 400).toBeLessThan(0.17); expect(f).toBeGreaterThan(20); expect(h).toBe(0);
-    expect(JSON.stringify(irisBloomPatch(9, 'shaded', { iris: {}, pupil: {} }, {}))).toBe(JSON.stringify(irisBloomPatch(9, 'shaded', { iris: {}, pupil: {} }, {})));
+  it('passe 50 : plus aucune greffe — le mode rich ne pose la fleur / la trame que par les familles (forget-me-not, sakura, camellia), jamais en complément d\'un autre iris', () => {
+    const e: any = { kind: 'eye', iris: {}, pupil: {}, highlights: {}, lids: {} }; let n = 0;
+    for (let sd = 1; sd <= 200; sd++) { const p: any = richFeaturePatch(sd, 'shaded', e, 260, eyeLatents(sd), {}); const d = p.iris?.detail ?? {}; const swp = irisFamilySwap(sd, 'shaded', e)?.family; const fam = swp; if (d.halftone && swp !== 'pop-halftone') throw new Error(`trame greffée (graine ${sd})`); if (d.flower) { n++; expect(['forget-me-not', 'sakura', 'camellia']).toContain(fam); } else expect(['forget-me-not', 'sakura', 'camellia']).not.toContain(fam); }
+    expect(n).toBeGreaterThan(5);
   });
   it('visages tirés en mode full : les yeux à atome ne sortent aucune erreur de la passe 48', () => {
     const list = eyes(14); const withAtom = list.filter((e) => e.iris?.detail?.flower || e.iris?.detail?.halftone);
@@ -104,8 +105,7 @@ describe('passe 48 : variation (mode rich) et têtes en rotation', () => {
     expect(JSON.stringify(eyes(2))).toBe(JSON.stringify(eyes(2)));
   }, 240_000);
   it('jamais sur un œil flat, ni avec une constellation', () => {
-    expect(irisBloomPatch(5, 'flat', { iris: {} }, {})).toEqual({});
-    for (let s = 1; s < 80; s++) expect((irisBloomPatch(s, 'shaded', { iris: { detail: { constellation: {} } }, pupil: {} }, {}) as any).iris).toBeUndefined();
+    for (let sd = 1; sd < 80; sd++) { expect((richFeaturePatch(sd, 'flat', { kind: 'eye', iris: {}, pupil: {}, highlights: {}, lids: {} } as any, 260, eyeLatents(sd), {}) as any).iris?.detail?.flower).toBeUndefined(); expect((richFeaturePatch(sd, 'shaded', { kind: 'eye', iris: { detail: { constellation: {} } }, pupil: {}, highlights: {}, lids: {} } as any, 260, eyeLatents(sd), {}) as any).iris?.detail?.flower).toBeUndefined(); }
   });
   it('hostEyeLook : absent sans atome, présent avec fleur / profondeur de pupille / bord ; la tête en rotation change', () => {
     const e0 = EyeSpec.parse(base({})); expect(hostEyeLook(e0)).toBeUndefined();

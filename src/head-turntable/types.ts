@@ -83,7 +83,9 @@ export interface HostEye {
 }
 /** Passe 48 — `look` d'un œil d'hôte : mêmes valeurs que `EyeSpec` (couleurs en hexadécimal, positions en rayons d'iris, repère unitaire de l'iris, y vers le bas). */
 export interface HostEyeLook {
-  readonly flower?: { readonly petals: readonly (readonly { x: number; y: number }[])[]; readonly tint: string; readonly gap: number; readonly reach: number; readonly opacity: number; readonly core: string | null; readonly coreSize: number };
+  readonly flower?: { readonly petals: readonly (readonly { x: number; y: number }[])[]; readonly tint: string; readonly gap: number; readonly reach: number; readonly opacity: number; readonly core: string | null; readonly coreSize: number; /** Passe 50 : seconde couronne (`flower.whorl`). */ readonly whorl?: { readonly petals: readonly (readonly { x: number; y: number }[])[]; readonly tint: string; readonly opacity: number } };
+  /** Passe 50 : `iris.detail.motifs` ramenés au repère unitaire : `polys` = contours fermés (une rosace, ou une perle chacune), `fill` / `stroke` en hexadécimal (null = absent), `strokeWidth` en rayons d'iris. */
+  readonly motifs?: readonly { readonly polys: readonly (readonly { x: number; y: number }[])[]; readonly fill: string | null; readonly stroke: string | null; readonly strokeWidth: number; readonly opacity: number }[];
   readonly halftone?: { readonly pitch: number; readonly angle: number; readonly size: number; readonly falloff: number; readonly axisDeg: number; readonly shape: 'dot' | 'diamond'; readonly color: string; readonly opacity: number };
   readonly depth?: { readonly core: string | null; readonly rim: string | null; readonly rimWidth: number };
   /** Reflets ronds de l'iris : centre (x, y) et rayon en rayons d'iris, opacité. Absents = les deux reflets historiques de l'hôte. */

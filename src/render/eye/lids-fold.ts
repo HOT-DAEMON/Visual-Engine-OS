@@ -1,5 +1,5 @@
 import { darken, lighten } from '../../core/color';
-import { compressionBulgeScale, effectiveLowerLid, lidCompression, creaseCrispness, creaseCurve, creaseIsWhole, cubicTopY, bulgeScale, edgeFrames, eyeLashSet, isIdentityJac, lidTension, lidStrokeRibbon, sampleCubic, strokeWidthFactor, upperEdgeShift, type EdgeIrregularity, type FoldGeometry, type Jacobian, type OpeningGeometry, type Vec } from '../../geometry/eye';
+import { compressionBulgeScale, effectiveLowerLid, lidCompression, creaseCrispness, creaseCurve, creaseIsWhole, cubicTopY, bulgeScale, edgeFrames, eyeLashSet, isIdentityJac, lowerFrame, upperFrame, lidTension, lidStrokeRibbon, sampleCubic, strokeWidthFactor, upperEdgeShift, type EdgeIrregularity, type FoldGeometry, type Jacobian, type OpeningGeometry, type Vec } from '../../geometry/eye';
 import { direction2D, type LightVector } from '../../lighting/light';
 import { dominantColor, gradientStop as stop } from '../../materials';
 import { clamp01 } from '../../core/math';
@@ -12,6 +12,7 @@ import { renderCreaseSpan } from './crease-span-render';
 import { edgeSpecOf, lowerProfileRibbon, upperCoreOpacity, upperEdgeHalo, upperTaperRibbon } from './lid-edge-render';
 import type { EyeLook } from './look';
 import { renderCanthusLines } from './canthus-lines';
+import { renderCreaseDressing, renderMargin, renderShadow } from './lid-dressing';
 import { hasCastShadow, isFlat } from './flat-finish';
 
 export interface LidsAndFold {
@@ -52,6 +53,11 @@ export function renderLidsAndFold(
   const outside: string[] = [];
   const flat = isFlat(eye);   // fini flat : traits pleins, aucune ombre de pli ni trait translucide
 
+  // Passe 50 : fard à paupières (SOUS le pli et les bords libres) et repères du bord libre partagés avec la marge et les cils du bas.
+  const frames = edges ? edgeFrames(g, edges) : { upper: (t: number) => upperFrame(g, t), lower: (t: number) => lowerFrame(g, t) };
+  const shadow = renderShadow(eye, g, frames.upper, frames.lower, th, flat, id);
+  defs.push(...shadow.defs); outside.push(...shadow.nodes);
+
   // Pli palpébral : ombre sous le pli (selon la lumière) + trait du pli
   const crease = creaseCurve(g, eye.lids.crease.height, edges ? (t) => upperEdgeShift(g, edges, t) : undefined);
   const tension = lidTension(eye);   // passe 29 : `lids.tension` (0 = neutre exact)
@@ -83,6 +89,7 @@ export function renderLidsAndFold(
         'stroke-width': strokeAttrs.width,
         'stroke-linecap': 'round',
       })]),
+      ...(whole ? renderCreaseDressing(eye, g, crease, strokeAttrs.color, skin, flat, id) : []),   // passe 50 : pli renforcé / double pli
     );
   }
 
@@ -107,6 +114,9 @@ export function renderLidsAndFold(
           ]));
     });
   }
+
+  // Passe 50 : marge de la paupière inférieure (bande claire sous le trait) ; peinte avant les bords libres, les cils du bas naissent de son bord externe (eyeLashSet).
+  outside.push(...renderMargin(eye, frames.lower, th, skin, flat, id));
 
   // Bords libres, pointe externe et cils
   // Passe 25 : sous la matrice locale de la rotation (modèle `sphere`) le trait est un ruban à largeur anisotrope, dessiné REMPLI (voir geometry/eye/lid-stroke.ts) ;

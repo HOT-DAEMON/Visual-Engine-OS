@@ -30,6 +30,14 @@ export function petalOutlines(f: IrisFrame, o: Flw, base: number, rnd: Rnd): { r
   return out;
 }
 
+/** Passe 50 — seconde couronne (réf. 34) : mêmes pétales, portée `whorl.reach` × celle de la première, décalés d'un demi-pétale ; graine dédiée (la première couronne ne bouge pas). */
+export const WHORL_SALT = 0x50f10a11;
+export function whorlOutlines(f: IrisFrame, o: Flw, base: number, seed: number): ReturnType<typeof petalOutlines> {
+  const w = o.whorl; if (!w) return [];
+  const reach = Math.max(base + 0.1, base + (Math.max(o.reach, base + 0.12) - base) * w.reach);
+  return petalOutlines(f, { ...o, reach, twist: o.twist + 180 / o.count, width: o.width * 0.96, notch: o.notch * 0.6 }, base, mulberry32((seed ^ WHORL_SALT) >>> 0));
+}
+
 /** Rayon (fraction de l'iris) où naissent les pétales : `innerRho`, remonté au bord de la pupille. Source UNIQUE du rendu et de la vérification. */
 export const flowerBase = (o: Flw, rhoP: number): number => Math.max(o.innerRho, rhoP + 0.02);
 /** Contours des pétales pour une graine d'œil (même flux que le rendu : `seed ^ FLOWER_SALT`). */
@@ -40,7 +48,7 @@ export const flowerOutlines = (f: IrisFrame, o: Flw, base: number, seed: number)
  * IRIS-FLEUR (passe 48, réfs 30 / 33 / 34 : l'iris est une fleur de 5 pétales) : fond sombre entre les pétales → pétales dégradés (base teintée, bout éclairci) → liseré → nervure centrale → étamines → cœur.
  * `base` = bord de la pupille (les pétales naissent à son bord et la suivent) ; rien ici ne dépend d'une référence : les recettes donnent les valeurs.
  */
-export function flower(f: IrisFrame, pal: IrisPalette, rnd: Rnd, o: Flw, base: number, id: string, defs: string[]): string {
+export function flower(f: IrisFrame, pal: IrisPalette, rnd: Rnd, o: Flw, base: number, id: string, defs: string[], seed = 0): string {
   const out: string[] = []; const minPx = irisLod(f.pxPerUnit === null ? null : 1).minAtomPx; const tint = o.tint ?? lighten(pal.light, 0.5);
   const reachMax = Math.max(o.reach, base + 0.12); const gid = `${id}-flw`;
   defs.push(el('radialGradient', { id: gid, gradientUnits: 'userSpaceOnUse', cx: f.c.x, cy: f.c.y, r: ((f.rx + f.ry) / 2) * reachMax }, [
@@ -52,6 +60,14 @@ export function flower(f: IrisFrame, pal: IrisPalette, rnd: Rnd, o: Flw, base: n
     out.push(el('path', { d, fill: urlRef(gid), 'fill-opacity': o.opacity }));
     if (o.rim > 0 && !subPixel(f, f.rx * 0.01, minPx)) out.push(el('path', { d, fill: 'none', stroke: darken(tint, 0.35), 'stroke-width': +(f.rx * 0.012).toFixed(3), 'stroke-opacity': +(0.7 * o.rim).toFixed(3), 'stroke-linejoin': 'round' }));
     if (o.vein > 0 && !subPixel(f, f.rx * 0.01, minPx)) out.push(el('path', { d: `M${P(f.at(base + 0.03, p.angle))}L${P(f.at(base + (Math.max(o.reach, base + 0.12) - base) * 0.78, p.angle))}`, fill: 'none', stroke: darken(tint, 0.4), 'stroke-width': +(f.rx * 0.014).toFixed(3), 'stroke-opacity': +(0.6 * o.vein).toFixed(3), 'stroke-linecap': 'round' }));
+  }
+  if (o.whorl) {
+    const wt = o.whorl.tint ?? lighten(tint, 0.35); const wid = `${id}-flw2`;
+    defs.push(el('radialGradient', { id: wid, gradientUnits: 'userSpaceOnUse', cx: f.c.x, cy: f.c.y, r: ((f.rx + f.ry) / 2) * reachMax * o.whorl.reach }, [stop(0.15, mix(wt, pal.mid, 0.4), 1), stop(0.7, wt, 1), stop(1, lighten(wt, 0.25), 1)]));
+    for (const p of whorlOutlines(f, o, base, seed)) {
+      const d = smoothClosed(p.pts); out.push(el('path', { d, fill: urlRef(wid), 'fill-opacity': o.whorl.opacity }));
+      if (o.rim > 0 && !subPixel(f, f.rx * 0.01, minPx)) out.push(el('path', { d, fill: 'none', stroke: darken(wt, 0.3), 'stroke-width': +(f.rx * 0.011).toFixed(3), 'stroke-opacity': +(0.6 * o.rim).toFixed(3), 'stroke-linejoin': 'round' }));
+    }
   }
   const ring = Math.max(0.05, base * 0.7); const dot = f.rx * 0.012;
   if (!subPixel(f, dot, minPx)) for (let i = 0; i < o.stamens; i++) { const c = f.at(ring, (i * TAU) / Math.max(1, o.stamens) + (o.twist * Math.PI) / 180); out.push(el('circle', { cx: c.x, cy: c.y, r: +dot.toFixed(3), fill: '#ffe9a8', 'fill-opacity': 0.9 })); }
