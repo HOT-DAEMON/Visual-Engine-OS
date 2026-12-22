@@ -55,6 +55,8 @@ export interface Tooth {
   readonly heightPx: number;
   readonly tiltDeg: number;
   readonly broken: number;
+  /** Teinte propre (surcharge `teeth[]`), `null` = teinte de la dentition. */
+  readonly yellow: number | null;
   /** Festons de gencive de cette dent (peints au-dessus du collet). */
   readonly gum: Poly;
 }

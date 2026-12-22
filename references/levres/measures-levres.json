@@ -1,0 +1,293 @@
+{
+ "protocole": "references/levres/protocoles.md",
+ "instances": [
+  {
+   "id": "08-p2-aplat",
+   "image": "08.jpg",
+   "box": [
+    300,
+    108,
+    515,
+    262
+   ],
+   "finishClass": "aplat",
+   "mesures": {
+    "aspect": 1.379,
+    "upperShare": 0.524,
+    "gapRatio": 0.19,
+    "color": {
+     "upper": {
+      "h": 355.7,
+      "s": 0.466,
+      "v": 0.816
+     },
+     "lower": {
+      "h": 355.7,
+      "s": 0.466,
+      "v": 0.816
+     }
+    },
+    "lumRatioLowerOverUpper": 1.0,
+    "highlight": {
+     "fraction": 0.0,
+     "lowerShare": 0.0,
+     "count": 0,
+     "lowerCrestY": null,
+     "maxElongation": 0.0
+    }
+   }
+  },
+  {
+   "id": "08-p3-modele",
+   "image": "08.jpg",
+   "box": [
+    55,
+    320,
+    275,
+    482
+   ],
+   "finishClass": "satin",
+   "mesures": {
+    "aspect": 1.338,
+    "upperShare": 0.504,
+    "gapRatio": 0.178,
+    "color": {
+     "upper": {
+      "h": 358.3,
+      "s": 0.512,
+      "v": 0.788
+     },
+     "lower": {
+      "h": 1.1,
+      "s": 0.554,
+      "v": 0.792
+     }
+    },
+    "lumRatioLowerOverUpper": 0.971,
+    "highlight": {
+     "fraction": 0.0,
+     "lowerShare": 0.0,
+     "count": 0,
+     "lowerCrestY": null,
+     "maxElongation": 0.0
+    }
+   }
+  },
+  {
+   "id": "08-p4-gloss",
+   "image": "08.jpg",
+   "box": [
+    283,
+    316,
+    522,
+    502
+   ],
+   "finishClass": "gloss",
+   "mesures": {
+    "aspect": 1.208,
+    "upperShare": 0.445,
+    "gapRatio": 0.156,
+    "color": {
+     "upper": {
+      "h": 357.6,
+      "s": 0.518,
+      "v": 0.757
+     },
+     "lower": {
+      "h": 358.3,
+      "s": 0.546,
+      "v": 0.743
+     }
+    },
+    "lumRatioLowerOverUpper": 0.95,
+    "highlight": {
+     "fraction": 0.0204,
+     "lowerShare": 0.41,
+     "count": 6,
+     "lowerCrestY": 0.587,
+     "maxElongation": 4.45
+    }
+   }
+  },
+  {
+   "id": "17-p2-aplat",
+   "image": "17.jpg",
+   "box": [
+    398,
+    3,
+    712,
+    267
+   ],
+   "finishClass": "aplat",
+   "mesures": {
+    "aspect": 1.217,
+    "upperShare": 0.598,
+    "gapRatio": 0.126,
+    "color": {
+     "upper": {
+      "h": 359.6,
+      "s": 0.994,
+      "v": 0.616
+     },
+     "lower": {
+      "h": 359.6,
+      "s": 0.994,
+      "v": 0.616
+     }
+    },
+    "lumRatioLowerOverUpper": 1.0,
+    "highlight": {
+     "fraction": 0.0,
+     "lowerShare": 0.0,
+     "count": 0,
+     "lowerCrestY": null,
+     "maxElongation": 0.0
+    }
+   }
+  },
+  {
+   "id": "17-p3-peint",
+   "image": "17.jpg",
+   "box": [
+    28,
+    278,
+    348,
+    552
+   ],
+   "finishClass": "satin",
+   "mesures": {
+    "aspect": 1.142,
+    "upperShare": 0.575,
+    "gapRatio": 0.099,
+    "color": {
+     "upper": {
+      "h": 359.6,
+      "s": 0.994,
+      "v": 0.616
+     },
+     "lower": {
+      "h": 359.4,
+      "s": 0.995,
+      "v": 0.784
+     }
+    },
+    "lumRatioLowerOverUpper": 1.36,
+    "highlight": {
+     "fraction": 0.0,
+     "lowerShare": 0.0,
+     "count": 0,
+     "lowerCrestY": null,
+     "maxElongation": 0.0
+    }
+   }
+  },
+  {
+   "id": "17-p4-fondu",
+   "image": "17.jpg",
+   "box": [
+    398,
+    278,
+    718,
+    552
+   ],
+   "finishClass": "satin",
+   "mesures": {
+    "aspect": 1.131,
+    "upperShare": 0.562,
+    "gapRatio": 0.109,
+    "color": {
+     "upper": {
+      "h": 359.6,
+      "s": 0.994,
+      "v": 0.639
+     },
+     "lower": {
+      "h": 359.7,
+      "s": 0.995,
+      "v": 0.839
+     }
+    },
+    "lumRatioLowerOverUpper": 1.339,
+    "highlight": {
+     "fraction": 0.0,
+     "lowerShare": 0.0,
+     "count": 0,
+     "lowerCrestY": null,
+     "maxElongation": 0.0
+    }
+   }
+  },
+  {
+   "id": "17-p5-doux",
+   "image": "17.jpg",
+   "box": [
+    28,
+    558,
+    348,
+    826
+   ],
+   "finishClass": "satin",
+   "mesures": {
+    "aspect": 1.194,
+    "upperShare": 0.586,
+    "gapRatio": 0.0,
+    "color": {
+     "upper": {
+      "h": 359.6,
+      "s": 0.993,
+      "v": 0.549
+     },
+     "lower": {
+      "h": 356.2,
+      "s": 0.99,
+      "v": 0.82
+     }
+    },
+    "lumRatioLowerOverUpper": 1.364,
+    "highlight": {
+     "fraction": 0.0,
+     "lowerShare": 0.0,
+     "count": 0,
+     "lowerCrestY": null,
+     "maxElongation": 0.0
+    }
+   }
+  },
+  {
+   "id": "17-p6-vernis",
+   "image": "17.jpg",
+   "box": [
+    398,
+    558,
+    718,
+    822
+   ],
+   "finishClass": "veryGloss",
+   "mesures": {
+    "aspect": 1.212,
+    "upperShare": 0.784,
+    "gapRatio": 0.11,
+    "color": {
+     "upper": {
+      "h": 357.4,
+      "s": 0.981,
+      "v": 0.635
+     },
+     "lower": {
+      "h": 0.0,
+      "s": 0.719,
+      "v": 0.78
+     }
+    },
+    "lumRatioLowerOverUpper": 1.747,
+    "highlight": {
+     "fraction": 0.0055,
+     "lowerShare": 0.706,
+     "count": 6,
+     "lowerCrestY": 0.218,
+     "maxElongation": 6.82
+    }
+   }
+  }
+ ]
+}

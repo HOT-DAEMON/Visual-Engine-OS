@@ -1,0 +1,50 @@
+[
+ {
+  "id": "old-matte-red",
+  "cls": "aplat"
+ },
+ {
+  "id": "old-satin-red",
+  "cls": "satin"
+ },
+ {
+  "id": "old-gloss-red",
+  "cls": "gloss"
+ },
+ {
+  "id": "old-veryGloss-red",
+  "cls": "veryGloss"
+ },
+ {
+  "id": "new-matte-red",
+  "cls": "aplat"
+ },
+ {
+  "id": "new-satin-red",
+  "cls": "satin"
+ },
+ {
+  "id": "new-gloss-red",
+  "cls": "gloss"
+ },
+ {
+  "id": "new-gloss-rose-window",
+  "cls": "gloss"
+ },
+ {
+  "id": "new-veryGloss-red-multi",
+  "cls": "veryGloss"
+ },
+ {
+  "id": "new-veryGloss-coral-streak",
+  "cls": "veryGloss"
+ },
+ {
+  "id": "plump-gloss-red",
+  "cls": "gloss"
+ },
+ {
+  "id": "plump-veryGloss-rose",
+  "cls": "veryGloss"
+ }
+]

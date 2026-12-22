@@ -99,23 +99,27 @@ export function dentition(p: FaceParams, base: MouthGeo): Dentition | null {
     for (const t of layout(lower)) {
       if (D.missing.includes(t.slot)) { rnd(); rnd(); rnd(); rnd(); continue; }
       const j = { dx: rnd(), dy: rnd(), rot: rnd(), sw: rnd() };
-      const w = Math.max(0.6, t.w * (spacing <= 0.05 ? 1.04 : 1) * (1 + 0.14 * iA * j.sw));
-      const xc = t.xc + 0.16 * iA * t.w * j.dx;
+      // Surcharge propre à cette dent (arcade visée) : largeur, hauteur, décalage, inclinaison, rotation axiale, forme.
+      const ov = D.teeth.find((o) => o.slot === t.slot && (o.arch === 'both' || o.arch === (lower ? 'lower' : 'upper')));
+      const turnK = 1 - 0.35 * Math.abs(ov?.turn ?? 0);
+      const w = Math.max(0.6, t.w * (spacing <= 0.05 ? 1.04 : 1) * (1 + 0.14 * iA * j.sw) * (1 + 0.4 * (ov?.width ?? 0)) * turnK);
+      let xc = t.xc + 0.16 * iA * t.w * j.dx + (ov ? ov.shift * 0.5 * t.w + (ov.turn ?? 0) * 0.12 * t.w : 0);
+      if (ov && Math.abs(xc) + w / 2 > 1.02 * A) xc = Math.sign(xc) * Math.max(0, 1.02 * A - w / 2); // la dent surchargée reste dans l'ouverture visible
       const bTop = yAt(band.top, xc), bBot = yAt(band.bot, xc);
       const bandH = Math.max(0, bBot - bTop);
       if (bandH < 0.35) continue;
       const gap = Math.max(0, yAt(lowerEdge, xc) - yAt(upperEdge, xc));
-      const hRaw = bandH * CROWN_GAIN * (F.h[t.kind] as number) * (0.6 + 0.8 * D.crownHeight) * (lower ? 0.9 : 1) * (1 + 0.2 * iA * j.dy);
+      const hRaw = bandH * CROWN_GAIN * (F.h[t.kind] as number) * (0.6 + 0.8 * D.crownHeight) * (lower ? 0.9 : 1) * (1 + 0.2 * iA * j.dy) * (1 + 0.45 * (ov?.height ?? 0));
       // Partage de la fente entre les deux arcades : la supérieure en prend 52 % (+ jusqu'à 20 % de recouvrement), l'inférieure 42 % au plus (jamais de croisement).
       if (gap < 2) continue; // pas de dent là où la fente est plus fine que 2 px : elle serait écrasée à hauteur nulle
       const h = Math.min(hRaw, (lower ? 0.42 : 0.52 + 0.2 * D.overbite) * gap);
       const dir: 1 | -1 = lower ? -1 : 1;
       const brk = D.broken.find((b) => b.slot === t.slot);
-      const c = crown(w, h, taper, corner, dir, brk?.amount ?? 0, t.slot > 0 ? 1 : -1);
+      const c = crown(w, h, ov?.taper ?? taper, ov?.corner ?? corner, dir, brk?.amount ?? 0, t.slot > 0 ? 1 : -1);
       // Chaque couronne suit la pente LOCALE de la ligne gingivale (l'arcade épouse la courbe de la bouche : sans cela, dans un sourire, les dents latérales seraient cisaillées).
       const line = lower ? band.bot : band.top, d = Math.max(0.5, w / 2);
       const follow = Math.atan2(yAt(line, xc + d) - yAt(line, xc - d), 2 * d) * 0.85;
-      const rot = follow + (D.tilt * 8 * Math.sign(t.slot) * (Math.abs(t.slot) / side) + 16 * iA * j.rot) * (Math.PI / 180);
+      const rot = follow + (D.tilt * 8 * Math.sign(t.slot) * (Math.abs(t.slot) / side) + 16 * iA * j.rot + (ov ? ov.tilt + 10 * ov.turn : 0)) * (Math.PI / 180);
       const nx = lower ? bBot : bTop;
       const place = (q: Vec): Vec => ({ x: xc + q.x * Math.cos(rot) - q.y * Math.sin(rot), y: nx + q.x * Math.sin(rot) + q.y * Math.cos(rot) });
       // Confinement : chaque sommet reste dans l'intervalle vertical de la cavité à son abscisse (marge 0,25 px) — ni sur la lèvre, ni à travers l'arcade opposée.
@@ -123,7 +127,7 @@ export function dentition(p: FaceParams, base: MouthGeo): Dentition | null {
       // Gencive de la dent : arc au-dessus du collet (festoon) dont les extrémités (papilles) descendent entre les dents.
       const sd = (0.04 + 0.26 * D.gumline.scallop) * h * (0.4 + D.gumline.papilla), gh = (0.1 + 0.5 * D.gumline.height) * h;
       const gum: Poly = [-1, -0.5, 0, 0.5, 1].map((s) => place({ x: s * w * 0.54, y: dir * (sd * s * s) })).concat([1, 0.4, -0.4, -1].map((s) => place({ x: s * w * 0.54, y: -dir * gh })));
-      out.push({ slot: t.slot, kind: t.kind, poly: c.poly.map((q) => fit(place(q))), neck: c.neck.map((q) => fit(place(q))), edge: c.edge.map((q) => fit(place(q))), c: place({ x: 0, y: dir * h / 2 }), widthPx: w, heightPx: h, tiltDeg: (rot * 180) / Math.PI, broken: brk?.amount ?? 0, gum });
+      out.push({ slot: t.slot, kind: t.kind, poly: c.poly.map((q) => fit(place(q))), neck: c.neck.map((q) => fit(place(q))), edge: c.edge.map((q) => fit(place(q))), c: place({ x: 0, y: dir * h / 2 }), widthPx: w, heightPx: h, tiltDeg: (rot * 180) / Math.PI, broken: brk?.amount ?? 0, yellow: ov?.yellowing ?? null, gum });
     }
     // Recouvrement : le bord libre d'une dent supérieure ne descend pas sous celui de l'inférieure voisine, plus l'`overbite`.
     return out;

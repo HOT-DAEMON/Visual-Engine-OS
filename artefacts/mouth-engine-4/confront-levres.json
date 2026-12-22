@@ -1,0 +1,582 @@
+[
+ {
+  "id": "old-matte-red",
+  "class": "aplat",
+  "mesures": {
+   "aspect": 2.27,
+   "upperShare": 0.264,
+   "gapRatio": 0.189,
+   "color": {
+    "upper": {
+     "h": 4.0,
+     "s": 0.62,
+     "v": 0.671
+    },
+    "lower": {
+     "h": 6.6,
+     "s": 0.546,
+     "v": 0.718
+    }
+   },
+   "lumRatioLowerOverUpper": 1.167,
+   "highlight": {
+    "fraction": 0.0,
+    "lowerShare": 0.0,
+    "count": 0,
+    "lowerCrestY": null,
+    "maxElongation": 0.0
+   }
+  },
+  "checks": {
+   "highlightFraction": {
+    "value": 0.0,
+    "refRange": [
+     -0.003,
+     0.003
+    ],
+    "ok": true
+   },
+   "highlightCount": {
+    "value": 0,
+    "refRange": [
+     -0.003,
+     0.003
+    ],
+    "ok": true
+   }
+  }
+ },
+ {
+  "id": "old-satin-red",
+  "class": "satin",
+  "mesures": {
+   "aspect": 2.27,
+   "upperShare": 0.264,
+   "gapRatio": 0.189,
+   "color": {
+    "upper": {
+     "h": 4.0,
+     "s": 0.62,
+     "v": 0.671
+    },
+    "lower": {
+     "h": 6.6,
+     "s": 0.546,
+     "v": 0.718
+    }
+   },
+   "lumRatioLowerOverUpper": 1.167,
+   "highlight": {
+    "fraction": 0.0,
+    "lowerShare": 0.0,
+    "count": 0,
+    "lowerCrestY": null,
+    "maxElongation": 0.0
+   }
+  },
+  "checks": {
+   "highlightFraction": {
+    "value": 0.0,
+    "refRange": [
+     -0.003,
+     0.003
+    ],
+    "ok": true
+   },
+   "highlightCount": {
+    "value": 0,
+    "refRange": [
+     -0.003,
+     0.003
+    ],
+    "ok": true
+   }
+  }
+ },
+ {
+  "id": "old-gloss-red",
+  "class": "gloss",
+  "mesures": {
+   "aspect": 2.27,
+   "upperShare": 0.264,
+   "gapRatio": 0.189,
+   "color": {
+    "upper": {
+     "h": 4.0,
+     "s": 0.62,
+     "v": 0.671
+    },
+    "lower": {
+     "h": 6.6,
+     "s": 0.546,
+     "v": 0.718
+    }
+   },
+   "lumRatioLowerOverUpper": 1.167,
+   "highlight": {
+    "fraction": 0.0,
+    "lowerShare": 0.0,
+    "count": 0,
+    "lowerCrestY": null,
+    "maxElongation": 0.0
+   }
+  },
+  "checks": {
+   "highlightFraction": {
+    "value": 0.0,
+    "refRange": [
+     0.0022,
+     0.0408
+    ],
+    "ok": false
+   },
+   "highlightCount": {
+    "value": 0,
+    "refRange": [
+     2.4,
+     12
+    ],
+    "ok": false
+   }
+  }
+ },
+ {
+  "id": "old-veryGloss-red",
+  "class": "veryGloss",
+  "mesures": {
+   "aspect": 2.27,
+   "upperShare": 0.264,
+   "gapRatio": 0.189,
+   "color": {
+    "upper": {
+     "h": 4.0,
+     "s": 0.62,
+     "v": 0.671
+    },
+    "lower": {
+     "h": 6.6,
+     "s": 0.546,
+     "v": 0.718
+    }
+   },
+   "lumRatioLowerOverUpper": 1.167,
+   "highlight": {
+    "fraction": 0.0,
+    "lowerShare": 0.0,
+    "count": 0,
+    "lowerCrestY": null,
+    "maxElongation": 0.0
+   }
+  },
+  "checks": {
+   "highlightFraction": {
+    "value": 0.0,
+    "refRange": [
+     0.0022,
+     0.0408
+    ],
+    "ok": false
+   },
+   "highlightCount": {
+    "value": 0,
+    "refRange": [
+     2.4,
+     12
+    ],
+    "ok": false
+   }
+  }
+ },
+ {
+  "id": "new-matte-red",
+  "class": "aplat",
+  "mesures": {
+   "aspect": 2.27,
+   "upperShare": 0.264,
+   "gapRatio": 0.189,
+   "color": {
+    "upper": {
+     "h": 4.7,
+     "s": 0.617,
+     "v": 0.655
+    },
+    "lower": {
+     "h": 6.1,
+     "s": 0.538,
+     "v": 0.722
+    }
+   },
+   "lumRatioLowerOverUpper": 1.193,
+   "highlight": {
+    "fraction": 0.0,
+    "lowerShare": 0.0,
+    "count": 0,
+    "lowerCrestY": null,
+    "maxElongation": 0.0
+   }
+  },
+  "checks": {
+   "highlightFraction": {
+    "value": 0.0,
+    "refRange": [
+     -0.003,
+     0.003
+    ],
+    "ok": true
+   },
+   "highlightCount": {
+    "value": 0,
+    "refRange": [
+     -0.003,
+     0.003
+    ],
+    "ok": true
+   }
+  }
+ },
+ {
+  "id": "new-satin-red",
+  "class": "satin",
+  "mesures": {
+   "aspect": 2.27,
+   "upperShare": 0.264,
+   "gapRatio": 0.189,
+   "color": {
+    "upper": {
+     "h": 5.3,
+     "s": 0.605,
+     "v": 0.655
+    },
+    "lower": {
+     "h": 6.2,
+     "s": 0.527,
+     "v": 0.722
+    }
+   },
+   "lumRatioLowerOverUpper": 1.193,
+   "highlight": {
+    "fraction": 0.0,
+    "lowerShare": 0.0,
+    "count": 0,
+    "lowerCrestY": null,
+    "maxElongation": 0.0
+   }
+  },
+  "checks": {
+   "highlightFraction": {
+    "value": 0.0,
+    "refRange": [
+     -0.003,
+     0.003
+    ],
+    "ok": true
+   },
+   "highlightCount": {
+    "value": 0,
+    "refRange": [
+     -0.003,
+     0.003
+    ],
+    "ok": true
+   }
+  }
+ },
+ {
+  "id": "new-gloss-red",
+  "class": "gloss",
+  "mesures": {
+   "aspect": 2.27,
+   "upperShare": 0.264,
+   "gapRatio": 0.189,
+   "color": {
+    "upper": {
+     "h": 4.8,
+     "s": 0.595,
+     "v": 0.659
+    },
+    "lower": {
+     "h": 6.8,
+     "s": 0.527,
+     "v": 0.722
+    }
+   },
+   "lumRatioLowerOverUpper": 1.186,
+   "highlight": {
+    "fraction": 0.0029,
+    "lowerShare": 1.0,
+    "count": 2,
+    "lowerCrestY": 0.576,
+    "maxElongation": 6.06
+   }
+  },
+  "checks": {
+   "highlightFraction": {
+    "value": 0.0029,
+    "refRange": [
+     0.0022,
+     0.0408
+    ],
+    "ok": true
+   },
+   "highlightCount": {
+    "value": 2,
+    "refRange": [
+     2.4,
+     12
+    ],
+    "ok": false
+   }
+  }
+ },
+ {
+  "id": "new-gloss-rose-window",
+  "class": "gloss",
+  "mesures": {
+   "aspect": 2.27,
+   "upperShare": 0.264,
+   "gapRatio": 0.189,
+   "color": {
+    "upper": {
+     "h": 358.4,
+     "s": 0.406,
+     "v": 0.733
+    },
+    "lower": {
+     "h": 1.6,
+     "s": 0.376,
+     "v": 0.804
+    }
+   },
+   "lumRatioLowerOverUpper": 1.127,
+   "highlight": {
+    "fraction": 0.0243,
+    "lowerShare": 0.978,
+    "count": 4,
+    "lowerCrestY": 0.617,
+    "maxElongation": 7071.07
+   }
+  },
+  "checks": {
+   "highlightFraction": {
+    "value": 0.0243,
+    "refRange": [
+     0.0022,
+     0.0408
+    ],
+    "ok": true
+   },
+   "highlightCount": {
+    "value": 4,
+    "refRange": [
+     2.4,
+     12
+    ],
+    "ok": true
+   }
+  }
+ },
+ {
+  "id": "new-veryGloss-red-multi",
+  "class": "veryGloss",
+  "mesures": {
+   "aspect": 2.27,
+   "upperShare": 0.264,
+   "gapRatio": 0.189,
+   "color": {
+    "upper": {
+     "h": 4.8,
+     "s": 0.595,
+     "v": 0.659
+    },
+    "lower": {
+     "h": 6.7,
+     "s": 0.527,
+     "v": 0.729
+    }
+   },
+   "lumRatioLowerOverUpper": 1.197,
+   "highlight": {
+    "fraction": 0.0286,
+    "lowerShare": 1.0,
+    "count": 6,
+    "lowerCrestY": 0.655,
+    "maxElongation": 5.59
+   }
+  },
+  "checks": {
+   "highlightFraction": {
+    "value": 0.0286,
+    "refRange": [
+     0.0022,
+     0.0408
+    ],
+    "ok": true
+   },
+   "highlightCount": {
+    "value": 6,
+    "refRange": [
+     2.4,
+     12
+    ],
+    "ok": true
+   }
+  }
+ },
+ {
+  "id": "new-veryGloss-coral-streak",
+  "class": "veryGloss",
+  "mesures": {
+   "aspect": 2.27,
+   "upperShare": 0.264,
+   "gapRatio": 0.189,
+   "color": {
+    "upper": {
+     "h": 9.4,
+     "s": 0.545,
+     "v": 0.776
+    },
+    "lower": {
+     "h": 9.0,
+     "s": 0.511,
+     "v": 0.867
+    }
+   },
+   "lumRatioLowerOverUpper": 1.137,
+   "highlight": {
+    "fraction": 0.0239,
+    "lowerShare": 0.977,
+    "count": 5,
+    "lowerCrestY": 0.544,
+    "maxElongation": 7071.07
+   }
+  },
+  "checks": {
+   "highlightFraction": {
+    "value": 0.0239,
+    "refRange": [
+     0.0022,
+     0.0408
+    ],
+    "ok": true
+   },
+   "highlightCount": {
+    "value": 5,
+    "refRange": [
+     2.4,
+     12
+    ],
+    "ok": true
+   }
+  }
+ },
+ {
+  "id": "plump-gloss-red",
+  "class": "gloss",
+  "mesures": {
+   "aspect": 2.32,
+   "upperShare": 0.436,
+   "gapRatio": 0.193,
+   "color": {
+    "upper": {
+     "h": 4.8,
+     "s": 0.601,
+     "v": 0.659
+    },
+    "lower": {
+     "h": 6.8,
+     "s": 0.522,
+     "v": 0.729
+    }
+   },
+   "lumRatioLowerOverUpper": 1.206,
+   "highlight": {
+    "fraction": 0.0056,
+    "lowerShare": 1.0,
+    "count": 3,
+    "lowerCrestY": 0.848,
+    "maxElongation": 1.6
+   }
+  },
+  "checks": {
+   "highlightFraction": {
+    "value": 0.0056,
+    "refRange": [
+     0.0022,
+     0.0408
+    ],
+    "ok": true
+   },
+   "highlightCount": {
+    "value": 3,
+    "refRange": [
+     2.4,
+     12
+    ],
+    "ok": true
+   },
+   "upperShare": {
+    "value": 0.436,
+    "refRange": [
+     0.4,
+     0.66
+    ],
+    "ok": true
+   }
+  }
+ },
+ {
+  "id": "plump-veryGloss-rose",
+  "class": "veryGloss",
+  "mesures": {
+   "aspect": 2.32,
+   "upperShare": 0.436,
+   "gapRatio": 0.193,
+   "color": {
+    "upper": {
+     "h": 358.4,
+     "s": 0.41,
+     "v": 0.731
+    },
+    "lower": {
+     "h": 0.8,
+     "s": 0.371,
+     "v": 0.804
+    }
+   },
+   "lumRatioLowerOverUpper": 1.132,
+   "highlight": {
+    "fraction": 0.016,
+    "lowerShare": 0.966,
+    "count": 4,
+    "lowerCrestY": 0.688,
+    "maxElongation": 7071.07
+   }
+  },
+  "checks": {
+   "highlightFraction": {
+    "value": 0.016,
+    "refRange": [
+     0.0022,
+     0.0408
+    ],
+    "ok": true
+   },
+   "highlightCount": {
+    "value": 4,
+    "refRange": [
+     2.4,
+     12
+    ],
+    "ok": true
+   },
+   "upperShare": {
+    "value": 0.436,
+    "refRange": [
+     0.4,
+     0.66
+    ],
+    "ok": true
+   }
+  }
+ }
+]

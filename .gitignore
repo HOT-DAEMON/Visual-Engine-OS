@@ -5,3 +5,4 @@ out/
 .scratch/
 artefacts/hair-skull/apres/
 artefacts/hair-coherence/apres/
+__pycache__/

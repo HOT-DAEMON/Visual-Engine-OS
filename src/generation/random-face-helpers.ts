@@ -12,11 +12,12 @@ export function drawSkin(rnd: () => number): string {
 
 /** Bouche induite par l'expression, pour que les yeux et la bouche racontent la même émotion. */
 export function mouthFor(kind: ExpressionKind, k: number): { curve: number; open: number } {
-  const t: Record<ExpressionKind, [number, number]> = {
+  const t: Record<string, [number, number]> = {
     neutral: [0.05, 0], angry: [-0.5, 0.05], sad: [-0.8, 0], fearful: [-0.3, 0.45], melancholic: [-0.5, 0], drowsy: [0, 0.05], surprised: [0, 0.85],
-    sulky: [-0.7, 0], furious: [-0.3, 0.55], joyful: [0.9, 0.55], smiling: [0.75, 0.05], fierce: [-0.1, 0.2], stressed: [-0.4, 0.12],
+    sulky: [-0.7, 0], furious: [-0.3, 0.55], joyful: [0.9, 0.55], smiling: [0.75, 0.05], fierce: [-0.1, 0.2], stressed: [-0.4, 0.12], anguished: [-0.6, 0.1],
   };
-  const [curve, open] = t[kind];
+  // `anguished` (14e émotion du moteur d'yeux) n'avait pas d'entrée : `t[kind]` valait `undefined` et la déstructuration plantait. Repli sûr pour toute émotion future.
+  const [curve, open] = t[kind] ?? t.sad!;
   return { curve: curve * k, open: open * k };
 }
 

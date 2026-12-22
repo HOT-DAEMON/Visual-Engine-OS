@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { Hex, Unit } from './primitives';
+import { MouthSculpt } from './face-mouth-sculpt';
 import { ApertureLocal, MouthVis, MouthFinishVis, MouthSurface, PALETTE_NAMES, furrowsPlusShape, lipsPlusShape, tonguePlusShape } from './face-mouth-ext2';
 
 /**
@@ -93,6 +94,14 @@ export const MouthDentition = z
     seed: Seed.default(1),
     missing: z.array(Missing).max(8).default([]),
     broken: z.array(z.object({ slot: Missing, amount: Unit.default(0.5) }).strict()).max(8).default([]),
+    /**
+     * Surcharges PAR DENT (4e passe) : `width`/`height` −1…+1 (±40 % / ±45 %), `shift` = décalage latéral (part de la largeur), `tilt` en degrés, `turn` = rotation axiale
+     * (la dent « tourne » : largeur apparente réduite et bord décalé, comme une incisive en rotation), `taper`/`corner` = forme propre, `yellowing` = teinte propre.
+     * `arch` = arcade visée (les deux par défaut). Vide = aucune surcharge : rendu identique.
+     */
+    /** Dents supérieures posées SUR la lèvre inférieure (visème FV/V, « f » de « faire ») : 0 = non, 1 = elles recouvrent la lèvre d'une demi-couronne. */
+    tuck: Unit.default(0),
+    teeth: z.array(z.object({ slot: Missing, arch: z.enum(['both', 'upper', 'lower']).default('both'), width: Signed.default(0), height: Signed.default(0), shift: Signed.default(0), tilt: z.number().min(-35).max(35).default(0), turn: Signed.default(0), taper: Unit.nullable().default(null), corner: Unit.nullable().default(null), yellowing: Unit.nullable().default(null) }).strict()).max(16).default([]),
     /** Teinte : jaunissement, translucidité du bord libre, couleur imposée (null = émail). */
     tint: z.object({ yellowing: Unit.default(0.1), translucency: Unit.default(0.3), color: Hex.nullable().default(null) }).strict().default({}),
     /** Gencive individualisée : festons, papilles, hauteur de gencive visible au-dessus du collet. */
@@ -142,6 +151,8 @@ export const MouthFinish = z
     /** Rouge à lèvres NOMMÉ (priorité : couleurs par lèvre > palette > `mouth.color`), surface (grain, sécheresse, microrelief), visibilités propres. */
     palette: z.enum(PALETTE_NAMES).nullable().default(null),
     surface: MouthSurface.default({}),
+    /** Modelé sculpté (reflets suivant la courbure, brillance par zone, noyau, liseré, plans) : voir `face-mouth-sculpt.ts`. */
+    sculpt: MouthSculpt.default({}),
     vis: MouthFinishVis.default({}),
   })
   .strict();

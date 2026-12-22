@@ -12,6 +12,9 @@ import { resolveMaterial } from './material';
 import { renderCavityLight } from './light';
 import { renderOral } from './oral';
 import { renderSurface } from './surface';
+import { renderSculpt } from './sculpt';
+import { renderTeethLight, renderTuck } from './teeth-light';
+import { sculptGeo } from '../../../../face/mouth/ext';
 import { renderTongueContact, renderTongueOut } from './tongue-out';
 import { reprPlan } from './repr';
 import { GUM, renderTeeth } from './teeth';
@@ -49,6 +52,7 @@ export function renderMouthExtended(c: StructureCtx, m: MouthGeo, skin: string, 
     if (m.upperTeeth.length) out.push(el('path', { d: polyD(m.upperTeeth), fill: urlRef(tg) }));
     if (m.lowerTeeth.length) out.push(el('path', { d: polyD(m.lowerTeeth), fill: mix('#efe9dd', ra.shadow, 0.3) }));
   }
+  if (x.dentition) { const tl = renderTeethLight(c, x.dentition, p.mouth.oral.mode === 'anatomical' ? 0.5 + p.mouth.oral.tongue.lift : 0.4); defs.push(...tl.defs); out.push(...tl.out); }
   out.push(...cl.occlusion);
   // Lèvres : modelé volumétrique (dégradé vertical) ou aplats (`full`, `illustrative`) ou rien (modes à trait seul).
   const paintLip = (poly: typeof upperP, col: string, upper: boolean): void => {
@@ -76,6 +80,9 @@ export function renderMouthExtended(c: StructureCtx, m: MouthGeo, skin: string, 
   out.push(...cl.rim);
   const volumetric = plan.volume;
   if (volumetric && detailed) out.push(...renderLips(c, x.lips!, mat, dark));
+  if (x.dentition) { const tk = renderTuck(c, x.dentition, lowerP); defs.push(...tk.defs); out.push(...tk.out); }
+  const sg = volumetric ? sculptGeo(p, m, c.dir.x) : null;
+  if (sg) { const sc = renderSculpt(c, sg, mat, upperP, lowerP); defs.push(...sc.defs); out.push(...sc.markup); }
   // Reflets : intensité = brillance, étalement = rugosité ; ils ne touchent JAMAIS à la couleur de base. Mat → presque rien ; très brillant → points concentrés + humidité.
   const o = mat.optics, gk = mat.legacy ? 1 : (0.15 + 1.5 * o.gloss) * (1 - 0.55 * o.rough);
   if (volumetric || plan.flat) {
@@ -83,10 +90,10 @@ export function renderMouthExtended(c: StructureCtx, m: MouthGeo, skin: string, 
     const lipH = Math.max(1 * u, m.lowerLipBottomY - lt.y);
     const spread = mat.legacy ? 0.4 : 0.14 + 0.4 * o.rough + 0.1 * o.gloss;
     if (volumetric) {
-      out.push(blobEl(c, { c: { x: lt.x + dir.x * 0.1 * m.halfWidth, y: lt.y + 0.4 * lipH }, rx: m.halfWidth * spread, ry: Math.max(0.6 * u, 0.2 * lipH * (1 - 0.3 * o.rough)), rotDeg: 0 }, '#ffffff', Math.min(0.85, 0.28 * gk * I * detail), (0.7 + 1.1 * o.rough) * u));
+      if (!sg) out.push(blobEl(c, { c: { x: lt.x + dir.x * 0.1 * m.halfWidth, y: lt.y + 0.4 * lipH }, rx: m.halfWidth * spread, ry: Math.max(0.6 * u, 0.2 * lipH * (1 - 0.3 * o.rough)), rotDeg: 0 }, '#ffffff', Math.min(0.85, 0.28 * gk * I * detail), (0.7 + 1.1 * o.rough) * u));
       for (const pk of [m.cupid.peakLeft, m.cupid.peakRight]) out.push(blobEl(c, { c: pk, rx: 3 * u, ry: 1.3 * u, rotDeg: 0 }, ra.light, Math.min(0.7, 0.3 * gk * I * p.mouth.cupid.depth * detail), 0.9 * u));
       out.push(blobEl(c, { c: m.cupid.tubercle, rx: 2.4 * u, ry: 1.1 * u, rotDeg: 0 }, ra.light, Math.min(0.7, 0.34 * gk * I * p.mouth.cupid.tubercle * detail), 0.8 * u));
-      if (o.wet > 0.15 && !mat.legacy) for (const f of [-0.42, -0.08, 0.3]) out.push(el('ellipse', { cx: lt.x + f * m.halfWidth + dir.x * 0.05 * m.halfWidth, cy: lt.y + 0.55 * lipH, rx: (0.5 + 0.7 * (1 - o.rough)) * u, ry: 0.35 * u, fill: '#ffffff', 'fill-opacity': Math.min(0.9, 0.7 * o.wet * I) }));
+      if (o.wet > 0.15 && !mat.legacy && !sg) for (const f of [-0.42, -0.08, 0.3]) out.push(el('ellipse', { cx: lt.x + f * m.halfWidth + dir.x * 0.05 * m.halfWidth, cy: lt.y + 0.55 * lipH, rx: (0.5 + 0.7 * (1 - o.rough)) * u, ry: 0.35 * u, fill: '#ffffff', 'fill-opacity': Math.min(0.9, 0.7 * o.wet * I) }));
       if (o.metal) for (const [poly, id] of [[lowerP, 'lo'], [upperP, 'up']] as const) { const g = `${c.id}-x-metal-${id}`; defs.push(el('linearGradient', { id: g, x1: 0, y1: 0, x2: 1, y2: 1 }, [stop(0, mix(lip, '#c9962b', 0.7), 1), stop(0.42, '#fff0b8', 1), stop(0.7, mix(lip, '#d8a63a', 0.6), 1), stop(1, mix(lip, '#7a5410', 0.6), 1)])); out.push(el('path', { d: polyD(poly), fill: urlRef(g), 'fill-opacity': 0.82 })); }
     }
     if (plan.flat && p.mouth.repr.mode === 'illustrative') out.push(el('ellipse', { cx: lt.x + dir.x * 0.12 * m.halfWidth, cy: lt.y + 0.38 * lipH, rx: 0.16 * m.halfWidth, ry: Math.max(0.7 * u, 0.1 * lipH), fill: '#ffffff', 'fill-opacity': 0.85 }));

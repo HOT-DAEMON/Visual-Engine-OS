@@ -11,5 +11,5 @@ export const K = {
   smile: 'deform.expression.smile', grimace: 'deform.expression.grimace', anger: 'deform.expression.anger', surprise: 'deform.expression.surprise',
   disgust: 'deform.expression.disgust', disdain: 'deform.expression.disdain', ooh: 'deform.expression.ooh', caric: 'deform.expression.caricature',
   clench: 'deform.articulation.clench', jaw: 'deform.articulation.jawShift', protr: 'deform.articulation.protrusion',
-  tPos: 'mouth.oral.tongue.position', dFam: 'mouth.dentition.family',
+  tPos: 'mouth.oral.tongue.position', tuck: 'mouth.dentition.tuck', dFam: 'mouth.dentition.family',
 } as const;

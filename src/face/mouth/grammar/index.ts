@@ -4,3 +4,4 @@ export { compileMouthExpression, applyMouthExpression, combine, mergeDeep } from
 export { eyeEmotionLayers, mouthForEmotion } from './eye-link';
 export { PATH_RANGES, EXTENDED_MODES } from './paths';
 export { ExpressionLayerSpec, type ExpressionLayerInput } from '../../../schema/face-mouth-grammar';
+export { blendLayers, sampleTimeline, sampleFrames, easeFn, type TimelineKey, type Ease, type SampleOptions } from './timeline';

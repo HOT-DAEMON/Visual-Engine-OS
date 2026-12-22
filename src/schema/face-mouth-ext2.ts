@@ -28,6 +28,10 @@ export const MouthCavityLight = z
     /** Contre-jour SIMULÉ : la lumière de scène ne peut pas passer derrière la tête (élévation ≥ 10°) ; `backlit` ajoute le liseré translucide et l'assombrissement du contre-jour. */
     backlit: Unit.default(0),
     chinShadow: Unit.default(0.5),
+    /** Reflet ROUGE de la langue et de la muqueuse sur le bord libre des dents (références 02, 10, 13 : intérieur humide) ; 0 = absent. */
+    bounce: Unit.default(0),
+    /** Translucidité de l'émail à contre-jour : bord libre chaud et lumineux, couronne éclaircie (la lumière traverse la dent) ; 0 = absente. */
+    enamel: Unit.default(0),
     vis: z.object({ depth: vis(1, 1, 1, 0.5), occlusion: vis(1, 1, 1, 0.5), rim: vis(1, 1, 1, 0.5), chin: vis(1, 1, 1, 0.5) }).strict().default({}),
   })
   .strict();

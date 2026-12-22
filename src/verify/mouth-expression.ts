@@ -10,6 +10,7 @@ import { Appearance, FaceParams, type FaceParamsInput } from '../schema';
 import type { ExpressionLayerInput } from '../schema/face-mouth-grammar';
 import { mouthDescriptor, descriptorDistance, type MouthDescriptor } from './mouth-expression-desc';
 import { mouthExtAnatomyChecks, mouthExtGeometryChecks, mouthExtStyleChecks } from './mouth-ext';
+import { mouthSculptChecks } from './mouth-sculpt';
 import { check, report, type Check, type Report } from './types';
 
 /**
@@ -81,6 +82,7 @@ export function verifyMouthExpression(layers: readonly ExpressionLayerInput[], b
   const dist = descriptorDistance(d, n);
   const invisible = r.p.mouth.lips.tension > 0.3 || Math.abs(r.p.mouth.lips.roll) > 0.3;
   if (layers.some((l) => (l.intensity ?? 1) >= 0.8 && !(l.family === 'speech' && (l.variant === 'rest')))) s('legible', '>=', invisible ? Math.max(dist, 0.4) : dist, 0.25, 'l\'expression est quasi indiscernable de la bouche neutre', 'warn');
+  checks.push(...mouthSculptChecks(r.ctx, r.markup));
   const D = r.ctx.ext.dentition;
   if (D && d.teeth > T.teeth) s('teeth-individual', '>=', D.upper.length + D.lower.length, 4, 'les dents visibles ne sont pas individualisées (bande blanche)', 'warn');
   // « émail clair » n'a de sens que si des dents se voient (bouche fermée : faux positif du contrôle historique).

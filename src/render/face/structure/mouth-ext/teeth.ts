@@ -34,6 +34,7 @@ export function renderTeeth(c: StructureCtx, d: Dentition): { defs: string[]; gu
     if (G.present) for (const t of arch) gums.push(el('path', { d: polyD(t.gum), fill: gum, 'fill-opacity': Math.min(1, 0.55 + 0.45 * G.geo) }));
     for (const t of arch) {
       teeth.push(el('path', { d: polyD(t.poly), fill: urlRef(gid) }));
+      if (t.yellow !== null) teeth.push(el('path', { d: polyD(t.poly), fill: mix(ENAMEL, '#c9a448', 0.85 * t.yellow), 'fill-opacity': 0.35 + 0.5 * t.yellow }));
       const far = (Math.abs(t.slot) - 1) / side, lit = Math.sign(t.c.x) * dir.x >= 0 ? 0 : 1;
       const shade = Math.min(0.4, (0.05 + 0.2 * far + 0.05 * lit) * V.light * V.amp) + (lower ? 0.08 : 0);
       if (shade > 0.01 * detail) teeth.push(el('path', { d: polyD(t.poly), fill: ra.shadow, 'fill-opacity': shade * detail }));
