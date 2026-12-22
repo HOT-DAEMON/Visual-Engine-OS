@@ -1,0 +1,16 @@
+# Règles de charpente sur les 14 familles (réglage par défaut, graine 102)
+# colonnes : puits pointe–aile (borne 12) | marche à la pointe (borne 0,25, jusqu'à 0,32 pour une pointe effilée) | saillie de columelle en mU (min 2)
+droit        puits   2.0   marche 0.060   columelle 9.71
+grec         puits   2.0   marche 0.056   columelle 9.71
+aquilin      puits   1.7   marche 0.074   columelle 10.02
+busque       puits   1.9   marche 0.062   columelle 9.71
+retrousse    puits   3.2   marche 0.154   columelle 10.11
+ensellure    puits   1.3   marche 0.055   columelle 9.71
+bouton       puits   1.3   marche 0.053   columelle 9.71
+epate        puits   2.0   marche 0.053   columelle 9.47
+charnu       puits   0.3   marche 0.070   columelle 9.71
+fin          puits   9.4   marche 0.232   columelle 10.64
+tombant      puits   1.9   marche 0.073   columelle 19.21
+bifide       puits   0.1   marche 0.052   columelle 9.71
+devie        puits   7.0   marche 0.057   columelle 9.71
+cabosse      puits   1.9   marche 0.051   columelle 9.71

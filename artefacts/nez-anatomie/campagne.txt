@@ -1,0 +1,24 @@
+# Campagne de la charpente du nez : ce qui a réellement été joué (scripts/nose-volume/anatomie-campagne.ts)
+# 14 familles × 26 réglages : défaut, 6 peaux de région (±1 × 3), crus (largeur 0/1, céphalique ±1, asymétrie ±1), supra-pointe ±1, lobule alaire ±1,
+# septum dorsal ±1, dômes ±1, columelle (relief+crura à 0 puis à 1), tout au minimum, tout au maximum.
+# règles : celles de noseVolumeGeometry + noseVolumeAnatomy (dont les trois nouvelles : vol.nose.tip-ala, tip-seam, columella-relief).
+
+graine 102 : passe complète sur 14 familles, puis le code a encore changé (plancher de largeur du crus, rayon du crus indépendant de la peau,
+             dôme plus petit sans crus plus fin, coude avancé sous peau d'aile fine) : les réglages touchés (crus, tout-bas, tout-haut, skin.alae, dome)
+             ont été REJOUÉS sur les 14 familles avec le code final : 0 échec. Les autres réglages (peau dorsum/tip, graisse, septum, columelle) n'ont pas
+             été rejoués après ces dernières retouches : leur géométrie par défaut est inchangée, ce qui est raisonné et couvert par les 100 tests, pas re-mesuré réglage par réglage.
+graine 7   : réglages touchés + défaut, 14 familles, code final : 0 échec. Un premier passage sur cette graine avait trouvé 2 échecs (grec 14,1 et tombant 13,7
+             au minimum combiné, borne 12) : corrigés par les trois retouches ci-dessus, puis rejoués (grec 9,2, tombant 8,3).
+Autres graines : non jouées.
+
+Ce que la campagne a trouvé en route (tous corrigés) : dépassement du profil et de la pointe aux extrêmes combinés, puits au minimum combiné, marche
+sur pointe effilée (borne rendue fonction de l'angularité commandée), creux sous la pointe réduit par les deux crus, remontée de narine augmentée par le crus
+(plafond de rebord 0,8 → 0,68), depthSkew devenu invisible (gain 1,2 ; plafond 1,6).
+
+Marges minces à connaître (valeur obtenue / borne) :
+  plis lus dans l'ombre (droit, vue de face)   0,62 / ≥ 0,60
+  éclats de ton, vue de dessous (droit)        0,108 / ≤ 0,12   (tombant : 0,14 contre 0,161 AVANT mes changements, hors périmètre des tests)
+  remontée de narine alarRim +1 (bifide)       0,292 / ≤ 0,30
+  remontée de narine alarRim +1 (tombant)      0,188 / ≤ 0,20
+  lisibilité de alarRim (tombant)              1,05 % / > 1 %
+  profil du crâne, tout au maximum (aquilin)   ≈ 7 mU / ≤ 9 mU (contrainte dure PROFILE_CAP à 7,2 mU)

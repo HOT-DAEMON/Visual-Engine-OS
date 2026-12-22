@@ -6,18 +6,21 @@ Mis à jour le 21 déc. (cassure sous la pointe et seuil narinaire : `NOSE-VOLUM
 ## §2.1 Cavités : fait
 Profondeur, paroi interne, ouverture géométrique, transition de lèvre, séparation, cloison, relation à la columelle.
 Passe du 16 déc. : profondeur par narine réglable (`volume.depthSkew`, elle n'approfondit qu'une narine ; 1,6 % de pixels en gros plan, voir `NOSE-VOLUME-ANATOMY.md`).
-Reste : la cloison est la matière entre les cavités, sans relief propre.
+Passe du 22 déc. : la profondeur de narine plafonne désormais à 1,6 demi-hauteur d'aile (gain 1,2), sinon le crus latéral la rendait illisible (`NOSE-ANATOMY.md` §4).
+Reste : la cloison est la matière entre les cavités, sans relief propre ; la cloison membraneuse (sillon entre les deux crus médiaux) est seulement suggérée par `columella.crura`.
 
 ## §2.2 Columelle : partiel
 Fait : largeur (géométrie 2D), projection (`columella.drop`, `hang`), courbe, pieds, raccord aux ailes, déviation, vues de dessous et de profil.
 Passe du 16 déc. : épaisseur de profil **réglable** (`volume.columella.thickness`, 4 à 5 % en gros plan). Courbure de profil = `morph.columella.drop` (une courbure séparée a été essayée et retirée : doublon).
+Passe du 22 déc. : la columelle est faite de **deux crus médiaux** (`columella.crura`, 1,5 % en vue de dessous) qui pendent sous le plancher (`columella.relief`, 3,1 %) ; leur contour de profil sert à mesurer le creux sous la pointe. Dans le rendu stylisé de dessous la columelle se lit à peine (l'aplat d'ombre la noie).
 Reste : asymétrie propre hors `septum`. Des pieds de columelle inégaux ont été essayés le 18 déc. puis **retirés** : 2 % de pixels en gros plan, indiscernable à l'œil.
 
 ## §2.3 Cartilages et tissus : partiel
 Fait : lobule et dômes, ailes, pyramide, jonction os-cartilage (ressaut), peau comme épaisseur.
 Passe du 18 déc. : la largeur des **os propres** et celle des **cartilages latéraux supérieurs** se règlent séparément (`volume.vault.bone` 0,34 %, `.cartilage` 1,19 % en gros plan : l'os est faible).
-Reste : os, cartilages et septum dorsal restent un seul champ de distance, seule leur largeur est séparée ; septum dorsal sans levier propre ; cartilages accessoires absents (aucun effet visible possible : non faits) ;
-pas de champs de tissus séparés (anatomie → os → cartilage → tissu → peau) ; pas d'épaisseur de peau par région.
+Passe du 22 déc. : **crus latéral** individualisé (`lateralCrus` : largeur, position céphalique, asymétrie), **septum dorsal** avec levier propre (`volume.septalDorsum`, 1,5 %, discret), **tissus fibro-graisseux** (`fat.supratip`, `fat.alarLobule`), **épaisseur de peau par région** (`skinRegions`), dômes inégaux (`domeSkew`) : voir `NOSE-ANATOMY.md`.
+Reste : os, cartilages et septum dorsal restent un seul champ de distance (seuls des morceaux de cartilage sont individualisés) ; cartilages accessoires absents (aucun effet visible possible : non faits) ;
+pas de champs de tissus séparés (anatomie → os → cartilage → tissu → peau) : seuls le crus, la columelle et la graisse ont leur pièce.
 
 ## §2.4 Asymétrie : partiel
 Fait : hauteur, projection, largeur des ailes ; taille et angle de chaque narine.
@@ -26,7 +29,7 @@ Passe du 18 déc. : rétraction d'**un seul rebord alaire**, indépendante de l'
 Passe du 18 déc. (2) : **preuve visuelle sur plusieurs familles faite** pour `alarRim` (14 familles, 2,4 à 3,5 % en gros plan, discret) et `morph.alae.asymmetry` (11 familles, 9 à 10,7 %, net) ; **invisibles en tête entière** (0,21 à 0,26 %). Voir `NOSE-VOLUME-ASYMMETRY.md`.
 Passe du 18 déc. (3) : le contour en dents de scie de `alarRim` est **diagnostiqué, non corrigé** (`NOSE-VOLUME-RIM-DIAG.md`) : paroi alaire trop mince à ±1, présente sur plusieurs familles ; trois essais de correction négatifs ou partiels ; la colonne « silhouette 0,00 % » des preuves ci-dessus **ne prouvait rien** (elle compare le fond blanc de la tête entière).
 Passe du 19 déc. : **mesure de contour propre au nez faite** (`scripts/nose-volume/contour-nez.ts`, masque du nez) : `alarRim` ne change **pas** le contour de face (0,0 % sur 14 familles), le change à 30° à −1 (jusqu'à 15,1 %) et de dessous (jusqu'à 25,8 %) ; epate : 0,0 % partout ; `alae.asymmetry` change le contour de façon nette, de face aussi. Voir `NOSE-VOLUME-RENDER.md` §4.
-Passe du 19 déc. (2) : **plafond de la remontée du rebord** (`RIM_LIFT_MAX` = 0,8 demi-hauteur d'aile, part de rétraction seulement ; `alarRim = 0` inchangé) : couronne du bifide, encoche du tombant et tache du charnu nettoyées, aucune règle en échec sur 14 familles × (−1, 0, +1), mais levier plus faible (effet en gros plan 1,2 à 3,0 % au lieu de 2,4 à 3,5 % ; contour de dessous à +1 nul sur tombant et charnu). **Arbitrage à toi** ; aucun critère d'épaisseur de paroi n'a séparé le défaut (voir `NOSE-VOLUME-RIM-CAP.md`).
+Passe du 19 déc. (2) : **plafond de la remontée du rebord** (`RIM_LIFT_MAX` = 0,68 demi-hauteur d'aile depuis le 22 déc. (0,8 avant : le crus latéral épaississait le toit de la narine) , part de rétraction seulement ; `alarRim = 0` inchangé) : couronne du bifide, encoche du tombant et tache du charnu nettoyées, aucune règle en échec sur 14 familles × (−1, 0, +1), mais levier plus faible (effet en gros plan 1,2 à 3,0 % au lieu de 2,4 à 3,5 % ; contour de dessous à +1 nul sur tombant et charnu). **Arbitrage à toi** ; aucun critère d'épaisseur de paroi n'a séparé le défaut (voir `NOSE-VOLUME-RIM-CAP.md`).
 Reste : forme du contour alaire par côté hors rebord ; contour de dessous de `alarRim` à rejouer avec la forme finale du plafond ; `morph.alae.asymmetry` sur charnu, epate, fin et `depthSkew` sur 13 familles non rendus.
 
 ## §2.5 Petites morphologies : partiel
@@ -76,6 +79,7 @@ Non fait : seconde moitié du banc sur graines autres que 102, `soft` et `cel3` 
 | Matières selon le style graphique | partiel : bords élargis en style `soft`, **non évalué visuellement** ; style cel seul vérifié |
 
 ## Lot 3 Richesse : partiel
+Passe du 22 déc. : asymétrie indépendante du crus (`lateralCrus.asymmetry`, 3,2 %), des dômes (`domeSkew`, 11,0 %) et de la peau par région ; pas de nouvelle courbure dorsale ni de nouvelle famille de pointe.
 Reste : courbures dorsales plus riches, combinaisons complexes, configuration indépendante plus poussée de la pointe, des ailes et de la base.
 `alae.thickness` était orphelin dans le volume (0 % d'effet) : câblé, avec `alae.attachment`, prouvé en gros plan (2 à 3 %, `NOSE-VOLUME-ANATOMY.md`). `alae.flare` agit par la crête (2,9 à 3,7 % des voxels de surface).
 Reste : ces leviers sont imperceptibles à l'échelle de la tête entière (< 0,15 %).
@@ -105,3 +109,13 @@ Reste : ces leviers sont imperceptibles à l'échelle de la tête entière (< 0,
 - Les leviers d'anatomie ne se lisent qu'en gros plan (`crease` : 0,0 à 0,1 % en tête entière).
 - `crease` 0,6 : filets du raccord nez-joue presque invisibles ; fin sans planche gros plan ; autres éclairages que droite / gauche non testés.
 - Le volume n'est pas le rendu par défaut, et il est ignoré avec `finish: 'veil'`.
+
+## Passe du 22 déc. : charpente anatomique (`NOSE-ANATOMY.md`, preuves `artefacts/nez-anatomie/`)
+| Consigne de la passe | État |
+|---|---|
+| P1 : os et cartilages individualisés, septum dorsal, columelle indépendante, tissus fibro-graisseux, peau par région, continuité | **fait pour** crus latéral et médiaux, septum dorsal (discret), graisse, peau par région ; **pas fait** : champs de tissus séparés, os individualisé |
+| P2 : transitions pointe–aile, pointe–columelle, coutures, contacts | **pointe–aile faite** (puits 46,7 → 9,4 ; marche 1,13 → 0,23 sur 14 familles) ; lobule–aile : le pli reste une ligne sombre de face ; ailes–joues, columelle–septum, contacts et occultations : non traités |
+| P3 : richesse morphologique | partiel : asymétries indépendantes ; **non fait** : courbures dorsales diversifiées, petites/moyennes/grandes pointes, différenciation frontale des familles proches |
+| P4 : lumière et matière | **non fait** : rugosité régionale, carnations foncées, `soft` / `cel3`, conflit `shards` / `infratip` / `sill` (éclats de ton : `droit` 0,108 ≤ 0,12 mais `tombant` 0,14, 0,161 avant ; un nettoyage de régions supprimerait aussi les traits de pli) |
+| P5 : génération et validation | **fait** : campagne par leviers (14 familles × 26 réglages, graines 102 et 7), couche de vérification de charpente, rendu argile. **Non fait** : audit exhaustif de consommation des paramètres ligne par ligne de la spec, graphe des relations, campagnes de grande échelle, rotation et perspective combinées avec les nouveaux leviers, régression visuelle automatique |
+| Compatibilité `veil` et anciens rendus | **vérifiée** : empreintes de six rendus (`veil` et `sculpted` × droit, charnu, epate) identiques avant/après |
