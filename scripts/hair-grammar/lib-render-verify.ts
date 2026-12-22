@@ -29,6 +29,8 @@ export const EXPECT: Readonly<Record<GenFamily, Expect>> = {
   // wavybob / wavylong (passe 33) : seuils fixés APRÈS mesure sur les graines 1-24 × visages 321 et 900 (700 px, 48 rendus par famille ; docs/HAIR-PASS33-WAVY.md), marge ≈ 15-20 %. Mesuré wavybob : 1 composante, ≤ 19 px de trou, asymétrie ≤ 0,079, largeur/peau ≤ 1,67, blanc ≤ 0,28 %, accessoires 31-58 % ; wavylong : ≤ 22 px, asymétrie ≤ 0,102, largeur ≤ 1,74, blanc ≤ 0,17 %, accessoires 25-45 %.
   wavybob: { maxComps: 4, hangs: false, maxAsym: 0.15, minCrown: 0.9, maxWidthRatio: 1.95, maxHueSd: 14, maxHoleShare: 0.001, maxAcc: 0.7, maxWhite: 0.008 },
   wavylong: { maxComps: 4, hangs: false, maxAsym: 0.2, minCrown: 0.9, maxWidthRatio: 2.05, maxHueSd: 14, maxHoleShare: 0.001, maxAcc: 0.6, maxWhite: 0.006 },
+  // sweep (passe 47) : mesuré sur les graines 1-24 × visages 321 et 900 (700 px) : ≤ 3 composantes, ≤ 7 px de trou, asymétrie ≤ 0,241 (balayage d'un côté, oreille dégagée), largeur/peau ≤ 1,57, blanc ≤ 0,70 % (reflets crème VOULUS, réf. 05), accessoires ≤ 0,78 (la matière de la famille est faite de pièces) ; marge ≈ 15-25 %
+  sweep: { maxComps: 4, hangs: false, maxAsym: 0.3, minCrown: 0.9, maxWidthRatio: 1.9, maxHueSd: 14, maxHoleShare: 0.001, maxAcc: 0.9, maxWhite: 0.009 },
   buns: { maxComps: 6, hangs: false, maxAsym: 0.45, minCrown: 0.0, maxWidthRatio: 3.2, maxHueSd: 14, maxHoleShare: 0.0003, maxAcc: 0.2 },
 };
 export interface Metrics { holes: number; comps: number; centerCover: number; crownCover: number; widthRatio: number; asym: number; lowestBelowChin: number; white: number; levels: number; sd: number; hueSd: number; hairPx: number; accShare: number; holeAt?: string }
