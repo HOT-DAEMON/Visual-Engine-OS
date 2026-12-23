@@ -9,6 +9,7 @@ export const K = {
   sulcus: 'mouth.lips.sublabial.sulcus', subC: 'mouth.lips.sublabial.center', bumpL: 'mouth.lips.sublabial.bumpLeft', bumpR: 'mouth.lips.sublabial.bumpRight',
   furD: 'mouth.lips.furrows.depth', furN: 'mouth.lips.furrows.density', furI: 'mouth.lips.furrows.irregularity', tOut: 'mouth.oral.tongue.out',
   smile: 'deform.expression.smile', grimace: 'deform.expression.grimace', anger: 'deform.expression.anger', surprise: 'deform.expression.surprise',
+  pucker: 'mouth.shape.pucker',
   disgust: 'deform.expression.disgust', disdain: 'deform.expression.disdain', ooh: 'deform.expression.ooh', caric: 'deform.expression.caricature',
   clench: 'deform.articulation.clench', jaw: 'deform.articulation.jawShift', protr: 'deform.articulation.protrusion',
   tPos: 'mouth.oral.tongue.position', tuck: 'mouth.dentition.tuck', dFam: 'mouth.dentition.family',

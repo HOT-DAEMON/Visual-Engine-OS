@@ -10,6 +10,7 @@ import { halfWidthAt } from '../outline';
 import { polyArea, type Poly } from '../poly';
 import { apertureNeutral, apertureProfile } from './ext/aperture';
 import type { MouthGeo } from './types';
+import { keelOffset, lowerThickness, resolveShape, upperThickness } from './shape';
 
 /** Nombre d'échantillons le long de la ligne de fermeture (impair : un échantillon exact au centre). */
 const N = 41;
@@ -34,7 +35,9 @@ export function mouthGeometry(p: FaceParams, lm: FaceLandmarks): MouthGeo {
   const base0 = lm.lips.half;
   const fitted = base0 * (1 - m.fit + m.fit * (hwMouth / (0.4 * W)));
   const limit = 0.8 * Math.min(hwMouth, halfWidthAt(lm.outline, Math.min(lm.chinY - 1e-3, lm.lips.bottomY + 0.012 * H)));
-  const hm = Math.min(fitted + e.cornerOut, limit);
+  // Silhouette (`mouth.shape`, 5e passe) : `null` = chemin historique inchangé. La moue resserre la bouche ; la conservation du volume épaissit ensuite les lèvres.
+  const shape = resolveShape(m.shape);
+  const hm = Math.min(fitted + e.cornerOut, limit) * (shape ? 1 - 0.3 * shape.pucker : 1);
   const widthScale = hm / base0;
   // (2) Commissures : hauteur de repos (courbe), asymétrie (±1,2 % de H), puis remontée de l'expression.
   const yL = lm.lips.cornerY + 0.012 * H * m.cornerAsym - e.cornerLift;
@@ -54,6 +57,9 @@ export function mouthGeometry(p: FaceParams, lm: FaceLandmarks): MouthGeo {
     // Lèvres tendues (grimace) : la ligne se redresse vers la droite joignant les commissures.
     closure.push({ x: -hm + 2 * hm * t, y: yLine + (sag + wave) * (1 - 0.6 * e.lipTension) });
   }
+  // (3 bis) Fermeture en « M » de la silhouette ; elle s'efface dans le sourire (l'étirement aplatit le tubercule).
+  const keelK = (0.012 + 0.03 * m.upperLip) * H * (1 - 0.75 * clamp(m.curve, 0, 1));
+  if (shape) { const k = keelK; closure.forEach((q, i) => { closure[i] = { x: q.x, y: q.y + k * keelOffset(shape, u[i] as number) }; }); }
   // (4) Épaisseur des lèvres à volume constant : l'épaisseur est divisée par l'élargissement (aire ∝ largeur × épaisseur = constante). La tension (grimace) ne
   //     change PAS l'épaisseur : elle redresse la ligne de fermeture ; amincir sans allonger violerait la conservation du volume.
   const ul0 = (0.012 + 0.03 * m.upperLip) * H;
@@ -64,28 +70,51 @@ export function mouthGeometry(p: FaceParams, lm: FaceLandmarks): MouthGeo {
   // Retroussement de la lèvre supérieure (muscle élévateur). Il ne SÉPARE les lèvres que si les dents sont découvertes (`sep` : 0 = lèvres jointes, 1 = séparées) ;
   // sinon la lèvre reste jointe à l'inférieure (un sourire fermé n'a pas de fente). Les deux bords de la lèvre se déplacent ENSEMBLE : son épaisseur ne change pas.
   const sep = clamp(1.3 * e.teethBare, 0, 1);
-  const raise = (x: number): number => e.upperLipRaise * sep * bell(x / hm, 0.9);
+  // Moue ouverte : la lèvre supérieure se cintre avec l'orifice (arche), sinon le bord haut d'un « O » reste plat.
+  const arch = shape ? Math.min(1, 2.5 * shape.pucker) * m.open * 0.035 * H : 0;
+  const raise = (x: number): number => e.upperLipRaise * sep * bell(x / hm, 0.9) + arch * Math.max(0, 1 - (x / (hm * Math.max(0.12, m.aperture.span))) ** 2) ** 1.5;
   const upperBottom = closure.map((q) => ({ x: q.x, y: q.y - raise(q.x) }));
   // (5) Arc de Cupidon : deux pics à ±ub (largeur) et un creux central (profondeur) ; tubercule = bosse vers le bas du bord bas de la lèvre supérieure.
   const ub = 0.1 + 0.12 * m.cupid.width;
   // Proportions `free` : l'arc est dessiné à une amplitude lisible (à 0,3 il ne déplaçait que ≈ 3 px ; audit `docs/FACE-VARIETY.md`).
   const bow = p.proportions === 'free' ? 0.85 : 0.3;
   const cup = (x: number): number => m.cupid.depth * bow * (gauss(Math.abs(x / hm), ub, 0.16) - 0.9 * gauss(x / hm, 0, 0.14));
-  const upperTop = closure.map((q, i) => ({ x: q.x, y: q.y - raise(q.x) - ul * (bell(u[i] as number, 0.7) + cup(q.x)) }));
+  const upperH = (i: number, x: number): number => { const hist = bell(u[i] as number, 0.7) + cup(x); return shape ? upperThickness(shape, u[i] as number, ub, hist) : hist; };
+  const upperTop = closure.map((q, i) => ({ x: q.x, y: q.y - raise(q.x) - ul * upperH(i, q.x) }));
   const tub = m.cupid.tubercle * (p.proportions === 'free' ? 0.009 : 0.003) * H;
   const upperEdge = upperBottom.map((q) => ({ x: q.x, y: q.y + tub * gauss(q.x / hm, 0, 0.12) }));
   const upperLip: Poly = [...upperTop, ...[...upperEdge].reverse()];
   // (6) Lèvre inférieure et dents : LIÉES à la mandibule. Le haut de la lèvre = ligne de fermeture déplacée par le poids de la lèvre à chaque abscisse.
   // Fente indépendante de la largeur (`mouth.aperture`) : le profil multiplie l'ouverture verticale ; il est exactement 1 tant que la fente est neutre.
   const apNeutral = apertureNeutral(m.aperture);
-  const prof = (ui: number): number => (apNeutral ? 1 : apertureProfile(ui, m.aperture));
+  // Moue : l'orbiculaire arrondit l'orifice. Le profil tend vers une ellipse sur la même étendue (`span`) au lieu de bords abrupts.
+  const ring = shape ? Math.min(1, 2.5 * shape.pucker) : 0;
+  const prof = (ui: number): number => {
+    const k = apNeutral ? 1 : apertureProfile(ui, m.aperture);
+    if (ring === 0) return k;
+    const oval = apertureProfile(0, m.aperture) * Math.sqrt(Math.max(0, 1 - (ui / Math.max(0.12, m.aperture.span)) ** 2));
+    return k + (oval - k) * ring;
+  };
   const dep = (x: number): number => e.lowerLipDepress * sep * bell(x / hm, 0.9);
   const lowerTop = closure.map((q, i) => {
-    const d = mandibleDisplace(pose, lipWeight(u[i] as number));
+    // Silhouette active : le poids mandibulaire est arrondi au centre (le poids historique y fait une pointe : sourire ouvert en « V »).
+    const ui = u[i] as number, soft = shape ? Math.sqrt((ui * ui + 0.12) / 1.12) * Math.sign(ui || 1) : ui;
+    const d = mandibleDisplace(pose, lipWeight(soft));
     const k = prof(u[i] as number);
     return { x: q.x + d.x, y: q.y + d.y * k + dep(q.x) * k };
   });
-  const lowerBottom = lowerTop.map((q, i) => ({ x: q.x, y: q.y + ll * bell(u[i] as number, 0.8) * (1 + 0.15 * (pose.protrusionPx > 0 ? 1 : 0)) }));
+  const lowerBottomRaw = lowerTop.map((q, i) => ({ x: q.x, y: q.y + ll * (shape ? lowerThickness(shape, u[i] as number, bell(u[i] as number, 0.8)) : bell(u[i] as number, 0.8)) * (1 + 0.15 * (pose.protrusionPx > 0 ? 1 : 0)) }));
+  // Bord EXTERNE d'une fente non neutre ou d'une silhouette : il suit la mandibule (lissée), pas le profil de la fente, sinon celui-ci s'imprimait sous la lèvre (« colonne » du visème OO).
+  // Le bord interne reste celui de la fente ; la lèvre garde au moins 45 % de son épaisseur locale.
+  const lowerBottom = apNeutral && !shape ? lowerBottomRaw : lowerBottomRaw.map((q, i) => {
+    const th = q.y - (lowerTop[i] as Vec).y;
+    let sum = 0, n = 0;
+    for (let k = Math.max(0, i - 9); k <= Math.min(N - 1, i + 9); k++) { sum += (lowerTop[k] as Vec).y - (closure[k] as Vec).y; n++; }
+    const drop = (sum / n) * (1 - (u[i] as number) ** 4) + ((lowerTop[i] as Vec).y - (closure[i] as Vec).y) * (u[i] as number) ** 4;
+    // La fermeture en « M » ne se recopie pas sous la lèvre : sinon le bord bas prend une pointe au centre.
+    const keel = shape ? keelK * keelOffset(shape, u[i] as number) : 0;
+    return { x: q.x, y: Math.max((lowerTop[i] as Vec).y + 0.45 * th, (closure[i] as Vec).y - keel + drop + th) };
+  });
   const lowerLip: Poly = [...lowerTop, ...[...lowerBottom].reverse()];
   const gap = (i: number): number => Math.max(0, (lowerTop[i] as Vec).y - (upperBottom[i] as Vec).y);
   const gapMax = Math.max(0, ...closure.map((_, i) => gap(i)));

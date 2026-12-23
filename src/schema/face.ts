@@ -12,6 +12,7 @@ import { FaceRenderMode, FaceStylization } from './face-style';
 import { FaceEars } from './face-ear';
 import { FaceHeadPose } from './face-pose';
 import { MouthCavityLight } from './face-mouth-ext2';
+import { MouthCheek, MouthShape } from './face-mouth-form';
 import { MouthAperture, MouthCommissure, MouthDentition, MouthFinish, MouthLips, MouthOral, MouthRepr } from './face-mouth-ext';
 
 export { FaceNose, FaceEars };
@@ -62,6 +63,9 @@ export const FaceMouth = z
     repr: MouthRepr.default({}),
     /** Lumière de la cavité (2e passe) : occlusion, profondeur, translucidité, ombre sur le menton. */
     cavityLight: MouthCavityLight.default({}),
+    /** Silhouette des lèvres et volumes joue/menton (5e passe) : voir `face-mouth-form.ts`. */
+    shape: MouthShape.default({}),
+    cheek: MouthCheek.default({}),
   })
   .strict();
 

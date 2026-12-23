@@ -11,7 +11,7 @@ export const PATH_RANGES: Readonly<Record<string, readonly [number, number]>> = 
   'mouth.lips.vermilion.height': [0, 1], 'mouth.lips.lower.center': [0, 1],
   'mouth.lips.sublabial.sulcus': [0, 1], 'mouth.lips.sublabial.center': [0, 1], 'mouth.lips.sublabial.bumpLeft': [0, 1], 'mouth.lips.sublabial.bumpRight': [0, 1],
   'mouth.lips.furrows.depth': [0, 1], 'mouth.lips.furrows.density': [0, 1], 'mouth.lips.furrows.irregularity': [0, 1],
-  'mouth.oral.tongue.out': [0, 1], 'mouth.dentition.tuck': [0, 1],
+  'mouth.shape.pucker': [0, 1], 'mouth.oral.tongue.out': [0, 1], 'mouth.dentition.tuck': [0, 1],
   'deform.expression.smile': [-1, 1], 'deform.expression.grimace': [0, 1], 'deform.expression.anger': [0, 1], 'deform.expression.surprise': [0, 1],
   'deform.expression.disgust': [0, 1], 'deform.expression.disdain': [0, 1], 'deform.expression.ooh': [0, 1], 'deform.expression.caricature': [0, 1],
   'deform.articulation.clench': [0, 1], 'deform.articulation.jawShift': [-1, 1], 'deform.articulation.protrusion': [-1, 1],

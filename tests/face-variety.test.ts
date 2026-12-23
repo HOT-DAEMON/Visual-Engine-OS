@@ -57,8 +57,8 @@ describe('variety : les visages restent valides', () => {
 
 describe('variety : couverture des plages (campagne NOSE-RND-02/03 étendue à tout le visage)', () => {
   // Les extensions de la bouche (docs/MOUTH-ENGINE.md) ont leur PROPRE générateur opt-in (`mouthExtDraw`, flux dérivé) et leur propre test de couverture
-  // (tests/mouth-ext-variety.test.ts) : elles ne sont volontairement pas tirées par la variété de base, donc exclues de CETTE mesure.
-  const axes = numericAxes().filter((a) => /^(mouth|chin|jaw|cheek|mandible|softTissue)\./.test(a.path) && !/^mouth\.(lips|aperture|commissure|dentition|oral|finish|repr)\./.test(a.path));
+  // (tests/mouth-ext-variety.test.ts, tests/mouth-form.test.ts) : elles ne sont volontairement pas tirées par la variété de base, donc exclues de CETTE mesure.
+  const axes = numericAxes().filter((a) => /^(mouth|chin|jaw|cheek|mandible|softTissue)\./.test(a.path) && !/^mouth\.(lips|aperture|commissure|dentition|oral|finish|repr|shape|cheek|cavityLight)\./.test(a.path));
   const legacy = coverageOf(sampleFaces(300), axes), wide = coverageOf(sampleFaces(300, { variety: 'wide' }), axes);
   const frozen = (rows: typeof legacy, prefix: string): number => rows.filter((r) => r.path.startsWith(prefix) && r.share === 0).length;
   it.each([['mouth.', 3], ['chin.', 3], ['cheek.', 3], ['mandible.', 2], ['softTissue.', 2], ['jaw.', 0]] as const)('%s : au plus %i axes figés (axes mesurés invisibles exclus)', (prefix, max) => {

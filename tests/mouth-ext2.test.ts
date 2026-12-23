@@ -140,8 +140,8 @@ describe('lumière de la cavité', () => {
   });
 });
 
-/** Défaut CONNU de la dentition (1re passe, famille `irregular` avec inclinaison et irrégularité ≈ 1) : documenté dans docs/MOUTH-ENGINE-REMAINING.md, jamais masqué ailleurs. */
-const KNOWN: Record<string, string[]> = { experimental: ['mouth-ext-arches-do-not-cross'] };
+/** Aucune tolérance : le croisement d'arcades de la 1re passe est corrigé (5e passe). */
+const KNOWN: Record<string, string[]> = {};
 describe('vérification : aucun contrôle `error` sur 3 niveaux × 40 graines (hors défaut connu documenté)', () => {
   it.each(['controlled', 'combinatorial', 'experimental'] as const)('%s', (lv) => {
     const bad: string[] = [];

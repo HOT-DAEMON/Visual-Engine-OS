@@ -7,7 +7,7 @@ export const defiance: FamilyDef = {
   variants: {
     tight: () => ({ add: { [K.tension]: 0.65, [K.roll]: 0.3, [K.vermH]: -0.2, [K.curve]: -0.08, [K.pinch]: -0.3, [K.dimple]: 0.35, [K.sulcus]: 0.45, [K.clench]: 0.45 } }),
     jawSet: (s) => ({ add: { [K.clench]: 0.85, [K.jaw]: 0.3 * s, [K.disdain]: 0.2, [K.tension]: 0.5, [K.subC]: 0.4, [K.bumpL]: 0.4, [K.bumpR]: 0.4, [K.curve]: -0.1, [K.protr]: 0.25 } }),
-    pursed: () => ({ add: { [K.ooh]: 0.9, [K.open]: 0.03, [K.tension]: 0.55, [K.proj]: 0.7, [K.roll]: -0.2, [K.span]: -0.35, [K.pinch]: -0.6, [K.folds]: 0.2, [K.furD]: 0.4, [K.furN]: 0.3 } }),
+    pursed: () => ({ add: { [K.pucker]: 0.55, [K.ooh]: 0.9, [K.open]: 0.03, [K.tension]: 0.55, [K.proj]: 0.7, [K.roll]: -0.2, [K.span]: -0.35, [K.pinch]: -0.6, [K.folds]: 0.2, [K.furD]: 0.4, [K.furN]: 0.3 } }),
     lopsided: (s) => ({ add: { [K.tension]: 0.5, [K.asym]: 0.5 * s, [K.dimple]: 0.7, [K.crease]: 0.5, [K.locAt]: 0.7 * s, [K.locAmt]: -0.8, [K.disdain]: 0.3 } }),
   },
 };

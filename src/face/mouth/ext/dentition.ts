@@ -145,6 +145,15 @@ export function dentition(p: FaceParams, base: MouthGeo): Dentition | null {
     const sq = (q: Vec): Vec => ({ x: q.x, y: top + (q.y - top) * k });
     return { ...t, poly: t.poly.map(sq), edge: t.edge.map(sq), heightPx: t.heightPx * k, c: sq(t.c) };
   });
+  // Arcades qui ne se croisent pas (défaut connu de la famille `irregular`) : une couronne supérieure s'arrête au collet de l'inférieure voisine.
+  const uncrossed = upper.map((t) => {
+    const q = lower.find((l) => Math.abs(l.c.x - t.c.x) < 0.6 * t.widthPx);
+    if (!q) return t;
+    const limit = q.neck.reduce((a, v) => a + v.y, 0) / q.neck.length + hm / 90;
+    if (Math.max(...t.poly.map((v) => v.y)) <= limit) return t;
+    const sq = (v: Vec): Vec => (v.y <= limit ? v : { x: v.x, y: limit });
+    return { ...t, poly: t.poly.map(sq), edge: t.edge.map(sq), c: sq(t.c) };
+  });
   const span = Math.max(0, ...[...upper, ...lower].map((t) => Math.abs(t.c.x) + t.widthPx / 2));
-  return { family: D.family, upper, lower, missingSlots: [...D.missing], spanPx: span };
+  return { family: D.family, upper: uncrossed, lower, missingSlots: [...D.missing], spanPx: span };
 }
