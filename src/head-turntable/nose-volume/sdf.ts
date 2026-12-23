@@ -190,8 +190,8 @@ export function noseField(spec: HeadTurnSpec, r: NoseRegions3d, D: NoseVolumeDat
   const slope = rise / Math.max(1e-4, zFront - zb);
   let nostrils = D.nostrils.map((n): Nostril3d => {
     const al = wings[n.side === 1 ? 1 : 0]!, lo = colHalf + n.short * 0.95 + 0.0015, hi = Math.max(lo, Math.min(al.crest - rimR * 1.6 - n.short * 0.8, SEPTUM_HALF + n.short));
-    const x = n.side * clamp(n.side * n.x + 0.6 * BASE_SPREAD * D.links.baseWidth, lo, hi) + sx * 0.5;
-    const z = zb + Math.max(n.long * 0.9 + 0.006, 0.46 * (zc - zb)) - 0.6 * BASE_RECESS * D.links.baseDepth, c = v3(x, floor(z) - archAt(x, z) - liftAt(x), z);
+    const x = n.side * clamp(n.side * n.x, lo, hi) + sx * 0.5;
+    const z = zb + Math.max(n.long * 0.9 + 0.006, 0.46 * (zc - zb)), c = v3(x, floor(z) - archAt(x, z) - liftAt(x), z);
     const psi = (n.tiltDeg * Math.PI) / 180;
     let ux = -n.side * Math.sin(psi), uz = Math.cos(psi), uy = -slope * uz; const lu = Math.hypot(ux, uy, uz); ux /= lu; uy /= lu; uz /= lu;
     let dx = -n.side * 0.2, dy = -1, dz = -0.12; const dot = dx * ux + dy * uy + dz * uz; dx -= dot * ux; dy -= dot * uy; dz -= dot * uz;
@@ -246,7 +246,7 @@ export function noseField(spec: HeadTurnSpec, r: NoseRegions3d, D: NoseVolumeDat
     } else t = sdSuper(x - l.x, y - l.y, leaned(y, z), rx, ry, rz, e);
     for (const s of [-1, 1] as const) { const k = domeSkewOf(v.domeSkew, s, ry), R = domeR * k.scale; t = smin(t, sdEllipsoid(x - l.x - s * (domeX + dome * 0.5), y - (l.y - ry * 0.22 + k.dy), z - domeZ + lean * ry * 0.22, R, R * 1.1, R), 0.005 + 0.009 * skinT); }
     d = smin(d, t, kSkin);
-    for (const k of crura) d = smin(d, sdCrus(x, y, z, k), (0.011 + 0.006 * skinT + CRUS_POINT_BLEND * Math.max(0, 1.5 - e)) * (1 + (D.links.blend > 0 ? 0.45 : 0.15) * D.links.blend));
+    for (const k of crura) d = smin(d, sdCrus(x, y, z, k), (0.011 + 0.006 * skinT + CRUS_POINT_BLEND * Math.max(0, 1.5 - e)) * (1 + (D.links.blend > 0 ? 0.3 : 0.15) * D.links.blend));
     // lobules alaires : crus latéraux + lobule fibro-graisseux + rebord
     let al = 1;
     for (const g of alae) {
@@ -258,7 +258,7 @@ export function noseField(spec: HeadTurnSpec, r: NoseRegions3d, D: NoseVolumeDat
     }
     // JONCTION POINTE-AILE (`tip.alarBlend`) : le congé varie autour du bord du lobule seulement (le sillon aile-joue garde le sien).
     const tipness = smooth01(1 - Math.abs(Math.abs(x - tip.x) - rx * 1.25) / (rx * 1.1));
-    d = smin(smin(d, wedge(x, y, z), 0.006 + 0.008 * skinA), al, kAla * (1 + (D.links.blend > 0 ? 1.3 : 0.3) * D.links.blend * tipness));
+    d = smin(smin(d, wedge(x, y, z), 0.006 + 0.008 * skinA), al, kAla * (1 + (D.links.blend > 0 ? 0.9 : 0.3) * D.links.blend * tipness));
     d = septal(d, x, y, z);
     d = supratip(d, x, y, z);
     // AUTORITÉ DU PROFIL (contrainte dure, explicite) : au-dessus de la supra-pointe, la somme des reliefs commandés (peau, crête, comblement, dômes, crus) ne passe pas le profil du crâne de plus de `PROFILE_CAP`. Inactive tant que rien ne dépasse.
