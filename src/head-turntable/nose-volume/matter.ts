@@ -62,7 +62,8 @@ export function noseHighlights(spec: HeadTurnSpec, c: RGB, p: V3, n: V3, view: V
     const m = Math.hypot(dx, dy, dz) || 1, o = dirToCam(v3(dx / m - inv.x, dy / m - inv.y, dz / m - inv.z), view);
     const w = (s === 0 ? 0.075 : 0.05) * gloss * (0.3 + 2 * R.tip), rad = Math.sqrt(2 * w), a = rad * (1 - 0.3 * sharp + 0.55 * square), b = rad * (1 + 0.45 * sharp - 0.3 * square);
     const shape = (Math.abs(o.x / a) ** q + Math.abs(o.y / b) ** q) ** (1 / q), edge = (soft ? 0.5 : 0.09) * (0.4 + 1.7 * R.tip);
-    k = Math.max(k, near * (1 - smooth(1 - edge, 1 + edge, shape)) * (0.25 + 0.5 * gloss) * Math.max(0, 1.35 - R.tip));
+    // `tip.highlight` : force du reflet de pointe, 0 = éteint, 0,5 = neutre, 1 = double (plafonné).
+    k = Math.max(k, near * (1 - smooth(1 - edge, 1 + edge, shape)) * Math.min(1, (0.25 + 0.5 * gloss) * Math.max(0, 1.35 - R.tip) * D.links.shine));
   }
   // AILES : une tache large et faible sur le bombé externe.
   for (const g of A.wings) {

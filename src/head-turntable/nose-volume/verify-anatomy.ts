@@ -58,11 +58,21 @@ export const TIP_ALA_MAX = 12, TIP_SEAM_MAX = 0.25, COLUMELLA_MIN = 0.002;
  */
 export const tipSeamMax = (exp: number): number => TIP_SEAM_MAX + 0.2 * Math.max(0, 1.5 - exp);
 
+/**
+ * DÉBORDEMENT DE LA BOÎTE : sommets visibles (au-dessus de la joue) posés sur une paroi latérale du champ. Un congé trop large y laissait des
+ * plaques rectangulaires pendantes (rencontré avec `junction.orbital` = 1) : ni les trous ni la variété ne les voient.
+ */
+export const WALL_BAND = 0.0045, WALL_RISE = 0.002;
+export function boxClipped(P: readonly { readonly x: number; readonly y: number; readonly z: number }[], F: Pick<NoseField, 'box' | 'face'>): number {
+  return P.filter((p) => Math.abs(p.x) >= F.box.x1 - WALL_BAND && p.z - F.face(p.x, p.y) > WALL_RISE).length;
+}
+
 export function noseVolumeFrame(s: HeadTurnSpec): Check[] {
-  const F = noseVolume(s).field;
+  const { field: F, mesh } = noseVolume(s);
   return [
     check('anatomy', 'vol.nose.tip-ala', 'Pointe et aile reliées : plus forte pente de la coupe entre elles (un puits = chute raide)', tipAlaSlope(F), 0, TIP_ALA_MAX),
     check('geometry', 'vol.nose.tip-seam', 'Aucune marche en travers de la pointe : plus grand saut de pente du profil à sa hauteur', tipSeam(F), 0, tipSeamMax(F.anchors.tipExp)),
+    check('geometry', 'vol.nose.box-clip', 'Aucune surface visible tranchée par la boîte du champ (sommets)', boxClipped(mesh.P, F), 0, 0),
     check('anatomy', 'vol.nose.columella-relief', 'La columelle passe sous le plancher de la base (U)', columellaDrop(F), COLUMELLA_MIN, 0.03),
   ];
 }

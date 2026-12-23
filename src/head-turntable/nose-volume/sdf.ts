@@ -6,6 +6,7 @@ import type { NoseRegions3d } from '../nose-regions3d';
 import type { NoseVolumeData } from './data';
 import { clamp, sdCapsule, sdEllipsoid, smax, smin } from './prims';
 import { fitNostrils, type Nostril3d } from './cavity';
+import { alarFoot, BASE_RECESS, BASE_SPREAD, faceFillet, FOLD_DEPTH, FOLD_W, grooveField, NASO_DEPTH, NASO_W, ORBIT_DEPTH, ORBIT_W, ROOT_DEPTH, ROOT_W } from './relations';
 import { alarLobuleField, columellaField, COLUMELLA_DROP, crusAnchors, cruraOffset, cruraRadius, domeSkewOf, sdCrus, septalDorsumField, supratipField } from './anatomy';
 
 /**
@@ -143,7 +144,8 @@ export function noseField(spec: HeadTurnSpec, r: NoseRegions3d, D: NoseVolumeDat
     const y = baseY - ey * 0.92 - a.lift, x = a.side * Math.max(0.6 * ex, a.crest - ex), z = face(x, y) + depth * 0.5;
     const front = v3(a.side * (Math.abs(tip.x * a.side) + 0.55 * rx) + tip.x, l.y + ry * 0.42, zc + rz * 0.1);
     const mid = v3(a.side * (a.crest - rimR * 1.25), y + ey * (0.3 - 0.75 * D.arch) - a.lift * 0.4, z + depth * 0.55);
-    const back = v3(a.side * (a.crest - rimR * 1.1), baseY - rimR - a.lift * 0.3, face(a.side * a.crest, baseY) + depth * 0.25);
+    // PIED DE L'AILE : `base.width` l'écarte ou le rentre ; `base.depth` le recule vers le visage ou l'avance.
+    const back = v3(a.side * (a.crest - rimR * 1.1 + BASE_SPREAD * D.links.baseWidth), baseY - rimR - a.lift * 0.3, face(a.side * a.crest, baseY) + depth * 0.25 - BASE_RECESS * D.links.baseDepth);
     return { a, c: v3(x, y, z), ex, ey, ez: depth, front, mid, back };
   });
 
@@ -163,7 +165,7 @@ export function noseField(spec: HeadTurnSpec, r: NoseRegions3d, D: NoseVolumeDat
   // Massif de la base (triangle vu de dessous : ailes au pied, pointe au sommet) : il porte les narines et les parois alaires.
   const wedge = (x: number, y: number, z: number): number => {
     const t = clamp((z - zb) / Math.max(1e-4, zc - zb), 0, 1), a = wings[x < tip.x ? 0 : 1]!, g = alae[x < tip.x ? 0 : 1]!;
-    const foot = a.crest - g.ex * 0.55, W = foot + (rx * 0.92 - foot) * t ** 1.25, Hb = g.ey * 1.75 + (ry * 1.35 - g.ey * 1.75) * t, fl = floor(z);
+    const foot = a.crest - g.ex * 0.55 + BASE_SPREAD * D.links.baseWidth, W = foot + (rx * 0.92 - foot) * t ** 1.25, Hb = g.ey * 1.75 + (ry * 1.35 - g.ey * 1.75) * t, fl = floor(z);
     const u = Math.abs(x - tip.x * t) / W, w = Math.max(0, fl - y) / Hb, k = (u ** 2.4 + w ** 2.4) ** (1 / 2.4);
     return smax(smax((k - 1) * Math.min(W, Hb), z - zc, 0.012), y - fl, 0.004);
   };
@@ -188,8 +190,8 @@ export function noseField(spec: HeadTurnSpec, r: NoseRegions3d, D: NoseVolumeDat
   const slope = rise / Math.max(1e-4, zFront - zb);
   let nostrils = D.nostrils.map((n): Nostril3d => {
     const al = wings[n.side === 1 ? 1 : 0]!, lo = colHalf + n.short * 0.95 + 0.0015, hi = Math.max(lo, Math.min(al.crest - rimR * 1.6 - n.short * 0.8, SEPTUM_HALF + n.short));
-    const x = n.side * clamp(n.side * n.x, lo, hi) + sx * 0.5;
-    const z = zb + Math.max(n.long * 0.9 + 0.006, 0.46 * (zc - zb)), c = v3(x, floor(z) - archAt(x, z) - liftAt(x), z);
+    const x = n.side * clamp(n.side * n.x + 0.6 * BASE_SPREAD * D.links.baseWidth, lo, hi) + sx * 0.5;
+    const z = zb + Math.max(n.long * 0.9 + 0.006, 0.46 * (zc - zb)) - 0.6 * BASE_RECESS * D.links.baseDepth, c = v3(x, floor(z) - archAt(x, z) - liftAt(x), z);
     const psi = (n.tiltDeg * Math.PI) / 180;
     let ux = -n.side * Math.sin(psi), uz = Math.cos(psi), uy = -slope * uz; const lu = Math.hypot(ux, uy, uz); ux /= lu; uy /= lu; uz /= lu;
     let dx = -n.side * 0.2, dy = -1, dz = -0.12; const dot = dx * ux + dy * uy + dz * uz; dx -= dot * ux; dy -= dot * uy; dz -= dot * uz;
@@ -225,7 +227,10 @@ export function noseField(spec: HeadTurnSpec, r: NoseRegions3d, D: NoseVolumeDat
     const cosK = Math.max(0.3, Hs / Math.sqrt(Hs * Hs + (wide - ridge) ** 2));
     const bump = step * Math.exp(-(((yy - keystoneY) / 0.012) ** 2));
     const top = h - Hs - bump * clamp(1 - ((x - cx) / (half + 0.006)) ** 2, 0, 1);
-    const d = smax((Math.abs(x - cx) - W) * cosK, top * 0.9, 0.006 + 0.008 * skinD);
+    // `bridge` : arête vive (congé court, flancs tendus) ou dos fondu ; neutre = congé d'origine. Effacé à la racine, où l'arête
+    // affleure à peine la joue : l'y affûter la faisait passer sous la peau (vol.nose.profile).
+    const relief = D.links.relief * smooth01((y - rootY - 0.04) / 0.12);
+    const d = smax((Math.abs(x - cx) - W) * cosK, top * 0.9, (0.006 + 0.008 * skinD) * clamp(1 - 1.5 * relief, 0.3, 1.7));
     // à la racine (H → 0) la pyramide s'enfonce sous la peau : sans cela son congé avec le visage la gonflait en miettes hors silhouette (points d'encre de profil)
     return smax(Math.max(d + Math.max(0, 0.014 - H) * 0.9, y0 - y - 0.004), y - pyrEnd, 0.012) - SKIN_PAD * padD * fade;
   };
@@ -241,7 +246,7 @@ export function noseField(spec: HeadTurnSpec, r: NoseRegions3d, D: NoseVolumeDat
     } else t = sdSuper(x - l.x, y - l.y, leaned(y, z), rx, ry, rz, e);
     for (const s of [-1, 1] as const) { const k = domeSkewOf(v.domeSkew, s, ry), R = domeR * k.scale; t = smin(t, sdEllipsoid(x - l.x - s * (domeX + dome * 0.5), y - (l.y - ry * 0.22 + k.dy), z - domeZ + lean * ry * 0.22, R, R * 1.1, R), 0.005 + 0.009 * skinT); }
     d = smin(d, t, kSkin);
-    for (const k of crura) d = smin(d, sdCrus(x, y, z, k), 0.011 + 0.006 * skinT + CRUS_POINT_BLEND * Math.max(0, 1.5 - e));
+    for (const k of crura) d = smin(d, sdCrus(x, y, z, k), (0.011 + 0.006 * skinT + CRUS_POINT_BLEND * Math.max(0, 1.5 - e)) * (1 + (D.links.blend > 0 ? 0.45 : 0.15) * D.links.blend));
     // lobules alaires : crus latéraux + lobule fibro-graisseux + rebord
     let al = 1;
     for (const g of alae) {
@@ -251,7 +256,9 @@ export function noseField(spec: HeadTurnSpec, r: NoseRegions3d, D: NoseVolumeDat
       q = smin(q, sdCapsule(x, y, z, g.mid, g.back, rimR, rimR * 1.05), RIM_BLEND_BACK);
       al = Math.min(al, q);
     }
-    d = smin(smin(d, wedge(x, y, z), 0.006 + 0.008 * skinA), al, kAla);
+    // JONCTION POINTE-AILE (`tip.alarBlend`) : le congé varie autour du bord du lobule seulement (le sillon aile-joue garde le sien).
+    const tipness = smooth01(1 - Math.abs(Math.abs(x - tip.x) - rx * 1.25) / (rx * 1.1));
+    d = smin(smin(d, wedge(x, y, z), 0.006 + 0.008 * skinA), al, kAla * (1 + (D.links.blend > 0 ? 1.3 : 0.3) * D.links.blend * tipness));
     d = septal(d, x, y, z);
     d = supratip(d, x, y, z);
     // AUTORITÉ DU PROFIL (contrainte dure, explicite) : au-dessus de la supra-pointe, la somme des reliefs commandés (peau, crête, comblement, dômes, crus) ne passe pas le profil du crâne de plus de `PROFILE_CAP`. Inactive tant que rien ne dépasse.
@@ -292,13 +299,29 @@ export function noseField(spec: HeadTurnSpec, r: NoseRegions3d, D: NoseVolumeDat
     d = smax(d, -cav, 0.0016 + 0.0042 * D.rim);
     // raccord à la joue : la dalle affleure SOUS la peau (0,004 U) ; son congé fait la transition des tissus
     const zf = face(x, y);
-    d = smin(d, z - (zf - 0.004), kFace * (1 + (D.attachment - 0.5) * 1.6 * clamp((Math.abs(x - tip.x) - rx * 0.8) / 0.012, 0, 1)));
+    d = smin(d, z - (zf - 0.004), kFace * (1 + (D.attachment - 0.5) * 1.6 * clamp((Math.abs(x - tip.x) - rx * 0.8) / 0.012, 0, 1)) * faceFillet(D.links, y, Math.abs(x - interp(r.knots, y, 3)), rootY, keystoneY) * (1 + 1.6 * Math.max(0, -D.links.nasolabial) * smooth01((y - l.y + ry) / ry)));
     return Math.max(d, zf - 0.012 - z, Math.abs(x) - wall, rootY - 0.012 - y, y - y1 + 0.004);
   };
 
+  // SILLONS, posés sur la peau finie et seulement sous (ou au-dessus) du neutre de leur réglage : pli lobule-aile, sillon aile-joue, creux de racine et d'orbite.
+  const under = (k: number): number => Math.max(0, -k), naso = Math.max(0, D.links.nasolabial) / 0.6;
+  const rootAt = rootY + 0.018, halfAt = (y: number): number => interp(r.knots, y, 2) * vaultAt(y);
+  const grooves = grooveField([-1, 1].flatMap((side) => {
+    const s = side as -1 | 1, g = alae[s < 0 ? 0 : 1]!, at = (kx: number, ky: number): [number, number] => [tip.x + s * rx * kx, l.y + ry * ky];
+    const foot = naso > 0 ? [-1.15, -0.8, -0.45, -0.1, 0.25, 0.6].map((k) => alarFoot(sdf, face, s, g.a.crest, g.c.y + g.ey * k)).filter((p): p is [number, number] => p !== null) : [];
+    const orbit = [0.05, 0.3, 0.55, 0.8].map((k): [number, number] => { const y = rootAt + (keystoneY + 0.02 - rootAt) * k; // jamais à moins d'une largeur de sillon de la ligne médiane : sur une voûte pincée le creux entamait l'arête (vol.nose.profile).
+    return [interp(r.knots, y, 3) + s * Math.max(halfAt(y) * 1.5 + 0.004, ORBIT_W + 0.007), y]; });
+    return [
+      { path: [at(0.98, -0.62), at(1.16, -0.3), at(1.24, 0), at(1.2, 0.36), at(1.08, 0.62)], depth: FOLD_DEPTH * under(D.links.blend), width: FOLD_W },
+      { path: foot, depth: NASO_DEPTH * naso, width: NASO_W },
+      { path: orbit, depth: ORBIT_DEPTH * under(D.links.orbital), width: ORBIT_W },
+    ];
+  }).concat({ path: [-1.6, -0.8, 0, 0.8, 1.6].map((k): [number, number] => [interp(r.knots, rootAt, 3) + k * halfAt(rootAt), rootAt - 0.003 * Math.abs(k)]), depth: ROOT_DEPTH * under(D.links.glabella), width: ROOT_W }));
+  const skin = grooves ? (x: number, y: number, z: number): number => sdf(x, y, z) + grooves(x, y) : sdf;
+
   let zmin = Infinity; for (let y = rootY - 0.012; y <= y1; y += 0.008) zmin = Math.min(zmin, face(wall, y), face(0, y));
   return {
-    sdf, cavity, body, face, nostrils, floor,
+    sdf: skin, cavity, body, face, nostrils, floor,
     box: { x0: -xm, x1: xm, y0: rootY - 0.018, y1, z0: zmin - 0.018, z1: Math.max(tipZ, zFront) + 0.018 },
     anchors: { tip: v3(tip.x, l.y, zc + rz), wings: alae.map((g) => ({ side: g.a.side, c: g.c, ex: g.ex, ey: g.ey, ez: g.ez })), tipHalf: rx, tipRy: ry, tipExp: e, cleft: l.cleft, bowl: { z: bowlZ, length: BREAK_LENGTH, depth: brk }, columella: [c0, c1, c2], cruraGap: cruraOffset(colR, v.columella.crura), ridgeX: (y) => interp(r.knots, y, 3), ridgeHalf: (y) => interp(r.knots, y, 2) * vaultAt(y) },
   };

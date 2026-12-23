@@ -17,9 +17,10 @@ import { sheet, specOf, volumeCase, type Img } from './kit';
 export const CLAY_VIEWS = [{ yaw: 0, pitch: 0 }, { yaw: 35, pitch: 0 }, { yaw: 70, pitch: 0 }, { yaw: 0, pitch: 45 }, { yaw: 35, pitch: 30 }] as const;
 const KEY = [-0.45, -0.6, 0.66], FILL = [0.7, 0.15, 0.7];
 
-export function clayShot(spec: HeadTurnSpec, yaw: number, pitch: number, size = 360, zoom = 1): Img {
+/** `atY` : hauteur (repère tête) au centre de la cellule ; par défaut la pointe. */
+export function clayShot(spec: HeadTurnSpec, yaw: number, pitch: number, size = 360, zoom = 1, atY = spec.nose.baseY - 0.05): Img {
   const view = withRig({ yaw, pitch, roll: 0 }, spec), f = defaultFrame(1500), g = rasterize(buildParts(spec), view, f);
-  const c = project(toCam(v3(0, spec.nose.baseY - 0.05, spec.nose.tipZ - 0.05), view, 'head'), view), X = f.ox + c.x * f.ppu, Y = f.oy + c.y * f.ppu;
+  const c = project(toCam(v3(0, atY, spec.nose.tipZ - 0.05), view, 'head'), view), X = f.ox + c.x * f.ppu, Y = f.oy + c.y * f.ppu;
   const out = new Uint8ClampedArray(size * size * 4).fill(255), span = (0.2 * f.ppu) / zoom, step = span / size;
   for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
     const sx = Math.round(X + (x - size / 2) * step), sy = Math.round(Y + (y - size / 2) * step);

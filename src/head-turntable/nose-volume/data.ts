@@ -3,6 +3,7 @@ import type { EngineHead } from '../engines/face-model';
 import { fx } from '../engines/units';
 import { SLIT } from '../../face/nose/base-mass';
 import type { NoseVolume } from '../../schema/face-nose-volume';
+import { noseLinks, type NoseLinks } from './relations';
 
 /**
  * DONNÉES ANATOMIQUES du nez volumétrique, lues sur la MÊME géométrie 2D que la vue de face (`NoseGeometry`) et sur les paramètres du nez :
@@ -26,6 +27,8 @@ export interface NoseVolumeData {
   readonly groove: number; readonly grooveLength: number; readonly fillet: number; readonly slope: number; readonly concavity: number; readonly ridge: number; readonly alarVolume: number;
   /** Loi des petites pointes : ≥ 1, amplifie le contour quand le lobule est petit (`tip.point`, `tip.cleft` restent lisibles). */
   readonly smallTip: number;
+  /** Réglages de raccord (`relations.ts`), en écarts à leur valeur neutre. */
+  readonly links: NoseLinks;
 }
 
 /** Demi-largeur de lobule (U) au-dessus de laquelle aucun renfort de contour n'est appliqué. */
@@ -64,6 +67,7 @@ export function noseVolumeData(e: EngineHead, v: NoseVolume, scale: { left: { kx
     alarThickness: p.alae.thickness, attachment: p.alae.attachment, asym,
     arch: m.alae.arch, rim: o.rim, prominence: p.domes.prominence, separation: p.domes.separation,
     groove: p.groove.depth, grooveLength: p.groove.length, fillet: p.junction.cheek, slope: p.sidewall.slope, concavity: p.sidewall.concavity, ridge: p.dorsum.width, alarVolume: p.alae.volume,
+    links: noseLinks(p),
     smallTip: clamp(SMALL_TIP_RX / Math.max(1e-6, rx), 1, SMALL_TIP_MAX),
   };
 }
