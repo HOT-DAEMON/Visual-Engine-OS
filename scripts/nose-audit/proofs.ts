@@ -1,12 +1,13 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { encodePngRgba } from '../../src/core/png';
+import { defaultFrame, renderHead } from '../../src/head-turntable';
 import { clayShot } from '../nose-volume/argile';
 import { noseShot, sheet, type Img } from '../nose-volume/kit';
-import { headSpec } from './probe';
+import { headSpec, LIGHT } from './probe';
 
 /**
  * PLANCHES DE PREUVE par levier : une ligne par réglage ; colonnes argile (bas, neutre, haut) puis rendu éclairé (bas, neutre, haut),
- * MÊME tête, même vue. Usage : `npx tsx scripts/nose-audit/proofs.ts <planche> [famille]` → `artefacts/nez-relations/<planche>.png`.
+ * MÊME tête, même vue. Usage : `npx tsx scripts/nose-audit/proofs.ts <aile|base|dos|tetes> [famille]` → `artefacts/nez-relations/<planche>.png`.
  */
 export interface Row { readonly path: string; readonly values: readonly [unknown, unknown, unknown]; readonly yaw: number; readonly pitch: number }
 const r = (path: string, lo: unknown, mid: unknown, hi: unknown, yaw: number, pitch = 0): Row => ({ path, values: [lo, mid, hi], yaw, pitch });
@@ -26,9 +27,20 @@ export function board(rows: readonly Row[], family: string): Img {
   }));
 }
 
+/** TÊTE ENTIÈRE : une ligne par famille, face, trois quarts et profil, nez volumétrique aux raccords tirés par la graine. */
+export function heads(families: readonly string[] = ['droit', 'aquilin', 'epate', 'tombant']): Img {
+  return sheet(families.map((family) => {
+    const spec = headSpec(102, true, {}, { noseFamily: family });
+    return [0, 35, 90].map((yaw) => {
+      const frame = defaultFrame(420), r = renderHead({ yaw, pitch: 0 }, spec, { frame, ss: 1, background: '#ffffff', light: LIGHT });
+      return { rgba: r.rgba, w: frame.w, h: frame.h };
+    });
+  }));
+}
+
 if (process.argv[1]?.endsWith('proofs.ts')) {
   const [name = 'aile', family = 'droit'] = process.argv.slice(2), dir = 'artefacts/nez-relations';
   mkdirSync(dir, { recursive: true });
-  const s = board(BOARDS[name]!, family);
+  const s = name === 'tetes' ? heads() : board(BOARDS[name]!, family);
   writeFileSync(`${dir}/${name}.png`, encodePngRgba(s.w, s.h, s.rgba)); console.log(name, s.w, s.h);
 }
