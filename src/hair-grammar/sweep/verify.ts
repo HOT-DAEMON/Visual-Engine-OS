@@ -6,6 +6,7 @@ import { sweepShape, type SweepShape } from './shape';
 import { sweepFrame } from './guides';
 import { onSheet, type Sheet } from '../sheet/surface';
 import { prng } from '../vec';
+import { LQ } from '../repr/palette-lacquer';
 
 /**
  * VÉRIFICATION DE RENDU de la famille « nappe balayée » : cohérence GÉOMÉTRIQUE, ANATOMIQUE et de STYLE, sur la géométrie (repère s, t). Les seuils sont des GARDE-FOUS DÉDUITS (aucune mesure sur pixels) :
@@ -60,7 +61,10 @@ export function verifySweep(S: SweepHairSpec, H: SweepShape = sweepShape(S)): Sw
   const width = (t: number): number => { const x = crossings(H.ring, t); return x.length ? (x[x.length - 1] as number) - (x[0] as number) : 0; };
   const boxiness = width(Math.min(...H.ring.map((p) => p[1])) + 0.04) / width(0.4);
   if (boxiness > MAX_BOXINESS) add('style', `calotte carrée (${boxiness.toFixed(2)})`);
-  for (const kind of ['root', 'roll-under', 'cast']) if (!H.pieces.some((p) => p.kind === kind)) add('style', `relief de raie ou de lisière absent (${kind})`);
+  for (const kind of ['root', 'roll-under', 'cast', 'mass-light']) if (!H.pieces.some((p) => p.kind === kind)) add('style', `relief de raie, de lisière ou de dôme absent (${kind})`);
+  const stops = H.backShade.find((p) => p.kind === 'back-body')?.grad?.stops ?? [];
+  if (!stops.length || stops.some(([at, gray]) => at > 0.2 && at < 0.7 && gray <= LQ.deep)) add('style', 'masse arrière en trou noir à hauteur du visage');
+  if (!H.backShade.some((p) => p.kind === 'back-strand')) add('style', 'aucune mèche derrière les joues et les oreilles');
   if (S.templeT - S.hairT < 0.18) add('style', 'lisière presque horizontale (la nappe ne balaie pas)');
   if (H.shineDepths.length < SWEEP_RANGES.teeth[0]) add('style', 'reflet sans dents');
   else if (cv(H.shineDepths) < 0.2) add('style', `dents du reflet régulières (cv ${cv(H.shineDepths).toFixed(2)}) : impression de scie`);

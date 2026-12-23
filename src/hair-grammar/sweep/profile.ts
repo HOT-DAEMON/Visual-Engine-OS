@@ -23,7 +23,7 @@ const smooth = (x: number): number => { const k = Math.max(0, Math.min(1, x)); r
 
 /** ÉPAISSEUR DU TRAIT de silhouette (H) : fine côté lumière (haut, côté balayé) et au bord du visage, plus grasse vers le bas et dans l'ombre. */
 export function lineWeight(side: 1 | -1): (p: P2) => number {
-  return ([s, t]: P2): number => { const w = 0.0062 + 0.0068 * smooth((t + 0.1) / 1.1) - 0.003 * smooth((t - 1.35) / 0.35); const lit = s * side > 0.2 && t < 0.45 ? 0.72 : 1; const face = Math.abs(s) < 0.34 && t > 0.1 && t < 1 ? 0.6 : 1; return w * lit * face; };
+  return ([s, t]: P2): number => { const w = 0.0062 + 0.0068 * smooth((t + 0.1) / 1.1) - 0.003 * smooth((t - 1.35) / 0.35); const lit = s * side > 0.2 && t < 0.45 ? 0.72 : 1; const face = Math.abs(s) < 0.34 && t > 0.1 && t < 1 ? 0.6 : Math.abs(s) < 0.42 && t > 0.42 && t < 0.78 ? 0.45 /* pourtour de l'oreille : un trait gras y dessine un trou */ : 1; return w * lit * face; };
 }
 
 const painted = (q: Piece): Pick<BackingBand, 'gray' | 'grad' | 'ink' | 'opacity'> => ({ gray: q.gray ?? LQ.lit, ...(q.grad ? { grad: { a: uv1(q.grad.a), b: uv1(q.grad.b), stops: q.grad.stops } } : {}), ...(q.ink ? { ink: true } : {}), ...(q.opacity !== undefined ? { opacity: q.opacity } : {}) });

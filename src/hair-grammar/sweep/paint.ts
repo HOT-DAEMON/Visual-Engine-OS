@@ -37,6 +37,9 @@ export function paintSheets(S: SweepHairSpec, F: Frame, g: () => number): { piec
     { kind: 'turn', ring: band(near, 0.45, 3, 0.8, 1.02, 1, 0.7), grad: along(0.3, F.Tn, [[0, LQ.mid, 0], [0.4, LQ.deep, 0.7], [1, LQ.abyss, 0.75]]) });
   // la nappe côté raie passe SOUS la nappe balayée : repli sombre qui part de la raie
   out.push({ kind: 'under-sweep', ring: band(near, 0, 1.3, 0.84, 1.02, 1, 0.9), grad: along(F.P[1], 0.75, [[0, LQ.deep, 0.75], [0.5, LQ.mid, 0.55], [1, LQ.deep, 0]]) });
+  // reflet de MASSE (atlas 05 §4.4) : large plage douce qui suit la courbure du crâne, des deux côtés de la raie
+  out.push({ kind: 'mass-light', ring: band(far, 0.2, 1.75, 0.1, 0.6, 0.25, 0.9), grad: along(top, 0.95, [[0, LQ.halo, 0.2], [0.3, LQ.halo, 0.55], [0.7, LQ.lit + 20, 0.3], [1, LQ.lit, 0]]) },
+    { kind: 'mass-light', ring: band(near, 0.25, 1.6, 0.12, 0.5, 0.25, 0.9), grad: along(top, 0.95, [[0, LQ.halo, 0.1], [0.35, LQ.halo, 0.4], [1, LQ.lit, 0]]) });
   // grandes lignes du balayage (réf. : deux traits longs qui partent de la raie)
   const f1 = 0.46 + 0.1 * g();
   out.push({ kind: 'flow', ring: crease(far, 0.04, 1.3 + 0.35 * g(), (k) => f1 + 0.1 * k, 0.014, 0.8), gray: LQ.deep },
