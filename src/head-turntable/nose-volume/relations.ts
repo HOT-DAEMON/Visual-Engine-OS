@@ -10,8 +10,6 @@ export interface NoseLinks {
   readonly blend: number;
   /** `bridge` : −0,4 … +0,6 ; vivacité de l'arête dorsale. */
   readonly relief: number;
-  /** `junction.glabella` / `junction.orbital` : −1 = raccord net, +1 = fondu. */
-  readonly glabella: number; readonly orbital: number;
   /** `junction.nasolabial` : −0,4 … +0,6 ; > 0 creuse le sillon aile-joue, < 0 l'efface. */
   readonly nasolabial: number;
   /** `base.width` / `base.depth` : −1 … +1. */
@@ -20,24 +18,23 @@ export interface NoseLinks {
   readonly shine: number;
 }
 
-export function noseLinks(p: { tip: { alarBlend: number; highlight: number }; bridge: number; junction: { glabella: number; orbital: number; nasolabial: number }; base: { width: number; depth: number } }): NoseLinks {
+export function noseLinks(p: { tip: { alarBlend: number; highlight: number }; bridge: number; junction: { nasolabial: number }; base: { width: number; depth: number } }): NoseLinks {
   return {
     blend: 2 * (p.tip.alarBlend - 0.5), relief: p.bridge - 0.4,
-    glabella: 2 * (p.junction.glabella - 0.5), orbital: 2 * (p.junction.orbital - 0.5), nasolabial: p.junction.nasolabial - 0.4,
+    nasolabial: p.junction.nasolabial - 0.4,
     baseWidth: p.base.width, baseDepth: 2 * (p.base.depth - 0.5), shine: p.tip.highlight / 0.5,
   };
 }
 
 /** Écartement (U) du pied d'aile et de l'assise pour `base.width` = ±1 ; recul (U) de l'arrière de la base pour `base.depth` = ±1. */
 export const BASE_SPREAD = 0.007, BASE_RECESS = 0.007;
-/** Profondeurs (U) aux réglages extrêmes : pli lobule-aile (`alarBlend` = 0), sillon aile-joue (`nasolabial` = 1), creux de racine (`glabella` = 0), creux orbitaire (`orbital` = 0). */
-export const FOLD_DEPTH = 0.0009, NASO_DEPTH = 0.0048, ROOT_DEPTH = 0.0042, ORBIT_DEPTH = 0.0036;
+/** Profondeurs (U) aux réglages extrêmes : pli lobule-aile (`alarBlend` = 0), sillon aile-joue (`nasolabial` = 1). */
+export const FOLD_DEPTH = 0.0009, NASO_DEPTH = 0.0048;
 /** Demi-largeurs (U) des mêmes sillons : toujours au moins 1,8 fois la profondeur (un pli, jamais une fente). */
-export const FOLD_W = 0.0048, NASO_W = 0.009, ROOT_W = 0.0095, ORBIT_W = 0.0085;
+export const FOLD_W = 0.0048, NASO_W = 0.009;
 /** Saillie (U) au-dessus de la joue à partir de laquelle on est « sur l'aile » : le sillon aile-joue suit ce pied réel. */
 const FOOT_RISE = 0.0018;
 
-const smooth01 = (t: number): number => { const q = clamp(t, 0, 1); return q * q * (3 - 2 * q); };
 export type Sdf = (x: number, y: number, z: number) => number;
 
 
@@ -85,13 +82,4 @@ export function grooveField(grooves: readonly Groove[]): ((x: number, y: number)
 export function alarFoot(f: Sdf, face: (x: number, y: number) => number, side: -1 | 1, crest: number, y: number): [number, number] | null {
   for (let x = crest + 0.016; x > crest - 0.02; x -= 0.001) if (f(side * x, y, face(side * x, y) + FOOT_RISE) < 0) return [side * (x - 0.0015), y];
   return null;
-}
-
-/** Facteur du congé nez-visage : racine (glabelle) et flancs du tiers haut (orbites). 1 au réglage neutre. */
-export function faceFillet(l: NoseLinks, y: number, side: number, rootY: number, keystoneY: number): number {
-  const root = smooth01((rootY + 0.045 - y) / 0.045);
-  // fenêtre orbitaire BORNÉE des deux côtés : un congé élargi loin du nez débordait de la boîte du champ (plaques rectangulaires).
-  const orbit = smooth01((keystoneY + 0.025 - y) / 0.05) * smooth01((side - 0.012) / 0.014) * (1 - smooth01((side - 0.03) / 0.012));
-  // vers le haut du réglage le congé comble ; vers le bas il se resserre ET un creux est posé (`grooveField`).
-  return clamp(1 + 1.1 * l.glabella * root, 0.3, 2.1) * clamp(1 + (l.orbital > 0 ? 0.3 : 0.7) * l.orbital * orbit, 0.3, 1.3);
 }

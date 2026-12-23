@@ -4,7 +4,7 @@ import { noseRegistry } from '../scripts/nose-audit/registry';
 import { reliefDelta, skinMap } from '../scripts/nose-audit/relief-delta';
 import { defaultFrame, renderHead } from '../src/head-turntable';
 import { noseVolume } from '../src/head-turntable/nose-volume/mesh';
-import { faceFillet, grooveField, noseLinks } from '../src/head-turntable/nose-volume/relations';
+import { grooveField, noseLinks } from '../src/head-turntable/nose-volume/relations';
 import { boxClipped, noseVolumeFrame } from '../src/head-turntable/nose-volume/verify-anatomy';
 import { FaceNose } from '../src/schema/face-nose';
 
@@ -12,11 +12,10 @@ import { FaceNose } from '../src/schema/face-nose';
 const neutral = noseLinks(FaceNose.parse({}));
 
 describe('réglage neutre : aucun effet ajouté', () => {
-  it('tous les écarts sont nuls, le congé nez-visage vaut 1, aucun sillon', () => {
+  it('tous les écarts sont nuls, aucun sillon', () => {
     const { shine, ...rest } = neutral;
     expect(shine).toBe(1);
     for (const v of Object.values(rest)) expect(Math.abs(v)).toBeLessThan(1e-12);
-    for (const y of [0, 0.3, 0.7]) expect(faceFillet(neutral, y, 0.03, 0.3, 0.45)).toBeCloseTo(1, 9);
     expect(grooveField([{ path: [[0, 0], [0.01, 0]], depth: 0, width: 0.005 }])).toBeNull();
   });
 });
@@ -31,7 +30,7 @@ describe('sillon : déplacement borné et local', () => {
 });
 
 describe('chaque réglage de raccord déplace la peau du volume', () => {
-  for (const [path, lo, hi] of [['tip.alarBlend', 0, 1], ['junction.glabella', 0, 1], ['junction.orbital', 0, 1], ['junction.nasolabial', 0, 1], ['base.width', -1, 1], ['base.depth', 0, 1], ['bridge', 0, 1]] as const) {
+  for (const [path, lo, hi] of [['tip.alarBlend', 0, 1], ['junction.nasolabial', 0, 1], ['base.width', -1, 1], ['base.depth', 0, 1], ['bridge', 0, 1]] as const) {
     it(path, () => {
       expect(noseRegistry().some((l) => l.path === path)).toBe(true);
       const d = reliefDelta(skinMap(102, 'droit', { [path]: lo }), skinMap(102, 'droit', { [path]: hi }));
@@ -47,7 +46,7 @@ describe('chaque réglage de raccord déplace la peau du volume', () => {
 
 describe('vol.nose.box-clip', () => {
   it('un nez aux raccords extrêmes ne touche pas les parois', () => {
-    const spec = headSpec(102, true, { 'junction.orbital': 1, 'junction.glabella': 1, 'base.width': 1, 'tip.alarBlend': 1 }, { noseFamily: 'epate' });
+    const spec = headSpec(102, true, { 'junction.nasolabial': 1, 'base.width': 1, 'tip.alarBlend': 1 }, { noseFamily: 'epate' });
     expect(noseVolumeFrame(spec).find((c) => c.id === 'vol.nose.box-clip')!.value).toBe(0);
   }, 60_000);
   it('défaut injecté : un sommet visible sur une paroi est compté', () => {

@@ -60,7 +60,7 @@ export const tipSeamMax = (exp: number): number => TIP_SEAM_MAX + 0.2 * Math.max
 
 /**
  * DÉBORDEMENT DE LA BOÎTE : sommets visibles (au-dessus de la joue) posés sur une paroi latérale du champ. Un congé trop large y laissait des
- * plaques rectangulaires pendantes (rencontré avec `junction.orbital` = 1) : ni les trous ni la variété ne les voient.
+ * plaques rectangulaires pendantes (rencontré lors d’un essai de congé nez-visage élargi) : ni les trous ni la variété ne les voient.
  */
 export const WALL_BAND = 0.0045, WALL_RISE = 0.002;
 export function boxClipped(P: readonly { readonly x: number; readonly y: number; readonly z: number }[], F: Pick<NoseField, 'box' | 'face'>): number {

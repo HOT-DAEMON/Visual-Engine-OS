@@ -6,7 +6,7 @@ import type { NoseRegions3d } from '../nose-regions3d';
 import type { NoseVolumeData } from './data';
 import { clamp, sdCapsule, sdEllipsoid, smax, smin } from './prims';
 import { fitNostrils, type Nostril3d } from './cavity';
-import { alarFoot, BASE_RECESS, BASE_SPREAD, faceFillet, FOLD_DEPTH, FOLD_W, grooveField, NASO_DEPTH, NASO_W, ORBIT_DEPTH, ORBIT_W, ROOT_DEPTH, ROOT_W } from './relations';
+import { alarFoot, BASE_RECESS, BASE_SPREAD, FOLD_DEPTH, FOLD_W, grooveField, NASO_DEPTH, NASO_W } from './relations';
 import { alarLobuleField, columellaField, COLUMELLA_DROP, crusAnchors, cruraOffset, cruraRadius, domeSkewOf, sdCrus, septalDorsumField, supratipField } from './anatomy';
 
 /**
@@ -299,24 +299,20 @@ export function noseField(spec: HeadTurnSpec, r: NoseRegions3d, D: NoseVolumeDat
     d = smax(d, -cav, 0.0016 + 0.0042 * D.rim);
     // raccord à la joue : la dalle affleure SOUS la peau (0,004 U) ; son congé fait la transition des tissus
     const zf = face(x, y);
-    d = smin(d, z - (zf - 0.004), kFace * (1 + (D.attachment - 0.5) * 1.6 * clamp((Math.abs(x - tip.x) - rx * 0.8) / 0.012, 0, 1)) * faceFillet(D.links, y, Math.abs(x - interp(r.knots, y, 3)), rootY, keystoneY) * (1 + 1.6 * Math.max(0, -D.links.nasolabial) * smooth01((y - l.y + ry) / ry)));
+    d = smin(d, z - (zf - 0.004), kFace * (1 + (D.attachment - 0.5) * 1.6 * clamp((Math.abs(x - tip.x) - rx * 0.8) / 0.012, 0, 1)) * (1 + 1.6 * Math.max(0, -D.links.nasolabial) * smooth01((y - l.y + ry) / ry)));
     return Math.max(d, zf - 0.012 - z, Math.abs(x) - wall, rootY - 0.012 - y, y - y1 + 0.004);
   };
 
-  // SILLONS, posés sur la peau finie et seulement sous (ou au-dessus) du neutre de leur réglage : pli lobule-aile, sillon aile-joue, creux de racine et d'orbite.
-  const under = (k: number): number => Math.max(0, -k), naso = Math.max(0, D.links.nasolabial) / 0.6;
-  const rootAt = rootY + 0.018, halfAt = (y: number): number => interp(r.knots, y, 2) * vaultAt(y);
+  // SILLONS posés sur la peau finie, chacun seulement du côté utile de son réglage : pli lobule-aile, sillon aile-joue.
+  const fold = Math.max(0, -D.links.blend), naso = Math.max(0, D.links.nasolabial) / 0.6;
   const grooves = grooveField([-1, 1].flatMap((side) => {
     const s = side as -1 | 1, g = alae[s < 0 ? 0 : 1]!, at = (kx: number, ky: number): [number, number] => [tip.x + s * rx * kx, l.y + ry * ky];
     const foot = naso > 0 ? [-1.15, -0.8, -0.45, -0.1, 0.25, 0.6].map((k) => alarFoot(sdf, face, s, g.a.crest, g.c.y + g.ey * k)).filter((p): p is [number, number] => p !== null) : [];
-    const orbit = [0.05, 0.3, 0.55, 0.8].map((k): [number, number] => { const y = rootAt + (keystoneY + 0.02 - rootAt) * k; // jamais à moins d'une largeur de sillon de la ligne médiane : sur une voûte pincée le creux entamait l'arête (vol.nose.profile).
-    return [interp(r.knots, y, 3) + s * Math.max(halfAt(y) * 1.5 + 0.004, ORBIT_W + 0.007), y]; });
     return [
-      { path: [at(0.98, -0.62), at(1.16, -0.3), at(1.24, 0), at(1.2, 0.36), at(1.08, 0.62)], depth: FOLD_DEPTH * under(D.links.blend), width: FOLD_W },
+      { path: [at(0.98, -0.62), at(1.16, -0.3), at(1.24, 0), at(1.2, 0.36), at(1.08, 0.62)], depth: FOLD_DEPTH * fold, width: FOLD_W },
       { path: foot, depth: NASO_DEPTH * naso, width: NASO_W },
-      { path: orbit, depth: ORBIT_DEPTH * under(D.links.orbital), width: ORBIT_W },
     ];
-  }).concat({ path: [-1.6, -0.8, 0, 0.8, 1.6].map((k): [number, number] => [interp(r.knots, rootAt, 3) + k * halfAt(rootAt), rootAt - 0.003 * Math.abs(k)]), depth: ROOT_DEPTH * under(D.links.glabella), width: ROOT_W }));
+  }));
   const skin = grooves ? (x: number, y: number, z: number): number => sdf(x, y, z) + grooves(x, y) : sdf;
 
   let zmin = Infinity; for (let y = rootY - 0.012; y <= y1; y += 0.008) zmin = Math.min(zmin, face(wall, y), face(0, y));
