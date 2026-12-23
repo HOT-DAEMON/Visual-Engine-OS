@@ -29,3 +29,4 @@ Suite de [REMAINING-4](MOUTH-ENGINE-REMAINING-4.md). Voir [MOUTH-ENGINE-FORM.md]
 - `sharpBow` au maximum donne un arc de Cupidon très entaillé.
 - `tests/nose-visibility` (empreinte du pivot) échoue avec ou sans cette passe.
 - Certains tests de volume du nez dépassent le délai de l'environnement et n'ont pas été exécutés.
+- Avec une lèvre inférieure très fine (`lowerFull` ≈ 0,2), un anneau de reflet du modelé sculpté déborde sous la lèvre (planche 52).
