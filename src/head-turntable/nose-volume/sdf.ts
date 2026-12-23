@@ -6,7 +6,7 @@ import type { NoseRegions3d } from '../nose-regions3d';
 import type { NoseVolumeData } from './data';
 import { clamp, sdCapsule, sdEllipsoid, smax, smin } from './prims';
 import { fitNostrils, type Nostril3d } from './cavity';
-import { alarFoot, BASE_RECESS, BASE_SPREAD, FOLD_DEPTH, FOLD_W, grooveField, NASO_DEPTH, NASO_W } from './relations';
+import { alarFoot, BASE_SPREAD, FOLD_DEPTH, FOLD_W, grooveField, NASO_DEPTH, NASO_W } from './relations';
 import { alarLobuleField, columellaField, COLUMELLA_DROP, crusAnchors, cruraOffset, cruraRadius, domeSkewOf, sdCrus, septalDorsumField, supratipField } from './anatomy';
 
 /**
@@ -144,8 +144,8 @@ export function noseField(spec: HeadTurnSpec, r: NoseRegions3d, D: NoseVolumeDat
     const y = baseY - ey * 0.92 - a.lift, x = a.side * Math.max(0.6 * ex, a.crest - ex), z = face(x, y) + depth * 0.5;
     const front = v3(a.side * (Math.abs(tip.x * a.side) + 0.55 * rx) + tip.x, l.y + ry * 0.42, zc + rz * 0.1);
     const mid = v3(a.side * (a.crest - rimR * 1.25), y + ey * (0.3 - 0.75 * D.arch) - a.lift * 0.4, z + depth * 0.55);
-    // PIED DE L'AILE : `base.width` l'écarte ou le rentre ; `base.depth` le recule vers le visage ou l'avance.
-    const back = v3(a.side * (a.crest - rimR * 1.1 + BASE_SPREAD * D.links.baseWidth), baseY - rimR - a.lift * 0.3, face(a.side * a.crest, baseY) + depth * 0.25 - BASE_RECESS * D.links.baseDepth);
+    // PIED DE L'AILE : `base.width` l'écarte ou le rentre.
+    const back = v3(a.side * (a.crest - rimR * 1.1 + BASE_SPREAD * D.links.baseWidth), baseY - rimR - a.lift * 0.3, face(a.side * a.crest, baseY) + depth * 0.25);
     return { a, c: v3(x, y, z), ex, ey, ez: depth, front, mid, back };
   });
 

@@ -12,7 +12,7 @@ export interface Row { readonly path: string; readonly values: readonly [unknown
 const r = (path: string, lo: unknown, mid: unknown, hi: unknown, yaw: number, pitch = 0): Row => ({ path, values: [lo, mid, hi], yaw, pitch });
 export const BOARDS: Readonly<Record<string, readonly Row[]>> = {
   aile: [r('tip.alarBlend', 0, 0.5, 1, 30), r('junction.nasolabial', 0, 0.4, 1, 35)],
-  base: [r('base.width', -1, 0, 1, 0, -25), r('base.depth', 0, 0.5, 1, 70)],
+  base: [r('base.width', -1, 0, 1, 0, -25)],
   dos: [r('bridge', 0, 0.4, 1, 35), r('tip.highlight', 0, 0.5, 1, 20)],
 };
 

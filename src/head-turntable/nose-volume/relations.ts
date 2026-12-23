@@ -12,22 +12,22 @@ export interface NoseLinks {
   readonly relief: number;
   /** `junction.nasolabial` : −0,4 … +0,6 ; > 0 creuse le sillon aile-joue, < 0 l'efface. */
   readonly nasolabial: number;
-  /** `base.width` / `base.depth` : −1 … +1. */
-  readonly baseWidth: number; readonly baseDepth: number;
+  /** `base.width` : −1 … +1. */
+  readonly baseWidth: number;
   /** `tip.highlight` rapporté à sa valeur neutre (1 = inchangé). */
   readonly shine: number;
 }
 
-export function noseLinks(p: { tip: { alarBlend: number; highlight: number }; bridge: number; junction: { nasolabial: number }; base: { width: number; depth: number } }): NoseLinks {
+export function noseLinks(p: { tip: { alarBlend: number; highlight: number }; bridge: number; junction: { nasolabial: number }; base: { width: number } }): NoseLinks {
   return {
     blend: 2 * (p.tip.alarBlend - 0.5), relief: p.bridge - 0.4,
     nasolabial: p.junction.nasolabial - 0.4,
-    baseWidth: p.base.width, baseDepth: 2 * (p.base.depth - 0.5), shine: p.tip.highlight / 0.5,
+    baseWidth: p.base.width, shine: p.tip.highlight / 0.5,
   };
 }
 
-/** Écartement (U) du pied d'aile et de l'assise pour `base.width` = ±1 ; recul (U) de l'arrière de la base pour `base.depth` = ±1. */
-export const BASE_SPREAD = 0.007, BASE_RECESS = 0.007;
+/** Écartement (U) du pied d'aile et de l'assise pour `base.width` = ±1. */
+export const BASE_SPREAD = 0.007;
 /** Profondeurs (U) aux réglages extrêmes : pli lobule-aile (`alarBlend` = 0), sillon aile-joue (`nasolabial` = 1). */
 export const FOLD_DEPTH = 0.0009, NASO_DEPTH = 0.0048;
 /** Demi-largeurs (U) des mêmes sillons : toujours au moins 1,8 fois la profondeur (un pli, jamais une fente). */

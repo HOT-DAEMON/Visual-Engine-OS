@@ -30,7 +30,7 @@ describe('sillon : déplacement borné et local', () => {
 });
 
 describe('chaque réglage de raccord déplace la peau du volume', () => {
-  for (const [path, lo, hi] of [['tip.alarBlend', 0, 1], ['junction.nasolabial', 0, 1], ['base.width', -1, 1], ['base.depth', 0, 1], ['bridge', 0, 1]] as const) {
+  for (const [path, lo, hi] of [['tip.alarBlend', 0, 1], ['junction.nasolabial', 0, 1], ['base.width', -1, 1], ['bridge', 0, 1]] as const) {
     it(path, () => {
       expect(noseRegistry().some((l) => l.path === path)).toBe(true);
       const d = reliefDelta(skinMap(102, 'droit', { [path]: lo }), skinMap(102, 'droit', { [path]: hi }));
