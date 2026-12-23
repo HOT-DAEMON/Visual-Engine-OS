@@ -16,14 +16,14 @@ export function backMass(S: SweepHairSpec, g: () => number): { ring: P2[]; bands
   const left = chain([L0, [-wn + 0.11, 0.4], [-wn + 0.15, 0.72], [-wn + 0.14, 1.02]], [[-wn + 0.14, 1.02], [-wn + 0.11, 1.34], [-wn - fl * 0.6, bl[1] - 0.26], bl]);
   const xr = Math.max(wf - 0.12, 0.432); // derrière l'oreille le bord avant s'écarte jusqu'à 0,394 : le fond doit aller au-delà, sinon un liseré de décor apparaît
   const right = chain([br, [wf + fl * 0.6, br[1] - 0.26], [wf - 0.12, 1.34], [xr - 0.02, 1.02]], [[xr - 0.02, 1.02], [xr, 0.72], [xr, 0.4], R0]);
-  // ourlet : quatre longues mèches en pointe, TOUTES recourbées vers le côté balayé (rythme d'un même mouvement), la plus longue décentrée ; creux profonds et inégaux
-  const n = 4; const hem: P2[] = []; const points: P2[] = []; const notches: P2[] = []; const spines: Cubic[] = []; let prev = bl;
-  const long = 1 + Math.floor(g() * 2);
+  // ourlet : trois ou quatre longues mèches en pointe, TOUTES recourbées vers le côté balayé (rythme d'un même mouvement), la plus longue décentrée ; creux profonds et inégaux
+  const n = g() < 0.5 ? 3 : 4; const hem: P2[] = []; const points: P2[] = []; const notches: P2[] = []; const spines: Cubic[] = []; let prev = bl;
+  const long = 1 + Math.floor(g() * (n - 2));
   for (let i = 0; i < n; i++) {
     const end: P2 = i === n - 1 ? br : [lerp(bl[0], br[0], (i + 1 + (g() - 0.5) * 0.3) / n), 1.42 + 0.14 * g()];
     const w = end[0] - prev[0];
-    const low = Math.max(prev[1], end[1]) + 0.14;
-    const tip: P2 = [prev[0] + w * (0.74 + 0.14 * g()), Math.max(low, lerp(bl[1], br[1], (i + 0.5) / n) + (i === long ? 0.3 + 0.06 * g() : 0.04 + 0.16 * g()))];
+    const low = Math.max(prev[1], end[1]) + 0.085;
+    const tip: P2 = [prev[0] + w * (0.74 + 0.14 * g()), Math.max(low, lerp(bl[1], br[1], (i + 0.5) / n) + (i === long ? 0.22 + 0.06 * g() : 0.02 + 0.1 * g()))];
     const path = chain([prev, [prev[0] - w * 0.04, lerp(prev[1], tip[1], 0.5)], [tip[0] - w * 0.55, tip[1] - 0.08], tip], [tip, [tip[0] - w * 0.06, tip[1] - 0.09], [end[0] - w * 0.1, lerp(end[1], tip[1], 0.5)], end]);
     hem.push(...path.slice(1)); points.push(tip); if (i < n - 1) notches.push(end);
     spines.push([[((prev[0] + end[0]) / 2) * 0.6, 0.95], [(prev[0] + end[0]) / 2 - 0.05, 1.3], [tip[0] - w * 0.45, tip[1] - 0.34], [tip[0] - w * 0.08, tip[1] - 0.03]]);

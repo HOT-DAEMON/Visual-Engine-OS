@@ -21,10 +21,14 @@ export interface SweepHairSpec {
   readonly tipsFar: number; readonly tipsNear: number;   // grandes pointes par côté
   readonly wave: number; readonly waveK: number;   // ondulation douce des longueurs
   readonly teeth: number; readonly shine: number;  // reflet de calotte : nombre de dents, demi-épaisseur (unité u)
+  readonly drift: number;      // geste commun : dérive des longueurs vers le côté balayé (H)
+  readonly lift: number;       // surélévation du dôme côté balayé (H) : volume soulevé après la raie
+  readonly roots: number;      // nombre de traits de racine qui partent de la raie, côté balayé
 }
 export const SWEEP_RANGES = {
-  part: [0.12, 0.2], hairT: [0.165, 0.21], templeT: [0.4, 0.44], crown: [0.085, 0.125], wNear: [0.45, 0.49], wFar: [0.52, 0.58], length: [1.72, 2.04], nearRatio: [0.76, 0.87], flare: [0.02, 0.11],
+  part: [0.12, 0.2], hairT: [0.165, 0.21], templeT: [0.4, 0.44], crown: [0.085, 0.125], wNear: [0.45, 0.49], wFar: [0.52, 0.58], length: [1.72, 2.04], nearRatio: [0.76, 0.87], flare: [0.035, 0.13],
   tipsFar: [2, 3], tipsNear: [2, 2], wave: [0, 0.022], waveK: [5, 8], teeth: [3, 5], shine: [0.062, 0.08],
+  drift: [0.015, 0.085], lift: [0.008, 0.034], roots: [3, 4],
 } as const;
 
 export function sampleSweepHair(seed: number): SweepHairSpec {
@@ -32,5 +36,5 @@ export function sampleSweepHair(seed: number): SweepHairSpec {
   const u = (r: readonly [number, number]): number => r[0] + (r[1] - r[0]) * g();
   const n = (r: readonly [number, number]): number => r[0] + Math.floor(g() * (r[1] - r[0] + 1));
   return { seed, side: g() < 0.5 ? 1 : -1, part: u(R.part), hairT: u(R.hairT), templeT: u(R.templeT), crown: u(R.crown), wNear: u(R.wNear), wFar: u(R.wFar), length: u(R.length), nearRatio: u(R.nearRatio), flare: u(R.flare), tuck: g() < 0.65,
-    tipsFar: n(R.tipsFar), tipsNear: n(R.tipsNear), wave: u(R.wave), waveK: u(R.waveK), teeth: n(R.teeth), shine: u(R.shine) };
+    tipsFar: n(R.tipsFar), tipsNear: n(R.tipsNear), wave: u(R.wave), waveK: u(R.waveK), teeth: n(R.teeth), shine: u(R.shine), drift: u(R.drift), lift: u(R.lift), roots: n(R.roots) };
 }

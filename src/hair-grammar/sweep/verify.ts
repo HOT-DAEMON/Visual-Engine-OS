@@ -3,6 +3,9 @@ import { selfCrossings } from '../buns/verify';
 import { faceHalfAt } from '../puff/puff';
 import { SWEEP_RANGES, type SweepHairSpec } from './spec';
 import { sweepShape, type SweepShape } from './shape';
+import { sweepFrame } from './guides';
+import { onSheet, type Sheet } from '../sheet/surface';
+import { prng } from '../vec';
 
 /**
  * VÉRIFICATION DE RENDU de la famille « nappe balayée » : cohérence GÉOMÉTRIQUE, ANATOMIQUE et de STYLE, sur la géométrie (repère s, t). Les seuils sont des GARDE-FOUS DÉDUITS (aucune mesure sur pixels) :
@@ -15,6 +18,19 @@ export const KEEP_CLEAR: readonly P2[] = [[-0.16, 0.5], [0.16, 0.5], [-0.24, 0.4
 export const MIN_FLANK = 0.04;
 /** Fenêtre de l'oreille côté balayé (mesurée sur le moteur, 8 visages) : doit rester libre quand `tuck`. */
 export const EAR_WINDOW: readonly P2[] = [[0.355, 0.54], [0.355, 0.58], [0.34, 0.6]];
+/** Épaisseur admise (H) de la chevelure AU-DESSUS de l'ellipse du crâne : plaquée en dessous, casque au-dessus. Mesuré sur 300 graines : 0,06 à 0,18. */
+export const CROWN_VOLUME = [0.045, 0.22] as const;
+/** Calotte CARRÉE : largeur à 0,04 H sous le sommet rapportée à la largeur à t = 0,4. Mesuré : 0,45 à 0,54 (passe 48 : jusqu'à 0,60). */
+export const MAX_BOXINESS = 0.57;
+/** Nombre de cellules (u, v) d'une nappe dont l'orientation s'inverse : une nappe repliée sur elle-même donne des ombres incohérentes. Les pointes (u > 2,6) convergent et sont exclues. */
+export function foldedCells(S: Sheet): number {
+  let pos = 0; let neg = 0;
+  for (let i = 0; i < 26; i++) for (let j = 0; j < 5; j++) {
+    const u = i / 10; const v = j / 5; const a = onSheet(S, u, v); const b = onSheet(S, u + 0.1, v); const c = onSheet(S, u, v + 0.2);
+    const k = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]); if (k > 1e-7) pos++; else if (k < -1e-7) neg++;
+  }
+  return Math.min(pos, neg);
+}
 const cv = (a: readonly number[]): number => { const m = a.reduce((x, y) => x + y, 0) / a.length; return Math.sqrt(a.reduce((x, y) => x + (y - m) ** 2, 0) / a.length) / (m || 1); };
 
 export function verifySweep(S: SweepHairSpec, H: SweepShape = sweepShape(S)): SweepIssue[] {
@@ -34,6 +50,17 @@ export function verifySweep(S: SweepHairSpec, H: SweepShape = sweepShape(S)): Sw
     if (t > 1) continue;
     const half = faceHalfAt(t); if (-(xs[0] as number) - half < MIN_FLANK || (xs[xs.length - 1] as number) - half < MIN_FLANK) add('style', `flanc trop mince à t=${t}`);
   }
+  const F = sweepFrame(S, prng(S.seed * 313 + 9));
+  for (const [name, sheet] of [['balayée', F.far], ['raie', F.near]] as const) { const n = foldedCells(sheet); if (n) add('geometry', `nappe ${name} repliée (${n} cellules)`); }
+  for (let a = -60; a <= 60; a += 10) {
+    const sn = Math.sin((a * Math.PI) / 180); const cs = Math.cos((a * Math.PI) / 180); let d = 0;
+    while (d < 0.4 && inside(H.ring, [(0.44 + d) * sn, 0.46 - (0.45 + d) * cs])) d += 0.004;
+    if (d < CROWN_VOLUME[0] || d > CROWN_VOLUME[1]) add('anatomy', `volume de calotte hors bornes à ${a}° (${d.toFixed(3)} H)`);
+  }
+  const width = (t: number): number => { const x = crossings(H.ring, t); return x.length ? (x[x.length - 1] as number) - (x[0] as number) : 0; };
+  const boxiness = width(Math.min(...H.ring.map((p) => p[1])) + 0.04) / width(0.4);
+  if (boxiness > MAX_BOXINESS) add('style', `calotte carrée (${boxiness.toFixed(2)})`);
+  for (const kind of ['root', 'roll-under', 'cast']) if (!H.pieces.some((p) => p.kind === kind)) add('style', `relief de raie ou de lisière absent (${kind})`);
   if (S.templeT - S.hairT < 0.18) add('style', 'lisière presque horizontale (la nappe ne balaie pas)');
   if (H.shineDepths.length < SWEEP_RANGES.teeth[0]) add('style', 'reflet sans dents');
   else if (cv(H.shineDepths) < 0.2) add('style', `dents du reflet régulières (cv ${cv(H.shineDepths).toFixed(2)}) : impression de scie`);

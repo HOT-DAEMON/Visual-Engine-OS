@@ -35,14 +35,14 @@ export function sweepFrame(S: SweepHairSpec, g: () => number): Frame {
   const P: P2 = [p, hT]; const Q: P2 = [p - 0.015, top + 0.012]; const temple: P2 = [0.332, S.templeT]; const napeF: P2 = [0.262, 1.0];
   const tipF: P2 = [wf + fl * 0.6 - 0.2 + 0.03 * g(), T]; const tipN: P2 = [-wn - fl * 0.5 + 0.2 - 0.03 * g(), Tn];
   const far: Sheet = {
-    outer: [[Q, [0.14, top - 0.028], [wf - 0.012, -0.03], [wf - 0.022, 0.4]], [[wf - 0.022, 0.4], [wf - 0.03, 0.66], [wf - 0.075, 0.82], [wf - 0.05, 1.04]],
-      [[wf - 0.05, 1.04], [wf - 0.018, 1.3], [wf + fl + 0.14, T - 0.24], tipF]],
+    outer: [[Q, [0.17, top - 0.016 - S.lift], [wf - 0.022, 0.05 - S.lift], [wf - 0.022, 0.4]], [[wf - 0.022, 0.4], [wf - 0.03, 0.66], [wf - 0.105, 0.82], [wf - 0.065, 1.04]],
+      [[wf - 0.065, 1.04], [wf - 0.014, 1.3], [wf + fl + 0.19, T - 0.26], tipF]],
     inner: [[P, [p + 0.2, hT + 0.004], [0.262, 0.262], temple], [temple, [0.37, 0.56], [0.245, 0.78], napeF],
       [napeF, [0.29, 1.3], [tipF[0] - 0.09, T - 0.3], tipF]],
   };
   const sideN: P2 = [-0.318, 0.37]; const napeN: P2 = [-0.232, 1.0];
   const near: Sheet = {
-    outer: [[Q, [p - 0.2, top - 0.004], [-wn - 0.012, 0.0], [-wn, 0.4]], [[-wn, 0.4], [-wn + 0.012, 0.66], [-wn + 0.075, 0.82], [-wn + 0.05, 1.04]],
+    outer: [[Q, [p - 0.17, top - 0.002], [-wn - 0.004, 0.065], [-wn, 0.4]], [[-wn, 0.4], [-wn + 0.012, 0.66], [-wn + 0.075, 0.82], [-wn + 0.05, 1.04]],
       [[-wn + 0.05, 1.04], [-wn + 0.02, 1.28], [-wn - fl * 0.8 - 0.1, Tn - 0.24], tipN]],
     inner: [[P, [p - 0.085, hT + 0.02], [-0.296, 0.24], sideN], [sideN, [-0.348, 0.56], [-0.236, 0.76], napeN],
       [napeN, [-0.25, 1.28], [tipN[0] + 0.08, Tn - 0.3], tipN]],
