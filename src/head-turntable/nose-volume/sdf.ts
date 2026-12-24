@@ -7,6 +7,7 @@ import type { NoseVolumeData } from './data';
 import { clamp, sdCapsule, sdEllipsoid, smax, smin } from './prims';
 import { fitNostrils, type Nostril3d } from './cavity';
 import { alarFoot, BASE_SPREAD, FOLD_DEPTH, FOLD_W, grooveField, NASO_DEPTH, NASO_W } from './relations';
+import { alarCrown, sidewallFoot, sulcusField } from './sulcus';
 import { alarLobuleField, columellaField, COLUMELLA_DROP, crusAnchors, cruraOffset, cruraRadius, domeSkewOf, sdCrus, septalDorsumField, supratipField } from './anatomy';
 
 /**
@@ -66,7 +67,7 @@ const PROFILE_CAP = 0.0072, CAP_HALF = 0.012, CAP_PAST = 0.014, CAP_FADE = 0.014
 const CRUS_POINT_BLEND = 0.02;
 /** Profondeur de narine : gain de l'asymétrie `depthSkew` et plafond (en demi-hauteurs d'aile). Relevés depuis le crus latéral, qui épaissit le toit : l'ancien réglage (0,6 ; 1,25) ne se lisait plus. */
 const DEPTH_SKEW_GAIN = 1.2, DEPTH_CAP = 1.6;
-const RIM_TAPER = 0.8, RIM_BLEND = 0.010, RIM_BLEND_BACK = 0.006, RECEDE_IN = 0.45, RECEDE_EASE = 0.3, SKIRT_REACH = 0.42, PYR_TAIL = 0.45, PYR_SINK = 0.5;
+const RIM_TAPER = 0.8, RIM_BLEND = 0.010, RIM_BLEND_BACK = 0.006, RECEDE_IN = 0.45, RECEDE_EASE = 0.3, SKIRT_REACH = 0.68, PYR_TAIL = 0.45, PYR_SINK = 0.5;
 /** Gain de largeur de la voûte pour `volume.vault` = ±1 : l'os est étroit dès le départ, il lui faut un gain plus grand pour se lire. */
 const VAULT_BONE = 0.95, VAULT_CARTILAGE = 0.55;
 /** Rampe à départ tangent : 0 en 0, pente 1 au-delà de `w` (raccord C1, sans arête au point de pointe). */
@@ -208,21 +209,24 @@ export function noseField(spec: HeadTurnSpec, r: NoseRegions3d, D: NoseVolumeDat
     return { d: smax(radial, len, 0.0025), t: t / n.depth, deep: t, side: n.side };
   };
 
+  const wingsOf = alae.map((g) => ({ side: g.a.side, c: g.c, ex: g.ex, ey: g.ey, ez: g.ez }));
+  const crown = alarCrown(wingsOf, tip.x, rx, D.groove), footAt = sidewallFoot(wingsOf, tip.x, rx, D.groove, pyrEnd);
   // Pyramide : flancs inclinés de la joue vers l'arête ; `slope` / `concavity` les règlent.
   const flank = 1 + 0.75 * (1 - D.slope), conc = 0.9 + 1.3 * D.concavity;
   const crestL = D.alae[0].crest, crestR = D.alae[1].crest;   // anatomie : la base osseuse et cartilagineuse ne déborde, d'aucun côté, le bord externe de l'aile (y compris sur un nez dévié)
   const pyramid = (x: number, y: number, z: number): number => {
-    const yy = clamp(y, y0, pyrEnd), cx = interp(r.knots, yy, 3), zf = face(x, yy), H = interp(r.knots, yy, 1) - face(cx, yy);
-    const half = interp(r.knots, yy, 2) * vaultAt(yy) * (1 + SKIN_DORSUM * padD);
+    // sur les flancs, la section de supra-pointe descend derrière l'aile (`sidewallFoot`) : `yq` est la hauteur où la section est LUE
+    const foot = footAt(x, z), yy = clamp(y, y0, foot.end), yq = yy - foot.gate * Math.max(0, yy - supra), cx = interp(r.knots, yq, 3), zf = face(x, yy), H = interp(r.knots, yq, 1) - face(cx, yq);
+    const half = interp(r.knots, yq, 2) * vaultAt(yq) * (1 + SKIN_DORSUM * padD);
     const fade = clamp(H / 0.016, 0, 1);   // à la racine la pyramide se fond dans le front : ni plaque ni bord
-    if (H < 0.0012) return Math.max(z - zf + 0.02, y - pyrEnd);
+    if (H < 0.0012) return Math.max(z - zf + 0.02, y - foot.end);
     const root = clamp((yy - y0) / Math.max(1e-4, supra - y0), 0, 1);
     const limit = x >= cx ? crestR - cx : crestL + cx;   // chaque flanc s'arrête au bord externe de l'aile de SON côté
     const ridge = half * (0.3 + 0.35 * D.ridge) * (1 + 0.2 * skinD) * fade, narrow = Math.min(half * (1 + (flank - 1) * (0.35 + 0.65 * root)) * (0.45 + 0.55 * fade), Math.max(ridge * 1.05, limit));
     // PAROI LATÉRALE CONTINUE : sous le tiers moyen, son pied s'ouvre jusqu'à la racine de l'aile (le sillon alaire est sa base). Sans cela il se refermait au-dessus de l'aile et laissait un puits.
     const skirt = smooth01((yy - (supra - 1.6 * ry)) / (1.6 * ry)), wide = narrow + Math.max(0, limit * SKIRT_REACH - narrow) * skirt;
     // QUEUE : sous la supra-pointe la saillie s'enfonce en pente douce au lieu d'être tranchée net à la hauteur du centre du lobule (marche horizontale en travers du flanc).
-    const Hs = H * (1 - PYR_SINK * smooth01((yy - supra) / (pyrEnd - supra)));
+    const Hs = H * (1 - PYR_SINK * smooth01((yq - supra) / (pyrEnd - supra)));
     const h = z - zf, s = clamp(h / Hs, 0, 1), W = ridge + (wide - ridge) * (1 - s) ** conc;
     const cosK = Math.max(0.3, Hs / Math.sqrt(Hs * Hs + (wide - ridge) ** 2));
     const bump = step * Math.exp(-(((yy - keystoneY) / 0.012) ** 2));
@@ -232,7 +236,7 @@ export function noseField(spec: HeadTurnSpec, r: NoseRegions3d, D: NoseVolumeDat
     const relief = D.links.relief * smooth01((y - rootY - 0.04) / 0.12);
     const d = smax((Math.abs(x - cx) - W) * cosK, top * 0.9, (0.006 + 0.008 * skinD) * clamp(1 - 1.5 * relief, 0.3, 1.7));
     // à la racine (H → 0) la pyramide s'enfonce sous la peau : sans cela son congé avec le visage la gonflait en miettes hors silhouette (points d'encre de profil)
-    return smax(Math.max(d + Math.max(0, 0.014 - H) * 0.9, y0 - y - 0.004), y - pyrEnd, 0.012) - SKIN_PAD * padD * fade;
+    return smax(Math.max(d + Math.max(0, 0.014 - H) * 0.9, y0 - y - 0.004), y - foot.end, 0.012) - SKIN_PAD * padD * fade;
   };
 
   const kSkin = 0.0045 + 0.011 * skinT, kAla = (0.012 - 0.0085 * D.groove) * (1 + SKIN_FOLD * padA), kFace = 0.006 + 0.016 * D.fillet;
@@ -246,7 +250,8 @@ export function noseField(spec: HeadTurnSpec, r: NoseRegions3d, D: NoseVolumeDat
     } else t = sdSuper(x - l.x, y - l.y, leaned(y, z), rx, ry, rz, e);
     for (const s of [-1, 1] as const) { const k = domeSkewOf(v.domeSkew, s, ry), R = domeR * k.scale; t = smin(t, sdEllipsoid(x - l.x - s * (domeX + dome * 0.5), y - (l.y - ry * 0.22 + k.dy), z - domeZ + lean * ry * 0.22, R, R * 1.1, R), 0.005 + 0.009 * skinT); }
     d = smin(d, t, kSkin);
-    for (const k of crura) d = smin(d, sdCrus(x, y, z, k), (0.011 + 0.006 * skinT + CRUS_POINT_BLEND * Math.max(0, 1.5 - e)) * (1 + (D.links.blend > 0 ? 0.3 : 0.15) * D.links.blend));
+    const above = crown(x, y, z);
+    for (const k of crura) d = smin(d, smax(sdCrus(x, y, z, k), above, 0.007), (0.011 + 0.006 * skinT + CRUS_POINT_BLEND * Math.max(0, 1.5 - e)) * (1 + (D.links.blend > 0 ? 0.3 : 0.15) * D.links.blend));
     // lobules alaires : crus latéraux + lobule fibro-graisseux + rebord
     let al = 1;
     for (const g of alae) {
@@ -254,11 +259,11 @@ export function noseField(spec: HeadTurnSpec, r: NoseRegions3d, D: NoseVolumeDat
       // rebord : le bord épaissi de l'aile, fondu dans elle (un congé court le laissait en câble, avec une ailette au-dessus de la narine) ; effilé vers la pointe (triangle mou)
       q = smin(q, sdCapsule(x, y, z, g.front, g.mid, rimR * RIM_TAPER, rimR), RIM_BLEND);
       q = smin(q, sdCapsule(x, y, z, g.mid, g.back, rimR, rimR * 1.05), RIM_BLEND_BACK);
-      al = Math.min(al, q);
+      al = Math.min(al, smax(q, above, 0.007));
     }
     // JONCTION POINTE-AILE (`tip.alarBlend`) : le congé varie autour du bord du lobule seulement (le sillon aile-joue garde le sien).
     const tipness = smooth01(1 - Math.abs(Math.abs(x - tip.x) - rx * 1.25) / (rx * 1.1));
-    d = smin(smin(d, wedge(x, y, z), 0.006 + 0.008 * skinA), al, kAla * (1 + (D.links.blend > 0 ? 0.9 : 0.3) * D.links.blend * tipness));
+    d = smin(smin(d, smax(wedge(x, y, z), above, 0.007), 0.006 + 0.008 * skinA), al, kAla * (1 + (D.links.blend > 0 ? 0.9 : 0.3) * D.links.blend * tipness));
     d = septal(d, x, y, z);
     d = supratip(d, x, y, z);
     // AUTORITÉ DU PROFIL (contrainte dure, explicite) : au-dessus de la supra-pointe, la somme des reliefs commandés (peau, crête, comblement, dômes, crus) ne passe pas le profil du crâne de plus de `PROFILE_CAP`. Inactive tant que rien ne dépasse.
@@ -313,7 +318,10 @@ export function noseField(spec: HeadTurnSpec, r: NoseRegions3d, D: NoseVolumeDat
       { path: foot, depth: NASO_DEPTH * naso, width: NASO_W },
     ];
   }));
-  const skin = grooves ? (x: number, y: number, z: number): number => sdf(x, y, z) + grooves(x, y) : sdf;
+  const grooved = grooves ? (x: number, y: number, z: number): number => sdf(x, y, z) + grooves(x, y) : sdf;
+  // SILLON ALAIRE et dôme de l'aile (`sulcus.ts`) : déplacement borné sur la peau finie ; la joue, sous l'aile, n'est pas entaillée.
+  const sulcus = sulcusField(wingsOf, tip.x, rx, D.groove, D.grooveLength);
+  const skin = sulcus ? (x: number, y: number, z: number): number => { const k = sulcus(x, y, z); return k === 0 ? grooved(x, y, z) : grooved(x, y, z) + k * smooth01((z - face(x, y)) / 0.012); } : grooved;
 
   let zmin = Infinity; for (let y = rootY - 0.012; y <= y1; y += 0.008) zmin = Math.min(zmin, face(wall, y), face(0, y));
   return {

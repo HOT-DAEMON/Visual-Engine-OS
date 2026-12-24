@@ -119,3 +119,7 @@ Reste : ces leviers sont imperceptibles à l'échelle de la tête entière (< 0,
 | P4 : lumière et matière | **non fait** : rugosité régionale, carnations foncées, `soft` / `cel3`, conflit `shards` / `infratip` / `sill` (éclats de ton : `droit` 0,108 ≤ 0,12 mais `tombant` 0,14, 0,161 avant ; un nettoyage de régions supprimerait aussi les traits de pli) |
 | P5 : génération et validation | **fait** : campagne par leviers (14 familles × 26 réglages, graines 102 et 7), couche de vérification de charpente, rendu argile. **Non fait** : audit exhaustif de consommation des paramètres ligne par ligne de la spec, graphe des relations, campagnes de grande échelle, rotation et perspective combinées avec les nouveaux leviers, régression visuelle automatique |
 | Compatibilité `veil` et anciens rendus | **vérifiée** : empreintes de six rendus (`veil` et `sculpted` × droit, charnu, epate) identiques avant/après |
+
+## Sillon alaire (24 déc. 2026)
+
+État, limites et tâches restantes : `docs/NOSE-ALAR-SULCUS.md`.

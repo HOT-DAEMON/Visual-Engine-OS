@@ -2,29 +2,26 @@ import { hex, mix, type RGB } from '../color';
 import type { Pal } from '../face-tex';
 import type { HeadTurnSpec, V3, View } from '../types';
 import { noseVolume } from './mesh';
+import { sulcusDistance, sulcusGate, sulcusPath, sulcusTaper, type SulcusWing } from './sulcus';
 import { noseHighlights, shadowMatter, type LitNose } from './matter';
 
 /** DESSIN du nez volumétrique : intérieur des narines, occlusion de contact, traits. Rebond, translucidité et reflets : `matter.ts`. */
 const smooth = (a: number, b: number, v: number): number => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 
+const PATHS = new WeakMap<SulcusWing, [number, number][]>();
+const pathOf = (g: SulcusWing): [number, number][] => { let q = PATHS.get(g); if (!q) PATHS.set(g, q = sulcusPath(g)); return q; };
+
 /**
- * SILLON ALAIRE : intersection de la peau avec l'ellipsoïde de l'aile légèrement agrandi, sur son arc supérieur. C'est une courbe 3D : elle suit toutes les rotations.
- * `groove.depth` règle sa largeur et sa force, `groove.length` l'arc couvert (de l'extérieur de l'aile vers la pointe), la traîne est effilée. Retourne 0 … 1.
+ * TRAIT DU SILLON ALAIRE : la MÊME courbe que celle que la géométrie creuse (`sulcus.ts`), soulignée au fond du pli. C'est une courbe 3D : elle suit
+ * toutes les rotations. `groove.depth` règle sa largeur et sa force, `groove.length` jusqu'où elle remonte vers la pointe. Retourne 0 … 1.
  */
 export function alarGroove(spec: HeadTurnSpec, p: V3): number {
   const D = spec.nose.regions!.volume!, A = noseVolume(spec).field.anchors;
   if (D.groove <= 0) return 0;
-  let out = 0;
-  for (const g of A.wings) {
-    const dx = (p.x - g.c.x) / (g.ex * 1.14), dy = (p.y - g.c.y) / (g.ey * 1.14), dz = (p.z - g.c.z) / (g.ez * 1.14), q = Math.hypot(dx, dy, dz);
-    const w = (0.0017 + 0.0019 * D.groove) / Math.min(g.ex, g.ey), line = 1 - smooth(0.55 * w, w, Math.abs(q - 1));
-    if (line <= 0) continue;
-    // angle dans le plan de face : 0 = bord externe, 90° = sommet de l'aile, 180° = côté pointe
-    const th = Math.atan2(-dy, dx * g.side), end = -0.15 + 2.5 * (0.35 + 0.65 * D.grooveLength), fade = smooth(-0.55, -0.1, th) * (1 - smooth(end - 0.55, end, th));
-    const off = Math.abs(p.x - A.tip.x), medial = smooth(A.tipHalf * 0.85, A.tipHalf * 1.2, off) * smooth(0.3 * Math.abs(g.c.x), 0.6 * Math.abs(g.c.x), off);   // jamais sur le lobule ni en travers du flanc
-    out = Math.max(out, line * fade * medial);
-  }
-  return out;
+  const g = A.wings[p.x < A.tip.x ? 0 : 1]!, gate = sulcusGate(g.side, p.x, A.tip.x, A.tipHalf);
+  if (gate <= 0 || Math.abs(p.y - g.c.y) > 1.2 * g.ey || Math.abs(p.z - g.c.z) > 1.2 * g.ez) return 0;
+  const w = 0.0034 + 0.0026 * D.groove, { d, at } = sulcusDistance(pathOf(g), p.z, p.y);
+  return (1 - smooth(0.55 * w, w, d)) * sulcusTaper(at, D.grooveLength) * gate;
 }
 
 /**
@@ -50,7 +47,7 @@ export function shadeNose(spec: HeadTurnSpec, col: RGB, p: V3, view: View, cav: 
   if (point > 0) c = mix(c, mix(shadow, pal.ink, 0.3), point * 0.75);
   // sillon alaire : LE trait qui fait lire l'aile au dessin
   const stroke = cav > 0.02 ? 0 : alarGroove(spec, p);
-  if (stroke > 0) c = mix(c, mix(c, pal.ink, 0.55), stroke * (0.45 + 0.55 * D.groove));   // assombrit la teinte en place : lisible aussi dans l'ombre
+  if (stroke > 0) c = mix(c, mix(shadow, pal.ink, 0.72), stroke * (0.72 + 0.28 * D.groove));   // encre chaude : lisible en lumière comme dans l'ombre
   // ACCENT NARINAIRE (convention de dessin) : la lèvre de l'ouverture est soulignée sur la peau qui la borde ; de face, c'est elle qui fait lire la narine
   if (cav <= 0.02) {
     const q = F.cavity(p.x, p.y, p.z), w = 0.004 + 0.006 * D.visibility, n = F.nostrils[q.side < 0 ? 0 : 1], front = smooth(-0.4 * n.long, 0.5 * n.long, p.z - n.c.z);
