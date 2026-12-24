@@ -1,0 +1,91 @@
+import { clamp, gauss, lerp, noise, smooth, v, type V3 } from '../math';
+import { grid, MAT, type Mesh, type Vert } from '../mesh';
+import type { Actions } from '../pose/actions';
+import type { Mandible } from '../pose/mandible';
+import type { Mouth3D } from '../schema';
+import type { LipRig } from './lip-rig';
+import type { LipMeshes } from './lips';
+
+/** Surface de la face au repos (z en fonction de x, y), mm, et limites de la pièce de peau : fournies par l'hôte (tête rotative) ou par défaut. */
+export interface FaceSurface { readonly z: (x: number, y: number) => number; readonly top: number; readonly bottom: number; readonly halfW: number; readonly relief: number }
+export const defaultSurface = (halfW = 49): FaceSurface => ({ z: (x, y) => -2.4 - (x * x) / 72 - Math.max(0, y - 20) ** 2 / 90 - Math.max(0, -y - 14) ** 2 / 500, top: -22, bottom: 40, halfW, relief: 1 });
+
+/** Part d'un tissu au repos qui suit la mandibule : nulle au-dessus de la fente, pleine sur le menton, atténuée sur les joues et vers l'arrière. */
+export const jawWeight = (x: number, y: number, z = 0): number => smooth((y + 3) / 14) * (1 - 0.55 * smooth((Math.abs(x) - 18) / 24)) * smooth((z + 56) / 44);
+
+const distSeg = (x: number, y: number, P: readonly (readonly [number, number])[]): { d: number; t: number } => {
+  let d = Infinity, t = 0;
+  for (let i = 1; i < P.length; i++) {
+    const [ax, ay] = P[i - 1]!, [bx, by] = P[i]!, dx = bx - ax, dy = by - ay, u = clamp(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy), 0, 1), e = Math.hypot(x - ax - u * dx, y - ay - u * dy);
+    if (e < d) { d = e; t = (i - 1 + u) / (P.length - 1); }
+  }
+  return { d, t };
+};
+
+/** Reliefs péri-oraux (déplacement vers l'avant, mm) et assombrissement des plis, en coordonnées AU REPOS. */
+export function perioral(q: Mouth3D, A: Actions, rig: LipRig, restBorder: { top: number; bottom: number }): (x: number, y: number) => { dz: number; occ: number } {
+  const C = q.cheeks, M = A.m, hw = rig.halfW;
+  return (x, y) => {
+    const i = x < 0 ? 0 : 1, sx = i ? 1 : -1, ax = Math.abs(x), asym = 1 + C.asymmetry * sx * 0.7;
+    const sm = A.smile[i], sn = A.sneer[i], fr = A.frown[i];
+    let dz = 0, occ = 1;
+    // Philtrum : deux crêtes, une gouttière, qui s'éteignent sous le nez.
+    const ph = C.philtrum * smooth((restBorder.top + 1 - y) / 2) * smooth((y + 20) / 5);
+    dz += ph * (0.85 * gauss(ax, 4.4, 1.7) - 0.8 * gauss(x, 0, 2.5)); occ -= 0.07 * ph * gauss(x, 0, 2.5);
+    // Sillon nasogénien : de l'aile du nez vers l'extérieur de la commissure, renflement de la joue en dehors.
+    const nl = clamp((C.nasolabial + 0.85 * sm + 0.9 * sn) * asym, 0, 2), f = distSeg(ax, y, [[15, -19], [hw + 3, -11], [hw + 7.5, -1], [hw + 8, 8 - 3 * sm]]), fade = 1 - smooth((f.t - 0.72) / 0.28);
+    const outer = distSeg(ax - 4.5, y + 1.5, [[15, -19], [hw + 3, -11], [hw + 7.5, -1], [hw + 8, 8]]);
+    dz += nl * fade * (-1.1 * gauss(f.d, 0, 1.7) + 1.1 * gauss(outer.d, 0, 4.2)); occ -= 0.11 * nl * fade * gauss(f.d, 0, 1.5);
+    // Sillon mentolabial et coussinet du menton.
+    const ml = C.mentolabial * (1 + 0.6 * M.mentalis), yml = restBorder.bottom + 4.8 - 2.2 * (ax / hw) ** 2;
+    dz += -2.1 * ml * gauss(y - yml, 0, 2.6) * gauss(x, 0, hw * 0.72); occ -= 0.12 * ml * gauss(y - yml, 0, 2) * gauss(x, 0, hw * 0.6);
+    dz += 3.2 * gauss(x, 0, 14) * gauss(y, restBorder.bottom + 17, 8.5);
+    if (M.mentalis > 0) { const chin = gauss(x, 0, 13) * gauss(y, restBorder.bottom + 13, 7.5), pit = noise(x / 2.3, y / 2.3, 5); dz += M.mentalis * chin * (2 - 3.2 * smooth((0.55 - pit) * 3)); occ -= 0.2 * M.mentalis * chin * smooth((0.55 - pit) * 3); }
+    // Joues : pommette (grand zygomatique), gonflement, creusement, graisse.
+    const cheek = gauss(ax, hw + 13, 12) * gauss(y, -2, 15);
+    dz += 3.6 * sm * gauss(ax, hw + 8, 10) * gauss(y, -15, 9) + (8 * q.cheeks.puff - 5.5 * q.cheeks.hollow + 2.4 * (C.fat - 0.5)) * cheek * asym;
+    dz += 3 * q.cheeks.puff * gauss(x, 0, hw) * gauss(y, restBorder.top - 5, 7); occ -= 0.14 * q.cheeks.hollow * cheek;
+    // Fossette, pli « de marionnette », couronne de l'orbiculaire en moue.
+    const cy = rig.cornerY[i], dim = gauss(Math.hypot(ax - hw - 4.5, y - cy), 0, 1.9) * C.dimple * (0.35 + 0.65 * sm);
+    dz -= 2.3 * dim; occ -= 0.24 * dim;
+    const mar = distSeg(ax, y, [[hw + 0.5, cy + 1], [hw + 2, cy + 9], [hw, cy + 17]]);
+    dz -= 1.4 * fr * gauss(mar.d, 0, 1.7) * (1 - mar.t); occ -= 0.14 * fr * gauss(mar.d, 0, 1.5) * (1 - mar.t);
+    if (M.pucker + M.press > 0) { const ring = gauss(Math.hypot(x / (hw + 5), y / 15), 1, 0.3), rays = Math.sin(Math.atan2(y, x) * 26) * (M.pucker * 0.32 + M.press * 0.18); dz += ring * (1.8 * M.pucker + rays); occ -= 0.08 * ring * Math.max(0, -rays); }
+    return { dz, occ };
+  };
+}
+
+const NT = 26;
+/**
+ * Pièce de peau péri-orale : anneaux tendus de la jonction du vermillon (bord interne, exactement celui des lèvres) jusqu'à une ellipse posée sur la surface hôte.
+ * Étanche par construction. `posed` = lèvres de la pose ; `rest` = lèvres mâchoire close (repère des reliefs et des poids mandibulaires).
+ */
+/** Socle : prolonge le bord de la pièce de peau vers l'arrière pour que la face reste un VOLUME (rien ne se voit par les côtés en gros plan). */
+export function skirtMesh(outer: readonly V3[]): Mesh {
+  const rows: Vert[][] = Array.from({ length: 5 }, (_, i) => outer.map((p, k) => { const t = i / 4; return { p: v(p.x * (1 - 0.12 * t * t), p.y * (1 - 0.06 * t * t), p.z - 74 * t), u: k / outer.length, v: 0.9 + 0.1 * t, occ: 1 - 0.5 * t }; }));
+  return grid('skirt', MAT.skin, rows, (i, j) => { const p = rows[i]![j]!.p; return v(p.x * 0.3, p.y * 0.3, p.z); }, { wrap: true });
+}
+
+export function skinMesh(q: Mouth3D, A: Actions, rig: LipRig, posed: LipMeshes, rest: LipMeshes, J: Mandible, S: FaceSurface): { mesh: Mesh; outer: V3[] } {
+  const loop = (l: LipMeshes): V3[] => [...l.border.upper, ...l.border.lower.slice(1, -1).reverse()];
+  const P = loop(posed), R = loop(rest), mid = rest.border.upper.length >> 1;
+  const top = rest.border.upper[mid]!.y, bottom = rest.border.lower[mid]!.y, yMid = (top + bottom) / 2;
+  const fx = perioral(q, A, rig, { top, bottom });
+  const rx = Math.max(S.halfW, rig.halfW + 10), up = yMid - S.top, dn = S.bottom - yMid;
+  const move = (x: number, y: number, z: number): V3 => J.move(v(x, y, z), jawWeight(x, y, z));
+  const rows: Vert[][] = Array.from({ length: NT + 1 }, () => []);
+  const outer: V3[] = [];
+  P.forEach((p, k) => {
+    const r = R[k]!, th = Math.atan2((r.y - yMid) / Math.max(1, (bottom - top) / 2), r.x / rig.halfW), ox = rx * Math.cos(th), oy = yMid + Math.sin(th) * (Math.sin(th) < 0 ? up : dn);
+    const d0 = move(r.x, r.y, r.z), off = { x: p.x - d0.x, y: p.y - d0.y, z: p.z - d0.z };
+    for (let i = 0; i <= NT; i++) {
+      const t = (i / NT) ** 1.6, x = lerp(r.x, ox, t), y = lerp(r.y, oy, t), stick = 1 - smooth(t / 0.55);
+      const f = fx(x, y), w = smooth(t / 0.14) * (1 - smooth((t - 0.72) / 0.28));
+      const zr = S.z(x, y) + (r.z - S.z(r.x, r.y)) * stick + f.dz * w * S.relief;
+      const m = move(x, y, zr), s = 1 - smooth(t / 0.55);
+      rows[i]!.push({ p: v(m.x + off.x * s, m.y + off.y * s, m.z + off.z * s), u: k / P.length, v: t, occ: 1 - (1 - f.occ) * w });
+    }
+    outer.push(rows[NT]![k]!.p);
+  });
+  return { mesh: grid('skin', MAT.skin, rows, (i, j) => { const p = rows[i]![j]!.p; return v(p.x * 0.4, p.y * 0.7, p.z - 30); }, { wrap: true }), outer };
+}

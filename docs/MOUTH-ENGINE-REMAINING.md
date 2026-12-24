@@ -1,5 +1,7 @@
 # Moteur de bouche : statut point par point et reste à faire
 
+> **Passe volumétrique** (`src/mouth3d/`) : le statut à jour des restes ci-dessous est dans [MOUTH3D-STATUS-REMAINING](MOUTH3D-STATUS-REMAINING.md). Le tableau qui suit décrit le moteur 2D, inchangé.
+
 Suite de [MOUTH-ENGINE.md](MOUTH-ENGINE.md). **5e passe : voir [REMAINING-5](MOUTH-ENGINE-REMAINING-5.md).** **4e passe (modelé sculpté, dents par dent, lumière dans les dents, FV/TH, transitions, références mesurées) : voir [REMAINING-4](MOUTH-ENGINE-REMAINING-4.md).** Mis à jour après la 3e passe (grammaire expressive T4, lien yeux ↔ bouche, vérification 3, matrice croisée frontale : voir [REMAINING-3](MOUTH-ENGINE-REMAINING-3.md) pour le détail phrase par phrase et les liens en bas). Légende : **Fait** (implémenté + testé + planche) · **Partiel** (voir note) · **Non fait**. Les noms de sections suivent `TODO-MOUTH-RENFORCEMENT.md`.
 
 ## A. Anatomie des lèvres

@@ -1,0 +1,86 @@
+[
+ {
+  "graine": 500,
+  "expression": "smile",
+  "poses": 343,
+  "echecs": 0,
+  "symetrie": 0.014
+ },
+ {
+  "graine": 501,
+  "expression": "laugh",
+  "poses": 343,
+  "echecs": 0,
+  "symetrie": 0.022
+ },
+ {
+  "graine": 502,
+  "expression": "crying",
+  "poses": 343,
+  "echecs": 0,
+  "symetrie": 0.025
+ },
+ {
+  "graine": 503,
+  "expression": "snarl",
+  "poses": 343,
+  "echecs": 0,
+  "symetrie": 0.023
+ },
+ {
+  "graine": 504,
+  "expression": "contempt",
+  "poses": 343,
+  "echecs": 0,
+  "symetrie": 0.085
+ },
+ {
+  "graine": 505,
+  "expression": "fear",
+  "poses": 343,
+  "echecs": 0,
+  "symetrie": 0.025
+ },
+ {
+  "graine": 506,
+  "expression": "yuck",
+  "poses": 343,
+  "echecs": 0,
+  "symetrie": 0.119
+ },
+ {
+  "graine": 507,
+  "expression": "pout",
+  "poses": 343,
+  "echecs": 0,
+  "symetrie": 0.026
+ },
+ {
+  "graine": 508,
+  "expression": "pursed",
+  "poses": 343,
+  "echecs": 0,
+  "symetrie": 0.051
+ },
+ {
+  "graine": 509,
+  "expression": "sucked",
+  "poses": 343,
+  "echecs": 0,
+  "symetrie": 0.024
+ },
+ {
+  "graine": 510,
+  "expression": "chewing",
+  "poses": 343,
+  "echecs": 0,
+  "symetrie": 0.019
+ },
+ {
+  "graine": 511,
+  "expression": "broadSmile",
+  "poses": 343,
+  "echecs": 0,
+  "symetrie": 0.022
+ }
+]
