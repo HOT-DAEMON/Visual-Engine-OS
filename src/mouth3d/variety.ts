@@ -26,7 +26,7 @@ export function generateMouth(seed: number): { mouth: Mouth3DInput; latents: Lat
       width: clamp(50 + 7 * L.breadth + n(3), 36, 72), upper: clamp((5 + 6.5 * L.fullness + n(0.8)) * thin, 3, 14), lower: clamp((7 + 7.5 * L.fullness + n(1)) * thin, 4, 16),
       projection, eversion: clamp(0.7 * (L.fullness - 0.5) + n(0.2), -1, 1), cupid: clamp(0.65 - 0.3 * L.age + n(0.3), 0, 1), cupidWidth: clamp(0.5 + n(0.35), 0, 1), tubercle: clamp(0.45 + n(0.35), 0, 1),
       curve: clamp(n(0.35) - 0.2 * L.age, -1, 1), asymmetry: clamp(L.side * 0.4, -1, 1), furrows: clamp(0.25 + 0.6 * L.age + n(0.15), 0, 1),
-      color: hsl([206, 108, 112], [150, 80, 80]),
+      color: hsl([206, 108, 112], [166, 82, 86]),
     },
     cheeks: { fat: clamp(0.6 - 0.35 * L.age + n(0.2), 0, 1), nasolabial: clamp(0.08 + 0.75 * L.age + n(0.1), 0, 1), mentolabial: clamp(0.5 + n(0.25), 0, 1), philtrum: clamp(0.75 - 0.35 * L.age + n(0.15), 0, 1), asymmetry: clamp(L.side * 0.6, -1, 1), dimple: u() < 0.18 ? 0.6 + 0.4 * u() : 0 },
     muscles: { smileL: clamp(-L.side * 0.18, 0, 1), smileR: clamp(L.side * 0.18, 0, 1) },

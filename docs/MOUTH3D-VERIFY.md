@@ -24,8 +24,7 @@ npx vitest run tests/mouth3d.test.ts
 
 | Campagne | Résultat |
 |---|---|
-| 1 000 graines | 17 880 contrôles, 0 échec (avant le lien serrage → tension) |
-| Graines 1–300, code final | 5 384 contrôles, 0 échec |
+| 1 000 graines, code final | 17 880 contrôles, 0 échec |
 | Matrice 19³ (une morphologie) | 6 859 poses, 0 échec ; asymétrie gauche/droite 0,3 % |
 | 12 morphologies × 7³ | 4 116 poses, 0 échec |
 | Tests | 20 / 20 |
@@ -34,6 +33,7 @@ npx vitest run tests/mouth3d.test.ts
 
 - Langue traversant latéralement l'arcade inférieure.
 - Écart de profondeur résiduel aux commissures ; rictus qui ne s'y annulait pas.
+- Contraste lèvre / peau insuffisant après l'assombrissement de la lèvre supérieure.
 - Muqueuses haute et basse disjointes d'environ 1 mm aux commissures.
 
 ## Une fausse alerte instructive

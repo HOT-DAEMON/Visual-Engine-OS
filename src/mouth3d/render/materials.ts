@@ -33,10 +33,15 @@ export function surfaceOf(q: Mouth3D, pal: Pal, m: Mesh, u: number, v: number, p
       c = scale(c, 1 - 0.13 * depth * clamp(furrow - 0.25, 0, 1));
       s.bx = -Math.cos(u * 210 + 5 * noise(u * 40, v * 3, 4)) * depth * 0.2; bump(0.55, 0.12, 33);
       const w = wet(pal.local.lips);
-      // Reflets peints (références `references/levres/`) : deux fenêtres sur la crête de la lèvre inférieure, deux arcs discrets sur les lobes supérieurs.
-      const lower = m.tag === 2, shine = q.look.gloss * clamp(0.35 + w, 0, 1) * (pal.film === 0 ? 0.15 : 1) * (0.55 + 0.45 * smooth((noise(u * 60, v * 14, 17) - 0.25) / 0.5));
-      const spot = lower ? gauss(u, 0.4, 0.085) * gauss(v - 0.8 * (u - 0.4), 0.47, 0.085) + 0.75 * gauss(u, 0.6, 0.045) * gauss(v, 0.49, 0.07) : 0.45 * (gauss(u, 0.38, 0.04) + gauss(u, 0.62, 0.04)) * gauss(v, 0.34, 0.06);
-      c = mix(c, [255, 238, 236], clamp(spot * shine * 1.55, 0, 0.88));
+      // Deux codes relevés sur les planches de lèvres de `references/` : (1) lèvre supérieure plus sombre, inférieure claire en son centre, côtés assombris ;
+      // (2) reflets FRANCS (bord net) sur la crête inférieure, semis de points de brillance, deux touches discrètes sur les lobes supérieurs.
+      const lower = m.tag === 2;
+      c = scale(c, (lower ? 1 : 0.88) * (1 - 0.14 * smooth((Math.abs(u - 0.5) - 0.2) / 0.3)));
+      if (lower) c = mix(c, [255, 196, 184], 0.2 * gauss(u, 0.5, 0.19) * gauss(v, 0.45, 0.24));
+      const shine = q.look.gloss * clamp(0.45 + w, 0, 1) * (pal.film === 0 ? 0.12 : 1);
+      const window = lower ? Math.max(gauss(u, 0.4, 0.065) * gauss(v - 0.8 * (u - 0.4), 0.47, 0.075), 0.9 * gauss(u, 0.595, 0.032) * gauss(v, 0.49, 0.06)) : 0.7 * (gauss(u, 0.385, 0.035) + gauss(u, 0.615, 0.035)) * gauss(v, 0.36, 0.05);
+      const sparkle = lower ? smooth((noise(u * 130, v * 26, 19) - 0.72) / 0.1) * gauss(u, 0.5, 0.17) * gauss(v, 0.5, 0.17) : 0;
+      c = mix(c, [255, 240, 238], clamp((smooth((window - 0.3) / 0.35) * 1.5 + sparkle * 1.1) * shine, 0, 0.92));
       s.c = c; s.gloss = 14 + 34 * q.look.gloss + 40 * w; s.spec = (0.08 + 0.34 * q.look.gloss + 0.4 * w * q.look.gloss) * (pal.film === 0 ? 0.35 : 1); s.wrap = 0.42; s.rim = 0.12; s.glow = 0.05;
       break;
     }

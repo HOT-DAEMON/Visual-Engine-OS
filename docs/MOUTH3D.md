@@ -12,6 +12,10 @@ Documents : [anatomie](MOUTH3D-ANATOMY.md) · [vérification](MOUTH3D-VERIFY.md)
 
 Le moteur 2D (`src/face/mouth/`) est **inchangé** et reste le défaut des visages existants.
 
+## Ce qui vient des références de lèvres (`references/`)
+
+Deux codes de rendu seulement : lèvre supérieure plus sombre que l'inférieure (claire au centre, côtés assombris), et reflets francs avec semis de brillance. Les proportions viennent de normes anatomiques, pas d'une mesure de ces planches. Les styles dessinés (contour noir, dégradé coréen, rouges métalliques) ne sont pas reproduits.
+
 ## Utilisation
 
 ```ts
