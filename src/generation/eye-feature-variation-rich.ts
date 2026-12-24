@@ -5,7 +5,6 @@ import type { EyeLatents } from './eye-feature-variation';
 import type { EyeInput } from './random-eye-helpers';
 import { pupilVariationPatch } from './eye-pupil-variation';
 import { irisFamilySwap } from './eye-iris-swap49';
-import { ENV_OF_IRIS, envelopeFamilyPick, envelopeLids, envelopeRnd } from './eye-envelope-families50';
 
 /**
  * Passe 46 — mode `eyeFeatureVariation: 'rich'` = les yeux de `'auto'` (passe 45) avec (1) des PLAGES ÉLARGIES pour les feuilles pilotées par `wear` / `moist` et (2) des leviers que la passe 45 ne faisait pas bouger.
@@ -46,15 +45,11 @@ export const moistWetDryBoundRich = (): number => { let m = 0; for (let i = 0; i
 
 /** Patch de la passe 46 : `base` = patch de la passe 45 (déjà posé sur `eye`), `lat` = latents. Retourne le patch complet (base recalé + leviers ajoutés). */
 /**
- * Passe 49 — point d'entrée : une part des yeux reçoit un iris COMPLET d'une famille de la photo 3 à la place du sien (`irisFamilySwap`, aucune fusion) ; toute la variation (usure, pupille, cils, reflets, atomes d'iris de la famille)
- * est alors tirée sur l'œil échangé. Les autres yeux : chemin historique. Les clés que l'échange pose (iris, pupille, reflets, fini) sont reportées dans le patch, car il se superpose à l'œil d'origine.
+ * Passe 49 — point d'entrée : une part des yeux reçoit un iris COMPLET d'une famille de référence à la place du sien (`irisFamilySwap`, aucune fusion) ; toute la variation (usure, pupille, cils, reflets, atomes d'iris de la famille)
+ * est alors tirée sur l'œil échangé. Les autres yeux : chemin historique.
  */
 export function richFeaturePatch(seed: number, finish: 'shaded' | 'flat' | 'cel', eye: Pick<EyeInput, 'kind'> & Obj, eyePx: number, lat: EyeLatents, base: Obj): Obj {
-  const sw = irisFamilySwap(seed, finish, eye); const out = richIris(seed, finish, eye, eyePx, lat, base, sw);
-  if (eye.kind !== 'eye') return out;
-  // Passe 50 : enveloppe palpébrale (fard, marge, pli renforcé) d'une famille de référence, tirée sur un flux dédié ; appariée à l'iris échangé de la même référence.
-  const fam = envelopeFamilyPick(seed, sw ? (ENV_OF_IRIS[sw.family] ?? null) : null); if (!fam) return out;
-  return { ...out, lids: envelopeLids(fam, envelopeRnd(seed), obj(out.lids ?? eye.lids), eyePx, Number(obj(eye.shape).height) / Number(obj(eye.shape).width) || 0.45) };
+  return richIris(seed, finish, eye, eyePx, lat, base, irisFamilySwap(seed, finish, eye));
 }
 
 function richIris(seed: number, finish: 'shaded' | 'flat' | 'cel', eye: Pick<EyeInput, 'kind'> & Obj, eyePx: number, lat: EyeLatents, base: Obj, sw: ReturnType<typeof irisFamilySwap>): Obj {

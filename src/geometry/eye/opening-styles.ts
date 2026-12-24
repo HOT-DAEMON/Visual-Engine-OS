@@ -1,6 +1,7 @@
 import { rad } from '../../core/math';
 import type { EyeSpec } from '../../schema';
 import type { Vec } from './primitives';
+import { TRACED_SHAPES, type TracedFamily } from './opening-families';
 
 /** Les six points de contrôle de la fente palpébrale (voir `OpeningGeometry`). */
 export interface Curves {
@@ -69,6 +70,22 @@ const CHIBI: NormCurves = { pi: [0, 0.52], po: [1, 0.17], u1: [0, -0.26], u2: [0
  * Pur et sans état : le comportement est celui qu'avait la chaîne de branches d'origine (vérifié par
  * les valeurs figées de `diamond` et par les empreintes exactes des scènes d'exemple).
  */
+/** Valeurs par défaut du schéma autour desquelles une famille tracée reproduit EXACTEMENT son relevé. */
+export const TRACED_NEUTRAL = { tiltDeg: 6, upperFraction: 0.62, innerRoundness: 0.4, outerRoundness: 0.2 } as const;
+
+/**
+ * Famille tracée (passe 51) : le relevé est placé entre les canthi, puis les leviers communs du schéma le modulent — `tiltDeg` (rotation, neutre à 6°),
+ * `upperFraction` (ligne des canthi plus basse = plus de volume au-dessus), `canthi.*.roundness` (la courbe quitte le coin plus à la verticale).
+ */
+function tracedCurves(n: NormCurves, pix: number, x: StyleCtx): Curves {
+  const { s, w, hUp, hEff, t, rIn, rOut } = x; const N = TRACED_NEUTRAL;
+  const c = place(n, pix, s, w, hEff, t - Math.tan(rad(N.tiltDeg)) * (w / 2));
+  const dy = 0.6 * (hUp / (hEff || 1) - N.upperFraction) * hEff;
+  const corner = (k: Vec, p: Vec, r: number): Vec => ({ x: p.x + (k.x - p.x) * (1 - 0.6 * r), y: k.y });
+  const pi = { x: c.pi.x, y: c.pi.y + dy }; const po = { x: c.po.x, y: c.po.y + dy };
+  return { pi, po, u1: corner(c.u1, pi, rIn - N.innerRoundness), l2: corner(c.l2, pi, rIn - N.innerRoundness), u2: corner(c.u2, po, rOut - N.outerRoundness), l1: corner(c.l1, po, rOut - N.outerRoundness) };
+}
+
 export function extendedStyle(style: EyeSpec['shape']['style'], c: Curves, x: StyleCtx): Curves | null {
   const { s, w, k, hUp, hLo, hEff, t, rIn, rOut } = x;
   let { pi, po, u1, u2, l1, l2 } = c;
@@ -146,6 +163,8 @@ export function extendedStyle(style: EyeSpec['shape']['style'], c: Curves, x: St
     u2 = { x: po.x + s * ovOut, y: po.y - kA * hU };
     l1 = { x: po.x + s * ovOut, y: po.y + kA * hL };
     l2 = { x: pi.x - s * ovIn, y: pi.y + kA * hL };
+  } else if (style in TRACED_SHAPES) {
+    ({ pi, po, u1, u2, l1, l2 } = tracedCurves(TRACED_SHAPES[style as TracedFamily], pi.x, x));
   } else {
     return null;
   }

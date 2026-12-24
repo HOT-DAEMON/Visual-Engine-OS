@@ -45,38 +45,43 @@ export function photoIrisFamily4(f: Photo4IrisFamily, rnd: () => number): PhotoI
   const base = (a: string, b: string, c: string, extra: Partial<PhotoIris> = {}): Pick<PhotoIris, 'irisAspect' | 'base'> & Partial<PhotoIris> => ({ base: stops(a, b, c), irisAspect: M.irisAspect, ...extra });
   const det = (o: Record<string, unknown>): Detail => ({ density: 0.2, fibreFlatten: 1, contrast: 0.3, collarette: null, innerZone: null, crypts: 0, ...o }) as Detail;
   switch (f) {
-    case 'forget-me-not': {   // 30 : 5 pétales veinés bleu glacé sur fond marine, cœur étoilé sombre, petites étincelles
-      const tint = pick(['#cbdae2', '#bcd3e8', '#dfe6ef', '#b4cfe6']);
-      return { ...base(vC, vM, dL), layers: [{ color: dL, mask: 'ring', inner: 0.8, outer: 1, feather: 0.2, opacity: 0.85 }, { color: dC, mask: 'ring', inner: 0.05, outer: 0.2, feather: 0.4, opacity: 0.8 }] as Layers,
-        highlights: [dab(r2(j(-0.38, 0.05)), r2(j(0.46, 0.05)), 0.08, 0.8), star(r2(j(0.2, 0.08)), r2(j(0.5, 0.06)), 0.1, { points: 4, tint: '#e8f6ff' })],
-        detail: det({ density: 0.25, flower: { count: 5, reach: r2(j(0.84, 0.04)), innerRho: 0.12, width: r2(j(1.05, 0.08)), notch: 0.15, vein: r2(j(0.7, 0.1)), rim: 0.35, gap: 0.85, tint, twist: r2(j(0, 14)), irregularity: 0.3, stamens: 0, core: '#0d1e34', coreSize: 0.08, opacity: 0.95 }, sparkles: pick([4, 6, 8]), limbal: { width: 0.25, strength: 0.9 } }),
-        pupil: pup(0.12), limbalRing: 0.6, fibers: 20, glow: { color: '#bfe3ff', strength: 0.2 }, lift: 0.15, vibrance: 0.1 };
+    case 'forget-me-not': {   // 30 : 5 pétales bleu glacé STRIÉS et ombrés, cœur marine à éclat, liseré profond, haut sous l'ombre de la paupière
+      const tint = pick(['#b9dcf2', '#a9d0ea', '#c6e2f4', '#b0d8ee']);
+      return { ...base(vC, vM, dL), layers: [{ color: dL, mask: 'ring', inner: 0.78, outer: 1, feather: 0.2, opacity: 0.9 }] as Layers,
+        highlights: [dab(r2(j(-0.38, 0.05)), r2(j(-0.42, 0.05)), 0.14, 0.95), dab(r2(j(0.36, 0.05)), r2(j(0.5, 0.05)), 0.07, 0.85), star(r2(j(0.04, 0.04)), r2(j(0.02, 0.04)), 0.09, { points: 4, tint: '#bfeaff' })],
+        detail: det({ density: 0.35, contrast: 0.5, topShade: 0.75, flower: { count: 5, reach: r2(j(0.9, 0.03)), innerRho: 0.13, width: r2(j(1.12, 0.06)), notch: 0.1, vein: r2(j(0.5, 0.1)), rim: 0.7, gap: 0.6, tint, twist: r2(j(0, 14)), irregularity: 0.35, stamens: 0, core: '#0d1e34', coreSize: 0.13, opacity: 0.93, striae: pick([5, 7]), shade: r2(j(0.85, 0.08)) }, bottomGlow: { color: '#d8f2ff', strength: 0.5 }, sparkles: pick([6, 8, 10]), limbal: { width: 0.2, strength: 0.95 } }),
+        pupil: pup(0.14), limbalRing: 0.7, fibers: 20, glow: { color: '#bfe3ff', strength: 0.2 }, lift: 0.15, vibrance: 0.2 };
     }
-    case 'sakura': {   // 33 : cerisier rose, pétales échancrés blanc-rose, couronne d'étamines, cœur clair
-      const tint = pick(['#fbe3e6', '#f9d9de', '#fff0f0']);
-      return { ...base(bC, bM, dL), layers: [{ color: dM, mask: 'ring', inner: 0.8, outer: 1, feather: 0.25, opacity: 0.5 }] as Layers,
-        highlights: [dab(r2(j(-0.1, 0.06)), r2(j(-0.6, 0.04)), 0.3, 0.6, { shape: 'ellipse', aspect: 0.55 }), dab(0.55, 0.62, 0.06, 0.85)],
-        detail: det({ density: 0.2, flower: { count: 5, reach: r2(j(0.86, 0.04)), innerRho: 0.14, width: r2(j(1.0, 0.06)), notch: r2(j(0.85, 0.1)), vein: r2(j(0.35, 0.1)), rim: 0.3, gap: 0.55, tint, twist: r2(j(0, 12)), irregularity: 0.2, stamens: pick([8, 10, 12]), core: '#f6efee', coreSize: 0.07, opacity: 0.97 } }),
-        pupil: pup(0.14), limbalRing: 0.35, fibers: 0, glow: { color: '#ffd5e0', strength: 0.15 }, lift: 0.2, vibrance: 0.05 };
+    case 'sakura': {   // 33 : cerisier : pétales roses veinés de magenta, fond rose clair (sans trous sombres), étamines, bas pourpre
+      const tint = pick(['#f9c9d4', '#f7bfce', '#fbd3dc']);
+      return { ...base(bC, bM, vL), layers: [{ color: '#f3a8bd', mask: 'ring', inner: 0, outer: 0.92, feather: 0.2, opacity: 0.75 }, { color: vL, mask: 'ring', inner: 0.86, outer: 1, feather: 0.15, opacity: 0.9 }] as Layers,
+        highlights: [dab(r2(j(-0.1, 0.06)), r2(j(-0.62, 0.04)), 0.3, 0.85, { shape: 'ellipse', aspect: 0.5 }), dab(0.55, 0.6, 0.07, 0.9)],
+        detail: det({ density: 0.2, topShade: 0.45, flower: { count: 5, reach: r2(j(0.9, 0.03)), innerRho: 0.11, width: r2(j(1.04, 0.05)), notch: r2(j(0.9, 0.08)), vein: r2(j(0.3, 0.1)), rim: 0.55, gap: 0.12, tint, twist: r2(j(0, 12)), irregularity: 0.2, stamens: pick([8, 10, 12]), core: '#d4477a', coreSize: 0.075, opacity: 0.97, striae: pick([7, 9]), shade: r2(j(0.55, 0.08)) } }),
+        pupil: pup(0.12), pupilStyle: { fill: solid('#8c1f4f') }, limbalRing: 0.35, fibers: 0, glow: { color: '#ffd5e0', strength: 0.15 }, lift: 0.2, vibrance: 0.15 };
     }
-    case 'camellia': {   // 34 : turquoise, pétales arrondis qui se recouvrent (2 couronnes), pompon magenta pointillé, reflet carré
-      const tint = pick(['#64e6f2', '#59cfe6', '#72eef5']);
-      return { ...base(bM, vM, dL), layers: [{ color: dL, mask: 'ring', inner: 0.78, outer: 1, feather: 0.2, opacity: 0.9 }, { color: dC, mask: 'ring', inner: 0.05, outer: 0.25, feather: 0.4, opacity: 0.7 }] as Layers,
-        highlights: [dab(r2(j(-0.22, 0.05)), -0.55, 0.12, 0.7, { shape: 'diamond', rotationDeg: 0, aspect: 1, softness: 0.15 }), dab(0.52, 0.6, 0.05, 0.9)],
-        detail: det({ density: 0.3, flower: { count: pick([5, 6, 6]), reach: r2(j(0.86, 0.03)), innerRho: 0.15, width: 1.3, notch: 0, vein: r2(j(0.2, 0.08)), rim: 0.6, gap: 0.5, tint, twist: r2(j(0, 14)), irregularity: 0.3, stamens: pick([8, 12, 16]), core: '#bf42a9', coreSize: r2(j(0.09, 0.015)), opacity: 0.97, whorl: { reach: r2(j(0.64, 0.05)), tint: '#8af3fa', opacity: 0.9 } }, limbal: { width: 0.2, strength: 0.9 } }),
-        pupil: pup(0.13), limbalRing: 0.6, fibers: 0, glow: { color: '#a8f2ff', strength: 0.2 }, lift: 0.15, vibrance: 0.2 };
+    case 'camellia': {   // 34 : camélia turquoise profond : deux corolles qui s'ombrent, pompon magenta en volume, reflet carré
+      const tint = pick(['#2fb9d0', '#35a9cc', '#3cc4d4']);
+      return { ...base(dM, vM, dL), layers: [{ color: dL, mask: 'ring', inner: 0.76, outer: 1, feather: 0.2, opacity: 0.95 }] as Layers,
+        highlights: [dab(r2(j(-0.2, 0.05)), r2(j(-0.6, 0.04)), 0.13, 0.95, { shape: 'diamond', rotationDeg: 45, aspect: 1, softness: 0.05 }), dab(0.5, 0.58, 0.06, 0.9)],
+        detail: det({ density: 0.3, topShade: 0.7, flower: { count: pick([5, 6, 6]), reach: r2(j(0.9, 0.03)), innerRho: 0.16, width: 1.3, notch: 0, vein: r2(j(0.2, 0.08)), rim: 0.85, gap: 0.6, tint, twist: r2(j(0, 14)), irregularity: 0.35, stamens: 0, core: '#8a1f86', coreSize: r2(j(0.15, 0.015)), opacity: 0.97, striae: pick([2, 3]), shade: 0.9, whorl: { reach: r2(j(0.62, 0.05)), tint: '#63dce6', opacity: 0.95 } },
+          motifs: [{ kind: 'beads', count: pick([18, 22, 26]), rho: 0.12, spread: 0.07, size: r2(j(0.028, 0.004)), elong: 1, taper: 0, jitter: 0.5, twist: 0, fill: '#e65ad2', opacity: 0.95, shade: 0.8 }], bottomGlow: { color: '#8ff4ff', strength: 0.45 }, limbal: { width: 0.2, strength: 0.95 } }),
+        pupil: pup(0.1), pupilStyle: NO_PUPIL, limbalRing: 0.7, fibers: 0, glow: { color: '#a8f2ff', strength: 0.2 }, lift: 0.12, vibrance: 0.25, centered: true };
     }
     case 'sun-flare': {   // 36a : haut rouge-orange, bas jaune-vert, éclats radiaux fins
-      return { ...base(vC, vM, dL), layers: [{ color: dM, mask: 'half', angleDeg: 0, gradient: 'radial', inner: 0.1, feather: 0.6, opacity: 0.6 }, { color: vL, mask: 'half', angleDeg: 180, gradient: 'radial', inner: 0.2, feather: 0.6, opacity: r2(j(0.7, 0.1)) }, { color: dL, mask: 'ring', inner: 0.85, outer: 1, feather: 0.2, opacity: 0.85 }] as Layers,
+      return { ...base(vC, vM, dL), layers: [{ color: dM, mask: 'half', angleDeg: 0, gradient: 'radial', inner: 0.1, feather: 0.6, opacity: 0.6 }, { color: vL, mask: 'half', angleDeg: 180, gradient: 'radial', inner: 0.2, feather: 0.6, opacity: r2(j(0.7, 0.1)) }, { color: '#ff3d0a', mask: 'ring', inner: 0, outer: 0.52, feather: 0.6, opacity: 0.85 }, { color: dL, mask: 'ring', inner: 0.85, outer: 1, feather: 0.2, opacity: 0.85 }] as Layers,
         highlights: [dab(r2(j(-0.12, 0.05)), -0.55, 0.36, 0.6, { shape: 'ellipse', aspect: 0.32 }), dab(0.4, -0.25, 0.07, 0.7)],
-        detail: det({ density: 1, contrast: r2(j(0.85, 0.08)), collarette: { radius: 0.35, irregularity: 0.6, opacity: 0.3 }, bottomGlow: { color: '#e8d23a', strength: r2(j(0.6, 0.1)) }, topShade: 0.8, sparkles: pick([0, 4]) }),
+        detail: det({ density: 1, contrast: r2(j(0.85, 0.08)), collarette: { radius: 0.35, irregularity: 0.6, opacity: 0.3 }, bottomGlow: { color: '#e8d23a', strength: r2(j(0.85, 0.08)) }, topShade: 0.45, sparkles: pick([0, 4]) }),
         pupil: { shape: 'round', size: 0.2, squash: 0 }, pupilStyle: { fill: solid('#7a1708') }, limbalRing: 0.5, fibers: pick([100, 120]), glow: { color: '#ffd35a', strength: 0.25 }, lift: 0.25, vibrance: 0.25 };
     }
-    case 'full-moon': {   // 36b : disque lunaire blanc-gris tacheté de cratères, bord de ciel nocturne étoilé, aucune pupille
-      return { ...base(bC, bM, dL), layers: [{ color: dM, mask: 'ring', inner: 0.72, outer: 1, feather: 0.3, opacity: r2(j(0.8, 0.08)) }, { color: dL, mask: 'ring', inner: 0.92, outer: 1, feather: 0.15, opacity: 0.9 }] as Layers,
-        highlights: [dab(-0.3, -0.45, 0.32, 0.55, { shape: 'ellipse', aspect: 0.6 }), star(0.5, 0.35, 0.1, { points: 4, tint: '#ffffff' })],
-        detail: det({ density: 0.1, contrast: 0.2, motifs: [{ kind: 'beads', count: pick([7, 9, 11]), rho: 0.42, spread: 0.3, size: r2(j(0.085, 0.015)), elong: r2(j(1.2, 0.2)), taper: 0, jitter: 0.6, twist: r2(j(0, 60)), fill: '#4a5068', opacity: 0.55 }, { kind: 'beads', count: pick([24, 32, 40]), rho: 0.9, spread: 0.08, size: 0.012, elong: 1, taper: 0, jitter: 0.7, twist: 0, fill: '#ffffff', opacity: 0.9 }] }),
-        pupil: pup(0.1), pupilStyle: NO_PUPIL, limbalRing: 0.4, fibers: 0, glow: null, lift: 0.1, vibrance: 0, centered: true };
+    case 'full-moon': {   // 36b : LUNE — globe éclairé, mers sombres irrégulières, lueur basse, ciel étoilé au bord, aucune pupille
+      return { ...base(bC, bM, dL), layers: [{ color: dM, mask: 'ring', inner: 0.7, outer: 1, feather: 0.2, opacity: r2(j(0.92, 0.05)) }, { color: dL, mask: 'ring', inner: 0.9, outer: 1, feather: 0.15, opacity: 0.95 }] as Layers,
+        highlights: [dab(r2(j(-0.32, 0.04)), -0.46, 0.2, 0.7, { shape: 'ellipse', aspect: 0.5 }), star(0.56, 0.42, 0.12, { points: 4, tint: '#ffffff' })],
+        detail: det({ density: 0.1, contrast: 0.2, topShade: 0.35, motifs: [
+          { kind: 'rosette', petals: 0, inner: 0, outer: 0.72, sharp: 1, twist: 0, fill: '#c3cbdd', stroke: '#e9efff', strokeWidth: 0.018, opacity: 0.96, shade: 0.75 },
+          { kind: 'beads', count: pick([3, 4, 5]), rho: 0.42, spread: 0.1, size: r2(j(0.12, 0.012)), elong: r2(j(1.3, 0.15)), taper: 0.3, jitter: 0.55, twist: r2(j(0, 60)), fill: '#57607f', opacity: 0.62 },
+          { kind: 'beads', count: pick([9, 11, 13]), rho: 0.45, spread: 0.2, size: 0.035, elong: 1.1, taper: 0, jitter: 0.8, twist: 20, fill: '#4a5272', opacity: 0.7 },
+          { kind: 'beads', count: pick([28, 36, 44]), rho: 0.88, spread: 0.09, size: 0.013, elong: 1, taper: 0, jitter: 0.8, twist: 0, fill: '#ffffff', opacity: 0.95 }] }),
+        pupil: pup(0.1), pupilStyle: NO_PUPIL, limbalRing: 0.5, fibers: 0, glow: { color: '#cfdcff', strength: 0.15 }, lift: 0.1, vibrance: 0, centered: true };
     }
     case 'galaxy-lime': {   // 36c : haut noir semé de points, bas vert-jaune lumineux, poussière d'étoiles
       return { ...base(vM, dC, dL), layers: [{ color: dM, mask: 'half', angleDeg: 0, gradient: 'radial', inner: 0.05, feather: 0.5, opacity: 0.92 }, { color: vC, mask: 'half', angleDeg: 180, gradient: 'radial', inner: 0.1, feather: 0.6, opacity: 0.85 }] as Layers,
@@ -104,18 +109,24 @@ export function photoIrisFamily4(f: Photo4IrisFamily, rnd: () => number): PhotoI
         detail: det({ density: 1, contrast: 0.9, collarette: { radius: 0.4, irregularity: 0.7, opacity: 0.4 }, accent: { color: '#ffe9a0', reach: 0.9, spikes: pick([36, 44, 48]), opacity: 0.7 }, embers: { count: pick([30, 40, 56]), ringRho: 0.6, spread: 0.3, size: 0.018, streak: 0.6, opacity: 0.85, color: '#ffd9a0', shape: 'lance', scatter: 0.4 }, sparkles: 8 }),
         pupil: { shape: 'round', size: r2(j(0.27, 0.02)), squash: 0 }, pupilStyle: { fill: solid('#b3140a'), depth: { rim: '#ff9a70', rimWidth: 0.1, rimOpacity: 0.5 } }, limbalRing: 0.6, fibers: 120, glow: { color: '#ffcf70', strength: 0.35 }, lift: 0.3, vibrance: 0.3 };
     }
-    case 'wheel': {   // 42a : bague bleu nuit, jante argent à branches, moyeu à boulons ; aucune pupille
-      const spokes = pick([5, 6, 7]);
-      return { ...base(bC, bM, dL), layers: [{ color: dL, mask: 'ring', inner: 0.78, outer: 1, feather: 0.1, opacity: 0.95 }, { color: '#171a1f', mask: 'ring', inner: 0, outer: 0.78, feather: 0.05, opacity: 0.95 }] as Layers,
-        highlights: [dab(-0.3, -0.5, 0.07, 0.5)],
-        detail: det({ density: 0.05, contrast: 0.1, motifs: [{ kind: 'beads', count: spokes, rho: 0.46, spread: 0, size: r2(j(0.09, 0.008)), elong: 3, taper: 0, jitter: 0, twist: r2(j(0, 25)), fill: '#a9acb1', opacity: 0.98 }, { kind: 'rosette', petals: 0, inner: 0, outer: 0.76, sharp: 1, twist: 0, fill: null, stroke: '#cfd2d6', strokeWidth: 0.035, opacity: 0.9 }, { kind: 'rosette', petals: 0, inner: 0, outer: 0.2, sharp: 1, twist: 0, fill: '#b9bcc1', stroke: '#6b6e73', strokeWidth: 0.015, opacity: 1 }, { kind: 'beads', count: pick([4, 5, 6]), rho: 0.12, spread: 0, size: 0.022, elong: 1, taper: 0, jitter: 0, twist: r2(j(0, 30)), fill: '#3a3d42', opacity: 1 }] }),
-        pupil: pup(0.1), pupilStyle: NO_PUPIL, limbalRing: 0.3, fibers: 0, glow: null, lift: 0, vibrance: 0, centered: true };
+    case 'wheel': {   // 42a : ROUE — pneu bleu nuit, jante argent en volume, évidements entre les branches, moyeu à boulons ; aucune pupille
+      const spokes = pick([5, 5, 6]); const tw = r2(j(0, 25));
+      return { ...base(bC, bM, dL), layers: [{ color: dL, mask: 'ring', inner: 0.74, outer: 1, feather: 0.05, opacity: 0.95 }, { color: '#15171c', mask: 'ring', inner: 0, outer: 0.76, feather: 0.03, opacity: 0.98 }] as Layers,
+        highlights: [dab(-0.34, -0.48, 0.08, 0.75)],
+        detail: det({ density: 0.05, contrast: 0.1, topShade: 0.3, motifs: [
+          { kind: 'rosette', petals: 0, inner: 0, outer: 0.68, sharp: 1, twist: 0, fill: '#c6cad2', stroke: '#eef1f6', strokeWidth: 0.045, opacity: 1, shade: 0.8 },
+          { kind: 'beads', count: spokes, rho: 0.39, spread: 0, size: r2(j(spokes === 5 ? 0.15 : 0.125, 0.006)), elong: 1.3, taper: 0, jitter: 0, twist: tw, fill: '#1b1e26', opacity: 1 },
+          { kind: 'rosette', petals: 0, inner: 0, outer: 0.21, sharp: 1, twist: 0, fill: '#d0d4db', stroke: '#565a63', strokeWidth: 0.022, opacity: 1, shade: 0.9 },
+          { kind: 'beads', count: spokes, rho: 0.125, spread: 0, size: 0.028, elong: 1, taper: 0, jitter: 0, twist: r2(tw + 180 / spokes), fill: '#33363d', opacity: 1 }] }),
+        pupil: pup(0.1), pupilStyle: NO_PUPIL, limbalRing: 0.4, fibers: 0, glow: null, lift: 0, vibrance: 0, centered: true };
     }
-    case 'sun-medallion': {   // 42c : médaillon bleu ciel, soleil doré (disque + flammes) cerclé de rouge ; aucune pupille
-      const gold = pick(['#f5c844', '#f2b630', '#f7d25a']);
-      return { ...base(vL, vM, vC), layers: [{ color: '#a8453f', mask: 'ring', inner: 0.9, outer: 1, feather: 0.1, opacity: 0.95 }] as Layers,
-        highlights: [dab(0.55, -0.45, 0.06, 0.6)],
-        detail: det({ density: 0.05, contrast: 0.1, motifs: [{ kind: 'rosette', petals: pick([8, 9, 10]), inner: 0.3, outer: r2(j(0.74, 0.03)), sharp: r2(j(2.2, 0.4)), twist: r2(j(0, 20)), fill: gold, stroke: '#9a5a1a', strokeWidth: 0.018, opacity: 0.97 }, { kind: 'rosette', petals: 0, inner: 0, outer: 0.24, sharp: 1, twist: 0, fill: gold, stroke: '#a3591c', strokeWidth: 0.02, opacity: 1 }] }),
+    case 'sun-medallion': {   // 42c : SOLEIL — ciel bleu, boule d'or en volume, huit flammes détachées, liseré rouge et blanc ; aucune pupille
+      const gold = pick(['#f5c844', '#f2b630', '#f7d25a']); const rays = pick([8, 8, 9]);
+      return { ...base('#8fd8f6', '#5cb6e8', vC), layers: [{ color: '#62bcec', mask: 'ring', inner: 0, outer: 0.86, feather: 0.1, opacity: 0.95 }, { color: '#f2f4f6', mask: 'ring', inner: 0.86, outer: 0.92, feather: 0.02, opacity: 0.95 }, { color: '#a8453f', mask: 'ring', inner: 0.92, outer: 1, feather: 0.05, opacity: 0.95 }] as Layers,
+        highlights: [dab(-0.5, -0.4, 0.1, 0.8, { shape: 'ellipse', aspect: 0.5 }), dab(0.5, 0.52, 0.06, 0.7)],
+        detail: det({ density: 0.05, contrast: 0.1, topShade: 0.25, motifs: [
+          { kind: 'beads', count: rays, rho: 0.56, spread: 0, size: r2(j(0.095, 0.006)), elong: r2(j(2.2, 0.15)), taper: 0.95, jitter: 0.08, twist: r2(j(0, 20)), fill: gold, opacity: 1, shade: 0.8 },
+          { kind: 'rosette', petals: 0, inner: 0, outer: r2(j(0.29, 0.015)), sharp: 1, twist: 0, fill: gold, stroke: '#b56a14', strokeWidth: 0.022, opacity: 1, shade: 1 }] }),
         pupil: pup(0.1), pupilStyle: NO_PUPIL, limbalRing: 0.2, fibers: 0, glow: null, lift: 0.1, vibrance: 0.15, centered: true };
     }
     case 'frost-sparkle': {   // 43 : bleu profond semé de milliers de points clairs, fibres radiales fines, étincelles
@@ -127,7 +138,7 @@ export function photoIrisFamily4(f: Photo4IrisFamily, rnd: () => number): PhotoI
     case 'amber-lantern': {   // 46 : ambre doré à facettes, cœur brûlé, reflets en bandes ; pupille discrète
       return { ...base(bC, vM, dM), layers: [{ color: dM, mask: 'ring', inner: 0.75, outer: 1, feather: 0.3, opacity: 0.8 }, { color: '#fff6a0', mask: 'ring', inner: 0.1, outer: 0.5, feather: 0.5, opacity: 0.8, glow: 0.5 }] as Layers,
         highlights: [dab(0, r2(j(-0.62, 0.03)), 0.32, 0.65, { shape: 'ellipse', aspect: 0.3 }), star(0, r2(j(0.62, 0.03)), 0.4, { points: 4, tint: '#fff2b0', intensity: 0.5, softness: 0.3 })],
-        detail: det({ density: 0.6, contrast: 0.6, facets: { count: pick([14, 18, 22]), rings: 2, contrast: 0.6, dispersion: 0, rays: 8, cut: r2(j(0.5, 0.1)), shard: 0.3, dust: 0, depth: 0, lit: '#fff2a0' }, sparkles: 10 }),
+        detail: det({ density: 0.6, contrast: 0.6, facets: { count: pick([14, 18, 22]), rings: 2, contrast: 0.5, dispersion: 0, rays: 8, cut: r2(j(0.5, 0.1)), shard: 0.2, dust: 0, depth: 0, lit: '#fff2a0' }, sparkles: 10, bottomGlow: { color: '#ffef8a', strength: 0.8 }, motifs: [{ kind: 'beads', count: pick([14, 16, 18]), rho: 0.5, spread: 0.04, size: 0.035, elong: 3, taper: 0.7, jitter: 0.35, twist: r2(j(0, 20)), fill: '#fff6c0', opacity: 0.75 }, { kind: 'rosette', petals: 0, inner: 0, outer: 0.73, sharp: 1, twist: 0, fill: null, stroke: '#fff1a8', strokeWidth: 0.022, opacity: 0.8 }] }),
         pupil: { shape: 'round', size: 0.12, squash: 0 }, pupilStyle: { fill: solid('#c8773a') }, limbalRing: 0.4, fibers: 60, glow: { color: '#ffe9a0', strength: 0.5 }, lift: 0.3, vibrance: 0.2 };
     }
   }

@@ -1,4 +1,5 @@
 import { mulberry32 } from '../core/prng';
+import { applyShapeFamily, shapeFamilyForSeed, shapeFamilyRnd } from './eye-shape-families51';
 import { faceLandmarks, fitEyeToFace, PAIR_SCALE_MAX, type EyeFit, type EyeSide } from '../face';
 import { applyArchetype } from '../archetypes';
 import { applyExpression } from '../expressions';
@@ -188,7 +189,10 @@ export function generateRandomFace(seed: number, options0: RandomFaceOptions = {
   const inkPair = pair0.left.kind === 'eye' && (pair0.left as { finish?: string }).finish === 'flat';
   const finish = options.eyeFinish === 'auto' ? (faceIsCel(params) && !inkPair ? 'cel' : undefined) : options.eyeFinish;
   const withFinish = (e: EyeInput): EyeInput => (finish && e.kind === 'eye' ? ({ ...e, finish } as EyeInput) : e);
-  const pair: Record<EyeSide, EyeInput> = { left: withFinish(withPeak(withLashes(pair0.left))), right: withFinish(withPeak(withLashes(pair0.right))) };
+  // Passe 51 (mode `rich`) : famille de FORME tracée sur référence, posée AVANT les cils explicites et l'ajustement au visage (qui lit la silhouette réelle).
+  const shapeFam = options.eyeFeatureVariation === 'rich' ? shapeFamilyForSeed(seed) : null;
+  const withShape = (e: EyeInput): EyeInput => (shapeFam ? applyShapeFamily(e, shapeFam, shapeFamilyRnd(seed)) : e);
+  const pair: Record<EyeSide, EyeInput> = { left: withFinish(withPeak(withLashes(withShape(pair0.left)))), right: withFinish(withPeak(withLashes(withShape(pair0.right)))) };
 
   const sides: EyeSide[] = ['left', 'right'];
   const anchors = sides.map((side) => {

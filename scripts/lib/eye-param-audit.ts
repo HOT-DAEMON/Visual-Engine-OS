@@ -47,9 +47,10 @@ export function candidates(lf: Leaf, cur: unknown): unknown[] {
 }
 
 /** Contextes qui ALLUMENT les conditions connues (le balayage ne devine pas les interrupteurs de la pupille, du modèle de rotation, du pli, des mèches…). */
-const BASE: Obj = { kind: 'eye', id: 'e', shape: { width: 240, height: 130 } };
-const CONTEXTS: Obj[] = [
+export const BASE: Obj = { kind: 'eye', id: 'e', shape: { width: 240, height: 130 } };
+export const CONTEXTS: Obj[] = [
   BASE,
+  merge(BASE, { shape: { style: 'velvet', ink: { upper: 'velvet', lower: 'velvet', crease: 'velvet' } } }) as Obj,   // passe 51 : enveloppe encrée composée
   merge(BASE, { appearance: {} }) as Obj,
   merge(BASE, { appearance: { texture: { kind: 'grain' }, shading: { mode: 'cel', highlightBand: 0.5, castShadow: 0.5 }, emission: { color: '#ff8844', intensity: 0.5 }, reflection: { intensity: 0.7 }, refraction: { strength: 0.6 }, glow: { intensity: 0.6 }, bloom: { intensity: 0.6 }, light: { shadow: '#223355', light: '#ffeecc', rim: '#88aaff' }, gradient: [{ offset: 0, color: '#334455' }, { offset: 1, color: '#ccddee' }] } }) as Obj,
   merge(BASE, { pupil: { shape: 'star' } }) as Obj, merge(BASE, { pupil: { shape: 'polygon' } }) as Obj, merge(BASE, { pupil: { shape: 'cross' } }) as Obj,

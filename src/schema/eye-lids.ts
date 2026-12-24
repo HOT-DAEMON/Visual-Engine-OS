@@ -89,19 +89,6 @@ export const LidTension = z.object({ upper: z.number().min(-1).max(1).default(0)
 export const LidEdge = z.object({ upperSharpness: Unit.default(1), lowerProfile: Unit.default(0), lowerContrast: Unit.default(0.55), upperTaper: Unit.default(0), innerClear: Unit.default(0), tarsalPeak: Unit.default(0) }).strict();
 
 
-/**
- * MARGE PALPÉBRALE (passe 50, EYE-01 ; « bande claire sous le trait ») : le bord libre de la paupière INFÉRIEURE a une épaisseur visible (1 à 2 mm) entre la sclère et la peau : une bande de chair claire, nulle aux canthi, dont le bord externe porte les racines des cils du bas.
- * `width` = épaisseur maximale en multiples de `lids.thickness` (0,05 → 1), `visibility` = opacité de la bande, `tint` null = teinte du canthus interne éclaircie, `edge` = liseré sombre sur son bord externe (la « ligne grise » des cils).
- * `null` = historique (aucun octet de plus). Les cils du bas SUIVENT le bord externe de la bande (composants liés : `eyeLashSet`).
- */
-export const LidMargin = z.object({ width: z.number().min(0.05).max(1).default(0.5), visibility: Unit.default(0.65), tint: Hex.nullable().default(null), edge: Unit.default(0.4) }).strict();
-
-/**
- * FARD À PAUPIÈRES (passe 50, EYE-01 ; réfs 33 / 34 / 36 / 38 : ombre rose, orange, bleue, fumée) : bande de couleur sur la paupière supérieure, au-dessus du bord libre, nulle aux canthi, qui s'étire en aile au-delà du canthus externe (`spread`).
- * `height` = hauteur maximale en multiples de la hauteur de l'œil, `color` → `color2` (null = couleur unie) de l'interne vers l'externe, `opacity` globale, `lower` = bande sous le bord inférieur (0 = aucune), `dots` = petits points de pigment le long de la bordure (réf. 36).
- * Fini ombré : trois couches translucides (bord estompé) ; fini plat / cel : un aplat. `null` = historique.
- */
-export const LidShadow = z.object({ color: Hex, color2: Hex.nullable().default(null), height: z.number().min(0.1).max(1.6).default(0.6), spread: Unit.default(0.4), opacity: Unit.default(0.7), lower: Unit.default(0), dots: z.number().int().min(0).max(16).default(0) }).strict();
 
 export const Lids = z
   .object({
@@ -119,10 +106,6 @@ export const Lids = z
         span: z.number().min(0.2).max(1).default(1),
         /** EYE-01F (passe 29) : CONTINUITÉ du trait (1 = continu, historique ; vers 0 = jusqu'à 4 tronçons séparés par de petits vides). L'ombre d'insertion reste continue. */
         continuity: Unit.default(1),
-        /** Passe 50 (pli supérieur « plus explicite ») : `weight` > 0 remplace le trait fin par un RUBAN effilé (épais au milieu, nul aux bouts) doublé d'un liseré de peau éclairée sous le pli ; 0 = trait historique. Pli entier seulement. */
-        weight: Unit.default(0),
-        /** Passe 50 : seconde ligne de pli (double paupière, réf. 37) parallèle au pli, au-dessus de lui ; 0 = aucune. */
-        echo: Unit.default(0),
       })
       .strict()
       .default({}),
@@ -140,9 +123,5 @@ export const Lids = z
     edge: LidEdge.nullable().default(null),
     /** Compression des paupières (passe 30) — voir `LidCompression`. null = historique. */
     compression: LidCompression.nullable().default(null),
-    /** Marge de la paupière inférieure (passe 50) — voir `LidMargin`. null = historique. */
-    margin: LidMargin.nullable().default(null),
-    /** Fard à paupières (passe 50) — voir `LidShadow`. null = historique. */
-    shadow: LidShadow.nullable().default(null),
   })
   .strict();

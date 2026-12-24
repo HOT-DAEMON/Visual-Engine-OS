@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { TRACED_FAMILIES } from '../geometry/eye/opening-families';
 
 export const Shape = z
   .object({
@@ -25,10 +26,18 @@ export const Shape = z
      * silhouettes de référence 'triangle' (dessus plat, sommet en bas), 'circle' (cercle) et
      * 'diamond' (parallélogramme dont les coins aigus sont les canthi, coins obtus arrondis) et son
      * double retravaillé 'diamond_v2' (plus long vers l'externe, dessous posé à l'horizontale).
+     * Passe 51 : familles TRACÉES sur les références (`geometry/eye/opening-families.ts`) : upswept, tall, tareme, fierce, wave, sleepy (réf. 14), feline (33), doll (34),
+     * flame (36a), hooded (38), gothic-lens (35), et crown, petal, keen, wedge, sidelong, fringe, glamour, velvet, calm, bright (13).
+     * Leur hauteur naturelle est `width × TRACED_SHAPES[f].aspect`.
      */
     style: z
-      .enum(['almond', 'round', 'sharp', 'drooping', 'chibi', 'angular', 'compressed', 'rounded_rect', 'triangle', 'circle', 'diamond', 'diamond_v2'])
+      .enum(['almond', 'round', 'sharp', 'drooping', 'chibi', 'angular', 'compressed', 'rounded_rect', 'triangle', 'circle', 'diamond', 'diamond_v2', ...TRACED_FAMILIES])
       .default('almond'),
+    /**
+     * Passe 51 — COMPOSITION de l'enveloppe encrée : paupière haute (et cils), traits du bas et pli pris chacun sur une famille relevée, posés sur l'ouverture
+     * de N'IMPORTE quel style. null = l'encre de la famille du style s'il est tracé, sinon paupières et cils procéduraux.
+     */
+    ink: z.object({ upper: z.enum(TRACED_FAMILIES), lower: z.enum([...TRACED_FAMILIES, 'none']), crease: z.enum([...TRACED_FAMILIES, 'none']) }).strict().nullable().default(null),
   })
   .strict();
 

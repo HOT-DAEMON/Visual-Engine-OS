@@ -19,6 +19,9 @@ export interface IrisDetailRender {
   readonly markup: string[];
 }
 
+/** Part de l'ombre de paupière reposée sur la fleur et les motifs. */
+export const CONTENT_SHADE = 0.75;
+
 const radial = (id: string, stops: string[]): string => el('radialGradient', { id, cx: 0.5, cy: 0.5, r: 0.5 }, stops);
 
 /**
@@ -131,7 +134,9 @@ export function renderIrisDetail(eye: EyeSpec, c: Vec, rx: number, ry: number, i
   // 11e. Emblème soleil / lune (passe 49, opt-in, réf. 45) : naît au bord de la pupille, sous elle.
   if (d.emblem) layers.push(emblem(f, pal, d.emblem, rhoP, eye.seed));
   // 11f. Motifs (passe 50, opt-in, réfs 36 / 37 / 42 / 43) : rosaces et perles concentriques à l'iris, sous la pupille.
-  if (d.motifs?.length) layers.push(motifs(f, pal, d.motifs, motifPupilRho(eye.pupil), eye.seed));
+  if (d.motifs?.length) layers.push(motifs(f, pal, d.motifs, motifPupilRho(eye.pupil), eye.seed, xl, id, defs));
+  // 11g. Passe 51 : l'ombre de la paupière haute retombe AUSSI sur la fleur et les motifs (posés après l'ombre de l'étape 9, ils flottaient sans lumière).
+  if (d.topShade > 0 && (d.flower || d.motifs?.length)) layers.push(el('ellipse', { ...whole, fill: urlRef(`${id}-ts`), 'fill-opacity': CONTENT_SHADE }));
   // 12. Bulles (cristal, eau, givre) : au-dessus de tout le détail, sous la pupille.
   if (d.bubbles) layers.push(bubbles(f, pal, mulberry32((eye.seed ^ 0x2c1b3c6d) >>> 0), d.bubbles, rhoP));
 

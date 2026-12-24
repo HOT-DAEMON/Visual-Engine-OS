@@ -1,0 +1,135 @@
+#!/usr/bin/env python3
+"""Extrait PIXEL PAR PIXEL l'encre de l'enveloppe (paupières, cils, pli) et l'iris de chaque référence de shape-contours.json,
+recale le bord de l'ouverture sur l'encre, puis écrit src/geometry/eye/opening-families.ts et envelope-ink.data.ts.
+Usage : extract_envelopes.py [--debug DOSSIER] (superpositions masque / référence)."""
+import json, os, sys, glob
+import numpy as np, cv2
+from scipy.optimize import least_squares
+
+ROOT = os.path.join(os.path.dirname(__file__), '..', '..')
+SRC = os.path.join(ROOT, 'references/eyes')
+data = json.load(open(os.path.join(SRC, 'shape-contours.json')))['shapes']
+debug = sys.argv[sys.argv.index('--debug') + 1] if '--debug' in sys.argv else None
+T = np.linspace(0, 1, 300)[:, None]
+
+def bez(p0, c1, c2, p3, t=T):
+    u = 1 - t
+    return u**3*p0 + 3*u*u*t*c1 + 3*u*t*t*c2 + t**3*p3
+
+def fit(pts):
+    p0, p3 = pts[0], pts[-1]; d = p3 - p0
+    x0 = np.concatenate([p0 + d/3, p0 + 2*d/3])
+    def res(x):
+        curve = bez(p0, x[:2], x[2:], p3)
+        near = np.sqrt(((pts[1:-1, None, :] - curve[None])**2).sum(-1)).min(1)
+        along = (curve - p0) @ d / (d @ d)
+        back = np.minimum(np.diff(along), 0); out = np.maximum(-along, 0) + np.maximum(along - 1, 0)
+        return np.concatenate([near, 0.01*(x - x0), 40*np.linalg.norm(d)*back, 3*np.linalg.norm(d)*out])
+    best = None
+    for lift in (-0.6, -0.3, 0.3, 0.6):
+        r = least_squares(res, x0 + np.array([0, lift, 0, lift])*np.linalg.norm(d), loss='soft_l1', f_scale=4)
+        if best is None or r.cost < best.cost: best = r
+    return best.x[:2], best.x[2:]
+
+def source(ref):
+    return glob.glob(os.path.join(SRC, ref.rstrip('abc') + '.*'))[0]
+
+def load(s):
+    """Recadrage élargi (marge pour les pointes et le pli), agrandi ; renvoie image, échelle et origine (pixels source)."""
+    im = cv2.imread(source(s['ref'])); x0, y0, x1, y1 = s['box']; m = s.get('margin', 14)
+    X0, Y0, X1, Y1 = max(0, x0 - m), max(0, y0 - m), min(im.shape[1], x1 + m), min(im.shape[0], y1 + m)
+    k = s['cropWidth'] / (x1 - x0)
+    big = cv2.resize(im[Y0:Y1, X0:X1], None, fx=k, fy=k, interpolation=cv2.INTER_LANCZOS4)
+    off = np.array([(x0 - X0)*k, (y0 - Y0)*k])
+    return big, k, off, (X0, Y0)
+
+def poly_mask(shape, pts):
+    m = np.zeros(shape[:2], np.uint8); cv2.fillPoly(m, [np.round(pts).astype(np.int32)], 255); return m
+
+def snap(dark, pts, step, reach):
+    """Recale chaque point intérieur sur la transition encre → clair la plus proche, le long de la verticale (step = sens vers l'ouverture)."""
+    out = pts.copy()
+    for i in range(1, len(pts) - 1):
+        x, y = np.round(pts[i]).astype(int); best = None
+        for dy in range(-reach, reach + 1):
+            a, b = y + dy, y + dy + step*3
+            if not (0 <= x < dark.shape[1] and 0 <= a < dark.shape[0] and 0 <= b < dark.shape[0]): continue
+            if dark[a, x] and not dark[a + step, x] and not dark[b, x] and (best is None or abs(dy) < abs(best)): best = dy
+        if best is not None: out[i, 1] = y + best + 0.5*step
+    return out
+
+fams, inks = [], []
+for name, s in data.items():
+    img, k, off, _ = load(s)
+    dark = (img.max(axis=2) < s.get('value', 105)).astype(np.uint8)
+    up = np.array(s['upper'], float) + off; lo = np.array(s['lower'], float) + off
+    reach = int(round(5*k))
+    up = snap(dark, up, +1, reach); lo = snap(dark, lo, -1, int(round(3*k)))
+    pi, po = up[0], up[-1]; lo[0], lo[-1] = pi, po
+    u1, u2 = fit(up); l2, l1 = fit(lo)
+    U = bez(pi, u1, u2, po); L = bez(pi, l2, l1, po); opening = np.vstack([U, L[::-1]])
+    # encre = pixels sombres, sauf le cœur de l'ouverture et l'iris (sombre lui aussi) ; une masse de cils qui déborde sous le bord relevé reste de l'encre
+    inside = poly_mask(img.shape, opening)
+    core = cv2.erode(inside, np.ones((3, 3), np.uint8), iterations=max(1, int(round(s.get('band', 4.5)*k))))
+    cx, cy, rx, ry = s['iris']; cx += off[0]; cy += off[1]
+    disc = np.zeros(img.shape[:2], np.uint8); cv2.ellipse(disc, (int(cx), int(cy)), (int(rx*1.07), int(ry*1.07)), 0, 0, 360, 255, -1)
+    disc &= cv2.erode(inside, np.ones((3, 3), np.uint8), iterations=max(1, int(round(0.8*k))))
+    ink = dark & (core == 0) & (disc == 0)
+    n, lab, stats, _c = cv2.connectedComponentsWithStats(ink, 8)
+    near = cv2.dilate(poly_mask(img.shape, opening), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (int(s.get('near', 17)*k)*2 + 1,)*2))
+    keep = np.zeros_like(ink)
+    for c in range(1, n):
+        comp = lab == c
+        x_, y_, w_, h_, area = stats[c]
+        sliver = (x_ <= 0 or y_ <= 0 or x_ + w_ >= img.shape[1] or y_ + h_ >= img.shape[0]) and area < 0.02*img.shape[0]*img.shape[1]   # fragment de l'œil voisin coupé par le recadrage
+        speck = min(w_, h_) <= 1.6*k and area < 40*k   # trait sous le pixel et demi, très court : bruit, pas un cil
+        if not speck and area >= (s.get('minArea', 1.6)*k)**2 and not sliver and (near[comp] > 0).mean() > s.get('nearShare', 0.2): keep[comp] = 1
+    if 'within' in s: keep &= (poly_mask(img.shape, np.array(s['within'], float) + off) > 0).astype(np.uint8)
+    for q in s.get('exclude', []): keep[poly_mask(img.shape, np.array(q, float) + off) > 0] = 0
+    if s.get('close'):   # référence peinte : le grain du pinceau est refermé, les trous minuscules comblés (les vrais jours, larges, restent)
+        keep = cv2.morphologyEx(keep, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (int(s['close']*k)*2 + 1,)*2)) & (disc == 0).astype(np.uint8)
+        n3, lab3, st3, _c3 = cv2.connectedComponentsWithStats((keep == 0).astype(np.uint8), 4)
+        for c in range(1, n3):
+            if st3[c, cv2.CC_STAT_AREA] < (s.get('hole', 6)*k)**2: keep[lab3 == c] = 1
+    keep = (cv2.GaussianBlur(keep.astype(np.float32), (0, 0), s.get('blur', 0.35)*k) > 0.5).astype(np.uint8)
+    cnts, _h = cv2.findContours(keep, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_NONE)
+    def smooth(c):   # lissage circulaire léger : retire le crénelage des petites références sans arrondir les pointes
+        p = c[:, 0, :].astype(np.float32); sg = 0.42*k; r = max(1, int(3*sg))
+        if len(p) <= 2*r + 1: return c
+        g = np.exp(-0.5*(np.arange(-r, r + 1)/sg)**2); g /= g.sum(); q_ = np.concatenate([p[-r:], p, p[:r]])
+        return np.stack([np.convolve(q_[:, i], g, 'valid') for i in (0, 1)], axis=1).astype(np.float32)[:, None, :]
+    cnts = [cv2.approxPolyDP(smooth(c), 0.2*k, True)[:, 0, :].astype(float) + 0.5 for c in cnts if cv2.contourArea(c) >= (1.2*k)**2]
+    # repère normalisé : x = fraction interne → externe, y = fraction de la boîte de l'ouverture
+    W = po[0] - pi[0]; ys = np.vstack([U, L])[:, 1]; ymin, H = ys.min(), ys.max() - ys.min()
+    N = lambda p: [round(float((p[0] - pi[0])/W), 4), round(float((p[1] - ymin)/H), 4)]
+    fams.append((name, s['ref'], {kk: N(v) for kk, v in dict(pi=pi, po=po, u1=u1, u2=u2, l1=l1, l2=l2).items()},
+                 round(float(H/abs(W)), 4), {'cx': N((cx, cy))[0], 'cy': N((cx, cy))[1], 'rx': round(float(rx/abs(W)), 4), 'ry': round(float(ry/abs(W)), 4)}))
+    inks.append((name, [[v for p in c for v in N(p)] for c in cnts]))
+    s['_norm'] = {'pi': pi.tolist(), 'W': float(W), 'ymin': float(ymin), 'H': float(H), 'off': off.tolist(), 'k': float(k)}
+    if debug:
+        ov = img.copy(); ov[keep > 0] = (0.35*ov[keep > 0] + 0.65*np.array([0, 200, 0])).astype(np.uint8)
+        cv2.polylines(ov, [np.round(U).astype(np.int32)], False, (255, 0, 255), 2); cv2.polylines(ov, [np.round(L).astype(np.int32)], False, (255, 160, 0), 2)
+        cv2.ellipse(ov, (int(cx), int(cy)), (int(rx), int(ry)), 0, 0, 360, (255, 255, 0), 2)
+        cv2.imwrite(os.path.join(debug, f'ink-{name}.png'), ov)
+        cv2.imwrite(os.path.join(debug, f'mask-{name}.png'), 255 - keep*255)
+        json.dump({**s['_norm'], 'w': img.shape[1], 'h': img.shape[0]}, open(os.path.join(debug, f'norm-{name}.json'), 'w'))
+        cv2.imwrite(os.path.join(debug, f'ref-{name}.png'), img)
+    print(name, 'aspect', round(float(H/abs(W)), 3), 'contours', len(cnts), 'points', sum(len(c) for c in cnts))
+
+pair = lambda v: f'[{v[0]}, {v[1]}]'
+L_ = ["/** GÉNÉRÉ par scripts/eye-refs/extract_envelopes.py (ne pas éditer) : ouverture et iris relevés sur les PIXELS de references/eyes.",
+      " * Repère : x en fraction de la distance entre canthi (0 = interne), y en fraction de la hauteur de la boîte de l'ouverture ; rayons d'iris en fraction de la largeur. */",
+      "export const TRACED_FAMILIES = [" + ', '.join(f"'{f[0]}'" for f in fams) + "] as const;",
+      "export type TracedFamily = (typeof TRACED_FAMILIES)[number];", "type P = readonly [number, number];",
+      "export interface TracedShape { readonly ref: string; readonly pi: P; readonly po: P; readonly u1: P; readonly u2: P; readonly l1: P; readonly l2: P; readonly aspect: number; readonly iris: { readonly cx: number; readonly cy: number; readonly rx: number; readonly ry: number } }",
+      "export const TRACED_SHAPES: Record<TracedFamily, TracedShape> = {"]
+for name, ref, c, a, ir in fams:
+    L_.append(f"  '{name}': {{ ref: '{ref}', " + ', '.join(f'{kk}: {pair(c[kk])}' for kk in ('pi', 'po', 'u1', 'u2', 'l1', 'l2')) + f", aspect: {a}, iris: {{ cx: {ir['cx']}, cy: {ir['cy']}, rx: {ir['rx']}, ry: {ir['ry']} }} }},")
+L_.append('};')
+open(os.path.join(ROOT, 'src/geometry/eye/opening-families.ts'), 'w').write('\n'.join(L_) + '\n')
+D = ["/** GÉNÉRÉ par scripts/eye-refs/extract_envelopes.py (ne pas éditer) : contours d'encre (x0, y0, x1, y1…) dans le repère de opening-families.ts ; remplissage pair/impair. */",
+     "import type { TracedFamily } from './opening-families';", "export const TRACED_INK: Record<TracedFamily, readonly (readonly number[])[]> = {"]
+for name, cs in inks:
+    D.append(f"  '{name}': [" + ','.join('[' + ','.join(f'{v:g}' for v in c) + ']' for c in cs) + '],')
+D.append('};')
+open(os.path.join(ROOT, 'src/geometry/eye/envelope-ink.data.ts'), 'w').write('\n'.join(D) + '\n')

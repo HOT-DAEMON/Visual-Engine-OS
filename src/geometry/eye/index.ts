@@ -6,6 +6,7 @@ export { openingGeometry, upperFrame, lowerFrame } from './opening';
 export { creaseCurve, cubicTopY, CREASE_FOLLOW } from './crease';
 export { pupilContours, crescentRaw, MULTI49_SALT, effectivePupilSize, pupilLightLevel, pupilResponseFactor, isLegacyPupil, baseRadii, unitProfile, chaikin, IRIS_FIT, type Contour, type PupilContours } from './pupil-shape';
 export type { Lash } from './lashes';
+export { tracedInk, inkPath, inkMixOf, inkParts, holeOwners, isTraced, type InkMix, type InkPart } from './envelope-ink';
 export { upperLashes, lowerLashes, eyeLashSet } from './lashes';
 export type { BrowGeometry, Hair } from './eyebrow';
 export { browGeometry, browHairs } from './eyebrow';
@@ -41,4 +42,3 @@ export { orbitOf, TROUGH_SLOPE_DEG, type OrbitGeometry, type OrbitZone, type Orb
 
 export { orbitMargin, expectedCrestW, UPPER_CREST_W, MARGIN_END_FADE, MARGIN_END_SPAN, MARGIN_SAMPLES, MARGIN_UPPER_THICK_W, MARGIN_LOWER_THICK_W, MARGIN_CREASE_CLEARANCE_W, MARGIN_BULGE_CLEARANCE_W, MARGIN_WEIGHTS, upperProfile as marginUpperProfile, lowerProfile as marginLowerProfile, type MarginBand, type MarginGeometry, type MarginCtx } from './orbit-margin';
 export { LOWER_CREST_W, LOWER_FOLD_FIRST_W } from './periocular-ref';
-export { marginBand, marginShiftedFrame, marginWidthAt, lowerStrokeHalf, shadowOutline, shadowLowerOutline, shadowDots, shadowHeightAt, creaseRibbon, creaseEchoOffset, SHADOW_WING, DRESSING_STEPS } from './lid-dressing';

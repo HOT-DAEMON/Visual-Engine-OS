@@ -55,17 +55,33 @@ export function flower(f: IrisFrame, pal: IrisPalette, rnd: Rnd, o: Flw, base: n
     stop(Math.min(0.5, base / reachMax), mix(tint, pal.mid, 0.55), 1), stop(0.55, tint, 1), stop(1, lighten(tint, 0.3), 1)]));
   const petals = petalOutlines(f, o, base, rnd);
   if (o.gap > 0) out.push(el('ellipse', { cx: f.c.x, cy: f.c.y, rx: f.rx * (reachMax * 0.94), ry: f.ry * (reachMax * 0.94), fill: darken(pal.dark, 0.35), 'fill-opacity': +(0.85 * o.gap).toFixed(3) }));
+  // Passe 51 : ombre portée d'un pétale sur ce qui est dessous, base assombrie, stries (mêmes gestes pour la seconde couronne).
+  const drop = (d: string): void => { if (o.shade > 0) out.push(el('path', { d, fill: darken(pal.dark, 0.55), 'fill-opacity': +(0.55 * o.shade).toFixed(3), transform: `translate(${(f.rx * 0.012).toFixed(3)} ${(f.ry * 0.04).toFixed(3)})` })); };
+  const paintInside = (p: (typeof petals)[number], d: string, col: string, tipRho: number, bid: string): void => {
+    if (o.shade > 0) out.push(el('path', { d, fill: urlRef(bid), 'fill-opacity': +o.shade.toFixed(3) }));
+    const half = (Math.PI / o.count) * o.width;
+    for (let k = 0; k < o.striae; k++) {
+      const u = o.striae === 1 ? 0 : (k / (o.striae - 1)) * 2 - 1; const stop1 = base + (tipRho - base) * (0.82 - 0.28 * Math.abs(u));
+      const a1 = f.at(base + 0.02, p.angle + u * half * 0.12); const am = f.at(base + (stop1 - base) * 0.55, p.angle + u * half * 0.62); const a2 = f.at(stop1, p.angle + u * half * 0.6);
+      if (!subPixel(f, f.rx * 0.013, minPx)) out.push(el('path', { d: `M${P(a1)}Q${P(am)} ${P(a2)}`, fill: 'none', stroke: col, 'stroke-width': +(f.rx * (k % 2 ? 0.013 : 0.022)).toFixed(3), 'stroke-opacity': k % 2 ? 0.6 : 0.85, 'stroke-linecap': 'round' }));
+    }
+  };
+  const baseShade = (bid: string, col: string, reach: number): void => { if (o.shade > 0) defs.push(el('radialGradient', { id: bid, gradientUnits: 'userSpaceOnUse', cx: f.c.x, cy: f.c.y, r: ((f.rx + f.ry) / 2) * reach }, [stop(Math.min(0.6, base / reach), darken(col, 0.55), 0.95), stop(0.62, darken(col, 0.3), 0.15), stop(1, col, 0)])); };
+  baseShade(`${gid}-s`, tint, reachMax);
   for (const p of petals) {
-    const d = smoothClosed(p.pts);
+    const d = smoothClosed(p.pts); drop(d);
     out.push(el('path', { d, fill: urlRef(gid), 'fill-opacity': o.opacity }));
     if (o.rim > 0 && !subPixel(f, f.rx * 0.01, minPx)) out.push(el('path', { d, fill: 'none', stroke: darken(tint, 0.35), 'stroke-width': +(f.rx * 0.012).toFixed(3), 'stroke-opacity': +(0.7 * o.rim).toFixed(3), 'stroke-linejoin': 'round' }));
+    paintInside(p, d, darken(tint, 0.38), reachMax, `${gid}-s`);
     if (o.vein > 0 && !subPixel(f, f.rx * 0.01, minPx)) out.push(el('path', { d: `M${P(f.at(base + 0.03, p.angle))}L${P(f.at(base + (Math.max(o.reach, base + 0.12) - base) * 0.78, p.angle))}`, fill: 'none', stroke: darken(tint, 0.4), 'stroke-width': +(f.rx * 0.014).toFixed(3), 'stroke-opacity': +(0.6 * o.vein).toFixed(3), 'stroke-linecap': 'round' }));
   }
   if (o.whorl) {
     const wt = o.whorl.tint ?? lighten(tint, 0.35); const wid = `${id}-flw2`;
     defs.push(el('radialGradient', { id: wid, gradientUnits: 'userSpaceOnUse', cx: f.c.x, cy: f.c.y, r: ((f.rx + f.ry) / 2) * reachMax * o.whorl.reach }, [stop(0.15, mix(wt, pal.mid, 0.4), 1), stop(0.7, wt, 1), stop(1, lighten(wt, 0.25), 1)]));
+    baseShade(`${wid}-s`, wt, reachMax * o.whorl.reach);
     for (const p of whorlOutlines(f, o, base, seed)) {
-      const d = smoothClosed(p.pts); out.push(el('path', { d, fill: urlRef(wid), 'fill-opacity': o.whorl.opacity }));
+      const d = smoothClosed(p.pts); drop(d); out.push(el('path', { d, fill: urlRef(wid), 'fill-opacity': o.whorl.opacity }));
+      paintInside(p, d, darken(wt, 0.35), reachMax * o.whorl.reach, `${wid}-s`);
       if (o.rim > 0 && !subPixel(f, f.rx * 0.01, minPx)) out.push(el('path', { d, fill: 'none', stroke: darken(wt, 0.3), 'stroke-width': +(f.rx * 0.011).toFixed(3), 'stroke-opacity': +(0.6 * o.rim).toFixed(3), 'stroke-linejoin': 'round' }));
     }
   }

@@ -1,6 +1,7 @@
-import { lighten } from '../../core/color';
+import { darken, lighten } from '../../core/color';
 import { mulberry32 } from '../../core/prng';
-import { el } from '../../core/svg';
+import { el, urlRef } from '../../core/svg';
+import { gradientStop as stop } from '../../materials';
 import type { z } from 'zod';
 import type { IrisDetail as IrisDetailSchema } from '../../schema/eye-iris-pupil';
 import { irisLod } from '../../geometry/eye';
@@ -62,17 +63,35 @@ export const motifPupilRho = (pupil: { readonly shape: string; readonly size: nu
 /** Rayon maximal (fraction de l'iris) atteint par un motif : sert à la vérification « dans l'iris ». */
 export const motifReach = (o: Motif, rhoP: number): number => (o.kind === 'rosette' ? rosetteRadii(o, rhoP).outer : Math.min(0.97, o.rho + o.spread) + o.size * (1 + o.jitter) * Math.max(1, o.elong));
 
-/** MOTIFS (passe 50) : chaque motif dans l'ordre de la liste, sous la pupille ; rien ici ne dépend d'une référence (les familles donnent les valeurs). */
-export function motifs(f: IrisFrame, pal: IrisPalette, list: readonly Motif[], rhoP: number, seed: number): string {
+/** Décalage de l'ombre portée d'un motif modelé, en fraction du rayon d'iris. */
+export const MOTIF_SHADOW_OFFSET = 0.035;
+
+/**
+ * MOTIFS (passe 50) : chaque motif dans l'ordre de la liste, sous la pupille ; rien ici ne dépend d'une référence (les familles donnent les valeurs).
+ * Passe 51 (`shade` > 0) : ombre portée à l'opposé de la lumière, aplat, puis modelé (dégradé par boîte englobante : un seul `defs` par motif).
+ */
+export function motifs(f: IrisFrame, pal: IrisPalette, list: readonly Motif[], rhoP: number, seed: number, light: Pt = { x: 0, y: -1 }, id = 'iris', defs: string[] = []): string {
   const out: string[] = []; const minPx = irisLod(f.pxPerUnit === null ? null : 1).minAtomPx;
+  const len = Math.hypot(light.x, light.y) || 1; const lx = light.x / len; const ly = light.y / len;
   list.forEach((m, rank) => {
+    const k = m.shade; let ref: string | null = null;
+    if (k > 0) {
+      const gid = `${id}-mo${rank}`;
+      defs.push(el('radialGradient', { id: gid, cx: +(0.5 + 0.22 * lx).toFixed(3), cy: +(0.5 + 0.22 * ly).toFixed(3), r: 0.72 }, [stop(0, '#ffffff', 0.55 * k), stop(0.45, '#ffffff', 0), stop(1, darken(m.fill ?? pal.dark, 0.6), 0.7 * k)]));
+      ref = urlRef(gid);
+    }
+    const paint = (d: string, fill: string): void => {
+      if (ref) out.push(el('path', { d, fill: darken(pal.edge, 0.7), 'fill-opacity': +(0.45 * k * m.opacity).toFixed(3), transform: `translate(${f2(-lx * MOTIF_SHADOW_OFFSET * f.rx)} ${f2(-ly * MOTIF_SHADOW_OFFSET * f.ry)})` }));
+      out.push(el('path', { d, fill, 'fill-opacity': m.opacity }));
+      if (ref) out.push(el('path', { d, fill: ref, 'fill-opacity': m.opacity }));
+    };
     if (m.kind === 'rosette') {
       const fill = m.fill ?? (m.stroke ? null : lighten(pal.light, 0.5)); const d = poly(rosetteOutline(f, m, rhoP));
-      if (fill) out.push(el('path', { d, fill, 'fill-opacity': m.opacity }));
+      if (fill) paint(d, fill);
       if (m.stroke && !subPixel(f, m.strokeWidth * f.rx, minPx)) out.push(el('path', { d, fill: 'none', stroke: m.stroke, 'stroke-width': +(f.rx * m.strokeWidth).toFixed(3), 'stroke-opacity': m.opacity, 'stroke-linejoin': 'round' }));
     } else if (!subPixel(f, m.size * f.rx * 0.6, minPx)) {
       const fill = m.fill ?? lighten(pal.light, 0.7);
-      for (const b of beadsOutlines(f, m, rhoP, seed, rank)) out.push(el('path', { d: poly(b.pts), fill, 'fill-opacity': m.opacity }));
+      for (const b of beadsOutlines(f, m, rhoP, seed, rank)) paint(poly(b.pts), fill);
     }
   });
   return out.length ? el('g', {}, out) : '';

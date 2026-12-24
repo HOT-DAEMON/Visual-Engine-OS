@@ -1,4 +1,5 @@
 import { clamp, rad } from '../../core/math';
+import { inkMixOf } from './envelope-ink';
 import { clumpLashes, flickLashes } from './lash-extras';
 import { mulberry32 } from '../../core/prng';
 import type { EyeSpec } from '../../schema';
@@ -6,7 +7,6 @@ import type { Frame, OpeningGeometry } from './opening';
 import { lowerFrame, upperFrame } from './opening';
 import type { Vec } from './primitives';
 import { linerTopOffset } from './liner';
-import { marginShiftedFrame } from './lid-dressing';
 import { ribbonWidthFactor, type Jacobian } from './turn3d';
 import { clearLashesFromOpening, LASH_ROW } from './lash-clearance';
 import { LASH_MIN_WIDTH } from './lash-outline';
@@ -170,6 +170,7 @@ export function lowerLashes(g: OpeningGeometry, lashes: EyeSpec['lashes']['lower
  * décalage de racine (le liner, s'il existe, porte les racines sur son bord haut), pour que la vérification porte sur les cils réellement dessinés.
  */
 export function eyeLashSet(eye: EyeSpec, g: OpeningGeometry, th: number, edges: EdgeIrregularity | null = null, jac: Jacobian | null = null): { upper: Lash[]; lower: Lash[]; rootShift: ((t: number) => number) | undefined } {
+  if (inkMixOf(eye.shape)) return { upper: [], lower: [], rootShift: undefined };   // famille tracée : ses cils SONT son encre relevée (envelope-ink.ts)
   const liner = eye.lids.liner;
   const rootShift = liner ? (t: number) => linerTopOffset(liner, th * ribbonWidthFactor(upperFrame(g, t).T, jac), t) * 0.88 : undefined;   // passe 24 : même épaisseur de liner que `linerGeometry`
   // EYE-07E : avec un bord irrégulier, les racines s'accrochent au tracé PERTURBÉ (même polyligne que le clip de l'ouverture et les traits de paupière) et le dégagement
@@ -184,7 +185,7 @@ export function eyeLashSet(eye: EyeSpec, g: OpeningGeometry, th: number, edges: 
   return {
     upper: ribbon(thinLashes(clearLashesFromOpening(upperLashes(g, eye.lashes.upper, th, (eye.seed ^ 0xa5a5a5a5) >>> 0, rootShift, fr?.upper), poly, center, th), ppu)),
     // Passe 47 : BAS — l'éclaircissement de LOD (qui élargit les cils gardés de 1/k) passe AVANT le dégagement : élargi après, un cil dégagé ressortait de ce que le trait de la paupière cache (mesuré : 0,21 th pour 0,175 sur de petits yeux).
-    lower: ribbon(clearLashesFromOpening(thinLashes(lowerLashes(g, eye.lashes.lower, th, (eye.seed ^ 0x5a5a5a5a) >>> 0, eye.lids.margin ? marginShiftedFrame(fr?.lower ?? ((t: number) => lowerFrame(g, t)), th, eye.lids.margin) : fr?.lower), ppu), poly, center, th, 'lower')),
+    lower: ribbon(clearLashesFromOpening(thinLashes(lowerLashes(g, eye.lashes.lower, th, (eye.seed ^ 0x5a5a5a5a) >>> 0, fr?.lower), ppu), poly, center, th, 'lower')),
     rootShift,
   };
 }

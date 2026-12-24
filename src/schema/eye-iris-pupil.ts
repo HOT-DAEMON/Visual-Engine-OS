@@ -296,6 +296,10 @@ export const IrisDetail = z
         twist: z.number().min(-180).max(180).default(0),
         irregularity: Unit.default(0.25),
         stamens: z.number().int().min(0).max(16).default(8),
+        /** Passe 51 : STRIES peintes dans chaque pétale (réfs 30 / 33 / 34) : traits effilés rayonnant de la base ; 0 = aucune (historique). */
+        striae: z.number().int().min(0).max(9).default(0),
+        /** Passe 51 : MODELÉ des pétales — ombre portée sur ce qui est dessous et base assombrie ; 0 = aplat (historique). */
+        shade: Unit.default(0),
         core: Hex.nullable().default(null),
         coreSize: z.number().min(0.02).max(0.2).default(0.07),
         opacity: Unit.default(0.92),
@@ -367,6 +371,8 @@ export const IrisDetail = z
               stroke: Hex.nullable().default(null),
               strokeWidth: z.number().min(0.004).max(0.1).default(0.02),
               opacity: Unit.default(0.9),
+              /** Passe 51 : MODELÉ du motif (face éclairée, face sombre, ombre portée côté opposé à la lumière de la scène) ; 0 = aplat (historique). */
+              shade: Unit.default(0),
             })
             .strict(),
           z
@@ -382,6 +388,8 @@ export const IrisDetail = z
               twist: z.number().min(-180).max(180).default(0),
               fill: Hex.nullable().default(null),
               opacity: Unit.default(0.9),
+              /** Passe 51 : MODELÉ du motif (face éclairée, face sombre, ombre portée côté opposé à la lumière de la scène) ; 0 = aplat (historique). */
+              shade: Unit.default(0),
             })
             .strict(),
         ]),

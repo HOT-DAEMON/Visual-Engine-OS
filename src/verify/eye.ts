@@ -1,4 +1,5 @@
 import { svgCostMs, svgFeatures, SVG_COST_MAX_MS } from './eye-cost';
+import { checkShapeFamily } from './eye-shape51';
 import { pointInPolygon, irisShareInOpening, IRIS_FIT, applyTurnAbout, turnedHalfExtents, apparentWidthRatio, edgeFrames, edgePolygon, eyeEdges, eyeTurn, openingPolygon, eyeLashSet, upperFrame, lowerFrame, placeHighlights, pupilKeepOut, pupilContoursAll, pupilOccludedByStar, pupilContours, scleraVessels, microLod, effectivePupilSize, type Vec } from '../geometry/eye';
 import { halfVectorXY, lightVector, toLocal, type LightVector } from '../lighting/light';
 import { rotateLightForHeadTurn } from '../lighting/head-turn';
@@ -23,7 +24,7 @@ import { checkPupil47 } from './eye-pupil47';
 import { checkLids48 } from './eye-lids48';
 import { checkIris48 } from './eye-iris48';
 import { checkIris49 } from './eye-iris49';
-import { checkDressing50 } from './eye-dressing50';
+import { checkMotifs50 } from './eye-motifs50';
 import { checkPupil49 } from './eye-pupil49';
 import { checkFeatureVariation } from './eye-variation45';
 import { checkRichVariation } from './eye-variation46';
@@ -132,10 +133,11 @@ export function verifyEye(input: unknown, light: LightVector = lightVector(REFER
   out.push(...checkEyeCornea(raw, eye, g0, light.intensity)); // cornée (réfraction) et bords palpébraux irréguliers : geometry / anatomy / style (eye-cornea.ts)
   out.push(...checkIrisFibres(eye)); // passe 36 : ramifications et relief des fibres d'iris (eye-iris-fibres.ts)
   out.push(...checkEyeEnvelope(g0, eye.shape.style, irisRy)); // enveloppe vs références mesurées (geometry / anatomy / style)
+  out.push(...checkShapeFamily(eye, g0, irisCenter(eye, g0), irisRx, irisRy)); // passe 51 : familles de formes tracées (eye-shape51.ts)
   const lashTh = eye.lids.thickness * eye.shape.height;
   const lashCheck = checkEyeLashes(eye, g, lashTh, eyeLashSet(lodEye, g, lashTh, edges, turned?.jac ?? null), fr?.upper ?? ((t) => upperFrame(g, t)), fr?.lower ?? ((t) => lowerFrame(g, t)), poly); // cils : géométrie / anatomie / style (eye-lashes.ts)
   out.push(...lashCheck.checks);
-  if (eye.lids.margin || eye.lids.shadow || eye.lids.crease.echo > 0 || eye.iris.detail?.motifs?.length) out.push(...checkDressing50(eye, g, poly, fr?.upper ?? ((t) => upperFrame(g, t)), fr?.lower ?? ((t) => lowerFrame(g, t)), lashTh, withAutoLod(eye, 1, apparentWidthRatio(g0, turned)).eyePx / eye.shape.width, eyeLashSet(lodEye, g, lashTh, edges, turned?.jac ?? null).lower.map((l) => l.base)));   // passe 50 : marge, fard, double pli, motifs d'iris
+  if (eye.iris.detail?.motifs?.length) out.push(...checkMotifs50(eye));   // passe 50 : motifs d’iris
   out.push(...checkCanthusLines(lodEye, g, lashTh, poly, isFlat(lodEye))); // plis des canthi (07G) : géométrie, anatomie, style
   {   // passe 25 : paupière inférieure (01C / 01F), plica semilunaris (02D), projection cornéenne (03G) — mêmes fonctions que le rendu, sur le bord réellement dessiné
     const ppu = withAutoLod(eye, 1, apparentWidthRatio(g0, turned)).eyePx / eye.shape.width;

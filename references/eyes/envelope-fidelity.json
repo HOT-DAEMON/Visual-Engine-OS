@@ -1,0 +1,128 @@
+{
+ "upswept": {
+  "ref": "14",
+  "iou": 0.926,
+  "meanGapPx": 0.126,
+  "p95GapPx": 0.334
+ },
+ "tall": {
+  "ref": "14",
+  "iou": 0.921,
+  "meanGapPx": 0.138,
+  "p95GapPx": 0.334
+ },
+ "tareme": {
+  "ref": "14",
+  "iou": 0.944,
+  "meanGapPx": 0.138,
+  "p95GapPx": 0.334
+ },
+ "fierce": {
+  "ref": "14",
+  "iou": 0.929,
+  "meanGapPx": 0.141,
+  "p95GapPx": 0.334
+ },
+ "wave": {
+  "ref": "14",
+  "iou": 0.938,
+  "meanGapPx": 0.134,
+  "p95GapPx": 0.334
+ },
+ "sleepy": {
+  "ref": "14",
+  "iou": 0.915,
+  "meanGapPx": 0.139,
+  "p95GapPx": 0.334
+ },
+ "feline": {
+  "ref": "33",
+  "iou": 0.938,
+  "meanGapPx": 0.325,
+  "p95GapPx": 0.834
+ },
+ "doll": {
+  "ref": "34",
+  "iou": 0.952,
+  "meanGapPx": 0.256,
+  "p95GapPx": 0.707
+ },
+ "flame": {
+  "ref": "36a",
+  "iou": 0.936,
+  "meanGapPx": 0.247,
+  "p95GapPx": 0.589
+ },
+ "hooded": {
+  "ref": "38",
+  "iou": 0.874,
+  "meanGapPx": 0.345,
+  "p95GapPx": 0.796
+ },
+ "gothic-lens": {
+  "ref": "35",
+  "iou": 0.97,
+  "meanGapPx": 0.106,
+  "p95GapPx": 0.255
+ },
+ "crown": {
+  "ref": "13",
+  "iou": 0.935,
+  "meanGapPx": 0.318,
+  "p95GapPx": 0.668
+ },
+ "petal": {
+  "ref": "13",
+  "iou": 0.942,
+  "meanGapPx": 0.285,
+  "p95GapPx": 0.707
+ },
+ "keen": {
+  "ref": "13",
+  "iou": 0.91,
+  "meanGapPx": 0.267,
+  "p95GapPx": 0.621
+ },
+ "wedge": {
+  "ref": "13",
+  "iou": 0.926,
+  "meanGapPx": 0.255,
+  "p95GapPx": 0.685
+ },
+ "sidelong": {
+  "ref": "13",
+  "iou": 0.933,
+  "meanGapPx": 0.285,
+  "p95GapPx": 0.668
+ },
+ "fringe": {
+  "ref": "13",
+  "iou": 0.947,
+  "meanGapPx": 0.291,
+  "p95GapPx": 0.7
+ },
+ "glamour": {
+  "ref": "13",
+  "iou": 0.937,
+  "meanGapPx": 0.313,
+  "p95GapPx": 0.711
+ },
+ "velvet": {
+  "ref": "13",
+  "iou": 0.939,
+  "meanGapPx": 0.295,
+  "p95GapPx": 0.738
+ },
+ "calm": {
+  "ref": "13",
+  "iou": 0.925,
+  "meanGapPx": 0.296,
+  "p95GapPx": 0.688
+ },
+ "bright": {
+  "ref": "13",
+  "iou": 0.957,
+  "meanGapPx": 0.247,
+  "p95GapPx": 0.602
+ }
+}
