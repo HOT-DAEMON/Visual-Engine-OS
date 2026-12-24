@@ -1,0 +1,114 @@
+{
+ "reference": {
+  "pixels": 121812,
+  "L_quantiles": {
+   "5": 0.21,
+   "25": 0.352,
+   "50": 0.544,
+   "75": 0.616,
+   "95": 0.82,
+   "99": 0.925
+  },
+  "paliers": {
+   "encre": {
+    "part": 0.0549,
+    "teinte_mediane": 29.2,
+    "chroma_mediane": 0.05
+   },
+   "ombre profonde": {
+    "part": 0.237,
+    "teinte_mediane": 28.3,
+    "chroma_mediane": 0.126
+   },
+   "ombre": {
+    "part": 0.0913,
+    "teinte_mediane": 27.9,
+    "chroma_mediane": 0.134
+   },
+   "lumière": {
+    "part": 0.5469,
+    "teinte_mediane": 33.4,
+    "chroma_mediane": 0.214
+   },
+   "reflet": {
+    "part": 0.0699,
+    "teinte_mediane": 70.1,
+    "chroma_mediane": 0.081
+   }
+  }
+ },
+ "rendu": {
+  "pixels": 150724,
+  "L_quantiles": {
+   "5": 0.293,
+   "25": 0.385,
+   "50": 0.48,
+   "75": 0.6,
+   "95": 0.689,
+   "99": 0.826
+  },
+  "paliers": {
+   "encre": {
+    "part": 0.032,
+    "teinte_mediane": 29.2,
+    "chroma_mediane": 0.054
+   },
+   "ombre profonde": {
+    "part": 0.1694,
+    "teinte_mediane": 28.6,
+    "chroma_mediane": 0.127
+   },
+   "ombre": {
+    "part": 0.3205,
+    "teinte_mediane": 29.4,
+    "chroma_mediane": 0.165
+   },
+   "lumière": {
+    "part": 0.4408,
+    "teinte_mediane": 34.0,
+    "chroma_mediane": 0.204
+   },
+   "reflet": {
+    "part": 0.0375,
+    "teinte_mediane": 48.1,
+    "chroma_mediane": 0.129
+   }
+  }
+ },
+ "couleurs_dominantes_ref": [
+  {
+   "hex": "#290302",
+   "part_ref": 0.0857,
+   "part_rendu": 0.038
+  },
+  {
+   "hex": "#6a0b0c",
+   "part_ref": 0.2665,
+   "part_rendu": 0.2357
+  },
+  {
+   "hex": "#982b1c",
+   "part_ref": 0.0326,
+   "part_rendu": 0.2539
+  },
+  {
+   "hex": "#cb290c",
+   "part_ref": 0.2373,
+   "part_rendu": 0.1643
+  },
+  {
+   "hex": "#ea3e0f",
+   "part_ref": 0.3082,
+   "part_rendu": 0.2742
+  },
+  {
+   "hex": "#fdc998",
+   "part_ref": 0.0697,
+   "part_rendu": 0.0339
+  }
+ ],
+ "distance_oklab_a_la_palette_ref": {
+  "mediane": 0.0297,
+  "p90": 0.0633
+ }
+}

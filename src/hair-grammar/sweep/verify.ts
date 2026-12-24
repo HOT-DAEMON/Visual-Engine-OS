@@ -5,6 +5,7 @@ import { SWEEP_RANGES, type SweepHairSpec } from './spec';
 import { sweepShape, type SweepShape } from './shape';
 import { sweepFrame } from './guides';
 import { onSheet, type Sheet } from '../sheet/surface';
+import { endAngles, openRuns, slenderness } from './verify-form';
 import { prng } from '../vec';
 import { LQ } from '../repr/palette-lacquer';
 
@@ -34,6 +35,11 @@ export function foldedCells(S: Sheet): number {
 }
 const cv = (a: readonly number[]): number => { const m = a.reduce((x, y) => x + y, 0) / a.length; return Math.sqrt(a.reduce((x, y) => x + (y - m) ** 2, 0) / a.length) / (m || 1); };
 
+/** Angle admis au bout d'un reflet (`endAngles` : mesuré ≤ 122° sur 300 graines ; l'ancienne coupe nette avait une médiane de 140°) et élancement minimal de la raie (`slenderness` : mesuré ≥ 23). Bornes DÉDUITES. */
+export const MAX_END_ANGLE = 128;
+/** Écart minimal (H) de la mèche de visage à l'axe au-dessus du menton : au-delà des commissures et des ailes du nez. DÉDUIT. */
+export const TENDRIL_CLEAR = 0.24;
+export const MIN_PART_SLENDER = 14;
 export function verifySweep(S: SweepHairSpec, H: SweepShape = sweepShape(S)): SweepIssue[] {
   const out: SweepIssue[] = []; const add = (layer: SweepIssue['layer'], message: string): void => { out.push({ layer, message }); };
   const pieces = [...H.pieces, ...H.under, ...H.backShade];
@@ -65,6 +71,21 @@ export function verifySweep(S: SweepHairSpec, H: SweepShape = sweepShape(S)): Sw
   const stops = H.backShade.find((p) => p.kind === 'back-body')?.grad?.stops ?? [];
   if (!stops.length || stops.some(([at, gray]) => at > 0.2 && at < 0.7 && gray <= LQ.deep)) add('style', 'masse arrière en trou noir à hauteur du visage');
   if (!H.backShade.some((p) => p.kind === 'back-strand')) add('style', 'aucune mèche derrière les joues et les oreilles');
+  // FOND EN MÈCHES (atlas 05 G06, G08) : des mèches distinctes, des pointes décalées, de vrais vides entre elles
+  const locks = H.backShade.filter((p) => p.kind === 'back-lock');
+  if (locks.length < 4) add('style', `fond sans grandes mèches (${locks.length})`);
+  const low = H.backTips.map((p) => p[1]);
+  if (low.length && Math.max(...low) - Math.min(...low) < 0.1) add('style', 'pointes du dos alignées');
+  if (low.length && openRuns([H.backing, ...locks.map((p) => p.ring)], Math.max(...low) - 0.45, Math.max(...low) - 0.04) < 2) add('style', 'masse arrière en plaque : aucun vide entre les mèches');
+  for (const q of H.pieces) if ((q.kind === 'halo' || q.kind === 'core' || q.kind === 'wave-light') && Math.max(...endAngles(q.ring)) > MAX_END_ANGLE) add('style', `reflet à bout coupé (${q.kind}, ${Math.max(...endAngles(q.ring)).toFixed(0)}°)`);
+  const part = H.pieces.find((p) => p.kind === 'part');
+  if (!part) add('style', 'raie absente');
+  else { const q = slenderness(part.ring); if (q.len < 0.18 || q.ratio < MIN_PART_SLENDER) add('style', `raie en coin (longueur ${q.len.toFixed(2)}, élancement ${q.ratio.toFixed(0)})`); }
+  // MÈCHE DE VISAGE : devant la peau, donc contrôlée à part (jamais sur les yeux, le nez, la bouche ; jamais à moins de `TENDRIL_CLEAR` de l'axe au-dessus du menton)
+  const lock = H.pieces.find((p) => p.kind === 'tendril');
+  if (S.tendril && !lock) add('style', 'mèche de visage demandée mais absente');
+  if (lock && (KEEP_CLEAR.some((q) => inside(lock.ring, q)) || lock.ring.some(([s, t]) => t < 1 && Math.abs(s) < TENDRIL_CLEAR))) add('anatomy', 'la mèche de visage empiète sur les traits');
+  if (S.flow === 'wavy' && H.pieces.filter((p) => p.kind === 'wave-light').length < 2) add('style', 'longueurs ondulées sans reflet sur les bombés');
   if (S.templeT - S.hairT < 0.18) add('style', 'lisière presque horizontale (la nappe ne balaie pas)');
   if (H.shineDepths.length < SWEEP_RANGES.teeth[0]) add('style', 'reflet sans dents');
   else if (cv(H.shineDepths) < 0.2) add('style', `dents du reflet régulières (cv ${cv(H.shineDepths).toFixed(2)}) : impression de scie`);

@@ -9,7 +9,7 @@ import type { SweepHairSpec } from './spec';
  */
 export interface Tips { readonly point: P2; readonly notches: { u: number; v: number }[] }
 /** Mèche libre : contour propre, peinte SOUS sa nappe (sa racine est donc cachée) ; `spine` porte son modelé. */
-export interface Flick { readonly ring: P2[]; readonly spine: Cubic; readonly width: number; readonly tip: P2; readonly near: boolean }
+export interface Flick { readonly ring: P2[]; readonly body: P2[]; readonly spine: Cubic; readonly width: number; readonly tip: P2; readonly near: boolean }
 export interface Frame { readonly far: Sheet; readonly near: Sheet; readonly farTips: Tips; readonly nearTips: Tips; readonly flicks: Flick[]; readonly ring: P2[]; readonly P: P2; readonly Q: P2; readonly Tn: number; readonly p: number }
 
 /** Plis d'une nappe : 2 frontières de mèches à des travers inégaux, qui filent jusqu'à la pointe. */
@@ -21,13 +21,14 @@ function cutsOf(g: () => number): { u: number; v: number }[] {
 function flick(root: P2, tip: P2, w: number, out: 1 | -1, near: boolean): Flick {
   const dy = tip[1] - root[1];
   const spine: Cubic = [root, [root[0] + out * 0.05, root[1] + dy * 0.36], [tip[0] + out * 0.13, root[1] + dy * 0.74], tip];
-  const L: P2[] = []; const R: P2[] = [];
+  const L: P2[] = []; const R: P2[] = []; const bl: P2[] = []; const br: P2[] = [];
   for (let i = 0; i <= 24; i++) {
     const u = i / 24; const p = bez(spine, u); const a = bez(spine, Math.max(0, u - 0.01)); const b = bez(spine, Math.min(1, u + 0.01)); const m = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
     const h = (w / 2) * (1 - u ** 1.7) * Math.min(1, u / 0.34) ** 0.9; /* racine EFFILÉE : aucun bout carré si la nappe se creuse */ const n: P2 = [-(b[1] - a[1]) / m, (b[0] - a[0]) / m];
     L.push([p[0] + n[0] * h, p[1] + n[1] * h]); R.push([p[0] - n[0] * h, p[1] - n[1] * h]);
+    const hb = Math.max(0, h - 0.007); bl.push([p[0] + n[0] * hb, p[1] + n[1] * hb]); br.push([p[0] - n[0] * hb, p[1] - n[1] * hb]);   // corps : bords jamais croisés (sinon pointe fourchue)
   }
-  return { ring: [...L, ...R.slice(0, -1).reverse()], spine, width: w, tip, near };
+  return { ring: [...L, ...R.slice(0, -1).reverse()], body: [...bl, ...br.slice(0, -1).reverse()], spine, width: w, tip, near };
 }
 
 export function sweepFrame(S: SweepHairSpec, g: () => number): Frame {
@@ -50,9 +51,9 @@ export function sweepFrame(S: SweepHairSpec, g: () => number): Frame {
   // mèches libres : elles naissent dans la nappe et s'en détachent ; côté balayé une ou deux, côté raie une
   const flicks: Flick[] = [];
   const from = (A: Sheet, u: number, v: number): P2 => onSheet(A, u, v);
-  flicks.push(flick(from(far, 1.5 + 0.25 * g(), 0.42), [wf + fl * 0.5 - 0.1 + 0.04 * g(), T + 0.03 + 0.09 * g()], 0.14, 1, false));
-  if (S.tipsFar === 3) flicks.push(flick(from(far, 1.8 + 0.2 * g(), 0.68), [tipF[0] - 0.13 - 0.04 * g(), T - 0.02 - 0.09 * g()], 0.09, 1, false));
-  flicks.push(flick(from(near, 1.6 + 0.25 * g(), 0.48), [-wn - fl * 0.5 + 0.09 - 0.03 * g(), Tn + 0.04 + 0.1 * g()], 0.12, -1, true));
+  flicks.push(flick(from(far, 1.5 + 0.25 * g(), 0.42), [wf + fl * 0.5 - 0.1 + 0.04 * g(), T + 0.03 + 0.09 * g()], 0.17, 1, false));
+  if (S.tipsFar === 3) flicks.push(flick(from(far, 1.8 + 0.2 * g(), 0.68), [tipF[0] - 0.13 - 0.04 * g(), T - 0.02 - 0.09 * g()], 0.115, 1, false));
+  flicks.push(flick(from(near, 1.6 + 0.25 * g(), 0.48), [-wn - fl * 0.5 + 0.09 - 0.03 * g(), Tn + 0.04 + 0.1 * g()], 0.15, -1, true));
   // bord du visage côté balayé : avec `tuck`, le bord passe DERRIÈRE l'oreille en une seule courbe en C (oreille du moteur mesurée : s 0,27-0,37, t 0,50-0,63)
   const earPath: P2[] = S.tuck
     ? chain([temple, [0.348, 0.45], [0.392, 0.47], [0.394, 0.55]], [[0.394, 0.55], [0.396, 0.64], [0.35, 0.69], [0.308, 0.76]], [[0.308, 0.76], [0.272, 0.83], [0.255, 0.92], napeF])

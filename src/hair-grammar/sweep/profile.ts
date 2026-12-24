@@ -31,7 +31,7 @@ const painted = (q: Piece): Pick<BackingBand, 'gray' | 'grad' | 'ink' | 'opacity
 export function sweepProfileOf(S: SweepHairSpec, H: SweepShape = sweepShape(S)): RibbonProfile {
   const A = afro as unknown as RibbonProfile; const ring = uv(H.ring); const solid = area(ring) > 0 ? [...ring].reverse() : ring;
   const base: Accessory = { kind: 'sweep-base', ring: uv(inset(H.ring, lineWeight(S.side))), crisp: true, clip: solid,
-    grad: { a: uv1([0, -S.crown]), b: uv1([0, S.length]), stops: [[0, LQ.lit - 14], [0.16, LQ.lit], [0.42, LQ.lit - 6], [0.68, LQ.lit - 18], [1, LQ.lit - 40]] } };
+    grad: { a: uv1([0, -S.crown]), b: uv1([0, S.length]), stops: [[0, LQ.lit - 12], [0.16, LQ.lit], [0.5, LQ.lit - 4], [0.72, LQ.lit - 14], [0.9, LQ.lit - 36], [1, LQ.mid - 20]] } };
   const orient = (r: (readonly [number, number])[]): (readonly [number, number])[] => (area(r) > 0 ? [...r].reverse() : r);
   const flicks = H.flicks.map((r) => orient(uv(r)));
   // ordre : mèches libres, puis l'ENCRE de la masse (elle recouvre leurs racines), puis la masse et son modelé

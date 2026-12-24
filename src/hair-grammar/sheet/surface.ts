@@ -52,9 +52,11 @@ export interface TornSpec { readonly v0: number; readonly v1: number; readonly u
  */
 export function tornSheen(S: Sheet, T: TornSpec, g: () => number): { ring: P2[]; depths: number[] } {
   const back: P2[] = []; const front: P2[] = []; const depths: number[] = [];
-  const taper = (k: number): number => fade(k, 0.55);
+  const taper = (k: number): number => fade(k, 0.8);
+  // les dents occupent le milieu du travers : les deux BOUTS restent de longues pointes (un reflet coupé net se lit comme un rectangle collé)
+  const span = (x: number): number => 0.09 + 0.78 * x;
   for (let i = 0; i < T.teeth; i++) {
-    const a = (i + 0.05 + 0.15 * g()) / T.teeth; const m = (i + 0.35 + 0.3 * g()) / T.teeth; const b = (i + 0.9 + 0.1 * g()) / T.teeth;
+    const a = span((i + 0.05 + 0.15 * g()) / T.teeth); const m = span((i + 0.35 + 0.3 * g()) / T.teeth); const b = span((i + 0.9 + 0.1 * g()) / T.teeth);
     const len = T.spike * (i % 2 ? 1.2 + 0.9 * g() : 0.3 + 0.4 * g()) * taper(m); depths.push(len);
     const at = (k: number, du: number): P2 => onSheet(S, Math.max(0, T.u(clamp(k, 0, 1)) + du), lerp(T.v0, T.v1, clamp(k, 0, 1)));
     back.push(at(a, -T.depth * taper(a)), at(m + 0.07, -T.depth * taper(m) - len), at(b, -T.depth * 0.45 * taper(b)));
