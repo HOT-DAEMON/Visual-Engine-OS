@@ -67,7 +67,7 @@ const PROFILE_CAP = 0.0072, CAP_HALF = 0.012, CAP_PAST = 0.014, CAP_FADE = 0.014
 const CRUS_POINT_BLEND = 0.02;
 /** Profondeur de narine : gain de l'asymétrie `depthSkew` et plafond (en demi-hauteurs d'aile). Relevés depuis le crus latéral, qui épaissit le toit : l'ancien réglage (0,6 ; 1,25) ne se lisait plus. */
 const DEPTH_SKEW_GAIN = 1.2, DEPTH_CAP = 1.6;
-const RIM_TAPER = 0.8, RIM_BLEND = 0.010, RIM_BLEND_BACK = 0.006, RECEDE_IN = 0.45, RECEDE_EASE = 0.3, SKIRT_REACH = 0.68, PYR_TAIL = 0.45, PYR_SINK = 0.5;
+const RIM_PROUD = 0.45, RIM_TAPER = 0.8, RIM_BLEND = 0.010, RIM_BLEND_BACK = 0.006, RECEDE_IN = 0.45, RECEDE_EASE = 0.3, SKIRT_REACH = 0.68, PYR_TAIL = 0.45, PYR_SINK = 0.5;
 /** Gain de largeur de la voûte pour `volume.vault` = ±1 : l'os est étroit dès le départ, il lui faut un gain plus grand pour se lire. */
 const VAULT_BONE = 0.95, VAULT_CARTILAGE = 0.55;
 /** Rampe à départ tangent : 0 en 0, pente 1 au-delà de `w` (raccord C1, sans arête au point de pointe). */
@@ -144,9 +144,13 @@ export function noseField(spec: HeadTurnSpec, r: NoseRegions3d, D: NoseVolumeDat
     const depth = clamp(proj * (0.3 + 0.08 * D.alarVolume) * a.depthK * (0.8 + 0.4 * D.alarThickness), 0.018, 0.075), ey = a.ey * (1.08 + 0.24 * D.alarVolume) * (1 + SKIN_ALA * padA), ex = a.ex * (0.9 + 0.2 * D.alarVolume) * (0.8 + 0.4 * D.alarThickness) * (1 + SKIN_ALA * padA);
     const y = baseY - ey * 0.92 - a.lift, x = a.side * Math.max(0.6 * ex, a.crest - ex), z = face(x, y) + depth * 0.5;
     const front = v3(a.side * (Math.abs(tip.x * a.side) + 0.55 * rx) + tip.x, l.y + ry * 0.42, zc + rz * 0.1);
-    const mid = v3(a.side * (a.crest - rimR * 1.25), y + ey * (0.3 - 0.75 * D.arch) - a.lift * 0.4, z + depth * 0.55);
+    // le rebord reste DANS le galbe de l'aile (il n'en déborde que de `RIM_PROUD` rayons) : sorti de l'ellipsoïde, il faisait une corne et des nœuds
+    const inside = (wanted: number, py: number, pz: number): number => Math.min(wanted, Math.abs(x) + ex * Math.sqrt(Math.max(0.2, 1 - ((py - y) / ey) ** 2 - ((pz - z) / depth) ** 2)) - rimR * (1 - RIM_PROUD));
+    const midY = y + ey * (0.3 - 0.75 * D.arch) - a.lift * 0.4, midZ = z + depth * 0.55;
+    const mid = v3(a.side * inside(a.crest - rimR * 1.25, midY, midZ), midY, midZ);
     // PIED DE L'AILE : `base.width` l'écarte ou le rentre.
-    const back = v3(a.side * (a.crest - rimR * 1.1 + BASE_SPREAD * D.links.baseWidth), baseY - rimR - a.lift * 0.3, face(a.side * a.crest, baseY) + depth * 0.25);
+    const backY = baseY - rimR - a.lift * 0.3, backZ = face(a.side * a.crest, baseY) + depth * 0.25;
+    const back = v3(a.side * (inside(a.crest - rimR * 1.1, backY, backZ) + BASE_SPREAD * D.links.baseWidth), backY, backZ);
     return { a, c: v3(x, y, z), ex, ey, ez: depth, front, mid, back };
   });
 

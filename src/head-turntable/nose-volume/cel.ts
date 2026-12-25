@@ -16,15 +16,18 @@ export interface NoseCel {
 const smooth = (a: number, b: number, v: number): number => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 /** Demi-largeur (U) du bord : assez pour l'anticrénelage, pas un dégradé. */
 const EDGE = 0.0009;
+/** Part de la demi-hauteur d'aile dont la limite suit `alarRim`. */
+const ARC_FOLLOW = 0.45;
 
 export function noseCel(spec: HeadTurnSpec, view: View, L: LightModel): NoseCel | null {
   if (!spec.nose.regions?.volume || L.style === 'soft' || spec.nose.regions.volume.v.material.shading === 'computed') return null;
   const A = noseVolume(spec).field.anchors, T = A.tip, [a, b] = [A.wings[0]!, A.wings[1]!];
   const l = lightInHead(view, L.dir), side = l.x >= 0 ? 1 : -1;
+  const arc = ARC_FOLLOW * spec.nose.regions.volume.v.alarRim;   // le rebord arqué (+) fait remonter la limite sous l'aile : l'aplat montre l'arc
   // points de passage de la limite, de gauche à droite : dehors des ailes (haut), creux de l'aile, raccord, SOUS la pointe (le plus bas), puis en miroir
   const pts: [number, number][] = [
-    [a.c.x - a.ex, a.c.y + 0.15 * a.ey], [a.c.x, a.c.y + 0.5 * a.ey], [T.x - A.tipHalf, T.y + 0.42 * A.tipRy], [T.x, T.y + 0.66 * A.tipRy],
-    [T.x + A.tipHalf, T.y + 0.42 * A.tipRy], [b.c.x, b.c.y + 0.5 * b.ey], [b.c.x + b.ex, b.c.y + 0.15 * b.ey],
+    [a.c.x - a.ex, a.c.y + 0.15 * a.ey], [a.c.x, a.c.y + (0.5 - arc) * a.ey], [T.x - A.tipHalf, T.y + 0.42 * A.tipRy], [T.x, T.y + 0.66 * A.tipRy],
+    [T.x + A.tipHalf, T.y + 0.42 * A.tipRy], [b.c.x, b.c.y + (0.5 - arc) * b.ey], [b.c.x + b.ex, b.c.y + 0.15 * b.ey],
   ];
   const edge = (x: number): number => {
     let i = 0; while (i < pts.length - 2 && x > pts[i + 1]![0]) i++;

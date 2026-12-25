@@ -40,3 +40,10 @@ Un seul ton, bord anticrénelé, courbes en 3D (elles suivent les rotations). Co
 - L'ombre dessinée réagit moins à la lumière que l'ombre calculée (`light-moves`).
 - Jonctions autour des narines encore irrégulières : c'est la géométrie, non retouchée par ce lot.
 - En `computed`, `creases-in-shadow` échoue sur `droit` (0,40 pour 0,60) depuis le commit du sillon alaire.
+
+## Rebord des ailes et `alarRim`
+
+- Jonctions autour des narines : les tubes du rebord sortaient de l'ellipsoïde de l'aile (corne, nœuds au pied). Ils restent désormais dans son galbe,
+  débordant de `RIM_PROUD` rayons. Preuve : `artefacts/nez-rebord-ailes/01-*` (argile, avant au-dessus, après au-dessous).
+- En ombre dessinée, la limite sous l'aile suit `alarRim` (`ARC_FOLLOW`) : sans cela le réglage disparaissait dans l'aplat (0,64 % de pixels ; 1,49 % ensuite).
+- Restent : sillons parallèles sous le nez, cassure au raccord pointe–aile, mince liseré clair côté ombre en vue de dessous.
