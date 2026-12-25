@@ -1,5 +1,7 @@
 # Passe 50 — 13 iris à part, 14 enveloppes de paupière, marge, fard, pli renforcé
 
+> **Passe 51** : les 14 enveloppes, le fard, la marge et le pli renforcé décrits ici ont été retirés (`EYES-PASS-51.md`). Seuls les 13 iris et les motifs restent.
+
 Principe repris : **une référence = un iris à part**, jamais greffé sur l'iris d'une autre. Les références nourrissent les atomes du moteur existant ; aucun moteur par référence.
 
 ## 1. Références exploitées

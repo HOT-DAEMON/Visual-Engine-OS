@@ -81,3 +81,7 @@ Mesures : `artefacts/eyes/08-verification.png`, `verification.json`. Les 12 enve
   référence regénérée**.
 - Nouveau champ top-niveau d'œil : `renderQuality` (`fast` défaut | `reference` = flou gaussien historique, conservé comme étalon de mesure).
 - `compileEye` : extraction de `resolveEye()` (archétype → expression → réponse lumineuse → étalonnage), réutilisée par la vérification.
+
+## Enveloppe encrée (passe 51)
+`shape.style` tracé ou `shape.ink` → `geometry/eye/envelope-ink.ts` (encre + rubans) → rendu `lids-fold`, qui remplace paupières et cils procéduraux ; lu aussi par `eyeLashSet`, `compression-render`, `verify/eye-shape51.ts`. Données : relevé `extract_envelopes.py`.
+

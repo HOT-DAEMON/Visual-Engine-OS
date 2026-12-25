@@ -8,7 +8,10 @@ import { verifyEye } from '../src/verify/eye';
 
 /** Artefacts de la passe 51 (voir docs/EYES-PASS-51.md). Sortie : artefacts/eyes-pass51/. Usage : `tsx scripts/artefacts-eyes-pass51.ts [formes|compositions]`. */
 const OUT = 'artefacts/eyes-pass51'; mkdirSync(OUT, { recursive: true });
-const want = new Set(process.argv.slice(2)); const on = (s: string): boolean => want.size === 0 || want.has(s);
+const want = new Set(process.argv.slice(2));
+// Importé par les scripts d'iris et de têtes (qui réutilisent `png` / `sheet`) : ses planches ne sont rendues qu'en exécution directe.
+const direct = (process.argv[1] ?? '').endsWith('artefacts-eyes-pass51.ts');
+const on = (s: string): boolean => direct && (want.size === 0 || want.has(s));
 type Obj = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 export const png = (objects: Obj[], w: number, h: number, name: string | null, zoom = w): Buffer => {
   const r: any = compileScene({ width: w, height: h, background: '#f4ede6', objects } as never); if (!r.ok) throw new Error(r.issues.join('\n')); // eslint-disable-line @typescript-eslint/no-explicit-any

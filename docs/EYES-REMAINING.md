@@ -75,12 +75,25 @@ Archives déplacées telles quelles ; leurs points ouverts encore valables sont 
 - ⬜ `halftone-dot-px` : corrigé par élagage, non mesuré sur les 80 yeux ; ⬜ resvg : cause exacte du plantage non isolée (seuil étoile ≥ 0,84 + reflet graphique).
 
 ### Passe 50 (`EYES-PASS-50.md`)
-- ✅ 04 Iris : 13 familles à part (réfs 30, 33, 34, 36a / b / c, 37, 38, 40, 42a, 42c, 43, 46), mesurées, variées dans la famille ; fleur = 3 familles, **greffe supprimée** ; atome `motifs`, `flower.whorl`, `pupilStyle`. ⬜ réfs 35 et 39 sans iris ; sous-iris pluie et neige de la réf. 42 ; contour d'iris festonné de la réf. 37 (le liseré est dessiné dans un disque rond) ; la roue (42a) lit encore « pales » plus que « branches ».
-- ✅ 01 Paupières : marge palpébrale (`lids.margin`), pli renforcé et double pli (`crease.weight / echo`), fard (`lids.shadow`), 14 familles d'enveloppe. ⬜ **silhouettes d'ouverture tracées sur les références** (les familles gardent la forme de l'identité) ; ⬜ le fard est un dôme dégradé, pas un lavis qui épouse le pli ; ⬜ marge et fard ignorent l'anisotropie des têtes tournées (`jac`).
+- ✅ 04 Iris : 13 familles à part (réfs 30, 33, 34, 36a / b / c, 37, 38, 40, 42a, 42c, 43, 46), mesurées, variées dans la famille ; fleur = 3 familles, **greffe supprimée** ; atome `motifs`, `flower.whorl`, `pupilStyle`. ⬜ réfs 35 et 39 sans iris ; sous-iris pluie et neige de la réf. 42 ; contour d'iris festonné de la réf. 37 (le liseré est dessiné dans un disque rond) ; la roue (42a) a des évidements ronds, pas les branches triangulaires de la référence (passe 51).
+- ❌ 01 Paupières : marge, double pli, fard et 14 familles d'enveloppe **retirés en passe 51** (rendu refusé). Les silhouettes tracées sur références sont faites (passe 51).
 - ✅ Fini `flat` : les motifs sont dessinés. ⬜ fibres, lueurs et dégradés d'iris restent retirés en `flat`.
-- ✅ Têtes en rotation : motifs et couronne de la fleur. ⬜ pupille en étoile / remplissage de famille, miroir de la fleur, cils, caroncule et emblème de l'hôte ; ⬜ le fard et la marge ne sont pas peints par l'hôte.
-- ✅ Vérification `eye-dressing50.ts`. ⬜ bornes interprétées (aucune référence ne les mesure).
+- ✅ Têtes en rotation : motifs et couronne de la fleur. ⬜ pupille en étoile / remplissage de famille, miroir de la fleur, cils, caroncule et emblème de l'hôte .
+- ✅ Vérification des motifs (`eye-motifs50.ts`). ⬜ bornes interprétées (aucune référence ne les mesure).
 - ⬜ Reflets des réfs 41 / 44 / 45 mesurés (JSON) mais non adoptés. ⬜ `halftone-dot-px` non mesuré sur les 80 yeux ; ⬜ resvg : cause du plantage non isolée (étoiles toujours plafonnées à 0,72).
-- ⬜ Points de pigment du fard absents à l'échelle d'un visage (≥ 140 px d'œil seulement). ⬜ Têtes : les familles forcées n'ont pas été comparées à un échantillon large de têtes naturelles (4 seulement).
+- ⬜ Têtes : les familles forcées n'ont pas été comparées à un échantillon large de têtes naturelles (4 seulement).
 - ⬜ Non rejoués : fichiers hors yeux (cheveux, corps, nez) ; `face-variety` (2 échecs préexistants) ; passe 46 (2 délais dépassés, préexistants).
+
+### Passe 51 (`EYES-PASS-51.md`)
+- ✅ 01 Enveloppes : 20 familles relevées pixel par pixel (réfs 13, 14, 33, 34, 36a, 38), paupières continues, composition haut / bas / pli ; iris « photo 4 » retravaillés.
+- ⬜ Couleur : seule l'encre sombre est reproduite (et le rouge de la réf. 38) ; liner rose (33), ombre lavande (14), pupilles et dégradés d'iris des références 13 / 14 non repris.
+- ⬜ Références non relevées en enveloppe : 12, 16, 17, 35 (aquarelle), 37, 42, 45 (yeux fermés). Aucune forme d'œil fermé.
+- ⬜ Cils d'un œil tracé : dessin fixe (ni mèches, ni courbure, ni dégradé réglables) ; liner, plis et marge procéduraux sans effet dessus.
+- ⬜ Recombinaisons : certaines superposent deux plis voisins ; tirage sans jugement esthétique au-delà des proportions, jamais relu sur un large échantillon.
+- ⬜ Points d'ouverture et iris posés à la main ; fidélité mesurée contre le masque extrait, pas l'image brute.
+- ⬜ Têtes en rotation (`head-turntable`) : ni enveloppes tracées, ni modelé des motifs et pétales.
+- ⬜ Les nouvelles formes n'existent que sur les visages en mode `rich` / preset `full` et par `shape.style` / `shape.ink`.
+- ⬜ Sclère ombrée par le moteur alors que les références ont un blanc franc.
+- ⬜ Spec universelle : seule la couverture par feuille jusqu'au pixel est faite (`EYES-COVERAGE-PIXELS.md` : suspects à examiner un par un) ; états combinés et masques par composant non faits.
+- ⬜ Les points ouverts des sections 01 à 09 et des passes 47 à 50 non cités ici n'ont pas été traités.
 
