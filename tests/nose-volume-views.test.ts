@@ -48,11 +48,11 @@ describe('proximité du contact de l\'ombre portée (light.ts)', () => {
 
 describe('vérification des vues sur le nez droit (graine 102)', () => {
   it('le cœur d\'ombre par défaut passe les trois règles', () => {
-    const c = noseVolumeViews(specOf(volumeCase('droit')));
+    const c = noseVolumeViews(specOf(volumeCase('droit', { volume: { material: { shading: 'computed' } } })));
     for (const id of ['vol.nose.creases-in-shadow', 'vol.nose.shadow-tones', 'vol.nose.view-coherence']) expect(by(c, id).ok, `${id} = ${by(c, id).value}`).toBe(true);
   }, 120_000);
   it('défaut injecté : sans cœur d\'ombre, les plis se perdent dans l\'ombre et le profil s\'aplatit', () => {
-    const c = noseVolumeViews(specOf(volumeCase('droit', { volume: { material: { core: 0 } } })));
+    const c = noseVolumeViews(specOf(volumeCase('droit', { volume: { material: { shading: 'computed', core: 0 } } })));
     expect(by(c, 'vol.nose.creases-in-shadow').ok).toBe(false);
     expect(by(c, 'vol.nose.view-coherence').ok).toBe(false);
   }, 120_000);

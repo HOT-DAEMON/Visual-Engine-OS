@@ -54,7 +54,7 @@ describe('matière : courbure et rebond', () => {
     expect(Math.abs(noseCurvature(spec, v3(0.3, 0.7, F.face(0.3, 0.7) + 0.02)))).toBeLessThan(5);
   });
   it('le rebond change vraiment le dessous (> 1 % des pixels vus de dessous) et rien de face à l\'éclairage', () => {
-    const shot = (b: number, pitch: number) => noseShot(specOf(volumeCase('charnu', { volume: { material: { bounce: b } } })), { pitch, zoom: 3.2 }, 300, 260);
+    const shot = (b: number, pitch: number) => noseShot(specOf(volumeCase('charnu', { volume: { material: { shading: 'computed', bounce: b } } })), { pitch, zoom: 3.2 }, 300, 260);
     expect(visibleDiff(shot(0, 40), shot(1, 40))).toBeGreaterThan(0.01);
   }, 60_000);
   it('la forme du reflet de pointe suit `morph.tip.point` (losange étroit ≠ rectangle large)', () => {

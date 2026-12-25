@@ -15,6 +15,7 @@ import { nostrilWall } from './cavity';
 import { noseVolumeCast, noseVolumeTones } from './verify-lit';
 import { noseVolumeLights } from './verify-lights';
 import { noseVolumeViews } from './verify-views';
+import { noseCelCheck } from './verify-cel';
 import { noseVolumeTransition } from './verify-transition';
 import { noseVolumeFrame } from './verify-anatomy';
 
@@ -109,7 +110,16 @@ export function noseVolumeStyle(s: HeadTurnSpec, at: RenderAt): Check[] {
     check(S, 'vol.nose.crumbs', 'Miettes : îlots de pixels de nez détachés (< 2 % du nez) à 0° et 45°', front.crumbs + quarter.crumbs, 0, 4),
     check(S, 'vol.nose.render-holes', 'Trous du rendu : îlots non-nez enfermés dans le nez (la tête ou le fond vus à travers) à 0°, 30° et 45°', front.holes + noseVisibility(s, 30, 0).holes + quarter.holes, 0, 0),
     ...noseVolumeTones(s),
-    ...noseVolumeViews(s),
-    ...noseVolumeLights(s),
+    ...shadingChecks(s),
   ];
+}
+
+/** Règles qui n'ont de sens que pour l'ombre CALCULÉE (plusieurs tons, plis encrés par l'occlusion) : rapportées sans bloquer en ombre dessinée. */
+const COMPUTED_ONLY: ReadonlySet<string> = new Set(['vol.nose.creases-in-shadow', 'vol.nose.shadow-tones', 'vol.nose.creases-lit', 'vol.nose.creases-any-light', 'vol.nose.light-moves']);
+
+/** Lecture de l'ombre et de la lumière selon le mode (`material.shading`) ; en mode dessiné, la propreté des formes (`cel-edges`) remplace les tons. */
+function shadingChecks(s: HeadTurnSpec): Check[] {
+  const all = [...noseVolumeViews(s), ...noseVolumeLights(s)];
+  if (s.nose.regions!.volume!.v.material.shading === 'computed') return all;
+  return [...all.map((c): Check => (COMPUTED_ONLY.has(c.id) ? { ...c, kind: 'info', note: 'ombre dessinée : règle de l’ombre calculée, non bloquante' } : c)), noseCelCheck(s)];
 }

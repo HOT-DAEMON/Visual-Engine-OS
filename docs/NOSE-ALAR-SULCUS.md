@@ -43,6 +43,9 @@ et l'aile ne se lisait pas comme un lobule délimité par son pli.
 
 ## Reste à faire
 
+- Ombres : voir `docs/NOSE-CEL-SHADOW.md`.
+- Corrigé ensuite : `vol.nose.front-width` sur `extreme/19` (la paroi prolongée ne fait plus qu’ajouter de la matière).
+
 - Vérifications non terminées : `nose-anatomy`, `nose-volume-light`, `nose-volume-lights`, `nose-volume-views`, tests « effet visible » complets.
 - Aucune règle de vérification dédiée au sillon (continuité, forme, présence de profil) ni test unitaire.
 - P2 : pointe–columelle, columelle–septum, coutures, contacts et occultations ; finir pointe–ailes et lobule–aile.

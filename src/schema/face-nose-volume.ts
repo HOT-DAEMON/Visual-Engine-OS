@@ -51,6 +51,8 @@ export const NoseVolume = z
     /** Matière (`nose-volume/matter.ts`). */
     material: z
       .object({
+        /** Ombres en styles à aplats : `drawn` = formes DESSINÉES (`nose-volume/cel.ts`), un ton à bord net sous le nez, narines pleines ; `computed` = calcul par pixel, seul mode où `bounce`, `core` et `crease` agissent. Le style `soft` est toujours calculé. */
+        shading: z.enum(['drawn', 'computed']).default('drawn'),
         /** Lumière renvoyée par en dessous dans l'ombre (lisière de columelle, rebords, sous-pointe) : 0 = ombre à plat. */
         bounce: Unit.default(0.5),
         /** Cœur de l'ombre (`nose-volume/core.ts`) : ton de cœur du modèle de lumière au contact de l'ombre portée et dans les plis du nez, lisible aussi dans l'ombre : 0 = ombre d'un seul ton. */

@@ -71,11 +71,11 @@ describe('retrait des miettes de pli (creases.ts)', () => {
 
 describe('comparaison de deux éclairages sur le nez droit (graine 102)', () => {
   it('le réglage par défaut passe les quatre règles', () => {
-    const c = noseVolumeLights(specOf(volumeCase('droit')));
+    const c = noseVolumeLights(specOf(volumeCase('droit', { volume: { material: { shading: 'computed' } } })));
     for (const id of ['vol.nose.sulci-deep', 'vol.nose.creases-lit', 'vol.nose.creases-any-light', 'vol.nose.light-moves']) expect(by(c, id).ok, `${id} = ${by(c, id).value}`).toBe(true);
   }, 120_000);
   it('défaut injecté : sans `crease`, un pli éclairé disparaît (anatomie dépendante de la lumière) mais l\'ombre bouge toujours', () => {
-    const c = noseVolumeLights(specOf(volumeCase('droit', { volume: { material: { crease: 0 } } })));
+    const c = noseVolumeLights(specOf(volumeCase('droit', { volume: { material: { shading: 'computed', crease: 0 } } })));
     expect(by(c, 'vol.nose.creases-lit').ok).toBe(false);
     expect(by(c, 'vol.nose.creases-any-light').ok).toBe(false);
     expect(by(c, 'vol.nose.light-moves').ok).toBe(true);

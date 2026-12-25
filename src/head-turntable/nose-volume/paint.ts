@@ -20,7 +20,7 @@ export function alarGroove(spec: HeadTurnSpec, p: V3): number {
   if (D.groove <= 0) return 0;
   const g = A.wings[p.x < A.tip.x ? 0 : 1]!, gate = sulcusGate(g.side, p.x, A.tip.x, A.tipHalf);
   if (gate <= 0 || Math.abs(p.y - g.c.y) > 1.2 * g.ey || Math.abs(p.z - g.c.z) > 1.2 * g.ez) return 0;
-  const w = 0.0034 + 0.0026 * D.groove, { d, at } = sulcusDistance(pathOf(g), p.z, p.y);
+  const w = 0.0022 + 0.0014 * D.groove, { d, at } = sulcusDistance(pathOf(g), p.z, p.y);
   return (1 - smooth(0.55 * w, w, d)) * sulcusTaper(at, D.grooveLength) * gate;
 }
 
@@ -42,23 +42,26 @@ export function shadeNose(spec: HeadTurnSpec, col: RGB, p: V3, view: View, cav: 
   let c = col;
   // occlusion de contact : sillons alaires, raccord columelle, joue (deux paliers nets)
   const occ = 0.45 * smooth(0.26, 0.34, 1 - open) + 0.35 * smooth(0.45, 0.53, 1 - open);
-  if (occ > 0) c = mix(c, mix(shadow, pal.ink, 0.12), occ * 0.7);
+  const drawn = lit?.drawn === true;
+  if (occ > 0 && !drawn) c = mix(c, mix(shadow, pal.ink, 0.12), occ * 0.7);
   const point = cav > 0.02 ? 0 : tipStroke(spec, p);
   if (point > 0) c = mix(c, mix(shadow, pal.ink, 0.3), point * 0.75);
   // sillon alaire : LE trait qui fait lire l'aile au dessin
   const stroke = cav > 0.02 ? 0 : alarGroove(spec, p);
   if (stroke > 0) c = mix(c, mix(shadow, pal.ink, 0.72), stroke * (0.72 + 0.28 * D.groove));   // encre chaude : lisible en lumière comme dans l'ombre
   // ACCENT NARINAIRE (convention de dessin) : la lèvre de l'ouverture est soulignée sur la peau qui la borde ; de face, c'est elle qui fait lire la narine
-  if (cav <= 0.02) {
+  if (cav <= 0.02 && !drawn) {
     const q = F.cavity(p.x, p.y, p.z), w = 0.004 + 0.006 * D.visibility, n = F.nostrils[q.side < 0 ? 0 : 1], front = smooth(-0.4 * n.long, 0.5 * n.long, p.z - n.c.z);
     if (q.t < 0.45 && q.d < w) c = mix(c, mix(shadow, pal.ink, 0.6), (1 - smooth(0.6 * w, w, q.d)) * front * (0.6 + 0.4 * D.visibility));
   }
   // intérieur des narines : paroi chaude au bord, sombre au fond
+  if (drawn && cav > 0) return mix(c, mix(pal.ink, pal.lip, 0.12), smooth(0.08, 0.14, cav));   // narine dessinée : UNE forme pleine à bord net
   if (cav > 0) {
     const wall = mix(mix(shadow, pal.ink, 0.45), pal.lip, 0.22), deep = mix(pal.ink, pal.lip, 0.06);   // l'ouverture est la valeur la plus sombre du nez (sinon elle se lit comme une lèvre rose)
     c = mix(c, mix(wall, deep, smooth(0.3, 0.75, cav)), smooth(0.02, 0.3, cav));
     return c;
   }
   if (!lit) return c;
+  if (drawn && lit.sh < 0.5) return c;   // aplat : aucun rebond dans l'ombre dessinée
   return lit.sh < 0.5 ? shadowMatter(spec, c, p, n, view, lit) : noseHighlights(spec, c, p, n, view, lit);
 }

@@ -214,9 +214,9 @@ export function noseField(spec: HeadTurnSpec, r: NoseRegions3d, D: NoseVolumeDat
   // Pyramide : flancs inclinés de la joue vers l'arête ; `slope` / `concavity` les règlent.
   const flank = 1 + 0.75 * (1 - D.slope), conc = 0.9 + 1.3 * D.concavity;
   const crestL = D.alae[0].crest, crestR = D.alae[1].crest;   // anatomie : la base osseuse et cartilagineuse ne déborde, d'aucun côté, le bord externe de l'aile (y compris sur un nez dévié)
-  const pyramid = (x: number, y: number, z: number): number => {
+  const section = (x: number, y: number, z: number, foot: { gate: number; end: number }): number => {
     // sur les flancs, la section de supra-pointe descend derrière l'aile (`sidewallFoot`) : `yq` est la hauteur où la section est LUE
-    const foot = footAt(x, z), yy = clamp(y, y0, foot.end), yq = yy - foot.gate * Math.max(0, yy - supra), cx = interp(r.knots, yq, 3), zf = face(x, yy), H = interp(r.knots, yq, 1) - face(cx, yq);
+    const yy = clamp(y, y0, foot.end), yq = yy - foot.gate * Math.max(0, yy - supra), cx = interp(r.knots, yq, 3), zf = face(x, yy), H = interp(r.knots, yq, 1) - face(cx, yq);
     const half = interp(r.knots, yq, 2) * vaultAt(yq) * (1 + SKIN_DORSUM * padD);
     const fade = clamp(H / 0.016, 0, 1);   // à la racine la pyramide se fond dans le front : ni plaque ni bord
     if (H < 0.0012) return Math.max(z - zf + 0.02, y - foot.end);
@@ -237,6 +237,13 @@ export function noseField(spec: HeadTurnSpec, r: NoseRegions3d, D: NoseVolumeDat
     const d = smax((Math.abs(x - cx) - W) * cosK, top * 0.9, (0.006 + 0.008 * skinD) * clamp(1 - 1.5 * relief, 0.3, 1.7));
     // à la racine (H → 0) la pyramide s'enfonce sous la peau : sans cela son congé avec le visage la gonflait en miettes hors silhouette (points d'encre de profil)
     return smax(Math.max(d + Math.max(0, 0.014 - H) * 0.9, y0 - y - 0.004), y - foot.end, 0.012) - SKIN_PAD * padD * fade;
+  };
+  // RÉUNION de la paroi d'origine et de la paroi prolongée derrière l'aile : le prolongement ne fait qu'AJOUTER de la matière (le remplacer
+  // rétrécissait le nez de face sur les ailes larges, `vol.nose.front-width`).
+  const PLAIN = { gate: 0, end: pyrEnd };
+  const pyramid = (x: number, y: number, z: number): number => {
+    const base = section(x, y, z, PLAIN), foot = footAt(x, z);
+    return foot.gate > 0 ? Math.min(base, section(x, y, z, foot)) : base;
   };
 
   const kSkin = 0.0045 + 0.011 * skinT, kAla = (0.012 - 0.0085 * D.groove) * (1 + SKIN_FOLD * padA), kFace = 0.006 + 0.016 * D.fillet;

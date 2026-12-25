@@ -13,7 +13,7 @@ import { lightInHead } from './light';
  * La géométrie et la silhouette ne changent pas. Les constantes sont des choix de style, non mesurés sur des sujets réels.
  */
 const smooth = (a: number, b: number, v: number): number => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
-export interface LitNose { readonly L: LightModel; readonly tones: Tones; readonly sh: number }
+export interface LitNose { readonly L: LightModel; readonly tones: Tones; readonly sh: number; /** Ombre DESSINÉE (`cel.ts`) : ni assombrissement d'occlusion, ni rebond, ni dégradé de narine. */ readonly drawn?: boolean }
 
 /** Pas de la courbure (U). */
 export const CURV_H = 0.0095;
