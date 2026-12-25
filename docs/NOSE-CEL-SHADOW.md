@@ -27,6 +27,7 @@ Un seul ton, bord anticrénelé, courbes en 3D (elles suivent les rotations). Co
 
 - `vol.nose.cel-edges` (`verify-cel.ts`) : longueur des bords de ton rapportée à la surface, moyenne de trois vues, maximum 7.
 - En mode dessiné, `creases-in-shadow`, `shadow-tones`, `creases-lit`, `creases-any-light` et `light-moves` sont rapportées sans bloquer.
+- `under-forms` exige trois tons en mode dessiné (peau, aplat, narine), quatre en mode calculé.
 - Test : `tests/nose-volume-cel.test.ts`.
 
 ## Preuves

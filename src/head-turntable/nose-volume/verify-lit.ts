@@ -83,7 +83,7 @@ export function noseVolumeCast(s: HeadTurnSpec): Check[] {
 export function noseVolumeTones(s: HeadTurnSpec): Check[] {
   const f = toneFactsOf(s);
   return [
-    check('anatomy', 'vol.nose.under-forms', 'Vu de dessous, la base se lit en formes : tons distincts (≥ 2 % du nez)', f.underTones, 4, 12),
+    check('anatomy', 'vol.nose.under-forms', 'Vu de dessous, la base se lit en formes : tons distincts (≥ 2 % du nez)', f.underTones, s.nose.regions!.volume!.v.material.shading === 'drawn' ? 3 : 4, 12),   // ombre dessinée : peau, aplat, narine
     check('anatomy', 'vol.nose.nostril-darkest', 'Vu de dessous, l\'ouverture narinaire est plus sombre que le reste du nez (valeur, 0-255)', f.nostrilDelta, -255, -20),
     check('style', 'vol.nose.shards', 'Éclats : part du nez (vu de dessous) dans des plages de ton de moins de 0,4 % du nez', f.underShards, 0, 0.12),
     check('style', 'vol.nose.tones-front', 'De face, tons distincts (aplats, pas de bruit)', f.frontTones, 2, 12),
