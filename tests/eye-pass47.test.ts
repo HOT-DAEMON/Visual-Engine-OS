@@ -15,9 +15,10 @@ const parsed = (o: any): EyeSpec => EyeSpec.parse({ ...o, id: 'e' });
 const SEEDS = Array.from({ length: 24 }, (_, i) => i + 1);
 
 describe('passe 47 — cils du bas : jamais plantés dans la sclère', () => {
-  it('aucun cil du bas ne pénètre dans l’ouverture plus que ce que le trait de paupière cache (24 visages, mode full)', () => {
+  it('aucun cil du bas ne pénètre dans l’ouverture plus que ce que le trait de paupière cache (au moins 24 visages, mode full)', () => {
     let n = 0;
-    for (const s of SEEDS) for (const o of eyesOf(face(s))) {
+    // Passe 51 : un œil à enveloppe tracée n'a pas de cils procéduraux (ils sont son encre relevée) — on tire d'autres visages jusqu'à garder plus de 100 cils examinés.
+    for (let s = 1; s <= 48 && (s <= SEEDS.length || n <= 100); s++) for (const o of eyesOf(face(s))) {
       const e = parsed(o); const g = openingGeometry(e.shape, e.canthi); const th = e.lids.thickness * e.shape.height; const poly = openingPolygon(g);
       for (const l of eyeLashSet(e, g, th).lower) { n++; expect(lashIntrusion(l, poly, 'lower')).toBeLessThanOrEqual(th * LASH_ROW.lower.hide + 1e-9); }
     }

@@ -1,5 +1,5 @@
 import { mulberry32 } from '../core/prng';
-import { applyShapeFamily, shapeFamilyForSeed, shapeFamilyRnd } from './eye-shape-families51';
+import { applyShapeFamily, keepIrisReadable, shapeFamilyForSeed, shapeFamilyRnd } from './eye-shape-families51';
 import { faceLandmarks, fitEyeToFace, PAIR_SCALE_MAX, type EyeFit, type EyeSide } from '../face';
 import { applyArchetype } from '../archetypes';
 import { applyExpression } from '../expressions';
@@ -225,6 +225,10 @@ export function generateRandomFace(seed: number, options0: RandomFaceOptions = {
     const withLid = options.eyeLidDetail === 'auto' ? { ...e, ...lidDetailPatch(seed, fin, e as never, px, sq) } : e;
     const withFeat = options.eyeFeatureVariation ? { ...withLid, ...featureVariationPatch(seed, fin, withLid as never, px, options.persona?.age, undefined, options.eyeFeatureVariation) } : withLid;   // passe 45 : APRÈS le détail palpébral (lit ses `lids` / `canthi`)
     fits[side] = { ...fits[side], eye: pruneLidDetail(withFeat as EyeInput, { transform: fits[side].transform }).eye }; // la sonde juge l'œil à la taille de l'ajustement (échelle de la scène non incluse : choix conservateur, cohérent avec `verifyEye(objet)`)
+  }
+  if (shapeFam && fits.left.eye.kind === 'eye') {   // passe 51 : iris lisible sur les enveloppes tracées (expression comprise), même correction pour les deux yeux
+    const [l, rEye] = keepIrisReadable([fits.left.eye, fits.right.eye]);
+    fits.left = { ...fits.left, eye: l! }; fits.right = { ...fits.right, eye: rEye! };
   }
   // Teinte d'ombre des yeux accordée à celle de la tête (passe 38, opt-in) : seule `light.shadow` est transmise (aucun étalonnage ni effet).
   if (options.eyeShade !== null) {   // passe 39 : adopté par défaut (absent = 'head') ; `null` = ancien comportement, octet pour octet

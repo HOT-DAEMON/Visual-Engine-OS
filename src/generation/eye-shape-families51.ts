@@ -1,9 +1,10 @@
 import { mulberry32 } from '../core/prng';
-import { inkParts, openingGeometry, type InkMix } from '../geometry/eye';
+import { inkMixOf, inkParts, openingGeometry, type InkMix } from '../geometry/eye';
 import { TRACED_FAMILIES, TRACED_SHAPES, type TracedFamily } from '../geometry/eye/opening-families';
 import { TRACED_NEUTRAL } from '../geometry/eye/opening-styles';
 import { eyeballRadius } from '../lighting/gaze3d';
 import { EyeSpec } from '../schema';
+import { verifyEye } from '../verify/eye';
 import type { EyeInput } from './random-eye-helpers';
 
 /**
@@ -22,13 +23,11 @@ const DEG = 180 / Math.PI;
 /** Part des yeux tracés dont les composants sont RECOMBINÉS ; écart de proportion toléré entre l'ouverture et le relevé qui lui prête un composant. */
 export const SHAPE51_MIX_SHARE = 0.6;
 export const SHAPE51_MIX_ASPECT = 0.2;
-/** Familles dont l'encre ne se prête pas : masse peinte indissociable de son ouverture (réf. 35). */
-const NOT_A_DONOR: readonly TracedFamily[] = ['gothic-lens'];
-export const donorsFor = (fam: TracedFamily): TracedFamily[] => TRACED_FAMILIES.filter((f) => !NOT_A_DONOR.includes(f) && Math.abs(TRACED_SHAPES[f].aspect - TRACED_SHAPES[fam].aspect) <= SHAPE51_MIX_ASPECT);
+export const donorsFor = (fam: TracedFamily): TracedFamily[] => TRACED_FAMILIES.filter((f) => Math.abs(TRACED_SHAPES[f].aspect - TRACED_SHAPES[fam].aspect) <= SHAPE51_MIX_ASPECT);
 /** Recombinaison déterministe des composants d'encre ; `null` = l'enveloppe propre de la famille. Seuls les donneurs qui POSSÈDENT le composant sont tirés. */
 function mixFor(fam: TracedFamily, rnd: () => number): InkMix | null {
-  if (rnd() >= SHAPE51_MIX_SHARE || NOT_A_DONOR.includes(fam)) return null;
-  const has = (part: 'upper' | 'lower' | 'crease'): TracedFamily[] => donorsFor(fam).filter((f) => inkParts(f).some((r) => r === part || (r === 'both' && part !== 'crease')));
+  if (rnd() >= SHAPE51_MIX_SHARE) return null;
+  const has = (part: 'upper' | 'lower' | 'crease'): TracedFamily[] => donorsFor(fam).filter((f) => inkParts(f).some((r) => r === part || (r === 'both' && part === 'upper')));
   const pick = (list: TracedFamily[]): TracedFamily | 'none' => list[Math.floor(rnd() * list.length)] ?? 'none';
   const upper = pick(has('upper')); const lower = rnd() < 0.1 ? 'none' : pick(has('lower')); const drawn = rnd() < 0.25 ? 'none' : pick(has('crease'));
   const crease = upper !== 'none' && TRACED_SHAPES[upper].ref === '13' ? 'none' : drawn;   // réf. 13 : le pli est soudé à la paupière haute, jamais deux
@@ -46,7 +45,7 @@ export function applyShapeFamily(eye: EyeInput, fam: TracedFamily, rnd: (() => n
   const out = {
     ...eye,
     shape: { ...shape, style: fam, ink: rnd ? mixFor(fam, rnd) : null, width: r3(width), height: r3(width * aspect), tiltDeg: r3(N.tiltDeg + j(2)), upperFraction: N.upperFraction, openness: Number(shape.openness ?? 1) },
-    canthi: { ...canthi, inner: { ...obj(canthi.inner), roundness: N.innerRoundness }, outer: { ...obj(canthi.outer), roundness: N.outerRoundness } },
+    canthi: { ...canthi, inner: { ...obj(canthi.inner), roundness: N.innerRoundness, caruncle: 0 }, outer: { ...obj(canthi.outer), roundness: N.outerRoundness } },
     iris: { ...obj(eye.iris), radius: r3(clamp((T.iris.rx * width) / (width * aspect), 0.15, 0.7)), aspect: r3(clamp(T.iris.ry / T.iris.rx, 0.7, 1.8)) },
   } as Obj;
   delete (out.shape as Obj).lowerPeak;   // le creux de la paupière basse est celui du tracé
@@ -59,7 +58,38 @@ export function applyShapeFamily(eye: EyeInput, fam: TracedFamily, rnd: (() => n
   const pitch = Math.asin(clamp(dy / R, -0.56, 0.56)); const yaw = Math.asin(clamp(dx / (R * Math.cos(pitch)), -0.7, 0.7));
     // Sur un VISAGE (`rnd`) le regard latéral de la référence serait posé en miroir sur la paire (strabisme) : seul l'identité garde son lacet ; la hauteur du regard reste celle du relevé.
   const yawDeg = rnd ? Number(obj(eye.gaze).yawDeg ?? 0) : r3(yaw * DEG);
-  return { ...out, gaze: { ...obj(eye.gaze), yawDeg, pitchDeg: r3(pitch * DEG) } } as unknown as EyeInput;
+  const pitchDeg = r3(pitch * DEG);
+  return { ...out, gaze: { ...obj(eye.gaze), yawDeg, pitchDeg } } as unknown as EyeInput;
+}
+
+/** Les deux règles de lisibilité, telles que `verifyEye` les juge sur l'œil DESSINÉ (expression résolue) : aucune formule recopiée ici. */
+function readability(eye: Obj): { ok: boolean; score: number } {
+  const c = verifyEye(EyeSpec.parse({ ...eye, id: 'probe', place: undefined })).checks.filter((x) => x.id === 'iris-visible-fraction' || x.id === 'highlights-clipped-share');
+  return { ok: c.every((x) => x.ok), score: c.reduce((n, x) => n + (x.id === 'iris-visible-fraction' ? Number(x.value) : -0.3 * Number(x.value)), 0) };
+}
+
+/**
+ * LISIBILITÉ sur un visage : certaines références couvrent l'iris aux deux tiers, et une expression (paupières basses, regard déplacé) s'y ajoute. Sur les yeux à
+ * enveloppe encrée, on corrige le regard (puis le rayon de l'iris ; jamais l'ouverture, que l'expression et ses plis de compression possèdent) du plus petit écart qui
+ * suffit, IDENTIQUE pour les deux yeux (sinon strabisme). Le dessin des paupières ne change pas.
+ */
+export function keepIrisReadable(pair: readonly EyeInput[]): EyeInput[] {
+  const inked = (e: EyeInput): boolean => e.kind === 'eye' && !!inkMixOf(obj(e.shape) as { style: string; ink?: InkMix | null });
+  if (!pair.every(inked)) return [...pair];
+  const moved = (e: EyeInput, d: number, m: number): EyeInput => {
+    const o = e as unknown as Obj; const gaze = obj(o.gaze); const iris = obj(o.iris);
+    return { ...o, gaze: { ...gaze, pitchDeg: r3(clamp(Number(gaze.pitchDeg ?? 0) + d, -35, 35)) }, iris: { ...iris, radius: r3(clamp(Number(iris.radius ?? 0.46) * m, 0.15, 0.7)) } } as unknown as EyeInput;
+  };
+  const judge = (d: number, m: number): { ok: boolean; score: number } => {
+    const r = pair.map((e) => readability(moved(e, d, m) as unknown as Obj)); return { ok: r.every((x) => x.ok), score: Math.min(...r.map((x) => x.score)) };
+  };
+  let best = { d: 0, m: 1, ...judge(0, 1) };
+  search: for (const m of [1, 0.85, 0.72]) for (let k = 0; k <= 8; k++) for (const d of k ? [-3 * k, 3 * k] : [0]) {
+    if (best.ok) break search;
+    if (d === 0 && m === 1) continue;
+    const r = judge(d, m); if (r.ok || r.score > best.score) best = { d, m, ...r };
+  }
+  return pair.map((e) => moved(e, best.d, best.m));
 }
 
 /** Tirage de la famille de forme d'un visage (même famille et même variation pour les deux yeux) ; `null` = l'œil garde la forme de son identité. */

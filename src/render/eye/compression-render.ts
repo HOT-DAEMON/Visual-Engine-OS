@@ -1,4 +1,5 @@
 import { darken } from '../../core/color';
+import { inkMixOf } from '../../geometry/eye/envelope-ink';
 import { el } from '../../core/svg';
 import { compressionFolds, edgeFrames, LOWER_FOLD_STEP, lidCompression, lidTension, upperEdgeShift, type EdgeIrregularity, type OpeningGeometry } from '../../geometry/eye';
 import type { EyeSpec } from '../../schema';
@@ -19,6 +20,7 @@ const COMPRESSION_STROKE = 0.011;
 export function renderCompression(eye: EyeSpec, g: OpeningGeometry, skin: string, lidColor: string, id: string, look: EyeLook | null, edges: EdgeIrregularity | null, pxPerUnit: number | null = null): string[] {
   if (!eye.lids.compression) return [];
   const c = lidCompression(eye); const out: string[] = [];
+  if (inkMixOf(eye.shape)) return out;   // passe 51 : sur une enveloppe tracée, seuls les plis de la référence sont dessinés (envelope-ink.ts)
   const flat = isFlat(eye); const ink = flat ? lidColor : look ? look.skin.shadow : darken(skin, 0.5);
   const geo = compressionFolds(g, c, { lower: eye.lids.lower, creaseHeight: eye.lids.crease.height, tensionLower: lidTension(eye).lower, frames: edges ? edgeFrames(g, edges) : undefined, edgeShift: edges ? (t) => upperEdgeShift(g, edges, t) : undefined });
   const stroke = (d: string, k: number, cc: number): string[] => {

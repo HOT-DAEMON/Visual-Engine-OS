@@ -1,4 +1,5 @@
 import { mulberry32 } from '../core/prng';
+import { inkMixOf, type InkMix } from '../geometry/eye';
 import { microLod } from '../geometry/eye';
 import { WEAR_RANGES, WEAR_RANGES_RICH } from './eye-wear-ranges';
 import type { EyeLatents } from './eye-feature-variation';
@@ -49,7 +50,11 @@ export const moistWetDryBoundRich = (): number => { let m = 0; for (let i = 0; i
  * est alors tirée sur l'œil échangé. Les autres yeux : chemin historique.
  */
 export function richFeaturePatch(seed: number, finish: 'shaded' | 'flat' | 'cel', eye: Pick<EyeInput, 'kind'> & Obj, eyePx: number, lat: EyeLatents, base: Obj): Obj {
-  return richIris(seed, finish, eye, eyePx, lat, base, irisFamilySwap(seed, finish, eye));
+  const patch = richIris(seed, finish, eye, eyePx, lat, base, irisFamilySwap(seed, finish, eye));
+  if (!inkMixOf((eye as { shape?: { style: string; ink?: InkMix | null } }).shape ?? { style: 'almond' })) return patch;
+  // Enveloppe encrée : la référence dessine déjà ses traits du bas — aucun pli inférieur procédural par-dessus (le volume de peau, lui, reste).
+  const lids = { ...(eye as { lids?: Obj }).lids, ...(patch.lids as Obj | undefined) } as { lower?: Obj | null };
+  return lids.lower ? { ...patch, lids: { ...lids, lower: { ...lids.lower, crease: null } } } : patch;
 }
 
 function richIris(seed: number, finish: 'shaded' | 'flat' | 'cel', eye: Pick<EyeInput, 'kind'> & Obj, eyePx: number, lat: EyeLatents, base: Obj, sw: ReturnType<typeof irisFamilySwap>): Obj {

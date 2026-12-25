@@ -27,7 +27,7 @@ export const Shape = z
      * 'diamond' (parallélogramme dont les coins aigus sont les canthi, coins obtus arrondis) et son
      * double retravaillé 'diamond_v2' (plus long vers l'externe, dessous posé à l'horizontale).
      * Passe 51 : familles TRACÉES sur les références (`geometry/eye/opening-families.ts`) : upswept, tall, tareme, fierce, wave, sleepy (réf. 14), feline (33), doll (34),
-     * flame (36a), hooded (38), gothic-lens (35), et crown, petal, keen, wedge, sidelong, fringe, glamour, velvet, calm, bright (13).
+     * flame (36a), hooded (38), et crown, petal, keen, wedge, sidelong, fringe, glamour, velvet, calm, bright (13).
      * Leur hauteur naturelle est `width × TRACED_SHAPES[f].aspect`.
      */
     style: z

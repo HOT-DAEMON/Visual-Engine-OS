@@ -47,6 +47,8 @@ export function cheekJoinOf(g: OpeningGeometry, p: NonNullable<EyeSpec['periocul
   const layers: Vec[][] = [];
   for (let k = 1; k <= RING_LAYERS; k++) { const line: Vec[] = []; for (let i = 0; i <= N; i++) { const t = T0 + ((T1 - T0) * i) / N; line.push(off(t, d0 * sine(t) + (reach * k * sine(t)) / RING_LAYERS)); } layers.push(line); }
   const f = at(0.62); const dl = d0 + reach * 1.1 + g.h * 0.1;
-  const lift = cj.lift > 0.005 ? { cx: f.pos.x + f.N.x * dl, cy: f.pos.y + f.N.y * dl, rx: g.w * 0.24, ry: g.h * 0.3 } : null;
+  // Anatomie : le bombement se loge sous la partie EXTERNE — sur un bord inférieur très incliné (formes tracées) la normale le renvoyait côté nez.
+  const mid = g.bbox.x + g.bbox.w / 2; const lx = f.pos.x + f.N.x * dl;
+  const lift = cj.lift > 0.005 ? { cx: g.s > 0 ? Math.max(mid, lx) : Math.min(mid, lx), cy: f.pos.y + f.N.y * dl, rx: g.w * 0.24, ry: g.h * 0.3 } : null;
   return { inner, layers, reach, lift };
 }

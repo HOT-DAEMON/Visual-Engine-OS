@@ -1,128 +1,122 @@
 {
  "upswept": {
   "ref": "14",
-  "iou": 0.926,
-  "meanGapPx": 0.126,
+  "iou": 0.931,
+  "meanGapPx": 0.131,
   "p95GapPx": 0.334
  },
  "tall": {
   "ref": "14",
-  "iou": 0.921,
-  "meanGapPx": 0.138,
-  "p95GapPx": 0.334
+  "iou": 0.899,
+  "meanGapPx": 0.217,
+  "p95GapPx": 0.668
  },
  "tareme": {
   "ref": "14",
-  "iou": 0.944,
-  "meanGapPx": 0.138,
-  "p95GapPx": 0.334
+  "iou": 0.94,
+  "meanGapPx": 0.168,
+  "p95GapPx": 0.479
  },
  "fierce": {
   "ref": "14",
   "iou": 0.929,
-  "meanGapPx": 0.141,
+  "meanGapPx": 0.145,
   "p95GapPx": 0.334
  },
  "wave": {
   "ref": "14",
-  "iou": 0.938,
-  "meanGapPx": 0.134,
-  "p95GapPx": 0.334
+  "iou": 0.931,
+  "meanGapPx": 0.166,
+  "p95GapPx": 0.479
  },
  "sleepy": {
   "ref": "14",
-  "iou": 0.915,
-  "meanGapPx": 0.139,
+  "iou": 0.92,
+  "meanGapPx": 0.148,
   "p95GapPx": 0.334
  },
  "feline": {
   "ref": "33",
-  "iou": 0.938,
-  "meanGapPx": 0.325,
-  "p95GapPx": 0.834
+  "iou": 0.925,
+  "meanGapPx": 0.542,
+  "p95GapPx": 2.392
  },
  "doll": {
   "ref": "34",
-  "iou": 0.952,
-  "meanGapPx": 0.256,
-  "p95GapPx": 0.707
+  "iou": 0.956,
+  "meanGapPx": 0.488,
+  "p95GapPx": 1.413
  },
  "flame": {
   "ref": "36a",
-  "iou": 0.936,
-  "meanGapPx": 0.247,
-  "p95GapPx": 0.589
+  "iou": 0.926,
+  "meanGapPx": 0.702,
+  "p95GapPx": 2.022
  },
  "hooded": {
   "ref": "38",
-  "iou": 0.874,
-  "meanGapPx": 0.345,
+  "iou": 0.918,
+  "meanGapPx": 0.3,
   "p95GapPx": 0.796
- },
- "gothic-lens": {
-  "ref": "35",
-  "iou": 0.97,
-  "meanGapPx": 0.106,
-  "p95GapPx": 0.255
  },
  "crown": {
   "ref": "13",
-  "iou": 0.935,
-  "meanGapPx": 0.318,
+  "iou": 0.933,
+  "meanGapPx": 0.339,
   "p95GapPx": 0.668
  },
  "petal": {
   "ref": "13",
-  "iou": 0.942,
-  "meanGapPx": 0.285,
+  "iou": 0.944,
+  "meanGapPx": 0.293,
   "p95GapPx": 0.707
  },
  "keen": {
   "ref": "13",
-  "iou": 0.91,
-  "meanGapPx": 0.267,
-  "p95GapPx": 0.621
+  "iou": 0.901,
+  "meanGapPx": 0.333,
+  "p95GapPx": 0.89
  },
  "wedge": {
   "ref": "13",
-  "iou": 0.926,
-  "meanGapPx": 0.255,
+  "iou": 0.92,
+  "meanGapPx": 0.296,
   "p95GapPx": 0.685
  },
  "sidelong": {
   "ref": "13",
-  "iou": 0.933,
-  "meanGapPx": 0.285,
+  "iou": 0.93,
+  "meanGapPx": 0.31,
   "p95GapPx": 0.668
  },
  "fringe": {
   "ref": "13",
-  "iou": 0.947,
-  "meanGapPx": 0.291,
+  "iou": 0.944,
+  "meanGapPx": 0.35,
   "p95GapPx": 0.7
  },
  "glamour": {
   "ref": "13",
-  "iou": 0.937,
-  "meanGapPx": 0.313,
+  "iou": 0.934,
+  "meanGapPx": 0.363,
   "p95GapPx": 0.711
  },
  "velvet": {
   "ref": "13",
-  "iou": 0.939,
-  "meanGapPx": 0.295,
+  "iou": 0.937,
+  "meanGapPx": 0.324,
   "p95GapPx": 0.738
  },
  "calm": {
   "ref": "13",
-  "iou": 0.925,
-  "meanGapPx": 0.296,
+  "iou": 0.921,
+  "meanGapPx": 0.32,
   "p95GapPx": 0.688
  },
  "bright": {
   "ref": "13",
-  "iou": 0.957,
-  "meanGapPx": 0.247,
-  "p95GapPx": 0.602
+  "iou": 0.945,
+  "meanGapPx": 0.323,
+  "p95GapPx": 1.203
  }
 }

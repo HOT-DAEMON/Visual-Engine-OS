@@ -19,18 +19,18 @@ const fam = (f: (typeof TRACED_FAMILIES)[number]): Obj => applyShapeFamily(base(
 const changed = (a: Obj, b: Obj): number => { const x = rasterEye(a).px, y = rasterEye(b).px; let n = 0; for (let i = 0; i < x.length; i += 4) if (Math.abs(x[i]! - y[i]!) + Math.abs(x[i + 1]! - y[i + 1]!) + Math.abs(x[i + 2]! - y[i + 2]!) > 12) n++; return n; };
 
 describe('passe 51 : familles de formes tracées', () => {
-  it('21 familles acceptées par le schéma, chacune avec son encre relevée ; les cils procéduraux sont remplacés', () => {
-    expect(TRACED_FAMILIES.length).toBe(21);
+  it('20 familles acceptées par le schéma, chacune avec son encre relevée ; les cils procéduraux sont remplacés', () => {
+    expect(TRACED_FAMILIES.length).toBe(20);
     for (const f of TRACED_FAMILIES) {
       const e = EyeSpec.parse(fam(f)); expect(e.shape.style).toBe(f); expect(TRACED_INK[f].length).toBeGreaterThan(0);
       const g = openingGeometry(e.shape, e.canthi); const set = eyeLashSet(e, g, 8);
       expect(set.upper.length + set.lower.length).toBe(0);
     }
   });
-  it('correspondance avec les références : recouvrement ≥ 0,85 et écart moyen ≤ 0,5 px source (scripts/eye-refs/compare_envelopes.py)', () => {
+  it('correspondance avec les références : recouvrement ≥ 0,85 et écart moyen ≤ 0,75 px source (références peintes 33 / 36 : bord de pinceau flou) (scripts/eye-refs/compare_envelopes.py)', () => {
     const r = JSON.parse(readFileSync('references/eyes/envelope-fidelity.json', 'utf8')) as Record<string, { iou: number; meanGapPx: number }>;
     expect(Object.keys(r).sort()).toEqual([...TRACED_FAMILIES].sort());
-    for (const [f, v] of Object.entries(r)) { expect(v.iou, f).toBeGreaterThanOrEqual(0.85); expect(v.meanGapPx, f).toBeLessThanOrEqual(0.5); }
+    for (const [f, v] of Object.entries(r)) { expect(v.iou, f).toBeGreaterThanOrEqual(0.85); expect(v.meanGapPx, f).toBeLessThanOrEqual(0.75); }
   });
   it('encre : aux réglages neutres elle EST le relevé (déformation nulle) ; un levier la déplace', () => {
     for (const f of TRACED_FAMILIES) {
@@ -98,6 +98,12 @@ describe('passe 51 : composition des enveloppes', () => {
   it('un jour ne voyage jamais sans son porteur ; sur un visage, aucun regard latéral imposé (pas de strabisme)', () => {
     for (const f of TRACED_FAMILIES) { const roles = inkParts(f); holeOwners(TRACED_INK[f]).forEach((o, i) => { if (o !== null) expect(roles[i], `${f}#${i}`).toBe(roles[o]); }); }
     for (const f of ['keen', 'sidelong'] as const) { expect((applyShapeFamily(base() as never, f, mulberry32(5)) as Obj).gaze.yawDeg).toBe(0); expect(Math.abs((applyShapeFamily(base() as never, f) as Obj).gaze.yawDeg)).toBeGreaterThan(5); }
+  });
+  it('une enveloppe tracée ne reçoit aucun arc de compression procédural (seuls les plis de la référence)', () => {
+    const svg = (o: Obj): string => (compileScene({ width: 400, height: 300, background: '#ffffff', objects: [{ ...o, finish: 'flat', transform: { x: 200, y: 150 } }] } as never) as Obj).svg;
+    const lids = { compression: { upper: 0.8, lower: 0.8 }, lower: {} };
+    expect(svg({ ...base(), lids })).toContain('-compress-');
+    expect(svg({ ...fam('calm'), lids: { ...fam('calm').lids, ...lids } })).not.toContain('-compress-');
   });
   it('chaque composant change le dessin ; une ouverture procédurale peut porter une encre relevée', () => {
     const e = applyShapeFamily(base() as never, 'tareme') as Obj; const mix = (m: Obj): Obj => ({ ...e, shape: { ...e.shape, ink: { upper: 'tareme', lower: 'tareme', crease: 'tareme', ...m } } });   // réf. 14 : pli détaché

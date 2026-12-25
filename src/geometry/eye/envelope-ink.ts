@@ -1,4 +1,4 @@
-import { TRACED_INK } from './envelope-ink.data';
+import { TRACED_INK, TRACED_RIMS } from './envelope-ink.data';
 import { TRACED_SHAPES, type TracedFamily } from './opening-families';
 import { cubicAt, type Vec } from './primitives';
 import type { OpeningGeometry } from './opening';
@@ -74,34 +74,54 @@ export function inkParts(f: TracedFamily): readonly InkPart[] {
   cache.set(f, roles); return roles;
 }
 
-/** Coupe un contour par la droite des canthi (Sutherland–Hodgman) ; `side` = +1 garde le haut, −1 le bas. */
-function clipChord(c: readonly Vec[], g: OpeningGeometry, side: 1 | -1): Vec[] {
-  const dx = g.po.x - g.pi.x, dy = g.po.y - g.pi.y; const s = Math.sign(dx) || 1;
-  const v = (p: Vec): number => -side * s * ((p.y - g.pi.y) * dx - (p.x - g.pi.x) * dy);   // > 0 : du côté gardé
-  const out: Vec[] = [];
-  for (let i = 0; i < c.length; i++) {
-    const a = c[i]!, b = c[(i + 1) % c.length]!; const va = v(a), vb = v(b);
-    if (va >= 0) out.push(a);
-    if ((va >= 0) !== (vb >= 0)) { const k = va / (va - vb); out.push({ x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k }); }
-  }
-  return out;
-}
-
 export function tracedInk(mix: InkMix | null, g: OpeningGeometry): Vec[][] | null {
   if (!mix) return null;
   const out: Vec[][] = [];
   const take = (f: TracedFamily | 'none', want: 'upper' | 'lower' | 'crease'): void => {
     if (f === 'none') return;
     const roles = inkParts(f);
-    warpedInk(f, g).forEach((c, i) => {
-      const r = roles[i]!;
-      if (r === want) out.push(c);
-      else if (r === 'both' && want !== 'crease') { const half = clipChord(c, g, want === 'upper' ? 1 : -1); if (half.length > 2) out.push(half); }
-    });
+    // Un contour à cheval (`both`, coins reliés) reste ENTIER avec sa paupière haute : le couper laissait des éclats en travers de l'iris.
+    warpedInk(f, g).forEach((c, i) => { if (roles[i] === want || (want === 'upper' && roles[i] === 'both')) out.push(c); });
   };
   take(mix.upper, 'upper'); take(mix.lower, 'lower'); take(mix.crease, 'crease');
   return out;
 }
 
-/** Chemin SVG (remplissage pair/impair : les trous du relevé restent ouverts). */
-export const inkPath = (contours: readonly (readonly Vec[])[]): string => contours.map((c) => `M${c.map((p) => `${+p.x.toFixed(2)} ${+p.y.toFixed(2)}`).join('L')}Z`).join('');
+/** Épaisseur maximale du filet inférieur (fraction de la largeur) : les vrais traits du bas sont dans l'encre relevée ; au-delà il se lirait comme un second contour. */
+export const LOWER_RIM_MAX = 0.014;
+
+/**
+ * RUBANS DE PAUPIÈRE : la continuité d'un canthus à l'autre. Chaque ruban suit le bord RÉEL de l'ouverture (donc aucun jour ni débord entre la sclère et l'encre),
+ * avec l'épaisseur mesurée sur la référence (`TRACED_RIMS`) ; là où elle n'a pas d'encre (bas), il reste un filet effilé qui ferme l'œil.
+ */
+export function tracedRims(mix: InkMix | null, g: OpeningGeometry): { upper: Vec[]; lower: Vec[] } | null {
+  if (!mix) return null;
+  const overlap = 0.006 * g.w; const M = 48; const side = Math.sign(g.po.x - g.pi.x) || 1;
+  // Normale vers l'EXTÉRIEUR fixée par le sens de parcours (interne → externe), jamais par un centre : sur un bord en S elle se retournait et le ruban se vrillait.
+  const ribbon = (a: Vec, b: Vec, profile: readonly number[], out: 1 | -1, max = Infinity): Vec[] => {
+    const inner: Vec[] = [], outer: Vec[] = [];
+    for (let i = 0; i <= M; i++) {
+      const t = i / M; const p = cubicAt(g.pi, a, b, g.po, t); const q = cubicAt(g.pi, a, b, g.po, Math.min(1, t + 0.01)), r = cubicAt(g.pi, a, b, g.po, Math.max(0, t - 0.01));
+      const len = Math.hypot(q.x - r.x, q.y - r.y) || 1; const nx = (out * side * (q.y - r.y)) / len, ny = (-out * side * (q.x - r.x)) / len;
+      const u = t * (profile.length - 1); const k = Math.min(profile.length - 2, Math.floor(u));
+      const th = Math.min(max, profile[k]! + (profile[k + 1]! - profile[k]!) * (u - k)) * g.w; const taper = Math.min(1, Math.min(t, 1 - t) * 14);
+      inner.push({ x: p.x - nx * overlap * taper, y: p.y - ny * overlap * taper }); outer.push({ x: p.x + nx * th, y: p.y + ny * th });
+    }
+    return [...inner, ...outer.reverse()];
+  };
+  return { upper: ribbon(g.u1, g.u2, TRACED_RIMS[mix.upper].upper, 1), lower: ribbon(g.l2, g.l1, TRACED_RIMS[mix.lower === 'none' ? mix.upper : mix.lower].lower, -1, LOWER_RIM_MAX) };
+}
+
+/** Cosinus sous lequel un sommet est un COIN (pointe de cil) : gardé vif ; les autres sont lissés. */
+const CORNER_COS = 0.45;
+/** Chemin SVG (remplissage pair/impair) : courbes quadratiques entre milieux d'arêtes — plus de facettes —, pointes préservées. */
+export const inkPath = (contours: readonly (readonly Vec[])[]): string => contours.map((c) => {
+  const f = (p: Vec): string => `${+p.x.toFixed(2)} ${+p.y.toFixed(2)}`; const mid = (a: Vec, b: Vec): Vec => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+  let d = `M${f(mid(c[c.length - 1]!, c[0]!))}`;
+  c.forEach((p, i) => {
+    const a = c[(i + c.length - 1) % c.length]!, b = c[(i + 1) % c.length]!;
+    const ux = p.x - a.x, uy = p.y - a.y, vx = b.x - p.x, vy = b.y - p.y; const cos = (ux * vx + uy * vy) / (Math.hypot(ux, uy) * Math.hypot(vx, vy) || 1);
+    d += cos < CORNER_COS ? `L${f(p)}L${f(mid(p, b))}` : `Q${f(p)} ${f(mid(p, b))}`;
+  });
+  return `${d}Z`;
+}).join('');

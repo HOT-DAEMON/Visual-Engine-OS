@@ -31,6 +31,63 @@ def fit(pts):
         if best is None or r.cost < best.cost: best = r
     return best.x[:2], best.x[2:]
 
+def walk(mask, p, n, d):
+    x, y = np.round(p + n*d).astype(int)
+    return 0 <= x < mask.shape[1] and 0 <= y < mask.shape[0] and mask[y, x] > 0
+
+def normals(curve, centre):
+    tg = np.gradient(curve, axis=0); n = np.stack([-tg[:, 1], tg[:, 0]], axis=1); n /= np.linalg.norm(n, axis=1)[:, None] + 1e-9
+    if ((curve - centre)*n).sum() < 0: n *= -1   # un seul sens pour tout le bord (sinon la normale se retourne sur un bord en S)
+    return n
+
+def refit(mask, pi, po, u1, u2, l2, l1, k):
+    """Recale les deux bords sur le BORD INTÉRIEUR de l'encre (marche le long de la normale depuis l'intérieur), canthi libres."""
+    U = bez(pi, u1, u2, po); L = bez(pi, l2, l1, po); c = np.vstack([U, L]).mean(0); H = np.ptp(np.vstack([U, L])[:, 1])
+    ts = np.linspace(0.04, 0.96, 44)[:, None]; targets = []
+    for (a, b), rin, rout in (((u1, u2), 0.22, 0.14), ((l2, l1), 0.16, 0.13)):
+        cur = bez(pi, a, b, po, ts); nn = normals(cur, c); off = np.full(len(cur), np.nan)
+        for i, (p, n) in enumerate(zip(cur, nn)):
+            for d in np.arange(-rin*H, rout*H, 1.0):
+                if walk(mask, p, n, d): off[i] = d + 0.7*k; break
+        ok = ~np.isnan(off)
+        if ok.sum() < 6: targets.append((cur, np.full(len(cur), 0.2))); continue
+        # trou court (≤ 6 points) : interpolé ; trou long : AUCUNE encre à suivre, le tracé relevé à la main reste
+        idx = np.arange(len(off)); full = np.interp(idx, idx[ok], off[ok])
+        near_ = np.abs(idx[:, None] - idx[ok][None, :]).min(1)
+        full = np.where(near_ > 3, full*np.clip(1 - (near_ - 3)/5, 0, 1), full)
+        med = np.array([np.median(full[max(0, i-3):i+4]) for i in range(len(full))])
+        targets.append((cur + nn*med[:, None], np.where(ok, 1.0, 0.35)))
+    x0 = np.concatenate([pi, po, u1, u2, l2, l1])
+    def res(x):
+        p_, q_, a1, a2, b2, b1 = x.reshape(6, 2); out = []
+        for (c1, c2), (tg, w) in zip(((a1, a2), (b2, b1)), targets):
+            curve = bez(p_, c1, c2, q_)
+            out.append(w*np.sqrt(((tg[:, None, :] - curve[None])**2).sum(-1)).min(1))
+            d = q_ - p_; along = (curve - p_) @ d / (d @ d)
+            out.append(40*np.linalg.norm(d)*np.minimum(np.diff(along), 0))
+            out.append(3*np.linalg.norm(d)*(np.maximum(-along, 0) + np.maximum(along - 1, 0)))
+        reg = (x - x0)*np.array([0.25]*4 + [0.02]*8)
+        return np.concatenate(out + [reg])
+    r = least_squares(res, x0, loss='soft_l1', f_scale=2*k)
+    return r.x.reshape(6, 2)
+
+def rim(mask, pi, c1, c2, po, centre, H, W, k, cap, floor):
+    """Épaisseur de l'encre qui BORDE l'ouverture, en 25 points (fraction de la largeur) : le ruban continu de la paupière."""
+    cur = bez(pi, c1, c2, po, np.linspace(0, 1, 25)[:, None]); nn = normals(cur, centre); th = []
+    for p, n in zip(cur, nn):
+        d, start = -1.5*k, None
+        while d < cap*H:
+            on = walk(mask, p, n, d)
+            if start is None and on: start = d
+            if start is None and d > 2.5*k: break
+            if start is not None and not on: break
+            d += 0.5
+        th.append(max(floor*k, d if start is not None else 0))
+    th = np.array(th); med = np.array([np.min(th[max(0, i-2):i+3]) for i in range(25)])   # MINIMUM local : le ruban reste DANS l'encre, les jours entre cils restent ouverts
+    med = np.convolve(np.pad(med, 1, mode='edge'), [0.25, 0.5, 0.25], 'valid')
+    med *= np.clip(np.minimum(np.arange(25), np.arange(25)[::-1])/3 + 0.35, 0, 1)   # effilé aux deux canthi
+    return [round(float(v/abs(W)), 4) for v in med]
+
 def source(ref):
     return glob.glob(os.path.join(SRC, ref.rstrip('abc') + '.*'))[0]
 
@@ -58,10 +115,12 @@ def snap(dark, pts, step, reach):
         if best is not None: out[i, 1] = y + best + 0.5*step
     return out
 
-fams, inks = [], []
+fams, inks, rims = [], [], []
 for name, s in data.items():
     img, k, off, _ = load(s)
     dark = (img.max(axis=2) < s.get('value', 105)).astype(np.uint8)
+    if s.get('red'):   # cils rouges : ils font partie de l'enveloppe (réf. 38)
+        dark |= ((img[:, :, 2] > 110) & (img[:, :, 1] < 75) & (img[:, :, 0] < 95)).astype(np.uint8)
     up = np.array(s['upper'], float) + off; lo = np.array(s['lower'], float) + off
     reach = int(round(5*k))
     up = snap(dark, up, +1, reach); lo = snap(dark, lo, -1, int(round(3*k)))
@@ -86,6 +145,18 @@ for name, s in data.items():
         if not speck and area >= (s.get('minArea', 1.6)*k)**2 and not sliver and (near[comp] > 0).mean() > s.get('nearShare', 0.2): keep[comp] = 1
     if 'within' in s: keep &= (poly_mask(img.shape, np.array(s['within'], float) + off) > 0).astype(np.uint8)
     for q in s.get('exclude', []): keep[poly_mask(img.shape, np.array(q, float) + off) > 0] = 0
+    bridge = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (int(1.1*k)*2 + 1,)*2)   # un cil à un pixel de sa paupière lui est raccordé
+    keep = cv2.morphologyEx(keep, cv2.MORPH_CLOSE, bridge) & (disc == 0).astype(np.uint8)
+    deep = cv2.erode(inside, bridge, iterations=2)
+    n4, lab4, st4, _c4 = cv2.connectedComponentsWithStats(keep, 8)
+    for c in range(1, n4):
+        comp = lab4 == c; area = st4[c, cv2.CC_STAT_AREA]
+        if area < (s.get('crumb', 2.6)*k)**2 or (area < 0.03*inside.sum()/255 and (deep[comp] > 0).mean() > 0.5): keep[comp] = 0   # miette ou reste d'iris
+    for _pass in range(2):
+        pi, po, u1, u2, l2, l1 = refit(keep, pi, po, u1, u2, l2, l1, k)
+    U = bez(pi, u1, u2, po); L = bez(pi, l2, l1, po); opening = np.vstack([U, L[::-1]])
+    # l'ouverture est recalée : toute encre enfoncée au-delà de la tolérance est un reste d'iris, pas un cil
+    keep &= (cv2.erode(poly_mask(img.shape, opening), np.ones((3, 3), np.uint8), iterations=max(1, int(round(s.get('inset', 2.2)*k)))) == 0).astype(np.uint8)
     if s.get('close'):   # référence peinte : le grain du pinceau est refermé, les trous minuscules comblés (les vrais jours, larges, restent)
         keep = cv2.morphologyEx(keep, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (int(s['close']*k)*2 + 1,)*2)) & (disc == 0).astype(np.uint8)
         n3, lab3, st3, _c3 = cv2.connectedComponentsWithStats((keep == 0).astype(np.uint8), 4)
@@ -102,6 +173,8 @@ for name, s in data.items():
     # repère normalisé : x = fraction interne → externe, y = fraction de la boîte de l'ouverture
     W = po[0] - pi[0]; ys = np.vstack([U, L])[:, 1]; ymin, H = ys.min(), ys.max() - ys.min()
     N = lambda p: [round(float((p[0] - pi[0])/W), 4), round(float((p[1] - ymin)/H), 4)]
+    centre = np.vstack([U, L]).mean(0)
+    rims.append((name, rim(keep, pi, u1, u2, po, centre, H, W, k, 0.3, 0.9), rim(keep, pi, l2, l1, po, centre, H, W, k, 0.12, 0.45)))
     fams.append((name, s['ref'], {kk: N(v) for kk, v in dict(pi=pi, po=po, u1=u1, u2=u2, l1=l1, l2=l2).items()},
                  round(float(H/abs(W)), 4), {'cx': N((cx, cy))[0], 'cy': N((cx, cy))[1], 'rx': round(float(rx/abs(W)), 4), 'ry': round(float(ry/abs(W)), 4)}))
     inks.append((name, [[v for p in c for v in N(p)] for c in cnts]))
@@ -131,5 +204,10 @@ D = ["/** GÉNÉRÉ par scripts/eye-refs/extract_envelopes.py (ne pas éditer) :
      "import type { TracedFamily } from './opening-families';", "export const TRACED_INK: Record<TracedFamily, readonly (readonly number[])[]> = {"]
 for name, cs in inks:
     D.append(f"  '{name}': [" + ','.join('[' + ','.join(f'{v:g}' for v in c) + ']' for c in cs) + '],')
+D.append('};')
+D.append("/** Épaisseur du ruban de paupière le long de chaque bord, 25 points du canthus interne à l'externe (fraction de la largeur). */")
+D.append("export const TRACED_RIMS: Record<TracedFamily, { readonly upper: readonly number[]; readonly lower: readonly number[] }> = {")
+for name, u, l in rims:
+    D.append(f"  '{name}': {{ upper: [{','.join(f'{v:g}' for v in u)}], lower: [{','.join(f'{v:g}' for v in l)}] }},")
 D.append('};')
 open(os.path.join(ROOT, 'src/geometry/eye/envelope-ink.data.ts'), 'w').write('\n'.join(D) + '\n')

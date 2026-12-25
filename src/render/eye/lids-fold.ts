@@ -1,5 +1,5 @@
 import { darken, lighten } from '../../core/color';
-import { inkPath, tracedInk, inkMixOf, compressionBulgeScale, effectiveLowerLid, lidCompression, creaseCrispness, creaseCurve, creaseIsWhole, cubicTopY, bulgeScale, edgeFrames, eyeLashSet, isIdentityJac, lidTension, lidStrokeRibbon, sampleCubic, strokeWidthFactor, upperEdgeShift, type EdgeIrregularity, type FoldGeometry, type Jacobian, type OpeningGeometry, type Vec } from '../../geometry/eye';
+import { inkPath, tracedInk, tracedRims, inkMixOf, compressionBulgeScale, effectiveLowerLid, lidCompression, creaseCrispness, creaseCurve, creaseIsWhole, cubicTopY, bulgeScale, edgeFrames, eyeLashSet, isIdentityJac, lidTension, lidStrokeRibbon, sampleCubic, strokeWidthFactor, upperEdgeShift, type EdgeIrregularity, type FoldGeometry, type Jacobian, type OpeningGeometry, type Vec } from '../../geometry/eye';
 import { direction2D, type LightVector } from '../../lighting/light';
 import { dominantColor, gradientStop as stop } from '../../materials';
 import { clamp01 } from '../../core/math';
@@ -53,9 +53,12 @@ export function renderLidsAndFold(
   const flat = isFlat(eye);   // fini flat : traits pleins, aucune ombre de pli ni trait translucide
 
   // Passe 51 : famille tracée — paupières, cils et pli sont l'encre relevée sur la référence ; aucun trait ni cil procédural par-dessus.
-  const ink = tracedInk(inkMixOf(eye.shape), g);
+  const mix = inkMixOf(eye.shape); const ink = tracedInk(mix, g);
   if (ink) {
     const colour = eye.lashes.upper.material ? dominantColor(eye.lashes.upper.material.base) : lidColor;
+    const rims = tracedRims(mix, g)!;
+    outside.push(el('path', { id: `${id}-rim-lower`, d: inkPath([rims.lower]), fill: colour, 'fill-opacity': eye.lashes.upper.opacity }));
+    outside.push(el('path', { id: `${id}-rim-upper`, d: inkPath([rims.upper]), fill: colour, 'fill-opacity': eye.lashes.upper.opacity }));
     outside.push(el('path', { id: `${id}-ink`, d: inkPath(ink), fill: colour, 'fill-rule': 'evenodd', 'fill-opacity': eye.lashes.upper.opacity }));
     return { defs, outside };
   }

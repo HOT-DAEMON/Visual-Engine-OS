@@ -17,7 +17,9 @@ for (const f of TRACED_FAMILIES) {
   const shot = (o: Record<string, unknown>, name: string): void => {
     const r = compileScene({ width: m.w, height: m.h, background: '#ffffff', objects: [{ ...o, transform: place }] } as never) as { ok: boolean; svg: string };
     if (!r.ok) throw new Error(`scène invalide ${f}`);
-    writeFileSync(`${dir}/${name}-${f}.png`, new Resvg(r.svg, { fitTo: { mode: 'width', value: m.w } }).render().asPng());
+    // La mesure compare l'ENCRE au relevé : le filet de continuité inférieur, ajouté exprès là où la référence n'a rien, en est exclu.
+    const svg = name === 'ink-only' ? r.svg.replace(/<path id="[^"]*-rim-lower"[^>]*\/>/, '') : r.svg;
+    writeFileSync(`${dir}/${name}-${f}.png`, new Resvg(svg, { fitTo: { mode: 'width', value: m.w } }).render().asPng());
   };
   const lashes = (eye.lashes ?? {}) as { upper?: object };
   shot({ ...eye, lashes: { ...lashes, upper: { ...(lashes.upper ?? {}), material: { base: { type: 'solid', color: '#ff00ff' } } } } }, 'ink-only');

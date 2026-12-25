@@ -6,7 +6,7 @@ export { openingGeometry, upperFrame, lowerFrame } from './opening';
 export { creaseCurve, cubicTopY, CREASE_FOLLOW } from './crease';
 export { pupilContours, crescentRaw, MULTI49_SALT, effectivePupilSize, pupilLightLevel, pupilResponseFactor, isLegacyPupil, baseRadii, unitProfile, chaikin, IRIS_FIT, type Contour, type PupilContours } from './pupil-shape';
 export type { Lash } from './lashes';
-export { tracedInk, inkPath, inkMixOf, inkParts, holeOwners, isTraced, type InkMix, type InkPart } from './envelope-ink';
+export { tracedInk, inkPath, inkMixOf, inkParts, holeOwners, tracedRims, isTraced, type InkMix, type InkPart } from './envelope-ink';
 export { upperLashes, lowerLashes, eyeLashSet } from './lashes';
 export type { BrowGeometry, Hair } from './eyebrow';
 export { browGeometry, browHairs } from './eyebrow';

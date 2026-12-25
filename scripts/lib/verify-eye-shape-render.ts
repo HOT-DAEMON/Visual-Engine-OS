@@ -1,6 +1,6 @@
 import { Resvg } from '@resvg/resvg-js';
 import { compileScene } from '../../src';
-import { cubicAt, openingGeometry, openingPolygon, type Vec } from '../../src/geometry/eye';
+import { cubicAt, inkMixOf, openingGeometry, openingPolygon, type Vec } from '../../src/geometry/eye';
 import { resolveEye } from '../../src/render/eye/eye';
 import { EyeSpec } from '../../src/schema';
 import type { EyeImageCheck } from './verify-eye-render';
@@ -40,10 +40,18 @@ export function verifyShapeRender(input: Record<string, unknown>): EyeImageCheck
     dark += min; n++;
   }
   const contrast = lum(Buffer.from([SKIN >> 16, (SKIN >> 8) & 255, SKIN & 255, 255]), 0) - dark / n;
+  // RACCORDS : sur une enveloppe encrée, chaque point des deux bords (hors pointes des canthi) porte de l'encre — aucun jour entre la sclère et la paupière.
+  let closed = 0, probes = 0;
+  if (inkMixOf(eye.shape)) for (const [c1, c2] of [[g.u1, g.u2], [g.l2, g.l1]] as const) for (let i = 2; i <= 38; i++) {
+    const q = cubicAt(g.pi, c1, c2, g.po, i / 40); let hit = false;
+    for (let dx = -3; dx <= 3 && !hit; dx++) for (let dy = -3; dy <= 3 && !hit; dy++) { const x = Math.round(q.x + W / 2) + dx, y = Math.round(q.y + H / 2) + dy; if (x >= 0 && y >= 0 && x < base.w && y < base.h && lum(base.px, (y * base.w + x) * 4) < 0.45) hit = true; }
+    probes++; if (hit) closed++;
+  }
   const out = (layer: EyeImageCheck['layer'], id: string, value: number, limit: number, ok: boolean, message: string): EyeImageCheck => ({ layer, id, value: +value.toFixed(4), limit, ok, message });
   return [
     out('geometry', 'render-iris-within-opening', leak / Math.max(1, seen), 0.01, leak / Math.max(1, seen) <= 0.01, 'l’iris déborde des paupières'),
     out('anatomy', 'render-iris-visible', seen / Math.max(1, inArea), 0.2, seen / Math.max(1, inArea) >= 0.2, 'l’iris est à peine visible dans l’ouverture'),
     out('style', 'render-upper-lid-contrast', contrast, 0.45, contrast >= 0.45, 'le trait supérieur ne se détache pas de la peau'),
+    ...(probes ? [out('style', 'render-lids-continuous', closed / probes, 0.95, closed / probes >= 0.95, 'le contour de l’œil est interrompu')] : []),
   ];
 }
