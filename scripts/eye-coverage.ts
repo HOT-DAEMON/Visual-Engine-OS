@@ -11,8 +11,10 @@ import { candidates, CONTEXTS, EXEMPT, schemaLeaves, type Leaf } from './lib/eye
  * Usage : `tsx scripts/eye-coverage.ts [début] [fin]` → references/eyes/coverage.json (fusionné d'une tranche à l'autre).
  */
 type Obj = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
-const W = 400, H = 280;
-const svgOf = (spec: Obj): string | null => { try { const r = compileScene({ width: W, height: H, background: '#ffffff', objects: [{ transform: { x: 200, y: 140 }, ...spec }] } as never) as { ok: boolean; svg: string }; return r.ok ? r.svg : null; } catch { return null; } };
+const W = 400, H = 400, CX = 200, CY = 250;
+/** L'œil est CENTRÉ sur le canevas : la pose de la spec s'AJOUTE au centrage (une spec parsée porte `transform {x:0,y:0}`, qui écrasait le centrage : l'œil était mesuré aux trois quarts hors champ). */
+const placed = (spec: Obj): Obj => ({ ...spec, transform: { ...spec.transform, x: CX + Number(spec.transform?.x ?? 0), y: CY + Number(spec.transform?.y ?? 0) } });
+const svgOf = (spec: Obj): string | null => { try { const r = compileScene({ width: W, height: H, background: '#ffffff', objects: [placed(spec)] } as never) as { ok: boolean; svg: string }; return r.ok ? r.svg : null; } catch { return null; } };
 const raster = (svg: string, width: number): { px: Buffer; w: number } => { const i = new Resvg(svg, { fitTo: { mode: 'width', value: width } }).render(); return { px: i.pixels, w: i.width }; };
 function diff(a: string, b: string, width: number, box: readonly number[]): { inside: number; outside: number } {
   const x = raster(a, width), y = raster(b, width); const k = width / W; let inside = 0, outside = 0;
@@ -55,15 +57,20 @@ const ctxs = CONTEXTS.flatMap((raw) => {
   const p = EyeSpec.safeParse(raw); if (!p.success) return [];
   const full = JSON.parse(JSON.stringify(p.data)) as Obj; const svg = svgOf(full); if (!svg) return [];
   const g = openingGeometry(p.data.shape, p.data.canthi); const mx = g.bbox.w * 0.45, my = g.bbox.h * 1.3;
-  return [{ raw, full, svg, box: [200 + g.bbox.x - mx, 140 + g.bbox.y - my, 200 + g.bbox.x + g.bbox.w + mx, 140 + g.bbox.y + g.bbox.h + my] }];
+  return [{ raw, full, svg, box: [CX + g.bbox.x - mx, CY + g.bbox.y - my, CX + g.bbox.x + g.bbox.w + mx, CY + g.bbox.y + g.bbox.h + my] }];
 });
 const file = 'references/eyes/coverage.json';
 let report: Record<string, Cover> = {};
 if (from > 0) report = (JSON.parse((await import('node:fs')).readFileSync(file, 'utf8')) as { leaves: Record<string, Cover> }).leaves;
 const count = (s: Cover['status']): number => Object.values(report).filter((c) => c.status === s).length;
 const save = (): void => writeFileSync(file, JSON.stringify({ total: leaves.length, visible: count('visible'), faint: count('faint'), svgOnly: count('svg-only'), noChange: count('no-svg-change'), exempt: count('exempt'), leaves: report }));
+/** `SUSPECTS=1` : ne remesure que les feuilles non `visible` / `exempt` du relevé existant (reprise après correction). */
+const suspects = process.env.SUSPECTS === '1';
+if (suspects) report = (JSON.parse((await import('node:fs')).readFileSync(file, 'utf8')) as { leaves: Record<string, Cover> }).leaves;
 const t0 = Date.now(); let done = from;
 for (; done < Math.min(to, leaves.length) && Date.now() - t0 < 230_000; done++) {
+  const known = report[leaves[done]!.path.join('.')]?.status;
+  if (suspects && (known === 'visible' || known === 'exempt')) continue;
   if (process.env.TRACE) process.stderr.write(`${done} ${leaves[done]!.path.join('.')}
 `);
   report[leaves[done]!.path.join('.')] = cover(leaves[done]!, ctxs);

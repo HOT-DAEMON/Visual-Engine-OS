@@ -1,56 +1,22 @@
-# Yeux — feuilles du schéma non prouvées en pixels
+# Yeux — couverture des paramètres jusqu'au pixel
 
-Généré depuis `references/eyes/coverage.json` (`scripts/eye-coverage.ts`). Ce sont des **suspects, pas des défauts prouvés** :
-une seule feuille varie à la fois, dans 4 contextes au plus ; beaucoup demandent un bloc parent qu'aucun contexte n'allume, ou une combinaison.
+Relevé : `references/eyes/coverage.json` (`scripts/eye-coverage.ts`). Une feuille à la fois, valeur d'essai → compilation → pixels changés.
 
-## Sans effet sur le SVG dans les contextes essayés (57)
+## Correction de la mesure (passe 52)
 
-- `appearance.bloom` : radius, threshold
-- `appearance.emission` : color
-- `appearance.glow` : color, radius
-- `appearance.refraction` : scale
-- `appearance.texture` : scale, intensity
-- `iris.detail` : accent.color, accent.reach, accent.spikes, accent.opacity, facets.count, facets.rings, facets.contrast, facets.dispersion, facets.rays, facets.cut, facets.shard, facets.dust, facets.depth, facets.lit, facets.shadeSide, bubbles.count, bubbles.size, bubbles.opacity, bubbles.zone, bubbles.crisp, bubbles.sizeSpread, bubbles.rim, bubbles.cluster, rainbow.angleDeg, rainbow.span, rainbow.inner, rainbow.outer, rainbow.hueFrom, rainbow.hueTo, rainbow.streaks, rainbow.opacity
-- `lashes.upper` : flick.length, flick.reach, flick.liftDeg, flick.curl
-- `lids.liner` : color, tipColor, thickness, start, peak, wing.length, wing.liftDeg, wing.curve, wing.sharpness, wing.thickness, lowerReach, gloss, opacity
-- `microdetail` : imperfections
+Les « 57 sans effet » et « 76 sans pixel » de la passe 51 venaient **de l'outil**, pas du moteur :
 
-## SVG modifié, aucun pixel changé (76)
+1. **Œil hors champ.** La spec parsée porte `transform {x:0,y:0}`, qui écrasait le centrage : l'œil était rastérisé dans le coin, aux trois quarts coupé.
+   La pose s'ajoute désormais au centrage.
+2. **Sourcil hors champ.** Canevas de 280 px trop bas pour un œil de 130 px de haut ; il est porté à 400 px.
+3. **Blocs jamais allumés.** `facets`, `bubbles`, `rainbow`, `accent`, `lids.liner`, `lashes.upper.flick` n'étaient déclarés par aucun contexte.
+4. **Conditions non posées.** `shard`/`dust`/`lit` exigent `facets.cut` ou `depth` > 0 ; les effets d'apparence sont neutralisés par le fini `cel` ; `imperfections` dépend de la graine.
 
-- `appearance.bloom` : intensity
-- `appearance.light` : shadow, shadowShift
-- `appearance.shading` : highlightBand, castShadow
-- `canthi.inner` : caruncle, plica.amount, plica.curvature, plica.reach, relief, tilt, position, depth, visibility
-- `epicanthicFold` : reach, curvature
-- `eyebrow` : gap, thickness, arch, length, taper, hairs, pinch
-- `highlights.primary` : opacity
-- `iris.detail` : flower.core
-- `lashes.upper` : count, length, thickness, curl, sweep, angleDeg, tipSharpness, arch.peak, arch.width, arch.strength, lengthVariation, thicknessVariation, orientationVariation, curlVariation, positionDispersion, colorVariation, gloss, outerLength, outerLift, clump, clumpSize, bendDeg, span.from, span.to, rootFuse, flick.count
-- `lids` : wing
-- `lids.compression` : upper
-- `lids.crease` : height, depth, span, continuity
-- `lids.edge` : upperTaper, innerClear, tarsalPeak
-- `lids.tension` : upper
-- `lids.upper` : bulge, visibility
-- `microdetail` : occlusion
-- `microdetail.canthusLines` : inner
-- `microdetail.chroma` : cool
-- `microdetail.surface` : gloss
-- `microdetail.tearFilm` : ridge
-- `microdetail.vessels` : thickness, tint, visibility, branching
-- `periocular.orbit` : brow
-- `pupil.depth` : shade
-- `renderQuality` : renderQuality
-- `shape.ink` : crease
+Résultat sur la base de la passe 51 (avant les changements de la passe 52) : voir `EYES-PASS-52.md`.
 
-## Effet faible (moins de 20 pixels) (16)
+## Ce que ce relevé ne prouve pas
 
-- `iris.detail` : topShade, embers.streak, embers.shape, flower.vein, flower.stamens, emblem.discRing, emblem.moonBite, emblem.moonTint
-- `lids.edge` : upperSharpness
-- `microdetail.scleraTexture` : mottling
-- `microdetail.vessels` : density
-- `pupil.depth` : coreSize, focus, coreOpacity, rimWidth, rimOpacity
+- Un paramètre visible dans UN contexte peut rester inerte dans un autre (fini `flat`/`cel`, œil tracé, niveau de détail réduit).
+- Le seuil (≥ 20 pixels modifiés) prouve un effet, pas sa qualité artistique.
 
-## Limites de la mesure
-- Région mesurée : boîte élargie de l'ouverture, pas un masque par composant.
-- Deux tailles (œil ≈ 240 px et ≈ 64 px) ; pas d'interactions entre paramètres ni d'états combinés (spec §10 non couvert).
+Reprise : `SUSPECTS=1 npx tsx scripts/eye-coverage.ts` ne remesure que les feuilles non `visible`.

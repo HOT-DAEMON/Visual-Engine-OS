@@ -69,6 +69,11 @@ export const CONTEXTS: Obj[] = [
   merge(BASE, { pupil: { size: 0.16 }, iris: { detail: { emblem: { moon: 0.34, stars: 3, disc: 0.26, rays: 12 } } } }) as Obj,   // passe 49 : emblème soleil / lune (réf. 45)
   merge(BASE, { pupil: { visible: false }, iris: { detail: { flower: { core: '#c040d0', stamens: 8, whorl: {} }, halftone: {} } } }) as Obj,   // passe 48 : iris-fleur (cœur visible : pupille masquée) et trame de points
   merge(BASE, { pupil: { size: 0.2, response: { model: 'circular', light: 0.1 } }, iris: { pupilFollow: 0.5, layers: [{ color: '#ffffff', mask: 'ring', inner: 0.5, outer: 0.6 }], detail: { collarette: {}, voids: [{ inner: 0.3, outer: 0.5 }], arcs: {}, constellation: {}, embers: {}, slits: {} } } }) as Obj,   // passe 43 : suivi de la pupille (la pupille change de taille, des atomes radiaux existent)   // passe 36 : ramifications (04N) et relief (04K) des fibres du stroma — blocs opt-in absents de toutes les galeries
+  // Blocs opt-in qu'aucun contexte n'allumait (faux « sans effet » de la couverture) : facettes, bulles, arc-en-ciel, accent, liner, flick des cils.
+  merge(BASE, { iris: { detail: { facets: { cut: 0.8, depth: 0.5 }, bubbles: { crisp: 0.8 }, rainbow: {}, accent: { color: '#ffaa22' } } }, lids: { liner: {} }, lashes: { upper: { flick: { count: 3 } } } }) as Obj,
+  merge(BASE, { seed: 2, microdetail: { imperfections: 0 } }) as Obj,   // effet à graine : la graine 1 ne pose aucune marque visible
+  // Les effets (grain, glow, bloom, émission, réfraction) sont neutralisés par le fini `cel` : ils ont leur contexte en ombrage lisse.
+  merge(BASE, { appearance: { texture: { kind: 'grain' }, emission: { color: '#ff8844', intensity: 0.5 }, refraction: { strength: 0.6 }, glow: { intensity: 0.6 }, bloom: { intensity: 0.6 } } }) as Obj,
 ];
 
 export function auditEyeParams(opts: { corpusPerGallery?: number } = {}): AuditReport {
