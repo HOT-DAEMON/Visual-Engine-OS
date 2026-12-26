@@ -10,7 +10,8 @@ import { checkCorneaProjection, checkLowerLid, checkPlica } from '../src/verify/
 
 /** PASSE 25 — paupière inférieure (01C/01F), plica semilunaris (02D), projection cornéenne (03G) : consommation PROUVÉE en pixels, et règles de vérification qui échouent quand elles le doivent. */
 const W = 520, H = 330, S = 1.7, CX = 260, CY = 165, BG = '#e8c9b0';
-const BASE = (generateRandomFace(14, { id: 'f0', transform: { x: 400, y: 420, scale: 1 } } as never).objects as { kind: string; place?: unknown }[]).filter((o) => o.kind === 'eye').map(({ place: _p, ...e }) => e)[1] as unknown as Record<string, unknown> & { canthi: { inner: Record<string, unknown> }; lids: Record<string, unknown> };
+// Passe 52 : ces effets sont calibrés sur l'œil PROCÉDURAL de la graine 14 (`eyeShapes: null`) ; l'œil tracé a son propre test (eye-pass52).
+const BASE = (generateRandomFace(14, { id: 'f0', transform: { x: 400, y: 420, scale: 1 }, eyeShapes: null } as never).objects as { kind: string; place?: unknown }[]).filter((o) => o.kind === 'eye').map(({ place: _p, ...e }) => e)[1] as unknown as Record<string, unknown> & { canthi: { inner: Record<string, unknown> }; lids: Record<string, unknown> };
 const px = (over: Record<string, unknown>): Uint8Array => {
   const r = compileScene({ width: W, height: H, background: BG, objects: [{ ...BASE, ...over, transform: { x: CX, y: CY, scale: S } }] } as never) as { ok: boolean; svg: string; errors?: unknown };
   expect(r.ok, JSON.stringify(r.errors)).toBe(true);

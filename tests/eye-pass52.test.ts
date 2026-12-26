@@ -45,6 +45,14 @@ describe('encre tracée : réglages consommés', () => {
   });
 });
 
+describe('œil tracé : les composants de peau restent branchés', () => {
+  it('la paupière inférieure (`lids.lower`) se dessine aussi sous un œil tracé', () => {
+    const e = traced('glamour'); const lower = { ...e, lids: { ...e.lids, lower: { bulge: 0.8 } } };
+    expect(svg(lower)).toContain('p52-lower-bulge');
+    expect(svg(e)).not.toContain('p52-lower-bulge');
+  });
+});
+
 describe('iris retravaillés', () => {
   const eye = (f: (typeof PHOTO4_IRIS_FAMILIES)[number]): Obj => applyIrisPreset({ ...BASE, iris: { radius: 0.47, material: {} } } as never, photoIrisFamily4(f, mulberry32(3)), 'round', false) as Obj;
   it('les 13 familles ne lèvent aucune erreur de vérification', () => { for (const f of PHOTO4_IRIS_FAMILIES) expect([f, errors(eye(f))]).toEqual([f, []]); });

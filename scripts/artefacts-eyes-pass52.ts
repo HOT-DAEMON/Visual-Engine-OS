@@ -1,6 +1,7 @@
 import { TRACED_FAMILIES } from '../src/geometry/eye/opening-families';
 import { applyShapeFamily } from '../src/generation/eye-shape-families51';
 import { verifyEye } from '../src/verify/eye';
+import { generateRandomFace } from '../src';
 import { baseEye, png, sheet } from './artefacts-eyes-pass51';
 
 /** Artefacts de la passe 52 (voir docs/EYES-PASS-52.md). Sortie : artefacts/eyes-pass52/. Usage : `tsx scripts/artefacts-eyes-pass52.ts [formes]`. */
@@ -35,4 +36,17 @@ if (on('plis')) {
     const e = applyShapeFamily(baseEye() as never, up) as Obj; e.shape = { ...e.shape, ink: { upper: up, lower: up, crease } };
     return eyeCell(`${up} + pli ${crease}`, e);
   }), 4, 420, 360, 'planche-plis', OUT52);
+}
+
+/** Têtes entières issues du pipeline PAR DÉFAUT (aucune option d'œil) : la famille tracée de chaque visage est annotée. */
+if (on('tetes')) {
+  const cells: { label: string; png: Buffer }[] = [];
+  for (let seed = 1; cells.length < 12 && seed < 120; seed++) {
+    const f = generateRandomFace(seed, { id: 'f', transform: { x: 320, y: 420, scale: 1.05 } });
+    const eye = (f.objects as Obj[]).find((o) => o.kind === 'eye')!;
+    if (!eye.shape.ink && !(TRACED_FAMILIES as readonly string[]).includes(eye.shape.style)) continue;
+    const ink = eye.shape.ink as { upper: string; lower: string } | undefined;
+    cells.push({ label: `graine ${seed} - ${ink ? `${ink.upper} / ${ink.lower}` : eye.shape.style}`, png: png(f.objects as Obj[], 640, 820, null, 640) });
+  }
+  sheet(cells, 4, 640, 820, 'planche-tetes', OUT52);
 }

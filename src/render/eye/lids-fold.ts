@@ -52,11 +52,38 @@ export function renderLidsAndFold(
   const outside: string[] = [];
   const flat = isFlat(eye);   // fini flat : traits pleins, aucune ombre de pli ni trait translucide
 
+  const tension = lidTension(eye);   // passe 29 : `lids.tension` (0 = neutre exact)
+  /** VOLUME DE PEAU de la paupière inférieure (`lids.lower`) : il appartient à la peau, pas à l'encre — dessiné sur un œil procédural COMME sur un œil tracé (passe 52). */
+  const lowerLidSkin = (): void => {
+    // EYE-01C / 01F : paupière inférieure (bourrelet + pli inférieur segmenté) sur le bord libre RÉEL ; peinte avant les bords libres (qui la recouvrent).
+    if (eye.lids.lower) {
+      const ll = effectiveLowerLid(eye, g, edges ? edgeFrames(g, edges) : undefined)!;
+      const ink = flat ? lidColor : look ? look.skin.shadow : darken(skin, 0.5);
+      if (ll.bulge) {
+        const b = Math.min(1, eye.lids.lower.bulge * bulgeScale(tension.lower) * compressionBulgeScale(lidCompression(eye).lower)); const rim = ll.bulge.slice(ll.bulge.length / 2);   // courbe décalée (bord extérieur du bourrelet)
+        if (!flat) outside.push(el('path', { id: `${id}-lower-bulge`, d: smoothClosed(ll.bulge), fill: lighten(look ? look.skin.light : skin, 0.15), 'fill-opacity': +(0.3 + 0.45 * b).toFixed(3) }));
+        outside.push(el('path', { id: flat ? `${id}-lower-bulge` : `${id}-lower-bulge-edge`, d: `M${P(rim[0]!)}${smoothThrough(rim)}`, fill: 'none', stroke: ink, 'stroke-opacity': flat ? 1 : +(0.2 + 0.45 * b).toFixed(3), 'stroke-width': g.h * (flat ? 0.008 : 0.016), 'stroke-linecap': 'round' }));
+      }
+      const cr = eye.lids.lower.crease;
+      ll.creases.forEach((seg, k) => {
+        const d = `M${P(seg[0]!)}${smoothThrough(seg)}`; const a = cr!.visibility; const sf = cr!.softness; const common = { d, fill: 'none', stroke: ink, 'stroke-linecap': 'round' };
+        outside.push(el('g', { id: `${id}-lower-crease-${k}` }, flat
+          ? [el('path', { ...common, 'stroke-width': g.h * 0.006 * (0.7 + a), 'stroke-opacity': a > 0.02 ? 1 : 0 })]
+          : [
+              el('path', { ...common, 'stroke-width': g.h * 0.05 * (0.4 + sf), 'stroke-opacity': +(0.2 * a * sf).toFixed(3) }),
+              el('path', { ...common, 'stroke-width': g.h * 0.028, 'stroke-opacity': +(0.12 * a * (0.5 + sf / 2)).toFixed(3) }),
+              el('path', { ...common, 'stroke-width': g.h * 0.008 * (0.7 + a), 'stroke-opacity': +(0.55 * a * (1 - 0.7 * sf)).toFixed(3) }),
+            ]));
+      });
+    }
+  };
+
   // Passe 51 : famille tracée — paupières, cils et pli sont l'encre relevée sur la référence ; aucun trait ni cil procédural par-dessus.
   const mix = inkMixOf(eye.shape); const mod = mix ? inkModOf(eye) : null; const ink = tracedInk(mix, g, mod);
   if (ink) {
     const colour = eye.lashes.upper.material ? dominantColor(eye.lashes.upper.material.base) : lidColor;
     const rims = tracedRims(mix, g, mod)!;
+    lowerLidSkin();
     outside.push(el('path', { id: `${id}-rim-lower`, d: inkPath([rims.lower]), fill: eye.lids.paint?.line ?? colour, 'fill-opacity': eye.lashes.upper.opacity }));
     outside.push(el('path', { id: `${id}-rim-upper`, d: inkPath([rims.upper]), fill: colour, 'fill-opacity': eye.lashes.upper.opacity }));
     outside.push(el('path', { id: `${id}-ink`, d: inkPath(ink), fill: colour, 'fill-rule': 'evenodd', 'fill-opacity': eye.lashes.upper.opacity }));
@@ -65,7 +92,6 @@ export function renderLidsAndFold(
 
   // Pli palpébral : ombre sous le pli (selon la lumière) + trait du pli
   const crease = creaseCurve(g, eye.lids.crease.height, edges ? (t) => upperEdgeShift(g, edges, t) : undefined);
-  const tension = lidTension(eye);   // passe 29 : `lids.tension` (0 = neutre exact)
   if (crease) {
     const depth = eye.lids.crease.depth;
     const topY = cubicTopY(crease);
@@ -97,28 +123,7 @@ export function renderLidsAndFold(
     );
   }
 
-  // EYE-01C / 01F : paupière inférieure (bourrelet + pli inférieur segmenté) sur le bord libre RÉEL ; peinte avant les bords libres (qui la recouvrent).
-  if (eye.lids.lower) {
-    const ll = effectiveLowerLid(eye, g, edges ? edgeFrames(g, edges) : undefined)!;
-    const ink = flat ? lidColor : look ? look.skin.shadow : darken(skin, 0.5);
-    if (ll.bulge) {
-      const b = Math.min(1, eye.lids.lower.bulge * bulgeScale(tension.lower) * compressionBulgeScale(lidCompression(eye).lower)); const rim = ll.bulge.slice(ll.bulge.length / 2);   // courbe décalée (bord extérieur du bourrelet)
-      if (!flat) outside.push(el('path', { id: `${id}-lower-bulge`, d: smoothClosed(ll.bulge), fill: lighten(look ? look.skin.light : skin, 0.15), 'fill-opacity': +(0.3 + 0.45 * b).toFixed(3) }));
-      outside.push(el('path', { id: flat ? `${id}-lower-bulge` : `${id}-lower-bulge-edge`, d: `M${P(rim[0]!)}${smoothThrough(rim)}`, fill: 'none', stroke: ink, 'stroke-opacity': flat ? 1 : +(0.2 + 0.45 * b).toFixed(3), 'stroke-width': g.h * (flat ? 0.008 : 0.016), 'stroke-linecap': 'round' }));
-    }
-    const cr = eye.lids.lower.crease;
-    ll.creases.forEach((seg, k) => {
-      const d = `M${P(seg[0]!)}${smoothThrough(seg)}`; const a = cr!.visibility; const sf = cr!.softness; const common = { d, fill: 'none', stroke: ink, 'stroke-linecap': 'round' };
-      outside.push(el('g', { id: `${id}-lower-crease-${k}` }, flat
-        ? [el('path', { ...common, 'stroke-width': g.h * 0.006 * (0.7 + a), 'stroke-opacity': a > 0.02 ? 1 : 0 })]
-        : [
-            el('path', { ...common, 'stroke-width': g.h * 0.05 * (0.4 + sf), 'stroke-opacity': +(0.2 * a * sf).toFixed(3) }),
-            el('path', { ...common, 'stroke-width': g.h * 0.028, 'stroke-opacity': +(0.12 * a * (0.5 + sf / 2)).toFixed(3) }),
-            el('path', { ...common, 'stroke-width': g.h * 0.008 * (0.7 + a), 'stroke-opacity': +(0.55 * a * (1 - 0.7 * sf)).toFixed(3) }),
-          ]));
-    });
-  }
-
+  lowerLidSkin();
 
   // Bords libres, pointe externe et cils
   // Passe 25 : sous la matrice locale de la rotation (modèle `sphere`) le trait est un ruban à largeur anisotrope, dessiné REMPLI (voir geometry/eye/lid-stroke.ts) ;

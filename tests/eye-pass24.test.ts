@@ -11,8 +11,9 @@ import { lightVector } from '../src/lighting/light';
 import { verifyEye } from '../src/verify/eye';
 
 /** PASSE 24 — centre d'iris sous rotation (projection exacte + rappel dans le contour dessiné), `pointInPolygon` unique, épaisseur ANISOTROPE des cils et du liner, bande de lumière lisible. */
-const eyesOf = (seed: number): Record<string, unknown>[] =>
-  (generateRandomFace(seed, { id: 'f0', transform: { x: 400, y: 420, scale: 1 } } as never).objects as { kind: string; place?: unknown }[]).filter((o) => o.kind === 'eye').map(({ place: _p, ...e }) => e);
+const eyesOf = (seed: number, shapes: 'auto' | null = null): Record<string, unknown>[] =>
+  // Passe 52 : les tests de cils / liner portent sur l'œil PROCÉDURAL (`eyeShapes: null`) ; la garde en rotation couvre AUSSI les formes tracées par défaut.
+  (generateRandomFace(seed, { id: 'f0', transform: { x: 400, y: 420, scale: 1 }, eyeShapes: shapes } as never).objects as { kind: string; place?: unknown }[]).filter((o) => o.kind === 'eye').map(({ place: _p, ...e }) => e);
 const turned = (e: Record<string, unknown>, i: number, yaw: number): Record<string, unknown> => ({ ...e, headTurn: { model: 'sphere', yawDeg: yaw, pitchDeg: 0, azimuthDeg: i === 0 ? -22 : 22, parallax: false } });
 const LINER = { start: 0.2, peak: 0.7, thickness: 0.8, wing: { length: 0.25, liftDeg: 14, curve: 0.5, thickness: 0.9, sharpness: 0.7 }, lowerReach: 0.3 };
 const withLiner = (e: Record<string, unknown>): Record<string, unknown> => ({ ...e, lids: { ...((e.lids as object) ?? {}), liner: LINER } });
@@ -21,7 +22,7 @@ const dir = (l: { base: Vec; tip: Vec }): Vec => ({ x: l.tip.x - l.base.x, y: l.
 describe('EYE-01 rotation — centre de l’iris (passe 24)', () => {
   it('60 graines × 2 yeux × lacet 30 / 45 / 60 / 70° : plus aucun `iris-center-in-opening`, `iris-meets-opening`, `highlights-confined` (avant : 3 à 60°, 10 à 70°)', () => {
     const fails: string[] = []; let n = 0;
-    for (let seed = 1; seed <= 60; seed++) for (const [i, e] of eyesOf(seed).entries()) for (const yaw of [30, 45, 60, 70]) {
+    for (let seed = 1; seed <= 60; seed++) for (const [i, e] of eyesOf(seed, 'auto').entries()) for (const yaw of [30, 45, 60, 70]) {
       n++; for (const c of verifyEye(turned(e, i, yaw)).checks) if (!c.ok && ['iris-center-in-opening', 'iris-meets-opening', 'highlights-confined'].includes(c.id)) fails.push(`s${seed} e${i} yaw${yaw} ${c.id}`);
     }
     expect(n).toBe(480); expect(fails).toEqual([]);

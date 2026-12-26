@@ -88,7 +88,7 @@ describe('visage : eyeSource « extended3 » (348 identités)', () => {
       else if (o && typeof o === 'object') { if ((o as { kind?: string }).kind === 'eye') out.push(o as never); for (const v of Object.values(o)) eyesOf(v, out); }
       return out;
     };
-    const h = (src: 'gallery' | 'extended' | 'extended2'): string => createHash('sha1').update([42, 7, 1234, 99].map((seed) => eyesOf(generateRandomFace(seed, { eyeSource: src } as never)).map((e) => `${e.id}|${e.shape?.style ?? '?'}`).join(',')).join(';')).digest('hex').slice(0, 12);
+    const h = (src: 'gallery' | 'extended' | 'extended2'): string => createHash('sha1').update([42, 7, 1234, 99].map((seed) => eyesOf(generateRandomFace(seed, { eyeSource: src, eyeShapes: null } as never)).map((e) => `${e.id}|${e.shape?.style ?? '?'}`).join(',')).join(';')).digest('hex').slice(0, 12);
     expect([h('gallery'), h('extended'), h('extended2')]).toEqual(['1689f5fd870d', 'b9c327bf952a', '4da88f930425']);
   });
 });

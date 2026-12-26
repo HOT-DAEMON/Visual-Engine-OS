@@ -93,6 +93,12 @@ export interface RandomFaceOptions extends ExtrasOverride {
    * absent : visages identiques, octet pour octet (aucune empreinte existante ne bouge).
    */
   readonly eyePreset?: 'full';
+  /**
+   * Passe 52 — FORMES D'ŒIL TRACÉES sur références (contour, encre, habillage), dans le pipeline principal : `'auto'` (défaut, absent) en tire une pour 45 % des graines et la garde si l'iris reste lisible (≈ 37 % des visages ; sinon l'œil d'origine),
+   * à graine propre (aucun autre tirage ne bouge). Un choix explicite de l'appelant garde le dernier mot : `eyeSource`, `identity` ou `lashFamily` donnés (hors mode `rich`) la désactivent.
+   * `null` : visages identiques à ceux d'avant la passe 52, octet pour octet.
+   */
+  readonly eyeShapes?: 'auto' | null;
   /** Identité de galerie imposée (0–47, 0–147 si eyeSource = 'extended', 0–247 si 'extended2', 0–347 si 'extended3', 0–447 si 'extended4') ; sinon tirée. Ignoré si eyeSource = 'random'. */
   readonly identity?: number;
   /** Expression imposée (yeux ET bouche) ; sinon tirée. */
@@ -189,8 +195,9 @@ export function generateRandomFace(seed: number, options0: RandomFaceOptions = {
   const inkPair = pair0.left.kind === 'eye' && (pair0.left as { finish?: string }).finish === 'flat';
   const finish = options.eyeFinish === 'auto' ? (faceIsCel(params) && !inkPair ? 'cel' : undefined) : options.eyeFinish;
   const withFinish = (e: EyeInput): EyeInput => (finish && e.kind === 'eye' ? ({ ...e, finish } as EyeInput) : e);
-  // Passe 51 (mode `rich`) : famille de FORME tracée sur référence, posée AVANT les cils explicites et l'ajustement au visage (qui lit la silhouette réelle).
-  const shapeFam = options.eyeFeatureVariation === 'rich' ? shapeFamilyForSeed(seed) : null;
+  // Passe 51, pipeline principal depuis la passe 52 (voir `eyeShapes`) : famille de FORME tracée, posée AVANT les cils explicites et l'ajustement au visage (qui lit la silhouette réelle).
+  const imposed = options.eyeFeatureVariation !== 'rich' && (options.identity != null || options.lashFamily != null || options.eyeSource != null);
+  const shapeFam = options.eyeShapes === null || imposed ? null : shapeFamilyForSeed(seed);
   const withShape = (e: EyeInput): EyeInput => (shapeFam ? applyShapeFamily(e, shapeFam, shapeFamilyRnd(seed)) : e);
   const pair: Record<EyeSide, EyeInput> = { left: withFinish(withPeak(withLashes(withShape(pair0.left)))), right: withFinish(withPeak(withLashes(withShape(pair0.right)))) };
 
@@ -227,8 +234,9 @@ export function generateRandomFace(seed: number, options0: RandomFaceOptions = {
     fits[side] = { ...fits[side], eye: pruneLidDetail(withFeat as EyeInput, { transform: fits[side].transform }).eye }; // la sonde juge l'œil à la taille de l'ajustement (échelle de la scène non incluse : choix conservateur, cohérent avec `verifyEye(objet)`)
   }
   if (shapeFam && fits.left.eye.kind === 'eye') {   // passe 51 : iris lisible sur les enveloppes tracées (expression comprise), même correction pour les deux yeux
-    const [l, rEye] = keepIrisReadable([fits.left.eye, fits.right.eye]);
-    fits.left = { ...fits.left, eye: l! }; fits.right = { ...fits.right, eye: rEye! };
+    const kept = keepIrisReadable([fits.left.eye, fits.right.eye]);
+    if (!kept) return generateRandomFace(seed, { ...options, eyeShapes: null });   // la famille tirée ne tient pas sur ce visage : son œil d'origine, à l'octet près
+    fits.left = { ...fits.left, eye: kept[0]! }; fits.right = { ...fits.right, eye: kept[1]! };
   }
   // Teinte d'ombre des yeux accordée à celle de la tête (passe 38, opt-in) : seule `light.shadow` est transmise (aucun étalonnage ni effet).
   if (options.eyeShade !== null) {   // passe 39 : adopté par défaut (absent = 'head') ; `null` = ancien comportement, octet pour octet

@@ -35,11 +35,19 @@ const blur = (v: readonly number[], r: number): number[] => v.map((_, i) => {
   let sum = 0; for (let k = -r; k <= r; k++) sum += v[(((i + k) % v.length) + v.length) % v.length]!;
   return sum / (2 * r + 1);
 });
-const inside = (p: Vec, c: readonly Vec[]): boolean => {
-  let hit = false;
-  for (let i = 0, j = c.length - 1; i < c.length; j = i++) { const a = c[i]!, b = c[j]!; if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) hit = !hit; }
-  return hit;
-};
+/** Longueur du VIDE (hors encre) entre les rayons `from` et `to` sur la demi-droite issue de `o` : intersections exactes avec le contour, règle pair-impair. */
+function voidLength(o: Vec, nx: number, ny: number, from: number, to: number, c: readonly Vec[]): number {
+  if (to <= from) return 0;
+  const hits: number[] = [];
+  for (let i = 0, j = c.length - 1; i < c.length; j = i++) {
+    const a = c[j]!, b = c[i]!; const sa = (a.x - o.x) * ny - (a.y - o.y) * nx, sb = (b.x - o.x) * ny - (b.y - o.y) * nx;
+    if (sa > 0 === sb > 0) continue;
+    const t = sa / (sa - sb); const r = (a.x + (b.x - a.x) * t - o.x) * nx + (a.y + (b.y - a.y) * t - o.y) * ny; if (r > 0) hits.push(r);
+  }
+  hits.sort((p, q) => p - q);
+  let ink = 0; for (let i = 0; i + 1 < hits.length; i += 2) ink += Math.max(0, Math.min(to, hits[i + 1]!) - Math.max(from, hits[i]!));
+  return to - from - ink;
+}
 
 /**
  * Un point séparé de la paupière par un VIDE (le pli, soudé à la paupière sur les planches 13) n'est pas un cil : son poids est nul,
@@ -65,18 +73,19 @@ export function inkDeformer(mix: InkMix, g: OpeningGeometry, m: InkMod): (contou
     return { r: a.r + (b.r - a.r) * t, band: a.band + (b.band - a.band) * t };
   };
   return (contours, upper) => {
-    const step = g.w * 0.006; const d = upper ? m.upper : m.lower; const dir = upper ? 1 : -1;
+    const step = g.w * 0.011; const d = upper ? m.upper : m.lower; const dir = upper ? 1 : -1;
     return contours.map((contour) => {
       const pts = resample(contour, step);
       const at = pts.map((p) => {
         const r = Math.hypot(p.x - c.x, p.y - c.y) || 1e-9; const nx = (p.x - c.x) / r, ny = (p.y - c.y) / r; const rim = rimAt(Math.atan2(ny, nx));
         // Pli soudé : un vide sépare le point de la paupière. La protection s'efface progressivement vers l'aile externe (40 % → 100 % de l'axe des canthus), où le pli rejoint les pointes.
-        let gap = 0; const along = (p.x - g.pi.x) / (g.po.x - g.pi.x || 1);
-        if (upper && along < 1) for (let q = rim.r + rim.band; q < r - step; q += step) if (!inside({ x: c.x + nx * q, y: c.y + ny * q }, contour)) gap++;
+        const along = (p.x - g.pi.x) / (g.po.x - g.pi.x || 1);
+        // Rayons cherchés sur le contour NON rééchantillonné (mêmes arêtes, dix fois moins nombreuses).
+        const gap = upper && along < 1 ? voidLength(c, nx, ny, rim.r + rim.band, r - step, contour) : 0;
         const t = clip((along - 0.4) / 0.6, 0, 1);
-        return { r, nx, ny, rim, lash: gap >= 3 ? t * t * (3 - 2 * t) : 1 };
+        return { r, nx, ny, rim, lash: gap >= 3 * step ? t * t * (3 - 2 * t) : 1 };
       });
-      const weight = blur(at.map((q) => q.lash), 14);
+      const weight = blur(at.map((q) => q.lash), 8);
       return pts.map((p, i) => {
         const { r, nx, ny, rim } = at[i]!; const h = r - rim.r; if (h <= 0) return p;
         const k = weight[i]!; const excess = Math.max(0, h - rim.band); const grown = excess * (1 + k * (d.len - 1));

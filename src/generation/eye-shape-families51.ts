@@ -1,5 +1,10 @@
 import { mulberry32 } from '../core/prng';
-import { inkMixOf, inkParts, openingGeometry, type InkMix } from '../geometry/eye';
+import { inkMixOf, inkParts, openingGeometry, openingPolygon, pointInPolygon, type InkMix } from '../geometry/eye';
+import { applyArchetype } from '../archetypes';
+import { applyExpression } from '../expressions';
+import { irisCenter } from '../render/eye/helpers';
+import { resolveEye } from '../render/eye/eye';
+import { eyeTurn } from '../geometry/eye/turn3d';
 import { TRACED_FAMILIES, TRACED_PAINT, TRACED_SHAPES, type TracedFamily } from '../geometry/eye/opening-families';
 import { TRACED_NEUTRAL } from '../geometry/eye/opening-styles';
 import { eyeballRadius } from '../lighting/gaze3d';
@@ -77,34 +82,56 @@ export function applyShapeFamily(eye: EyeInput, fam: TracedFamily, rnd: (() => n
   return { ...out, gaze: { ...obj(eye.gaze), yawDeg, pitchDeg } } as unknown as EyeInput;
 }
 
-/** Les deux règles de lisibilité, telles que `verifyEye` les juge sur l'œil DESSINÉ (expression résolue) : aucune formule recopiée ici. */
-function readability(eye: Obj): { ok: boolean; score: number } {
-  const c = verifyEye(EyeSpec.parse({ ...eye, id: 'probe', place: undefined })).checks.filter((x) => x.id === 'iris-visible-fraction' || x.id === 'highlights-clipped-share');
-  return { ok: c.every((x) => x.ok), score: c.reduce((n, x) => n + (x.id === 'iris-visible-fraction' ? Number(x.value) : -0.3 * Number(x.value)), 0) };
+/** Centre de l'iris DANS la fente (marge `m` de la hauteur d'ouverture). */
+function centreInside(e: Parameters<typeof irisCenter>[0], g: Parameters<typeof irisCenter>[1], jac: Parameters<typeof irisCenter>[2] = null, at: Parameters<typeof irisCenter>[3] = null, m = 0.03): boolean {
+  const poly = openingPolygon(g, 48); const ic = irisCenter(e, g, jac, at);
+  return [-m, m].every((d) => pointInPolygon({ x: ic.x, y: ic.y + d * g.hEff }, poly));
 }
+
+/** Règles bloquantes de la passe 24 sous rotation. */
+const TURN_GUARDS = new Set(['iris-center-in-opening', 'iris-meets-opening', 'highlights-confined']);
+const turnedSpec = (spec: ReturnType<typeof EyeSpec.parse>, azimuthDeg: number) => ({ ...spec, headTurn: { model: 'sphere' as const, yawDeg: 70, pitchDeg: 0, azimuthDeg, parallax: false } });
+
+/**
+ * L'œil reste-t-il LISIBLE ? Critères ordonnés du moins cher au plus cher, arrêt au premier échec (la recherche en essaie des dizaines) : centre de l'iris dans la fente
+ * (œil dessiné ET spec placée, que mesure `lid.iris-centered`), puis sous 70° de lacet, puis les règles de `verifyEye` elles-mêmes (aucune formule recopiée).
+ */
+function readable(eye: Obj): boolean {
+  // Sonde aux cils NEUTRES : ils ne changent ni la visibilité de l'iris ni l'ouverture, et déformer l'encre à chaque essai coûtait l'essentiel du temps de génération.
+  const spec = EyeSpec.parse({ ...eye, id: 'probe', place: undefined, lashes: { ...obj(eye.lashes), upper: NEUTRAL_LASHES.upper, lower: NEUTRAL_LASHES.lower }, lids: { ...obj(eye.lids), thickness: NEUTRAL_LID_THICKNESS } });
+  if (![applyExpression(applyArchetype(spec)), spec].every((e) => centreInside(e, openingGeometry(e.shape, e.canthi)))) return false;
+  if (![-22, 22].every((az) => { const e = resolveEye(EyeSpec.parse(turnedSpec(spec, az))); const t = eyeTurn(e); return centreInside(e, t.g, t.turned?.jac ?? null, t.turned?.centerAt ?? null, 0); })) return false;
+  const failed = (s: Parameters<typeof verifyEye>[0], ids: (id: string) => boolean): boolean => verifyEye(s).checks.some((x) => !x.ok && ids(x.id));
+  return !failed(spec, (id) => id === 'iris-visible-fraction' || id === 'highlights-clipped-share') && [-22, 22].every((az) => !failed(turnedSpec(spec, az), (id) => TURN_GUARDS.has(id)));
+}
+
+/** Décisions de `keepIrisReadable` (borné à 256 paires). */
+const DECISIONS = new Map<string, readonly [number, number] | null>();
 
 /**
  * LISIBILITÉ sur un visage : certaines références couvrent l'iris aux deux tiers, et une expression (paupières basses, regard déplacé) s'y ajoute. Sur les yeux à
  * enveloppe encrée, on corrige le regard (puis le rayon de l'iris ; jamais l'ouverture, que l'expression et ses plis de compression possèdent) du plus petit écart qui
- * suffit, IDENTIQUE pour les deux yeux (sinon strabisme). Le dessin des paupières ne change pas.
+ * suffit, IDENTIQUE pour les deux yeux (sinon strabisme). Le dessin des paupières ne change pas. Aucun réglage lisible : `null`, la forme tracée RENONCE sur ce visage.
  */
-export function keepIrisReadable(pair: readonly EyeInput[]): EyeInput[] {
+export function keepIrisReadable(pair: readonly EyeInput[]): EyeInput[] | null {
   const inked = (e: EyeInput): boolean => e.kind === 'eye' && !!inkMixOf(obj(e.shape) as { style: string; ink?: InkMix | null });
   if (!pair.every(inked)) return [...pair];
   const moved = (e: EyeInput, d: number, m: number): EyeInput => {
     const o = e as unknown as Obj; const gaze = obj(o.gaze); const iris = obj(o.iris);
     return { ...o, gaze: { ...gaze, pitchDeg: r3(clamp(Number(gaze.pitchDeg ?? 0) + d, -35, 35)) }, iris: { ...iris, radius: r3(clamp(Number(iris.radius ?? 0.46) * m, 0.15, 0.7)) } } as unknown as EyeInput;
   };
-  const judge = (d: number, m: number): { ok: boolean; score: number } => {
-    const r = pair.map((e) => readability(moved(e, d, m) as unknown as Obj)); return { ok: r.every((x) => x.ok), score: Math.min(...r.map((x) => x.score)) };
-  };
-  let best = { d: 0, m: 1, ...judge(0, 1) };
-  search: for (const m of [1, 0.85, 0.72]) for (let k = 0; k <= 8; k++) for (const d of k ? [-3 * k, 3 * k] : [0]) {
-    if (best.ok) break search;
-    if (d === 0 && m === 1) continue;
-    const r = judge(d, m); if (r.ok || r.score > best.score) best = { d, m, ...r };
+  // Recherche PURE de la paire : sa DÉCISION (écart, facteur) est mémorisée. Un lot de visages qui ne varie que les cheveux ou le corps repose la même question.
+  const key = JSON.stringify(pair);
+  let found = DECISIONS.get(key);
+  if (found === undefined) {
+    found = null;
+    search: for (const m of [1, 0.85, 0.72]) for (const d of [0, -4, 4, -8, 8, -12, 12, -18, 18, -24, 24]) {
+      if (pair.every((e) => readable(moved(e, d, m) as unknown as Obj))) { found = [d, m]; break search; }
+    }
+    if (DECISIONS.size >= 256) DECISIONS.delete(DECISIONS.keys().next().value!);
+    DECISIONS.set(key, found);
   }
-  return pair.map((e) => moved(e, best.d, best.m));
+  return found ? pair.map((e) => moved(e, found[0], found[1])) : null;
 }
 
 /** Tirage de la famille de forme d'un visage (même famille et même variation pour les deux yeux) ; `null` = l'œil garde la forme de son identité. */

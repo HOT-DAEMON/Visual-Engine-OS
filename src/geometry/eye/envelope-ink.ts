@@ -93,10 +93,12 @@ export function tracedInk(mix: InkMix | null, g: OpeningGeometry, mod: InkMod | 
     const roles = inkParts(f);
     // Un contour à cheval (`both`, coins reliés) reste ENTIER avec sa paupière haute : le couper laissait des éclats en travers de l'iris.
     const got = warpedInk(f, g).filter((_, i) => roles[i] === want || (want === 'upper' && roles[i] === 'both'));
-    return bend && want !== 'crease' ? bend(got, want === 'upper') : got;
+    return got;
   };
-  const upper = take(mix.upper, 'upper'); const folds = take(mix.crease, 'crease');
-  return [...upper, ...take(mix.lower, 'lower'), ...(mix.crease === mix.upper ? folds : hasWeldedFold(mix.upper) ? [] : dropDoubledFold(folds, upper, g.w))];
+  const upper = take(mix.upper, 'upper'); const lower = take(mix.lower, 'lower'); const folds = take(mix.crease, 'crease');
+  // Le pli est jugé sur les contours relevés (peu de points) ; la déformation, qui les rééchantillonne, vient ensuite.
+  const kept = mix.crease === mix.upper ? folds : hasWeldedFold(mix.upper) ? [] : dropDoubledFold(folds, upper, g.w);
+  return bend ? [...bend(upper, true), ...bend(lower, false), ...kept] : [...upper, ...lower, ...kept];
 }
 
 /** Épaisseur maximale du filet inférieur (fraction de la largeur) : les vrais traits du bas sont dans l'encre relevée ; au-delà il se lirait comme un second contour. */

@@ -83,7 +83,8 @@ describe('relations géométrique / anatomique / visuelle', () => {
     // PASSE 8 (18 nov. 2026) : 14 — `sharp` et `drooping` livrent enfin la hauteur demandée (+33 %), deux yeux de plus dépassent l'orbite a priori ; la borne publiée (ci-dessous) reste respectée.
     // PASSE 10 : 17 — le contrat de hauteur ne s'appliquait pas aux yeux GAUCHES (`apexHeights` = 0 quand la corde va vers la gauche) : leurs sharp / drooping étaient ~25 % trop bas ;
     // 3 yeux de plus dépassent donc l'orbite a priori. Les deux bornes qui comptent (a priori < 1,4 ; publiée ≤ 1) sont inchangées et vérifiées ci-dessous.
-    expect(outsidePrior).toBe(17);
+    // PASSE 52 : 15 (mieux que 17) — formes tracées dans le pipeline par défaut (`eyeShapes`) ; celles qui perdraient l'iris renoncent. Bornes ci-dessous inchangées.
+    expect(outsidePrior).toBe(15);
     expect(worstPrior).toBeLessThan(1.4);
     // Après publication : aucun œil hors orbite, avec marge.
     expect(worstPublished).toBeLessThanOrEqual(1);

@@ -1,5 +1,5 @@
 import { cubicAt, type OpeningGeometry, type Vec } from '../../geometry/eye';
-import { darken } from '../../core/color';
+import { darken, mix } from '../../core/color';
 import { el, num, urlRef } from '../../core/svg';
 import type { EyeSpec } from '../../schema';
 import { openingPath, smoothClosed } from './helpers';
@@ -27,6 +27,8 @@ export function lidHalo(eye: EyeSpec, g: OpeningGeometry, id: string): string[] 
   return [el('g', { id: `${id}-paint-halo` }, rings)];
 }
 
+/** Part de l'ombre de la tête dans l'ombre teintée d'un visage. */
+export const CAST_HEAD_SHARE = 0.2;
 /** Profondeur de l'ombre teintée (fraction de la hauteur d'ouverture), mesurée sur la réf. 14. */
 export const CAST_DEPTH = 0.24;
 /**
@@ -34,7 +36,9 @@ export const CAST_DEPTH = 0.24;
  * `iris` = la même teinte assombrie en voile, découpée sur le disque de l'iris (après l'iris) : la fusion « produit » sans `mix-blend-mode`.
  */
 export function castShade(eye: EyeSpec, g: OpeningGeometry, id: string, iris: { cx: number; cy: number; rx: number; ry: number }, levers = 0): { defs: string[]; under: string[]; over: string[] } {
-  const c = eye.lids.paint?.cast; if (!c) return { defs: [], under: [], over: [] };
+  const own = eye.lids.paint?.cast; if (!own) return { defs: [], under: [], over: [] };
+  // Sur un visage, l'ombre de la référence s'ACCORDE à l'ombre de la tête (`appearance.light.shadow`, passes 38 / 39) sans s'y substituer ; hors visage, couleur mesurée pure.
+  const head = eye.appearance?.light?.shadow; const c = head ? mix(own, head, CAST_HEAD_SHARE) : own;
   const m = Math.max(g.bbox.w, g.bbox.h) * 0.3; const b = g.bbox;
   const outer = `M${num(b.x - m)} ${num(b.y - m)}H${num(b.x + b.w + m)}V${num(b.y + b.h + m)}H${num(b.x - m)}Z`;
   const d = outer + openingPath(g, 0, g.hEff * CAST_DEPTH * (1 + 0.5 * levers));
@@ -42,6 +46,6 @@ export function castShade(eye: EyeSpec, g: OpeningGeometry, id: string, iris: { 
   return {
     defs: [el('clipPath', { id: clip }, [el('ellipse', { cx: iris.cx, cy: iris.cy, rx: iris.rx, ry: iris.ry })])],
     under: [el('path', { id: `${id}-paint-cast`, d, 'fill-rule': 'evenodd', fill: c })],
-    over: [el('g', { 'clip-path': urlRef(clip) }, [el('path', { d, 'fill-rule': 'evenodd', fill: darken(c, 0.6), 'fill-opacity': 0.42 })])],
+    over: [el('g', { 'clip-path': urlRef(clip) }, [el('path', { d, 'fill-rule': 'evenodd', fill: head ? darken(head, 0.25) : darken(own, 0.6), 'fill-opacity': 0.42 })])],
   };
 }

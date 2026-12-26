@@ -77,11 +77,14 @@ describe('passe 51 : familles de formes tracées', () => {
     for (let s = 1; s <= 600; s++) { const f = shapeFamilyForSeed(s); expect(shapeFamilyForSeed(s)).toBe(f); if (f) { n++; seen.add(f); } }
     expect(Math.abs(n / 600 - SHAPE51_SHARE)).toBeLessThan(0.06); expect(seen.size).toBe(TRACED_FAMILIES.length);
     const seeds = Array.from({ length: 60 }, (_, i) => i + 1).filter((s) => shapeFamilyForSeed(s)).slice(0, 4);
+    let worn = 0;   // passe 52 : une famille qui rendrait l'iris illisible RENONCE sur ce visage (les deux yeux ensemble, sans encre)
     for (const s of seeds) {
       const f = generateRandomFace(s, { id: 'f0', transform: { x: 400, y: 440, scale: 1 }, eyePreset: 'full' } as never) as Obj;
       expect((compileScene({ width: 800, height: 900, background: '#f4ede6', objects: f.objects } as never) as Obj).ok).toBe(true);
-      for (const o of f.objects.filter((x: Obj) => x.kind === 'eye')) { expect(o.shape.style).toBe(shapeFamilyForSeed(s)); expect(verifyEye(o).checks.filter((c) => !c.ok && c.severity === 'error' && c.id.startsWith('shape-')).map((c) => c.id)).toEqual([]); }
+      const eyes = f.objects.filter((x: Obj) => x.kind === 'eye'); const wears = eyes[0].shape.style === shapeFamilyForSeed(s); if (wears) worn++;
+      for (const o of eyes) { if (wears) expect(o.shape.style).toBe(shapeFamilyForSeed(s)); else expect(o.shape.ink ?? null).toBeNull(); expect(verifyEye(o).checks.filter((c) => !c.ok && c.severity === 'error' && c.id.startsWith('shape-')).map((c) => c.id)).toEqual([]); }
     }
+    expect(worn).toBeGreaterThanOrEqual(3);
   }, 240000);
 });
 
