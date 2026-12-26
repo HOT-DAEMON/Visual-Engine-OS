@@ -2,6 +2,7 @@ import { TRACED_INK, TRACED_RIMS } from './envelope-ink.data';
 import { TRACED_SHAPES, type TracedFamily } from './opening-families';
 import { cubicAt, type Vec } from './primitives';
 import type { OpeningGeometry } from './opening';
+import { inkDeformer, isNeutralMod, type InkMod } from './ink-deform';
 
 /**
  * ENCRE D'ENVELOPPE TRACÉE (passe 51) : paupières, cils et pli d'une famille de forme, relevés pixel par pixel sur sa référence (`envelope-ink.data.ts`).
@@ -74,17 +75,28 @@ export function inkParts(f: TracedFamily): readonly InkPart[] {
   cache.set(f, roles); return roles;
 }
 
-export function tracedInk(mix: InkMix | null, g: OpeningGeometry): Vec[][] | null {
+/** Planche 13 : le pli est SOUDÉ au tracé de la paupière haute — on n'en emprunte jamais un second. */
+export const hasWeldedFold = (f: TracedFamily): boolean => TRACED_SHAPES[f].ref === '13';
+/** Distance (fraction de la largeur) sous laquelle un pli emprunté double un trait que la paupière haute porte déjà. */
+export const FOLD_CLEARANCE = 0.075;
+/** Deux plis voisins se lisent comme une erreur : un pli emprunté dont plus de 30 % longe la paupière haute (ou son propre arc) est retiré. */
+function dropDoubledFold(folds: Vec[][], lid: readonly Vec[][], w: number): Vec[][] {
+  const pts = lid.flat(); const r2 = (FOLD_CLEARANCE * w) ** 2;
+  return folds.filter((c) => c.filter((p) => pts.some((q) => (p.x - q.x) ** 2 + (p.y - q.y) ** 2 < r2)).length <= 0.3 * c.length);
+}
+
+export function tracedInk(mix: InkMix | null, g: OpeningGeometry, mod: InkMod | null = null): Vec[][] | null {
   if (!mix) return null;
-  const out: Vec[][] = [];
-  const take = (f: TracedFamily | 'none', want: 'upper' | 'lower' | 'crease'): void => {
-    if (f === 'none') return;
+  const bend = mod && !isNeutralMod(mod) ? inkDeformer(mix, g, mod) : null;
+  const take = (f: TracedFamily | 'none', want: 'upper' | 'lower' | 'crease'): Vec[][] => {
+    if (f === 'none') return [];
     const roles = inkParts(f);
     // Un contour à cheval (`both`, coins reliés) reste ENTIER avec sa paupière haute : le couper laissait des éclats en travers de l'iris.
-    warpedInk(f, g).forEach((c, i) => { if (roles[i] === want || (want === 'upper' && roles[i] === 'both')) out.push(c); });
+    const got = warpedInk(f, g).filter((_, i) => roles[i] === want || (want === 'upper' && roles[i] === 'both'));
+    return bend && want !== 'crease' ? bend(got, want === 'upper') : got;
   };
-  take(mix.upper, 'upper'); take(mix.lower, 'lower'); take(mix.crease, 'crease');
-  return out;
+  const upper = take(mix.upper, 'upper'); const folds = take(mix.crease, 'crease');
+  return [...upper, ...take(mix.lower, 'lower'), ...(mix.crease === mix.upper ? folds : hasWeldedFold(mix.upper) ? [] : dropDoubledFold(folds, upper, g.w))];
 }
 
 /** Épaisseur maximale du filet inférieur (fraction de la largeur) : les vrais traits du bas sont dans l'encre relevée ; au-delà il se lirait comme un second contour. */
@@ -94,7 +106,7 @@ export const LOWER_RIM_MAX = 0.014;
  * RUBANS DE PAUPIÈRE : la continuité d'un canthus à l'autre. Chaque ruban suit le bord RÉEL de l'ouverture (donc aucun jour ni débord entre la sclère et l'encre),
  * avec l'épaisseur mesurée sur la référence (`TRACED_RIMS`) ; là où elle n'a pas d'encre (bas), il reste un filet effilé qui ferme l'œil.
  */
-export function tracedRims(mix: InkMix | null, g: OpeningGeometry): { upper: Vec[]; lower: Vec[] } | null {
+export function tracedRims(mix: InkMix | null, g: OpeningGeometry, mod: InkMod | null = null): { upper: Vec[]; lower: Vec[] } | null {
   if (!mix) return null;
   const overlap = 0.006 * g.w; const M = 48; const side = Math.sign(g.po.x - g.pi.x) || 1;
   // Normale vers l'EXTÉRIEUR fixée par le sens de parcours (interne → externe), jamais par un centre : sur un bord en S elle se retournait et le ruban se vrillait.
@@ -104,7 +116,7 @@ export function tracedRims(mix: InkMix | null, g: OpeningGeometry): { upper: Vec
       const t = i / M; const p = cubicAt(g.pi, a, b, g.po, t); const q = cubicAt(g.pi, a, b, g.po, Math.min(1, t + 0.01)), r = cubicAt(g.pi, a, b, g.po, Math.max(0, t - 0.01));
       const len = Math.hypot(q.x - r.x, q.y - r.y) || 1; const nx = (out * side * (q.y - r.y)) / len, ny = (-out * side * (q.x - r.x)) / len;
       const u = t * (profile.length - 1); const k = Math.min(profile.length - 2, Math.floor(u));
-      const th = Math.min(max, profile[k]! + (profile[k + 1]! - profile[k]!) * (u - k)) * g.w; const taper = Math.min(1, Math.min(t, 1 - t) * 14);
+      const th = Math.min(max, profile[k]! + (profile[k + 1]! - profile[k]!) * (u - k)) * g.w * (mod?.rim ?? 1); const taper = Math.min(1, Math.min(t, 1 - t) * 14);
       inner.push({ x: p.x - nx * overlap * taper, y: p.y - ny * overlap * taper }); outer.push({ x: p.x + nx * th, y: p.y + ny * th });
     }
     return [...inner, ...outer.reverse()];

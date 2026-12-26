@@ -16,6 +16,8 @@ import { renderSkinRelief } from './skin-relief-render';
 import { renderPeriocular } from './periocular-render';
 import { renderCompression } from './compression-render';
 import { renderEyebrow } from './eyebrow-render';
+import { lidHalo } from './lid-paint';
+import { inkMixOf } from '../../geometry/eye/envelope-ink';
 import { DEFAULT_SKIN } from './default-skin';
 import { gradeEye, resolveEyeLook } from './look';
 import { flatSurface, flattenEye, isFlat } from './flat-finish';
@@ -83,7 +85,8 @@ export function compileEye(rawEye: EyeSpec, worldLight: LightVector, opts: { rea
     curvature: 'sphere',
     draw: (a) => el('path', { d: openD, ...a }),
   };
-  const sclera = isFlat(eye) ? flatSurface(`${id}-sclera`, scleraSurface, eye.sclera.base) : compileSurface(`${id}-sclera`, scleraSurface, eye.sclera, L, rot);
+  // Passe 52 : un œil encré (tracé) ou à ombre teintée garde un BLANC FRANC, comme ses références ; l'ombrage de sphère y dessinait un faux contour gris.
+  const sclera = isFlat(eye) || inkMixOf(eye.shape) || eye.lids.paint?.cast ? flatSurface(`${id}-sclera`, scleraSurface, eye.sclera.base) : compileSurface(`${id}-sclera`, scleraSurface, eye.sclera, L, rot);
   defs.push(...sclera.defs);
 
   const globe = renderGlobeInner(eye, g, c, L, rot, headLight, skin, id, irisRx, irisRy, turned, look, eyePx / eye.shape.width, edges, levers);
@@ -110,6 +113,7 @@ export function compileEye(rawEye: EyeSpec, worldLight: LightVector, opts: { rea
   const headWrap = turned ? '' : `translate(${num(headProj.dx)} ${num(headProj.dy)}) ${foreshortenTransform(0, 0, headProj)}`;
   const content = [
     ...peri.under,
+    ...lidHalo(eye, g, id),
     sclera.markup,
     el('g', { 'clip-path': urlRef(`${id}-opening`) }, globe.inner),
     ...lidSurf.outside,

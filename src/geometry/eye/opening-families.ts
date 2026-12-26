@@ -26,3 +26,16 @@ export const TRACED_SHAPES: Record<TracedFamily, TracedShape> = {
   'calm': { ref: '13', pi: [0.0, 0.7097], po: [1.0, 0.4468], u1: [0.4335, -0.0832], u2: [0.7363, -0.2693], l1: [0.5984, 1.203], l2: [0.6046, 1.0741], aspect: 0.4809, iris: { cx: 0.521, cy: 0.3778, rx: 0.3261, ry: 0.2928 } },
   'bright': { ref: '13', pi: [0.0, 0.5542], po: [1.0, 0.5112], u1: [0.2105, -0.2462], u2: [0.704, -0.1073], l1: [0.8616, 1.1734], l2: [0.1802, 1.1381], aspect: 0.7608, iris: { cx: 0.4519, cy: 0.4805, rx: 0.3405, ry: 0.3476 } },
 };
+/** Couleurs d'habillage MESURÉES sur la référence : `halo` = fard autour des paupières, `line` = liner du bas, `cast` = ombre portée teintée sur le globe. */
+export const TRACED_PAINT: Partial<Record<TracedFamily, { readonly halo?: string; readonly line?: string; readonly cast?: string }>> = {
+  'upswept': { cast: '#9d9bcb' },
+  'tall': { cast: '#9e99ca' },
+  'tareme': { cast: '#9b98c8' },
+  'fierce': { cast: '#9c9bcc' },
+  'wave': { cast: '#9e9acc' },
+  'sleepy': { cast: '#9d9aca' },
+  'feline': { halo: '#b54289', line: '#9e367a' },
+  'doll': { halo: '#c4c6e7' },
+  'flame': { halo: '#d86213' },
+  'hooded': { halo: '#989297' },
+};

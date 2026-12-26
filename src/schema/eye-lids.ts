@@ -90,6 +90,16 @@ export const LidEdge = z.object({ upperSharpness: Unit.default(1), lowerProfile:
 
 
 
+/**
+ * HABILLAGE COLORÉ de l'œil (passe 52, opt-in, `null` = aucun), mesuré sur les références (`TRACED_PAINT`) et applicable à TOUTE forme :
+ *  - `halo` : fard diffus autour des paupières, prolongé au-delà du canthus externe (réfs 33, 34, 36a, 38) ;
+ *  - `line` : teinte du liner du bord inférieur (réf. 33) ;
+ *  - `cast` : ombre portée TEINTÉE à bord dur sur la sclère et l'iris (ombre lavande de la réf. 14) ; elle remplace l'ombre grise et le vignettage.
+ */
+export const LidPaint = z
+  .object({ halo: Hex.nullable().default(null), haloStrength: Unit.default(0.65), spread: Unit.default(0.5), line: Hex.nullable().default(null), cast: Hex.nullable().default(null) })
+  .strict();
+
 export const Lids = z
   .object({
     /** Couleur du bord libre (paupière). Le trait est plat : pas d'ombrage. */
@@ -123,5 +133,7 @@ export const Lids = z
     edge: LidEdge.nullable().default(null),
     /** Compression des paupières (passe 30) — voir `LidCompression`. null = historique. */
     compression: LidCompression.nullable().default(null),
+    /** Habillage coloré (passe 52) — voir `LidPaint`. null = aucun. */
+    paint: LidPaint.nullable().default(null),
   })
   .strict();

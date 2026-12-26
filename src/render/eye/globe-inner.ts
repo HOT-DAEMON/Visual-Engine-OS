@@ -4,6 +4,8 @@ import { direction2D, halfVectorXY, type LightVector } from '../../lighting/ligh
 import { foreshortenTransform, gazeOf } from '../../lighting/gaze3d';
 import { compileSurface, gradientStop as stop, type Surface } from '../../materials';
 import { renderPupil } from './pupil';
+import { castShade } from './lid-paint';
+import { inkMixOf } from '../../geometry/eye/envelope-ink';
 import { caruncleBodyOf, caruncleTipX } from '../../geometry/eye/caruncle-body';
 import { renderCaruncle } from './caruncle-render';
 import { renderIrisDetail } from './iris-detail';
@@ -134,6 +136,10 @@ export function renderGlobeInner(
   const micro = renderMicrodetail(eye, g, c, L, irisRx, irisRy, id);
   defs.push(...micro.defs);
   inner.push(...micro.under);
+  // Ombre portée TEINTÉE (`lids.paint.cast`, passe 52) : sur la sclère avant l'iris, puis sur l'iris après lui (lid-paint.ts).
+  const tint = castShade(eye, g, id, { cx: c.x, cy: c.y, rx: irisRx, ry: irisRy }, levers.castShadow);
+  defs.push(...tint.defs);
+  inner.push(...tint.under);
   // Rotation 3D de la tête (modèle sphère) : l'iris suit la matrice locale de la projection au centre de l'œil (compression propre à sa position).
   const isId = !turn || isIdentityJac(turn.jac);
   const turnT = turn && !isId ? `translate(${num(c.x)} ${num(c.y)}) matrix(${num(turn.jac.a)} ${num(turn.jac.c)} ${num(turn.jac.b)} ${num(turn.jac.d)} 0 0) translate(${num(-c.x)} ${num(-c.y)})` : '';
@@ -160,6 +166,7 @@ export function renderGlobeInner(
   const irisNode = gazeT ? el('g', { transform: gazeT, ...irisAttrs }, irisGroup) : el('g', irisAttrs, irisGroup);
   inner.push(turnT ? el('g', { transform: turnT }, [irisNode]) : irisNode);
   inner.push(...micro.over);
+  inner.push(...tint.over);
 
   // EYE-02A (passe 29) : profondeur du canthus interne — ombre du lac lacrymal, sous la plica et la caroncule (0 = aucun octet de plus ; fini plat : aucun dégradé).
   const anchorPos = eye.canthi.inner.position;
@@ -228,13 +235,14 @@ export function renderGlobeInner(
   // la lumière), sans flou ni dégradé : sur un iris et une sclère unis elle fait exactement deux tons, comme la réf. 01 (iris jaune éclairé / orange d'ombre, frontière inclinée).
   // Teinte : celle de l'ombre douce du fini `shaded` (une ombre ASSOMBRIT toujours : peinte de la couleur de la peau, elle éclaircissait les surfaces sombres) ; opacité 0,4 : estimation, non mesurée.
   // Non reproduit de la réf. 01 : le virage chaud de l'ombre (jaune → orange) et la frontière dentelée.
-  if (flat && hasCastShadow(eye)) {
+  const tinted = tint.under.length > 0;
+  if (flat && !tinted && hasCastShadow(eye)) {
     const celDist = g.hEff * CEL_SHADOW_DEPTH * (1 + 0.5 * levers.castShadow); const sdx = -L.x * celDist; const sdy = -L.y * celDist; const away = (p: Vec): Vec => ({ x: p.x + sdx, y: p.y + sdy });
     const shifted = edges ? `M${P(away(edges.upper[0]!))}${smoothThrough(edges.upper.map(away))}${smoothThrough(edges.lower.map(away))}Z` : openingPath(g, sdx, sdy);
     inner.push(el('path', { d: outer + shifted, 'fill-rule': 'evenodd', fill: look ? darken(look.skin.shadow, 0.55) : '#000000', 'fill-opacity': Math.min(0.8, 0.4 * (1 + 0.5 * levers.castShadow)) }));
   }
   // Fini « flat » : ni ombre portée des paupières ni vignettage d'orbite (aplats francs, voir flat-finish.ts).
-  if (!flat) {
+  if (!flat && !tinted) {
     const shadowColor = look ? darken(look.skin.shadow, 0.55) : '#000000';
     // ombre des paupières : le contour RÉEL de l'ouverture (tracé perturbé si le bord est irrégulier), décalé à l'opposé de la lumière
     const sdx = -L.x * dist; const sdy = -L.y * dist; const away = (p: Vec): Vec => ({ x: p.x + sdx, y: p.y + sdy });
@@ -248,7 +256,8 @@ export function renderGlobeInner(
       inner.push(...sh.markup);
     }
 
-    // Vignettage aux coins (occlusion ambiante de l'orbite)
+    // Vignettage aux coins (occlusion ambiante de l'orbite). Œil encré (tracé) : les références gardent un blanc franc, sans vignettage.
+    if (!inkMixOf(eye.shape)) {
     defs.push(
       el('radialGradient', { id: `${id}-ao`, cx: 0.5, cy: 0.5, r: 0.5 }, [
         stop(0, '#000000', 0),
@@ -265,6 +274,7 @@ export function renderGlobeInner(
         fill: urlRef(`${id}-ao`),
       }),
     );
+    }
 
   }
 

@@ -18,10 +18,11 @@ export const png = (objects: Obj[], w: number, h: number, name: string | null, z
   const buf = Buffer.from(new Resvg(r.svg as string, { fitTo: { mode: 'width', value: zoom } }).render().asPng()); if (name) writeFileSync(`${OUT}/${name}.png`, buf); return buf;
 };
 /** Grille de vignettes PNG (data URI) avec légendes, rastérisée d'un bloc. */
-export const sheet = (cells: { label: string; png: Buffer }[], cols: number, cw: number, ch: number, name: string): void => {
+export const sheet = (cells: { label: string; png: Buffer }[], cols: number, cw: number, ch: number, name: string, dir = OUT): void => {
+  mkdirSync(dir, { recursive: true });
   const rows = Math.ceil(cells.length / cols);
   const body = cells.map((c, i) => { const x = (i % cols) * cw, y = Math.floor(i / cols) * ch; return `<image x="${x}" y="${y}" width="${cw}" height="${ch}" href="data:image/png;base64,${c.png.toString('base64')}"/><text x="${x + 10}" y="${y + 22}" font-family="DejaVu Sans" font-size="17" fill="#222">${c.label}</text>`; }).join('');
-  writeFileSync(`${OUT}/${name}.png`, new Resvg(`<svg xmlns="http://www.w3.org/2000/svg" width="${cols * cw}" height="${rows * ch}"><rect width="100%" height="100%" fill="#f4ede6"/>${body}</svg>`, { font: { loadSystemFonts: true } }).render().asPng());
+  writeFileSync(`${dir}/${name}.png`, new Resvg(`<svg xmlns="http://www.w3.org/2000/svg" width="${cols * cw}" height="${rows * ch}"><rect width="100%" height="100%" fill="#f4ede6"/>${body}</svg>`, { font: { loadSystemFonts: true } }).render().asPng());
 };
 export const baseEye = (): Obj => ({ kind: 'eye', id: 'a', seed: 7, finish: 'shaded', shape: { width: 260, height: 140, style: 'almond' }, iris: { material: { base: { type: 'radial', stops: [{ offset: 0, color: '#2a1a12' }, { offset: 0.6, color: '#8a5a2a' }, { offset: 1, color: '#2b160b' }] } }, detail: { density: 0.6 } }, lids: { wing: 0, liner: null }, lashes: { upper: { count: 14 }, lower: { count: 5 } } });
 

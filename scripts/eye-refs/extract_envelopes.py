@@ -115,7 +115,51 @@ def snap(dark, pts, step, reach):
         if best is not None: out[i, 1] = y + best + 0.5*step
     return out
 
-fams, inks, rims = [], [], []
+def paint_of(img, spec, off):
+    """COULEURS relevées : médiane des pixels d'une zone (repère du recadrage, `box` absente = image entière) filtrés par teinte / saturation / valeur."""
+    out = {}
+    for name, q in spec.items():
+        r = img
+        if 'box' in q:
+            x0, y0, x1, y1 = q['box']; r = img[max(0, int(y0 + off[1])):int(y1 + off[1]), max(0, int(x0 + off[0])):int(x1 + off[0])]
+        hsv = cv2.cvtColor(r.astype(np.float32)/255, cv2.COLOR_BGR2HSV).reshape(-1, 3)
+        h0, h1 = q.get('h', [0, 360]); s0, s1 = q['s']; v0, v1 = q['v']
+        m = (hsv[:, 0] >= h0) & (hsv[:, 0] <= h1) & (hsv[:, 1] >= s0) & (hsv[:, 1] <= s1) & (hsv[:, 2] >= v0) & (hsv[:, 2] <= v1)
+        if m.sum() >= 50:
+            b, g, rd = np.median(r.reshape(-1, 3)[m], axis=0).astype(int); out[name] = f'#{rd:02x}{g:02x}{b:02x}'
+    return out
+
+def arc_crease(cnts, U, W, k):
+    """PLI RECONSTRUIT : les arcs détachés au-dessus du bord haut sont parfois coupés par les annotations de la planche (flèches de la réf. 14). Ils sont remplacés
+    par UN arc ajusté (cubique) sur leurs lignes médianes, d'épaisseur médiane mesurée et effilé aux deux bouts ; si l'ajustement dépasse 4 px source, on garde les tracés."""
+    def above(c):
+        xs, ys = c[:, 0], c[:, 1]
+        lid = np.interp(xs, *U[np.argsort(U[:, 0])].T)
+        thin = cv2.contourArea(c.astype(np.float32)) / (np.ptp(xs) + np.ptp(ys) + 1) < 0.02*abs(W)
+        # un bout d'arc peut plonger près de la paupière : on juge la MAJORITÉ de ses points, et il doit rester mince
+        return thin and (ys < lid).mean() > 0.95 and np.median(lid - ys) > 0.07*abs(W) and np.ptp(xs) > 0.02*abs(W)
+    arcs = [c for c in cnts if above(c)]
+    if len(arcs) < 1: return cnts
+    cols, ths = [], []
+    for c in arcs:
+        x0, x1 = int(np.floor(c[:, 0].min())), int(np.ceil(c[:, 0].max())); y0 = int(np.floor(c[:, 1].min()))
+        m = np.zeros((int(np.ptp(c[:, 1])) + 4, x1 - x0 + 2), np.uint8); cv2.fillPoly(m, [np.round(c - [x0, y0]).astype(np.int32)], 1)
+        for i in range(m.shape[1]):
+            ys = np.nonzero(m[:, i])[0]
+            if len(ys) and len(ys) < 0.12*abs(W): cols.append((i + x0, ys.mean() + y0)); ths.append(len(ys))
+    if len(cols) < 12: return cnts
+    cols = np.array(cols); cols = cols[np.argsort(cols[:, 0])]
+    c1, c2 = fit(cols)   # même ajustement de Bézier que les bords de l'ouverture (robuste : un bout isolé ne tire pas l'arc)
+    arc = bez(cols[0], c1, c2, cols[-1])
+    err = np.sqrt(((cols[:, None, :] - arc[None])**2).sum(-1)).min(1)
+    if os.environ.get('ARC'): print('ARC', len(arcs), np.percentile(err, [50, 85, 95]).round(1), 4*k)
+    if np.percentile(err, 85) > 4*k: return cnts
+    arc = bez(cols[0], c1, c2, cols[-1], np.linspace(0, 1, 60)[:, None]); xs, ys = arc[:, 0], arc[:, 1]
+    half = np.median(ths)*0.5*np.clip(np.sin(np.linspace(0.04, 0.96, 60)*np.pi)*1.25, 0.12, 1)
+    ribbon = np.vstack([np.stack([xs, ys - half], 1), np.stack([xs[::-1], (ys + half)[::-1]], 1)])
+    return [c for c in cnts if not above(c)] + [ribbon]
+
+fams, inks, rims, paints = [], [], [], []
 for name, s in data.items():
     img, k, off, _ = load(s)
     dark = (img.max(axis=2) < s.get('value', 105)).astype(np.uint8)
@@ -170,6 +214,8 @@ for name, s in data.items():
         g = np.exp(-0.5*(np.arange(-r, r + 1)/sg)**2); g /= g.sum(); q_ = np.concatenate([p[-r:], p, p[:r]])
         return np.stack([np.convolve(q_[:, i], g, 'valid') for i in (0, 1)], axis=1).astype(np.float32)[:, None, :]
     cnts = [cv2.approxPolyDP(smooth(c), 0.2*k, True)[:, 0, :].astype(float) + 0.5 for c in cnts if cv2.contourArea(c) >= (1.2*k)**2]
+    if s.get('arcCrease'): cnts = arc_crease(cnts, U, po[0] - pi[0], k)
+    if s.get('paint'): paints.append((name, paint_of(img, s['paint'], off)))
     # repère normalisé : x = fraction interne → externe, y = fraction de la boîte de l'ouverture
     W = po[0] - pi[0]; ys = np.vstack([U, L])[:, 1]; ymin, H = ys.min(), ys.max() - ys.min()
     N = lambda p: [round(float((p[0] - pi[0])/W), 4), round(float((p[1] - ymin)/H), 4)]
@@ -198,6 +244,11 @@ L_ = ["/** GÉNÉRÉ par scripts/eye-refs/extract_envelopes.py (ne pas éditer) 
       "export const TRACED_SHAPES: Record<TracedFamily, TracedShape> = {"]
 for name, ref, c, a, ir in fams:
     L_.append(f"  '{name}': {{ ref: '{ref}', " + ', '.join(f'{kk}: {pair(c[kk])}' for kk in ('pi', 'po', 'u1', 'u2', 'l1', 'l2')) + f", aspect: {a}, iris: {{ cx: {ir['cx']}, cy: {ir['cy']}, rx: {ir['rx']}, ry: {ir['ry']} }} }},")
+L_.append('};')
+L_.append("/** Couleurs d'habillage MESURÉES sur la référence : `halo` = fard autour des paupières, `line` = liner du bas, `cast` = ombre portée teintée sur le globe. */")
+L_.append('export const TRACED_PAINT: Partial<Record<TracedFamily, { readonly halo?: string; readonly line?: string; readonly cast?: string }>> = {')
+for name, c in paints:
+    L_.append(f"  '{name}': {{ " + ', '.join(f"{kk}: '{v}'" for kk, v in c.items()) + ' },')
 L_.append('};')
 open(os.path.join(ROOT, 'src/geometry/eye/opening-families.ts'), 'w').write('\n'.join(L_) + '\n')
 D = ["/** GÉNÉRÉ par scripts/eye-refs/extract_envelopes.py (ne pas éditer) : contours d'encre (x0, y0, x1, y1…) dans le repère de opening-families.ts ; remplissage pair/impair. */",

@@ -1,5 +1,5 @@
 import { darken, lighten } from '../../core/color';
-import { inkPath, tracedInk, tracedRims, inkMixOf, compressionBulgeScale, effectiveLowerLid, lidCompression, creaseCrispness, creaseCurve, creaseIsWhole, cubicTopY, bulgeScale, edgeFrames, eyeLashSet, isIdentityJac, lidTension, lidStrokeRibbon, sampleCubic, strokeWidthFactor, upperEdgeShift, type EdgeIrregularity, type FoldGeometry, type Jacobian, type OpeningGeometry, type Vec } from '../../geometry/eye';
+import { inkPath, tracedInk, tracedRims, inkMixOf, inkModOf, compressionBulgeScale, effectiveLowerLid, lidCompression, creaseCrispness, creaseCurve, creaseIsWhole, cubicTopY, bulgeScale, edgeFrames, eyeLashSet, isIdentityJac, lidTension, lidStrokeRibbon, sampleCubic, strokeWidthFactor, upperEdgeShift, type EdgeIrregularity, type FoldGeometry, type Jacobian, type OpeningGeometry, type Vec } from '../../geometry/eye';
 import { direction2D, type LightVector } from '../../lighting/light';
 import { dominantColor, gradientStop as stop } from '../../materials';
 import { clamp01 } from '../../core/math';
@@ -53,11 +53,11 @@ export function renderLidsAndFold(
   const flat = isFlat(eye);   // fini flat : traits pleins, aucune ombre de pli ni trait translucide
 
   // Passe 51 : famille tracée — paupières, cils et pli sont l'encre relevée sur la référence ; aucun trait ni cil procédural par-dessus.
-  const mix = inkMixOf(eye.shape); const ink = tracedInk(mix, g);
+  const mix = inkMixOf(eye.shape); const mod = mix ? inkModOf(eye) : null; const ink = tracedInk(mix, g, mod);
   if (ink) {
     const colour = eye.lashes.upper.material ? dominantColor(eye.lashes.upper.material.base) : lidColor;
-    const rims = tracedRims(mix, g)!;
-    outside.push(el('path', { id: `${id}-rim-lower`, d: inkPath([rims.lower]), fill: colour, 'fill-opacity': eye.lashes.upper.opacity }));
+    const rims = tracedRims(mix, g, mod)!;
+    outside.push(el('path', { id: `${id}-rim-lower`, d: inkPath([rims.lower]), fill: eye.lids.paint?.line ?? colour, 'fill-opacity': eye.lashes.upper.opacity }));
     outside.push(el('path', { id: `${id}-rim-upper`, d: inkPath([rims.upper]), fill: colour, 'fill-opacity': eye.lashes.upper.opacity }));
     outside.push(el('path', { id: `${id}-ink`, d: inkPath(ink), fill: colour, 'fill-rule': 'evenodd', 'fill-opacity': eye.lashes.upper.opacity }));
     return { defs, outside };
@@ -136,13 +136,13 @@ export function renderLidsAndFold(
   const loProfile = lowerProfileRibbon(lowerPts, th, edge.lowerProfile, lidColor, loA, aniso ? jac : null);
   const lids: string[] = aniso
     ? [
-        el('path', { id: `${id}-lid-lower`, d: smoothClosed(lidStrokeRibbon(lowerPts, th * 0.35, jac).outline), fill: lidColor, 'fill-opacity': loA }),
+        el('path', { id: `${id}-lid-lower`, d: smoothClosed(lidStrokeRibbon(lowerPts, th * 0.35, jac).outline), fill: eye.lids.paint?.line ?? lidColor, 'fill-opacity': loA }),
         ...(loProfile ? [loProfile] : []),
         ...halo,
         upperTaper ? withId(upperTaper, `${id}-lid-upper`) : el('path', { id: `${id}-lid-upper`, d: smoothClosed(lidStrokeRibbon(upperPts, th, jac).outline), fill: lidColor, ...(soft ? { 'fill-opacity': +upperCoreOpacity(edge.upperSharpness).toFixed(3) } : {}) }),
       ]
     : [
-        el('path', { d: lowerD, fill: 'none', stroke: lidColor, 'stroke-width': th * 0.35, 'stroke-opacity': loA, 'stroke-linecap': 'round' }),
+        el('path', { d: lowerD, fill: 'none', stroke: eye.lids.paint?.line ?? lidColor, 'stroke-width': th * 0.35, 'stroke-opacity': loA, 'stroke-linecap': 'round' }),
         ...(loProfile ? [loProfile] : []),
         ...halo,
         upperTaper ?? el('path', { d: upperD, fill: 'none', stroke: lidColor, 'stroke-width': th, ...(soft ? { 'stroke-opacity': +upperCoreOpacity(edge.upperSharpness).toFixed(3) } : {}), 'stroke-linecap': 'round' }),

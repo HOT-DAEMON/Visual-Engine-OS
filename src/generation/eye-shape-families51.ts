@@ -1,18 +1,23 @@
 import { mulberry32 } from '../core/prng';
 import { inkMixOf, inkParts, openingGeometry, type InkMix } from '../geometry/eye';
-import { TRACED_FAMILIES, TRACED_SHAPES, type TracedFamily } from '../geometry/eye/opening-families';
+import { TRACED_FAMILIES, TRACED_PAINT, TRACED_SHAPES, type TracedFamily } from '../geometry/eye/opening-families';
 import { TRACED_NEUTRAL } from '../geometry/eye/opening-styles';
 import { eyeballRadius } from '../lighting/gaze3d';
+import { NEUTRAL_LID_THICKNESS } from '../geometry/eye/ink-deform';
+import { hasWeldedFold } from '../geometry/eye/envelope-ink';
+import { Lashes } from '../schema/eye-lashes';
 import { EyeSpec } from '../schema';
 import { verifyEye } from '../verify/eye';
 import type { EyeInput } from './random-eye-helpers';
 
 /**
  * FAMILLES DE FORMES D'YEUX (passe 51). Une famille = l'enveloppe RELEVÉE sur une référence (`shape.style`) : ouverture, encre des paupières / cils / pli
- * (`geometry/eye/envelope-ink.ts`), proportion de la boîte, taille, forme et position de l'iris. Ce module pose ces valeurs sur un œil ; aucune couleur n'est posée.
+ * (`geometry/eye/envelope-ink.ts`), proportion de la boîte, taille, forme et position de l'iris. Ce module pose ces valeurs sur un œil ; les seules couleurs posées sont
+ * l'HABILLAGE mesuré sur la référence (`TRACED_PAINT`, passe 52 : fard, liner du bas, ombre portée teintée), qui suit le composant d'encre qui le porte.
  */
 export const SHAPE51_SALT = 0x51a9e0f5;
 export const SHAPE51_SHARE = 0.45;
+const NEUTRAL_LASHES = Lashes.parse({});
 
 type Obj = Record<string, unknown>;
 const obj = (v: unknown): Obj => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Obj) : {});
@@ -30,7 +35,7 @@ function mixFor(fam: TracedFamily, rnd: () => number): InkMix | null {
   const has = (part: 'upper' | 'lower' | 'crease'): TracedFamily[] => donorsFor(fam).filter((f) => inkParts(f).some((r) => r === part || (r === 'both' && part === 'upper')));
   const pick = (list: TracedFamily[]): TracedFamily | 'none' => list[Math.floor(rnd() * list.length)] ?? 'none';
   const upper = pick(has('upper')); const lower = rnd() < 0.1 ? 'none' : pick(has('lower')); const drawn = rnd() < 0.25 ? 'none' : pick(has('crease'));
-  const crease = upper !== 'none' && TRACED_SHAPES[upper].ref === '13' ? 'none' : drawn;   // réf. 13 : le pli est soudé à la paupière haute, jamais deux
+  const crease = upper !== 'none' && hasWeldedFold(upper) ? 'none' : drawn;   // réf. 13 : le pli est soudé à la paupière haute, jamais deux
   return { upper: upper === 'none' ? fam : upper, lower, crease };
 }
 
@@ -48,6 +53,16 @@ export function applyShapeFamily(eye: EyeInput, fam: TracedFamily, rnd: (() => n
     canthi: { ...canthi, inner: { ...obj(canthi.inner), roundness: N.innerRoundness, caruncle: 0 }, outer: { ...obj(canthi.outer), roundness: N.outerRoundness } },
     iris: { ...obj(eye.iris), radius: r3(clamp((T.iris.rx * width) / (width * aspect), 0.15, 0.7)), aspect: r3(clamp(T.iris.ry / T.iris.rx, 0.7, 1.8)) },
   } as Obj;
+  // Cils et épaisseur : l'encre relevée EST le dessin neutre ; les valeurs d'une identité procédurale le déformeraient. Sur un visage, faible variation autour du neutre.
+  const lashes = obj(eye.lashes); const jit = (part: 'upper' | 'lower'): Obj => {
+    const N0 = NEUTRAL_LASHES[part]; return { ...obj(lashes[part]), count: N0.count, length: r3(N0.length * (1 + j(0.3))), curl: r3(clamp(N0.curl + j(0.2), 0, 1)), sweep: r3(clamp(N0.sweep + j(8), 0, 60)), angleDeg: 0 };
+  };
+  out.lashes = { ...lashes, upper: jit('upper'), lower: jit('lower') };
+  // Habillage : l'identité porte celui de sa référence ; sur un visage l'ombre teintée et le liner sont toujours là, le fard une fois sur deux.
+  const ink = obj(out.shape).ink as InkMix | null; const own = TRACED_PAINT[ink?.upper ?? fam] ?? {}; const cast = TRACED_PAINT[fam]?.cast;
+  const halo = own.halo && (!rnd || rnd() < 0.5) ? own.halo : null;
+  const paint = halo || own.line || cast ? { halo, line: own.line ?? null, cast: cast ?? null } : null;
+  out.lids = { ...obj(eye.lids), thickness: NEUTRAL_LID_THICKNESS, ...(paint ? { paint } : {}) };
   delete (out.shape as Obj).lowerPeak;   // le creux de la paupière basse est celui du tracé
   // Sclère : les références ont un blanc franc (sans lui le blanc ombré dessine un faux contour sous l'œil) ; une identité qui a SA sclère la garde.
   if (!eye.sclera) out.sclera = { base: { type: 'solid', color: '#fbfafc' } };

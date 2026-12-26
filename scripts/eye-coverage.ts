@@ -3,7 +3,7 @@ import { Resvg } from '@resvg/resvg-js';
 import { compileScene } from '../src';
 import { openingGeometry } from '../src/geometry/eye';
 import { EyeSpec } from '../src/schema';
-import { candidates, CONTEXTS, EXEMPT, schemaLeaves, type Leaf } from './lib/eye-param-audit';
+import { BASE, candidates, CONTEXTS, EXEMPT, merge, schemaLeaves, type Leaf } from './lib/eye-param-audit';
 
 /**
  * COUVERTURE JUSQU'AU PIXEL (docs/EYES-UNIVERSAL-COVERAGE-SPEC.md, §9 et §11) : chaque feuille du schéma → valeur d'essai → compilation → rastérisation à deux
@@ -52,8 +52,17 @@ function cover(lf: Leaf, ctxs: { raw: Obj; full: Obj; svg: string; box: number[]
   return best;
 }
 
+/** Contextes propres à la mesure au pixel. Ils restent hors de `CONTEXTS` : l'audit SVG doit, lui, PROUVER les dépendances en allumant les interrupteurs un à un. */
+const PIXEL_CONTEXTS: Obj[] = [
+  // Blocs opt-in qu'aucun contexte n'allumait (faux « sans effet » de la couverture) : facettes, bulles, arc-en-ciel, accent, liner, flick des cils.
+  merge(BASE, { iris: { detail: { facets: { cut: 0.8, depth: 0.5 }, bubbles: { crisp: 0.8 }, rainbow: {}, accent: { color: '#ffaa22' } } }, lids: { liner: {} }, lashes: { upper: { flick: { count: 3 } } } }) as Obj,
+  merge(BASE, { seed: 2, microdetail: { imperfections: 0 } }) as Obj,   // effet à graine : la graine 1 ne pose aucune marque visible
+  // Les effets (grain, glow, bloom, émission, réfraction) sont neutralisés par le fini `cel` : ils ont leur contexte en ombrage lisse.
+  merge(BASE, { appearance: { texture: { kind: 'grain' }, emission: { color: '#ff8844', intensity: 0.5 }, refraction: { strength: 0.6 }, glow: { intensity: 0.6 }, bloom: { intensity: 0.6 } } }) as Obj,
+];
+
 const leaves = schemaLeaves(); const [from = 0, to = leaves.length] = process.argv.slice(2).map(Number);
-const ctxs = CONTEXTS.flatMap((raw) => {
+const ctxs = [...CONTEXTS, ...PIXEL_CONTEXTS].flatMap((raw) => {
   const p = EyeSpec.safeParse(raw); if (!p.success) return [];
   const full = JSON.parse(JSON.stringify(p.data)) as Obj; const svg = svgOf(full); if (!svg) return [];
   const g = openingGeometry(p.data.shape, p.data.canthi); const mx = g.bbox.w * 0.45, my = g.bbox.h * 1.3;

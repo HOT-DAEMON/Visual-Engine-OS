@@ -34,7 +34,7 @@ export function schemaLeaves(): Leaf[] {
 const get = (o: Obj, p: readonly string[]): unknown => p.reduce<unknown>((a, k) => (a == null ? undefined : (a as Obj)[k]), o);
 const setp = (o: Obj, p: readonly string[], v: unknown): boolean => { let a: Obj = o; for (let i = 0; i < p.length - 1; i++) { const nx = a[p[i] as string]; if (nx == null || typeof nx !== 'object') return false; a = nx as Obj; } a[p[p.length - 1] as string] = v; return true; };
 const render = (spec: unknown): string | null => { try { const r = compileScene({ width: 400, height: 280, background: '#ffffff', objects: [{ transform: { x: 200, y: 140 }, ...(spec as Obj) }] } as never) as { ok: boolean; svg: string }; return r.ok ? r.svg : null; } catch { return null; } };
-const merge = (a: unknown, b: unknown): unknown => { if (b === null || typeof b !== 'object' || Array.isArray(b)) return b; const o: Obj = { ...((a && typeof a === 'object' ? a : {}) as Obj) }; for (const [k, v] of Object.entries(b as Obj)) o[k] = merge(o[k], v); return o; };
+export const merge = (a: unknown, b: unknown): unknown => { if (b === null || typeof b !== 'object' || Array.isArray(b)) return b; const o: Obj = { ...((a && typeof a === 'object' ? a : {}) as Obj) }; for (const [k, v] of Object.entries(b as Obj)) o[k] = merge(o[k], v); return o; };
 
 /** Valeurs d'essai d'une feuille, différentes de `cur` : bornes du schéma, milieu, tiers ; autres membres d'une énumération ; bascule ; deux couleurs. */
 export function candidates(lf: Leaf, cur: unknown): unknown[] {
@@ -69,11 +69,7 @@ export const CONTEXTS: Obj[] = [
   merge(BASE, { pupil: { size: 0.16 }, iris: { detail: { emblem: { moon: 0.34, stars: 3, disc: 0.26, rays: 12 } } } }) as Obj,   // passe 49 : emblème soleil / lune (réf. 45)
   merge(BASE, { pupil: { visible: false }, iris: { detail: { flower: { core: '#c040d0', stamens: 8, whorl: {} }, halftone: {} } } }) as Obj,   // passe 48 : iris-fleur (cœur visible : pupille masquée) et trame de points
   merge(BASE, { pupil: { size: 0.2, response: { model: 'circular', light: 0.1 } }, iris: { pupilFollow: 0.5, layers: [{ color: '#ffffff', mask: 'ring', inner: 0.5, outer: 0.6 }], detail: { collarette: {}, voids: [{ inner: 0.3, outer: 0.5 }], arcs: {}, constellation: {}, embers: {}, slits: {} } } }) as Obj,   // passe 43 : suivi de la pupille (la pupille change de taille, des atomes radiaux existent)   // passe 36 : ramifications (04N) et relief (04K) des fibres du stroma — blocs opt-in absents de toutes les galeries
-  // Blocs opt-in qu'aucun contexte n'allumait (faux « sans effet » de la couverture) : facettes, bulles, arc-en-ciel, accent, liner, flick des cils.
-  merge(BASE, { iris: { detail: { facets: { cut: 0.8, depth: 0.5 }, bubbles: { crisp: 0.8 }, rainbow: {}, accent: { color: '#ffaa22' } } }, lids: { liner: {} }, lashes: { upper: { flick: { count: 3 } } } }) as Obj,
-  merge(BASE, { seed: 2, microdetail: { imperfections: 0 } }) as Obj,   // effet à graine : la graine 1 ne pose aucune marque visible
-  // Les effets (grain, glow, bloom, émission, réfraction) sont neutralisés par le fini `cel` : ils ont leur contexte en ombrage lisse.
-  merge(BASE, { appearance: { texture: { kind: 'grain' }, emission: { color: '#ff8844', intensity: 0.5 }, refraction: { strength: 0.6 }, glow: { intensity: 0.6 }, bloom: { intensity: 0.6 } } }) as Obj,
+  merge(BASE, { lids: { paint: { halo: '#b54289', line: '#9e367a', cast: '#9d9bcb' } } }) as Obj,   // passe 52 : habillage (fard, liner du bas, ombre teintée)
 ];
 
 export function auditEyeParams(opts: { corpusPerGallery?: number } = {}): AuditReport {
