@@ -25,13 +25,22 @@ Les valeurs sont des choix artistiques calés sur les rendus, non mesurés sur d
 - Ailes allongées d'avant en arrière : débordement du contour de joue à 30° sur des cas extrêmes.
 - Cadre 0,30 / 0,32 : le bras arrière du sillon traversait le milieu de l'aile (courbure négative).
 
-## Validation
+## Validation (graine 102 sauf mention)
 
-**Incomplète.** Aucune suite n'a été menée au bout depuis le passage au cadre 0,26 / 0,42.
-Juste avant (0,30 / 0,32) passaient : `nose-volume` 28/28, `nose-anatomy` 20/20, `nose-relations` 9/9,
-`nose-volume-rim-cap` 7/7, `nose-volume-cel` 6/6 ; `nose-volume-light` échouait sur la courbure.
-Non lancés : `nose-volume-lights`, `-transition`, `-views`. Règles sur 14 familles : à rejouer.
-Non contrôlés : rendus éclairés, tête entière, compatibilité `veil`.
+- Tests du nez volumétrique : 115/115 (`nose-volume`, `-anatomy`, `-relations`, `-volume-rim-cap`, `-volume-cel`,
+  `-volume-light`, `-volume-lights`, `-volume-transition`, `-volume-views`), lancés par lots.
+- Règles géométrie et anatomie : 42/42 têtes (14 familles ; `natural` 102, `wide` 7, `extreme` 19).
+- Empreintes : `veil`, `sculpted`, `regions3d` identiques. Les 18 empreintes `volume` diffèrent, comme avant ce
+  travail ; `tests/fixtures/nose-fingerprints.json` n'a pas été réécrit.
+
+## Preuves et verdict visuel
+
+`artefacts/nez-pli-alaire/` : planches `-avant` (commit 20d61a92) et `-apres`, `tete-apres.png` (tête entière).
+Script : `scripts/nose-volume/artefacts-pli.ts`.
+
+**Gain modeste.** En argile de profil, le pli est plus propre et les bourrelets moins marqués. De face et sur
+`charnu`, presque aucune différence. En rendu éclairé, surtout un trait alaire plus long en profil ; à
+l'échelle de la tête entière, le changement se voit à peine.
 
 ## Restes
 
