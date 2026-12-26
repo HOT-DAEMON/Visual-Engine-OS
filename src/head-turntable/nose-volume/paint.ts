@@ -18,7 +18,7 @@ const pathOf = (g: SulcusWing): [number, number][] => { let q = PATHS.get(g); if
 export function alarGroove(spec: HeadTurnSpec, p: V3): number {
   const D = spec.nose.regions!.volume!, A = noseVolume(spec).field.anchors;
   if (D.groove <= 0) return 0;
-  const g = A.wings[p.x < A.tip.x ? 0 : 1]!, gate = sulcusGate(g.side, p.x, A.tip.x, A.tipHalf);
+  const g = A.folds[p.x < A.tip.x ? 0 : 1]!, gate = sulcusGate(g.side, p.x, A.tip.x, A.tipHalf);
   if (gate <= 0 || Math.abs(p.y - g.c.y) > 1.2 * g.ey || Math.abs(p.z - g.c.z) > 1.2 * g.ez) return 0;
   const w = 0.0022 + 0.0014 * D.groove, { d, at } = sulcusDistance(pathOf(g), p.z, p.y);
   return (1 - smooth(0.55 * w, w, d)) * sulcusTaper(at, D.grooveLength) * gate;

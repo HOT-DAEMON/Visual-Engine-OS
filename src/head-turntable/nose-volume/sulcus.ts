@@ -56,26 +56,39 @@ export function sulcusGate(side: -1 | 1, x: number, tipX: number, tipHalf: numbe
 /** Force du sillon : un nez a toujours un pli alaire, `groove.depth` le règle de marqué à profond ; 0 l'efface (rampe courte, sans saut). */
 export const sulcusStrength = (depth: number): number => Math.min(1, Math.max(0, depth) * 8) * (0.55 + 0.65 * Math.max(0, depth));
 
-/** Profondeur (U) du sillon à force 1, sa demi-largeur, et le bombé (U) du corps de l'aile sous lui. */
-export const SULCUS_DEPTH = 0.0065, SULCUS_W = 0.0105, ALAR_DOME = 0.0024;
+/** Profondeur (U) du sillon à force 1, sa demi-largeur, le bombé (U) du lobule de l'aile et la largeur du bord arrondi de ce bombé. */
+export const SULCUS_DEPTH = 0.0052, SULCUS_W = 0.0105, ALAR_BULGE = 0.003, BULGE_EDGE = 0.014;
+/** Fermeture du contour du lobule sous la courbe (avancée, hauteur), du côté pointe vers le pied. */
+const CLOSING: readonly (readonly [number, number])[] = [[0.8, 0.75], [0.1, 1.05]];
+
+/** Distance SIGNÉE (U, positive dedans) de (z, y) au contour fermé du lobule. */
+export function lobuleInside(ring: readonly (readonly [number, number])[], z: number, y: number): number {
+  let inside = false, d = Infinity;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [az, ay] = ring[i]!, [bz, by] = ring[j]!, dz = bz - az, dy = by - ay, t = clamp(((z - az) * dz + (y - ay) * dy) / (dz * dz + dy * dy || 1), 0, 1);
+    d = Math.min(d, Math.hypot(z - az - t * dz, y - ay - t * dy));
+    if ((ay > y) !== (by > y) && z < az + ((y - ay) / (by - ay)) * dz) inside = !inside;
+  }
+  return inside ? d : -d;
+}
 
 /**
- * Déplacement de l'isosurface (U, + = creusé, − = bombé) : creux en cloche le long du sillon, et bombé doux au centre de l'aile (le lobule devient
- * un DÔME entre son sillon et son rebord). `null` si le réglage est nul : le champ reste celui d'avant.
+ * Déplacement de l'isosurface (U, + = creusé, − = bombé) : creux en cloche le long du sillon, et bombé du lobule DANS le contour fermé par ce sillon
+ * (bord arrondi, sommet au centre : l'aile devient un volume délimité, pas une ligne posée sur un flanc plat). `null` si le réglage est nul : le champ reste celui d'avant.
  */
 export function sulcusField(wings: readonly SulcusWing[], tipX: number, tipHalf: number, depth: number, length: number): ((x: number, y: number, z: number) => number) | null {
   const k = sulcusStrength(depth);
   if (k <= 0) return null;
-  const parts = wings.map((g) => ({ g, path: sulcusPath(g) }));
+  const parts = wings.map((g) => { const path = sulcusPath(g); return { g, path, ring: [...path, ...CLOSING.map(([u, v]): [number, number] => [g.c.z + u * g.ez, g.c.y + v * g.ey])] }; });
   return (x, y, z) => {
-    const { g, path } = parts[x < tipX ? 0 : 1]!;
-    if (Math.abs(y - g.c.y) > g.ey * 1.2 + SULCUS_W || Math.abs(z - g.c.z) > g.ez * 1.1 + SULCUS_W) return 0;
+    const { g, path, ring } = parts[x < tipX ? 0 : 1]!;
+    if (Math.abs(y - g.c.y) > g.ey * 1.3 + SULCUS_W || Math.abs(z - g.c.z) > g.ez * 1.2 + SULCUS_W) return 0;
     const gate = sulcusGate(g.side, x, tipX, tipHalf);
     if (gate <= 0) return 0;
     const { d, at } = sulcusDistance(path, z, y);
     const groove = d < SULCUS_W ? (1 - (d / SULCUS_W) ** 2) ** 2 * sulcusTaper(at, length) : 0;
-    const dome = Math.max(0, 1 - ((z - g.c.z - 0.3 * g.ez) / (0.6 * g.ez)) ** 2 - ((y - g.c.y + 0.05 * g.ey) / (0.75 * g.ey)) ** 2);
-    return gate * k * (SULCUS_DEPTH * groove - ALAR_DOME * dome * dome);
+    const q = clamp(lobuleInside(ring, z, y) / BULGE_EDGE, 0, 1), crest = Math.max(0, 1 - ((z - g.c.z) / g.ez) ** 2 - ((y - g.c.y) / g.ey) ** 2);
+    return gate * k * (SULCUS_DEPTH * groove - ALAR_BULGE * q * q * (3 - 2 * q) * (0.75 + 0.25 * crest));
   };
 }
 

@@ -7,7 +7,7 @@ import type { NoseVolumeData } from './data';
 import { clamp, sdCapsule, sdEllipsoid, smax, smin } from './prims';
 import { fitNostrils, type Nostril3d } from './cavity';
 import { alarFoot, BASE_SPREAD, FOLD_DEPTH, FOLD_W, grooveField, NASO_DEPTH, NASO_W } from './relations';
-import { alarCrown, sidewallFoot, sulcusField } from './sulcus';
+import { alarCrown, sidewallFoot, sulcusField, type SulcusWing } from './sulcus';
 import { alarLobuleField, columellaField, COLUMELLA_DROP, crusAnchors, cruraOffset, cruraRadius, domeSkewOf, sdCrus, septalDorsumField, supratipField } from './anatomy';
 
 /**
@@ -29,7 +29,7 @@ export interface NoseField {
   readonly box: { x0: number; x1: number; y0: number; y1: number; z0: number; z1: number };
   /** Hauteur du plan de base à la profondeur z. */
   readonly floor: (z: number) => number;
-  readonly anchors: { tip: V3; wings: readonly { side: -1 | 1; c: V3; ex: number; ey: number; ez: number }[]; tipHalf: number; tipRy: number; tipExp: number; cleft: number; /** Cuvette sous la pointe : profondeur z de son bord avant, longueur de profil et profondeur commandée (U). */ bowl: { z: number; length: number; depth: number }; columella: readonly [V3, V3, V3]; /** Demi-écart (U) des deux crus médiaux (0 = une seule tige). */ cruraGap: number; ridgeX: (y: number) => number; ridgeHalf: (y: number) => number };
+  readonly anchors: { tip: V3; wings: readonly { side: -1 | 1; c: V3; ex: number; ey: number; ez: number }[]; /** Cadre de profil du pli alaire (géométrie ET trait dessiné le suivent). */ folds: readonly SulcusWing[]; tipHalf: number; tipRy: number; tipExp: number; cleft: number; /** Cuvette sous la pointe : profondeur z de son bord avant, longueur de profil et profondeur commandée (U). */ bowl: { z: number; length: number; depth: number }; columella: readonly [V3, V3, V3]; /** Demi-écart (U) des deux crus médiaux (0 = une seule tige). */ cruraGap: number; ridgeX: (y: number) => number; ridgeHalf: (y: number) => number };
 }
 
 /** Débord admis (U) d'un dôme au-delà de la pronasale, du lobule au-delà du profil au-dessus de la pointe, et d'une aile hors du contour de la joue à 30°. Sous les tolérances de `verify.ts`. */
@@ -67,6 +67,11 @@ const PROFILE_CAP = 0.0072, CAP_HALF = 0.012, CAP_PAST = 0.014, CAP_FADE = 0.014
 const CRUS_POINT_BLEND = 0.02;
 /** Profondeur de narine : gain de l'asymétrie `depthSkew` et plafond (en demi-hauteurs d'aile). Relevés depuis le crus latéral, qui épaissit le toit : l'ancien réglage (0,6 ; 1,25) ne se lisait plus. */
 const DEPTH_SKEW_GAIN = 1.2, DEPTH_CAP = 1.6;
+/**
+ * PLI ALAIRE (`docs/NOSE-TRANSITIONS.md`) : cadre de profil (centre et demi-longueur en parts de la projection ; son bras arrière reste à la jonction avec la joue) ; paroi minimale gardée sous le creux et sa rampe (U).
+ * Choix de canon artistique, calés sur les rendus, non mesurés sur des sujets.
+ */
+const FOLD_Z = 0.26, FOLD_REACH = 0.42, WALL_MIN = 0.003, WALL_RAMP = 0.01;
 const RIM_PROUD = 0.45, RIM_TAPER = 0.8, RIM_BLEND = 0.010, RIM_BLEND_BACK = 0.006, RECEDE_IN = 0.45, RECEDE_EASE = 0.3, SKIRT_REACH = 0.68, PYR_TAIL = 0.45, PYR_SINK = 0.5;
 /** Gain de largeur de la voûte pour `volume.vault` = ±1 : l'os est étroit dès le départ, il lui faut un gain plus grand pour se lire. */
 const VAULT_BONE = 0.95, VAULT_CARTILAGE = 0.55;
@@ -214,7 +219,9 @@ export function noseField(spec: HeadTurnSpec, r: NoseRegions3d, D: NoseVolumeDat
   };
 
   const wingsOf = alae.map((g) => ({ side: g.a.side, c: g.c, ex: g.ex, ey: g.ey, ez: g.ez }));
-  const crown = alarCrown(wingsOf, tip.x, rx, D.groove), footAt = sidewallFoot(wingsOf, tip.x, rx, D.groove, pyrEnd);
+  // PLI ALAIRE : son cadre de profil suit la PROJECTION du nez (une aile va de la joue à 60 % environ de la saillie), pas la demi-profondeur de l'ellipsoïde qui porte la narine
+  const folds = wingsOf.map((w) => ({ ...w, c: v3(w.c.x, w.c.y, face(w.c.x, w.c.y) + FOLD_Z * proj), ez: FOLD_REACH * proj }));
+  const crown = alarCrown(folds, tip.x, rx, D.groove), footAt = sidewallFoot(folds, tip.x, rx, D.groove, pyrEnd);
   // Pyramide : flancs inclinés de la joue vers l'arête ; `slope` / `concavity` les règlent.
   const flank = 1 + 0.75 * (1 - D.slope), conc = 0.9 + 1.3 * D.concavity;
   const crestL = D.alae[0].crest, crestR = D.alae[1].crest;   // anatomie : la base osseuse et cartilagineuse ne déborde, d'aucun côté, le bord externe de l'aile (y compris sur un nez dévié)
@@ -331,14 +338,17 @@ export function noseField(spec: HeadTurnSpec, r: NoseRegions3d, D: NoseVolumeDat
   }));
   const grooved = grooves ? (x: number, y: number, z: number): number => sdf(x, y, z) + grooves(x, y) : sdf;
   // SILLON ALAIRE et dôme de l'aile (`sulcus.ts`) : déplacement borné sur la peau finie ; la joue, sous l'aile, n'est pas entaillée.
-  const sulcus = sulcusField(wingsOf, tip.x, rx, D.groove, D.grooveLength);
-  const skin = sulcus ? (x: number, y: number, z: number): number => { const k = sulcus(x, y, z); return k === 0 ? grooved(x, y, z) : grooved(x, y, z) + k * smooth01((z - face(x, y)) / 0.012); } : grooved;
+  const sulcus = sulcusField(folds, tip.x, rx, D.groove, D.grooveLength);
+  const skin = sulcus ? (x: number, y: number, z: number): number => { let k = sulcus(x, y, z);
+    if (k > 0) k *= smooth01((cavity(x, y, z).d - WALL_MIN) / WALL_RAMP);   // le creux s'efface près d'une narine : il en perçait le toit (orifice noir sur le flanc)
+    return k === 0 ? grooved(x, y, z) : grooved(x, y, z) + k * smooth01((z - face(x, y)) / 0.012);
+  } : grooved;
 
   let zmin = Infinity; for (let y = rootY - 0.012; y <= y1; y += 0.008) zmin = Math.min(zmin, face(wall, y), face(0, y));
   return {
     sdf: skin, cavity, body, face, nostrils, floor,
     box: { x0: -xm, x1: xm, y0: rootY - 0.018, y1, z0: zmin - 0.018, z1: Math.max(tipZ, zFront) + 0.018 },
-    anchors: { tip: v3(tip.x, l.y, zc + rz), wings: alae.map((g) => ({ side: g.a.side, c: g.c, ex: g.ex, ey: g.ey, ez: g.ez })), tipHalf: rx, tipRy: ry, tipExp: e, cleft: l.cleft, bowl: { z: bowlZ, length: BREAK_LENGTH, depth: brk }, columella: [c0, c1, c2], cruraGap: cruraOffset(colR, v.columella.crura), ridgeX: (y) => interp(r.knots, y, 3), ridgeHalf: (y) => interp(r.knots, y, 2) * vaultAt(y) },
+    anchors: { tip: v3(tip.x, l.y, zc + rz), wings: wingsOf, folds, tipHalf: rx, tipRy: ry, tipExp: e, cleft: l.cleft, bowl: { z: bowlZ, length: BREAK_LENGTH, depth: brk }, columella: [c0, c1, c2], cruraGap: cruraOffset(colR, v.columella.crura), ridgeX: (y) => interp(r.knots, y, 3), ridgeHalf: (y) => interp(r.knots, y, 2) * vaultAt(y) },
   };
 }
 
