@@ -19,4 +19,4 @@ const cells = PHOTO4_IRIS_FAMILIES.filter((f) => !only.length || only.includes(f
   const bad = verifyEye(e).checks.filter((c) => !c.ok && c.severity === 'error').map((c) => c.id); if (bad.length) console.log(f, bad.join(','));
   return [{ label: `réf ${ref}`, png: crop }, { label: f, png: png([{ ...e, transform: { x: 150, y: 150, scale: 1 } }], 300, 300, null, 600) }];
 });
-sheet(cells, 6, 300, 300, name);
+sheet(cells, 6, 300, 300, name, process.env.OUT_DIR);   // `OUT_DIR` : dossier d’une passe ultérieure

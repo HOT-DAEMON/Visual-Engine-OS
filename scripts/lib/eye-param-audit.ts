@@ -69,6 +69,7 @@ export const CONTEXTS: Obj[] = [
   merge(BASE, { pupil: { size: 0.16 }, iris: { detail: { emblem: { moon: 0.34, stars: 3, disc: 0.26, rays: 12 } } } }) as Obj,   // passe 49 : emblème soleil / lune (réf. 45)
   merge(BASE, { pupil: { visible: false }, iris: { detail: { flower: { core: '#c040d0', stamens: 8, whorl: {} }, halftone: {} } } }) as Obj,   // passe 48 : iris-fleur (cœur visible : pupille masquée) et trame de points
   merge(BASE, { pupil: { size: 0.2, response: { model: 'circular', light: 0.1 } }, iris: { pupilFollow: 0.5, layers: [{ color: '#ffffff', mask: 'ring', inner: 0.5, outer: 0.6 }], detail: { collarette: {}, voids: [{ inner: 0.3, outer: 0.5 }], arcs: {}, constellation: {}, embers: {}, slits: {} } } }) as Obj,   // passe 43 : suivi de la pupille (la pupille change de taille, des atomes radiaux existent)   // passe 36 : ramifications (04N) et relief (04K) des fibres du stroma — blocs opt-in absents de toutes les galeries
+  merge(BASE, { iris: { contour: {} } }) as Obj,   // passe 52 : contour festonné de l’iris
   merge(BASE, { lids: { paint: { halo: '#b54289', line: '#9e367a', cast: '#9d9bcb' } } }) as Obj,   // passe 52 : habillage (fard, liner du bas, ombre teintée)
 ];
 

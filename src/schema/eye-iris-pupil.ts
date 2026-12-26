@@ -298,6 +298,8 @@ export const IrisDetail = z
         stamens: z.number().int().min(0).max(16).default(8),
         /** Passe 51 : STRIES peintes dans chaque pétale (réfs 30 / 33 / 34) : traits effilés rayonnant de la base ; 0 = aucune (historique). */
         striae: z.number().int().min(0).max(9).default(0),
+        /** Passe 52 : LUSTRE des pétales (réfs 30 / 34) — éclat en virgule sur le flanc éclairé et filet clair au bout ; 0 = aucun (historique). */
+        gloss: Unit.default(0),
         /** Passe 51 : MODELÉ des pétales — ombre portée sur ce qui est dessous et base assombrie ; 0 = aplat (historique). */
         shade: Unit.default(0),
         core: Hex.nullable().default(null),
@@ -383,12 +385,30 @@ export const IrisDetail = z
               spread: z.number().min(0).max(0.5).default(0),
               size: z.number().min(0.01).max(0.3).default(0.05),
               elong: z.number().min(0.5).max(3).default(1),
-              taper: Unit.default(0),
+              /** > 0 : pointe vers l'extérieur ; < 0 : pointe vers le centre (évidements de roue, réf. 42a). */
+              taper: z.number().min(-1).max(1).default(0),
+              /** Passe 52 : 0 = perle ovale ; ≥ 4 = éclat à branches concaves (scintillements, réfs 36c / 43). */
+              points: z.number().int().min(0).max(8).default(0),
+              /** Passe 52 : ondulation en S de l'axe (flammes du soleil, réf. 42c), en fraction de la largeur de la perle. */
+              wave: z.number().min(-1.5).max(1.5).default(0),
               jitter: Unit.default(0.3),
               twist: z.number().min(-180).max(180).default(0),
               fill: Hex.nullable().default(null),
               opacity: Unit.default(0.9),
               /** Passe 51 : MODELÉ du motif (face éclairée, face sombre, ombre portée côté opposé à la lumière de la scène) ; 0 = aplat (historique). */
+              shade: Unit.default(0),
+            })
+            .strict(),
+          /** Passe 52 — CROISSANT de lumière effilé (réfs 30 / 36a / 36c / 46 : la cornée concentre la lumière en arc dans le bas de l'iris). `angle` en degrés (90 = bas). */
+          z
+            .object({
+              kind: z.literal('crescent'),
+              rho: z.number().min(0.2).max(0.97).default(0.76),
+              width: z.number().min(0.02).max(0.3).default(0.11),
+              span: z.number().min(20).max(300).default(130),
+              angle: z.number().min(-180).max(180).default(90),
+              fill: Hex.nullable().default(null),
+              opacity: Unit.default(0.8),
               shade: Unit.default(0),
             })
             .strict(),
@@ -416,6 +436,8 @@ export const Iris = z
       clearcoat: 0.3,
     }),
     fibers: z.number().int().min(0).max(120).default(48),
+    /** Passe 52 — CONTOUR FESTONNÉ de l'iris (réf. 37 : l'iris est lui-même une fleur) : `lobes` festons de profondeur `depth` (fraction du rayon). `null` = disque. */
+    contour: z.object({ lobes: z.number().int().min(3).max(12).default(7), depth: z.number().min(0.02).max(0.2).default(0.09), twist: z.number().min(-180).max(180).default(0), rim: Hex.nullable().default(null) }).strict().nullable().default(null),
     limbalRing: Unit.default(0.55),
     glow: z.object({ color: Hex, strength: Unit }).strict().nullable().default({ color: '#bff3ff', strength: 0.55 }),
     /** Iris détaillé — voir `IrisDetail`. null : aucun (comportement historique). */

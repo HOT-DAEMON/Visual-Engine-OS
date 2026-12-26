@@ -68,11 +68,19 @@ export function flower(f: IrisFrame, pal: IrisPalette, rnd: Rnd, o: Flw, base: n
   };
   const baseShade = (bid: string, col: string, reach: number): void => { if (o.shade > 0) defs.push(el('radialGradient', { id: bid, gradientUnits: 'userSpaceOnUse', cx: f.c.x, cy: f.c.y, r: ((f.rx + f.ry) / 2) * reach }, [stop(Math.min(0.6, base / reach), darken(col, 0.55), 0.95), stop(0.62, darken(col, 0.3), 0.15), stop(1, col, 0)])); };
   baseShade(`${gid}-s`, tint, reachMax);
+  // Passe 52 — LUSTRE : virgule claire sur le même flanc de chaque pétale (les pétales se chevauchent en rosace) et filet de lumière au bout.
+  const shine = (p: (typeof petals)[number], tipRho: number): void => {
+    if (o.gloss <= 0 || subPixel(f, f.rx * 0.012, minPx)) return;
+    const half = (Math.PI / o.count) * o.width; const at = (t: number, u: number): Pt => f.at(base + (tipRho - base) * t, p.angle + u * half);
+    out.push(el('path', { d: `M${P(at(0.3, -0.3))}Q${P(at(0.66, -0.78))} ${P(at(0.84, -0.34))}Q${P(at(0.62, -0.5))} ${P(at(0.3, -0.3))}Z`, fill: '#ffffff', 'fill-opacity': +(0.85 * o.gloss).toFixed(3) }));
+    out.push(el('path', { d: `M${P(at(0.83, -0.42))}Q${P(at(0.94, 0))} ${P(at(0.83, 0.42))}`, fill: 'none', stroke: '#ffffff', 'stroke-width': +(f.rx * 0.016).toFixed(3), 'stroke-opacity': +(0.7 * o.gloss).toFixed(3), 'stroke-linecap': 'round' }));
+  };
   for (const p of petals) {
     const d = smoothClosed(p.pts); drop(d);
     out.push(el('path', { d, fill: urlRef(gid), 'fill-opacity': o.opacity }));
     if (o.rim > 0 && !subPixel(f, f.rx * 0.01, minPx)) out.push(el('path', { d, fill: 'none', stroke: darken(tint, 0.35), 'stroke-width': +(f.rx * 0.012).toFixed(3), 'stroke-opacity': +(0.7 * o.rim).toFixed(3), 'stroke-linejoin': 'round' }));
     paintInside(p, d, darken(tint, 0.38), reachMax, `${gid}-s`);
+    shine(p, reachMax);
     if (o.vein > 0 && !subPixel(f, f.rx * 0.01, minPx)) out.push(el('path', { d: `M${P(f.at(base + 0.03, p.angle))}L${P(f.at(base + (Math.max(o.reach, base + 0.12) - base) * 0.78, p.angle))}`, fill: 'none', stroke: darken(tint, 0.4), 'stroke-width': +(f.rx * 0.014).toFixed(3), 'stroke-opacity': +(0.6 * o.vein).toFixed(3), 'stroke-linecap': 'round' }));
   }
   if (o.whorl) {
@@ -82,6 +90,7 @@ export function flower(f: IrisFrame, pal: IrisPalette, rnd: Rnd, o: Flw, base: n
     for (const p of whorlOutlines(f, o, base, seed)) {
       const d = smoothClosed(p.pts); drop(d); out.push(el('path', { d, fill: urlRef(wid), 'fill-opacity': o.whorl.opacity }));
       paintInside(p, d, darken(wt, 0.35), reachMax * o.whorl.reach, `${wid}-s`);
+      shine(p, reachMax * o.whorl.reach);
       if (o.rim > 0 && !subPixel(f, f.rx * 0.01, minPx)) out.push(el('path', { d, fill: 'none', stroke: darken(wt, 0.3), 'stroke-width': +(f.rx * 0.011).toFixed(3), 'stroke-opacity': +(0.6 * o.rim).toFixed(3), 'stroke-linejoin': 'round' }));
     }
   }

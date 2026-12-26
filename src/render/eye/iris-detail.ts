@@ -64,10 +64,12 @@ export function renderIrisDetail(eye: EyeSpec, c: Vec, rx: number, ry: number, i
   // Passe 36 : ramifications (04N) et relief (04K) — opt-in ; la lumière est celle de la scène (repère local), jamais une direction propre au relief.
   const xl = lightDir ?? { x: 0, y: -1 };
   const extra = (salt: number): FiberExtra | null => (d.branching || d.relief ? { seed: (eye.seed ^ salt) >>> 0, light: xl, ...(d.branching ? { branching: d.branching } : {}), ...(d.relief ? { relief: d.relief } : {}) } : null);
-  layers.push(
+  const stroma = [
     stromaFibers(f, pal, rnd, Math.round(50 + 90 * k), { from: [rhoP * 1.04, rhoP * 1.04 + 0.06], to: [0.78, 0.97] }, [0.009, 0.022], [0.1, 0.4], d.contrast, 1, extra(0x5bd1e995)),
     stromaFibers(f, pal, rnd, Math.round(80 + 170 * k), { from: fineFibreFrom(rhoP, d.fibreFlatten), to: [0.84, 0.99] }, [0.003, 0.007], [0.12, 0.34], d.contrast, lod.fibers, extra(0x1b873593)),
-  );
+  ];
+  // Densité ET contraste nuls = aplat voulu (cel) : aucune fibre tracée ; les tirages sont faits quand même (les couches suivantes ne bougent pas).
+  if (d.density > 0 || d.contrast > 0) layers.push(...stroma);
   // 5. Cryptes.
   if (d.crypts > 0) layers.push(crypts(f, pal, rnd, d.crypts, rhoC));
   // 5b. Facettes (cristal / gemme) : par-dessus les fibres et cryptes pour rester lisibles. Graine propre : n'altère pas le tirage des autres couches.

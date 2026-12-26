@@ -5,6 +5,8 @@ import { foreshortenTransform, gazeOf } from '../../lighting/gaze3d';
 import { compileSurface, gradientStop as stop, type Surface } from '../../materials';
 import { renderPupil } from './pupil';
 import { castShade } from './lid-paint';
+import { rosetteOutline } from './iris-motifs';
+import { irisFrame } from './iris-strands';
 import { inkMixOf } from '../../geometry/eye/envelope-ink';
 import { caruncleBodyOf, caruncleTipX } from '../../geometry/eye/caruncle-body';
 import { renderCaruncle } from './caruncle-render';
@@ -127,6 +129,16 @@ export function renderGlobeInner(
   const pupil = renderPupil(eye.pupil, c.x, c.y, pr.rx, pr.ry, id, { irisRx, irisRy, size: eye.pupil.size, seed: eye.seed });
   defs.push(...pupil.defs);
   irisGroup.push(...pupil.markup);
+
+  // Passe 52 — CONTOUR FESTONNÉ (`iris.contour`) : tout le disque (matière, couches, détail, pupille) est découpé par la même courbe que la rosace des motifs,
+  // puis son liseré est tracé ; la pupille et les effets appliqués ensuite restent à l'intérieur.
+  const scallop = eye.iris.contour;
+  if (scallop) {
+    const pts = rosetteOutline(irisFrame(c, irisRx, irisRy, pxPerUnit), { kind: 'rosette', petals: scallop.lobes, inner: 1 - scallop.depth, outer: 1, sharp: 0.55, twist: scallop.twist, fill: null, stroke: null, strokeWidth: 0.02, opacity: 1, shade: 0 }, 0);
+    const d = `M${pts.map((p) => `${num(p.x)} ${num(p.y)}`).join('L')}Z`;
+    defs.push(el('clipPath', { id: `${id}-scallop` }, [el('path', { d })]));
+    irisGroup.splice(0, irisGroup.length, el('g', { 'clip-path': urlRef(`${id}-scallop`) }, [...irisGroup]), el('path', { d, fill: 'none', stroke: scallop.rim ?? '#2a2233', 'stroke-width': num(irisRx * 0.055), 'stroke-linejoin': 'round' }));
+  }
 
   // Rotation 3D du globe (yaw/pitch, voir gaze3d.ts) : l'iris, ses fibres, l'anneau limbique, la
   // lueur et la pupille se compressent ensemble le long de l'axe de bascule, comme un disque physique

@@ -48,8 +48,13 @@ export function beadsOutlines(f: IrisFrame, o: BeadsMotif, rhoP: number, seed: n
   for (let i = 0; i < o.count; i++) {
     const a = phase + (i / o.count) * TAU + (rnd() - 0.5) * (TAU / o.count) * o.jitter; const rho = Math.min(0.97, Math.max(rhoP + MOTIF_PUPIL_GAP + 0.02, o.rho + (rnd() - 0.5) * 2 * o.spread));
     const size = o.size * (1 + (rnd() - 0.5) * 2 * o.jitter); const ca = Math.cos(a); const sa = Math.sin(a); const A = size * o.elong; const B = size; const pts: Pt[] = [];
-    for (let k = 0; k < 20; k++) {
-      const p = (k / 20) * TAU; const cp = Math.cos(p); const lx = A * cp; const ly = B * Math.sin(p) * (1 - 0.85 * o.taper * Math.max(0, cp) ** 1.4);
+    const points = o.points ?? 0, wave = o.wave ?? 0; const N = points > 0 ? points * 2 : wave !== 0 ? 28 : 20;
+    for (let k = 0; k < N; k++) {
+      const p = (k / N) * TAU; const cp = Math.cos(p);
+      // Éclat à branches : sommets alternés pointe / creux (creux à 22 % du rayon) ; sinon ellipse effilée d'un côté.
+      const star = points > 0 ? (k % 2 ? 0.22 : 1) : 1;
+      const tip = points > 0 ? 1 : 1 - 0.85 * Math.abs(o.taper) * Math.max(0, cp * Math.sign(o.taper || 1)) ** 1.4;
+      const lx = A * cp * star; const ly = B * Math.sin(p) * star * tip + (wave !== 0 ? wave * B * Math.sin(Math.PI * cp) : 0);
       const ux = rho * ca + lx * ca - ly * sa; const uy = rho * sa + lx * sa + ly * ca; pts.push({ x: f.c.x + ux * f.rx, y: f.c.y + uy * f.ry });
     }
     out.push({ c: f.at(rho, a), rho, size, pts });
@@ -57,11 +62,22 @@ export function beadsOutlines(f: IrisFrame, o: BeadsMotif, rhoP: number, seed: n
   return out;
 }
 
+type CrescentMotif = Extract<Motif, { kind: 'crescent' }>;
+/** Croissant : arc effilé de `span` degrés centré sur `angle`, épaisseur maximale `width` au milieu, nulle aux pointes. */
+export function crescentOutline(f: IrisFrame, o: CrescentMotif): Pt[] {
+  const N = 40; const mid = (o.angle * Math.PI) / 180; const half = (o.span * Math.PI) / 360;
+  const side = (sign: 1 | -1): Pt[] => Array.from({ length: N + 1 }, (_, i) => {
+    const u = (i / N) * 2 - 1; const rho = Math.min(0.99, o.rho + sign * (o.width / 2) * Math.max(0, 1 - u * u) ** 0.8);
+    return f.at(rho, mid + u * half);
+  });
+  return [...side(1), ...side(-1).reverse()];
+}
+
 /** Bord de la pupille vu par les motifs : 0 quand la pupille est INVISIBLE (`pupil.visible` = false : lune, roue, soleil — le motif central ne doit pas être caché par une pupille qui n'est pas dessinée), sinon son rayon d'iris. */
 export const motifPupilRho = (pupil: { readonly shape: string; readonly size: number; readonly visible?: boolean }): number => (pupil.visible === false ? 0 : irisPupilRho(pupil.shape as never, pupil.size));
 
 /** Rayon maximal (fraction de l'iris) atteint par un motif : sert à la vérification « dans l'iris ». */
-export const motifReach = (o: Motif, rhoP: number): number => (o.kind === 'rosette' ? rosetteRadii(o, rhoP).outer : Math.min(0.97, o.rho + o.spread) + o.size * (1 + o.jitter) * Math.max(1, o.elong));
+export const motifReach = (o: Motif, rhoP: number): number => (o.kind === 'rosette' ? rosetteRadii(o, rhoP).outer : o.kind === 'crescent' ? Math.min(0.99, o.rho + o.width / 2) : Math.min(0.97, o.rho + o.spread) + o.size * (1 + o.jitter) * Math.max(1, o.elong));
 
 /** Décalage de l'ombre portée d'un motif modelé, en fraction du rayon d'iris. */
 export const MOTIF_SHADOW_OFFSET = 0.035;
@@ -89,6 +105,9 @@ export function motifs(f: IrisFrame, pal: IrisPalette, list: readonly Motif[], r
       const fill = m.fill ?? (m.stroke ? null : lighten(pal.light, 0.5)); const d = poly(rosetteOutline(f, m, rhoP));
       if (fill) paint(d, fill);
       if (m.stroke && !subPixel(f, m.strokeWidth * f.rx, minPx)) out.push(el('path', { d, fill: 'none', stroke: m.stroke, 'stroke-width': +(f.rx * m.strokeWidth).toFixed(3), 'stroke-opacity': m.opacity, 'stroke-linejoin': 'round' }));
+    } else if (m.kind === 'crescent') {
+      // Lumière RÉFLÉCHIE, pas un autocollant : trois croissants emboîtés (halo large et faible → cœur étroit et vif), bords fondus par paliers.
+      if (!subPixel(f, m.width * f.rx, minPx)) for (const [kw, ks, ko] of [[1.7, 1.08, 0.24], [1, 1, 0.4], [0.42, 0.82, 0.75]] as const) out.push(el('path', { d: poly(crescentOutline(f, { ...m, width: m.width * kw, span: Math.min(300, m.span * ks) })), fill: m.fill ?? lighten(pal.light, 0.7), 'fill-opacity': +(m.opacity * ko).toFixed(3) }));
     } else if (!subPixel(f, m.size * f.rx * 0.6, minPx)) {
       const fill = m.fill ?? lighten(pal.light, 0.7);
       for (const b of beadsOutlines(f, m, rhoP, seed, rank)) paint(poly(b.pts), fill);
