@@ -1,4 +1,6 @@
 import { mulberry32 } from '../core/prng';
+import { parseHex } from '../core/color';
+import { LIP_PALETTES, PALETTE_NAMES } from '../schema/face-mouth-ext2';
 import { clamp } from './math';
 import type { Mouth3DInput, ToothSpec } from './schema';
 
@@ -36,5 +38,16 @@ export function generateMouth(seed: number): { mouth: Mouth3DInput; latents: Lat
     saliva: { seed: seed >>> 0 },
     look: { skin: SKINS[tone]!, gloss: clamp(0.62 - 0.35 * L.age + n(0.2), 0, 1) },
   };
+  // 2e flux de tirage (finition, menton, nez) : ajouté APRÈS, les graines historiques gardent leur anatomie à l'identique.
+  const r2 = mulberry32((seed * 40503 + 17) >>> 0), pick = <T>(a: readonly T[]): T => a[Math.floor(r2() * a.length)]!;
+  // Choix d'artiste : jamais un rouge qui se fond dans la carnation (écart de couleur minimal avec la peau).
+  const skinTone = mouth.look?.skin ?? '#c99a80', value = (h: string): number => parseHex(h).reduce((sum, c, i) => sum + c * [0.299, 0.587, 0.114][i]!, 0);
+  // Écart de teinte ET rouge pas plus clair que la peau : une pêche claire s'y confondait une fois ombrée.
+  const far = (h: string): boolean => value(h) <= value(skinTone) + 8 && Math.hypot(...parseHex(h).map((c, i) => c - parseHex(skinTone)[i]!)) > 56;
+  const natural = PALETTE_NAMES.slice(0, 13).filter((n) => far(LIP_PALETTES[n])), painted = r2() < 0.3 && natural.length > 0;
+  mouth.finish = { preset: painted ? pick(['satin', 'gloss', 'matte', 'veryGloss'] as const) : 'natural', palette: painted ? pick(natural) : null, surface: { dryness: clamp(L.age - 0.55 - 0.4 * r2(), 0, 1), seed: seed >>> 0 } };
+  mouth.cheeks = { ...mouth.cheeks, chin: clamp((r2() + r2() - 1) * 0.8 - 0.3 * projection, -1, 1) };
+  mouth.nose = { width: clamp(0.5 + 0.35 * L.breadth + 0.5 * (r2() - 0.5), 0, 1), projection: clamp(r2() * 0.6 + 0.2 + 0.2 * L.age, 0, 1), tip: r2() };
+  mouth.teeth = { ...mouth.teeth, wisdom: L.age > 0.2 && r2() < 0.6 };
   return { mouth, latents: L };
 }

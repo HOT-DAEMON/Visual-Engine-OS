@@ -23,7 +23,7 @@ export const EXPRESSIONS = {
   chewing: { muscles: { seal: 1 }, jaw: { open: 0.18, lateral: 0.85 }, cheeks: { puff: 0.15 } },
 } as const satisfies Record<string, Patch>;
 export type ExpressionName = keyof typeof EXPRESSIONS;
-export interface ExpressionLayer { name: ExpressionName; intensity?: number; /** −1 = côté gauche de l'image seul, +1 = droit, 0 = les deux. */ side?: number }
+export interface ExpressionLayer { name: ExpressionName; intensity?: number; /** −1 = côté gauche de l'image seul, +1 = droit, 0 = les deux. */ side?: number; /** CARICATURE 0–1 : pousse au-delà du naturel (dans les bornes anatomiques du contrat). */ exaggeration?: number }
 
 const SIGNED = new Set(['lateral', 'curve', 'asymmetry', 'side', 'curl', 'protrude']);
 /** Compose des couches sur une bouche de base, sans l'écraser. */
@@ -31,12 +31,12 @@ export function express(base: Mouth3DInput, layers: readonly ExpressionLayer[]):
   const out: Record<string, Record<string, unknown>> = {};
   for (const [k, v] of Object.entries(base)) out[k] = { ...(v as Record<string, unknown>) };
   for (const l of layers) {
-    const I = clamp(l.intensity ?? 1, 0, 1), side = l.side ?? 0;
+    const E = clamp(l.exaggeration ?? 0, 0, 1), I = clamp(l.intensity ?? 1, 0, 1), side = l.side ?? 0;
     for (const [group, fields] of Object.entries(EXPRESSIONS[l.name] as Patch)) {
       const g = (out[group] ??= {});
       for (const [key, value] of Object.entries(fields)) {
         const apply = (k: string, x: number): void => {
-          const old = (g[k] as number | undefined) ?? 0, add = x * I;
+          const old = (g[k] as number | undefined) ?? 0, add = clamp(x * I * (1 + 0.9 * E), -1, 1);
           g[k] = SIGNED.has(k) ? clamp(old + add, -1, 1) : clamp(1 - (1 - old) * (1 - add), 0, 1);
         };
         if (group === 'muscles' && side !== 0 && ['smile', 'frown'].includes(key)) apply(`${key}${side < 0 ? 'L' : 'R'}`, value);

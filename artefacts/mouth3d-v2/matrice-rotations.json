@@ -1,0 +1,10 @@
+{
+  "poses": 6859,
+  "failures": [],
+  "minLipPixels": 224,
+  "maxHoleRatio": 0,
+  "maxRollDrift": 0.02956989247311828,
+  "maxMirrorDrift": 0.002688172043010753,
+  "maxStep": 0.3521505376344086,
+  "nFailures": 0
+}

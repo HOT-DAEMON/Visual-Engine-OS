@@ -4,8 +4,10 @@ import type { Mesh } from '../mesh';
 /** Tampon géométrique : profondeur (mm, grand = proche), maillage (indice + 1), normale caméra, position bouche, (u, v), occlusion cuite. */
 export interface GB { readonly w: number; readonly h: number; readonly depth: Float32Array; readonly id: Int16Array; readonly N: Float32Array; readonly P: Float32Array; readonly uv: Float32Array; readonly occ: Float32Array }
 export interface Camera {
-  /** Point bouche → (x, y) en pixels et z = profondeur en mm. */
-  readonly project: (p: V3) => V3;
+  /** Point bouche → (x, y) en pixels et z = profondeur en mm ; `iw` = 1 / w en perspective (absent : orthographique). */
+  readonly project: (p: V3) => V3 & { readonly iw?: number };
+  /** Pixel + profondeur → point en repère caméra (lu par la carte d'ombres). Absent : projection orthographique centrée sur `project(0)`. */
+  readonly unproject?: (x: number, y: number, depth: number) => V3;
   /** Direction bouche → caméra. */
   readonly dir: (n: V3) => V3;
 }
@@ -26,14 +28,17 @@ export function rasterize(meshes: readonly Mesh[], cam: Camera, w: number, h: nu
         const qx = x + 0.5, qy = y + 0.5;
         const l0 = ((b.y - c.y) * (qx - c.x) + (c.x - b.x) * (qy - c.y)) / den, l1 = ((c.y - a.y) * (qx - c.x) + (a.x - c.x) * (qy - c.y)) / den, l2 = 1 - l0 - l1;
         if (l0 < -1e-6 || l1 < -1e-6 || l2 < -1e-6) continue;
-        const z = l0 * a.z + l1 * b.z + l2 * c.z, k = y * w + x;
+        // Perspective : les attributs varient linéairement dans l'espace, pas dans l'image — poids corrigés par 1/w.
+        let m0 = l0, m1 = l1, m2 = l2;
+        if (a.iw !== undefined) { const q0 = l0 * a.iw, q1 = l1 * b.iw!, q2 = l2 * c.iw!, s = q0 + q1 + q2; m0 = q0 / s; m1 = q1 / s; m2 = q2 / s; }
+        const z = m0 * a.z + m1 * b.z + m2 * c.z, k = y * w + x;
         if (z <= g.depth[k]! || (mask !== null && !mask[k])) continue;
         g.depth[k] = z; g.id[k] = mi + 1;
         const na = N[i0]!, nb = N[i1]!, nc = N[i2]!, pa = m.P[i0]!, pb = m.P[i1]!, pc = m.P[i2]!, ua = m.UV[i0]!, ub = m.UV[i1]!, uc = m.UV[i2]!;
-        g.N[3 * k] = l0 * na.x + l1 * nb.x + l2 * nc.x; g.N[3 * k + 1] = l0 * na.y + l1 * nb.y + l2 * nc.y; g.N[3 * k + 2] = l0 * na.z + l1 * nb.z + l2 * nc.z;
-        g.P[3 * k] = l0 * pa.x + l1 * pb.x + l2 * pc.x; g.P[3 * k + 1] = l0 * pa.y + l1 * pb.y + l2 * pc.y; g.P[3 * k + 2] = l0 * pa.z + l1 * pb.z + l2 * pc.z;
-        g.uv[2 * k] = l0 * ua[0] + l1 * ub[0] + l2 * uc[0]; g.uv[2 * k + 1] = l0 * ua[1] + l1 * ub[1] + l2 * uc[1];
-        g.occ[k] = l0 * m.occ[i0]! + l1 * m.occ[i1]! + l2 * m.occ[i2]!;
+        g.N[3 * k] = m0 * na.x + m1 * nb.x + m2 * nc.x; g.N[3 * k + 1] = m0 * na.y + m1 * nb.y + m2 * nc.y; g.N[3 * k + 2] = m0 * na.z + m1 * nb.z + m2 * nc.z;
+        g.P[3 * k] = m0 * pa.x + m1 * pb.x + m2 * pc.x; g.P[3 * k + 1] = m0 * pa.y + m1 * pb.y + m2 * pc.y; g.P[3 * k + 2] = m0 * pa.z + m1 * pb.z + m2 * pc.z;
+        g.uv[2 * k] = m0 * ua[0] + m1 * ub[0] + m2 * uc[0]; g.uv[2 * k + 1] = m0 * ua[1] + m1 * ub[1] + m2 * uc[1];
+        g.occ[k] = m0 * m.occ[i0]! + m1 * m.occ[i1]! + m2 * m.occ[i2]!;
       }
     }
   });

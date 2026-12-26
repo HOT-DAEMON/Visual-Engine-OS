@@ -2,7 +2,7 @@ import { encodePngRgba } from '../../core/png';
 import { buildParts } from '../../head-turntable/parts';
 import { PART, type Mesh as HeadMesh } from '../../head-turntable/mesh';
 import { paint } from '../../head-turntable/paint';
-import { dirToCam, project, toCam } from '../../head-turntable/math';
+import { dirToCam, PERSP_FOCUS_Y, project, toCam } from '../../head-turntable/math';
 import { rasterize as rasterHead, type Frame } from '../../head-turntable/raster';
 import { cullFarEar } from '../../head-turntable/engines/ear-cull';
 import { neckClipPx } from '../../head-turntable/neck-clip';
@@ -15,11 +15,11 @@ import type { HeadTurnSpec, View } from '../../head-turntable/types';
 import { assemble, type Assembly } from '../assemble';
 import { jawWeight, type FaceSurface } from '../anatomy/skin';
 import { isInternal } from '../anatomy/aperture';
-import { add, lerp, norm, sub, unorient, v, type V3 } from '../math';
+import { clamp, add, lerp, norm, sub, unorient, v, type V3 } from '../math';
 import { MAT } from '../mesh';
 import { mandible } from '../pose/mandible';
 import { Mouth3D, type Mouth3DInput } from '../schema';
-import { hex } from '../render/color';
+import { hex, luma, mix, type RGB } from '../render/color';
 import { downsample } from '../render/image';
 import type { Camera } from '../render/raster';
 import { shade } from '../render/shade';
@@ -73,12 +73,22 @@ function hostParts(spec: HeadTurnSpec, fit: Fit, A: Assembly): { parts: HeadMesh
 export interface HeadOptions { readonly frame?: Frame; readonly ss?: number; readonly background?: string; readonly lineU?: number; /** Part de l'ouverture anatomique appliquée à la tête stylisée. */ readonly jawScale?: number; /** Volume des lèvres relatif à l'anatomie, pour rester dans le style de la tête. */ readonly lipStyle?: number }
 export interface HeadRender { readonly width: number; readonly height: number; readonly rgba: Uint8ClampedArray; readonly png: Buffer; readonly assembly: Assembly; readonly fit: Fit; /** Pixels (sur-échantillonnés) où la bouche est visible, par matière. */ readonly visible: Readonly<Record<number, number>> }
 
+/**
+ * ASSISE DE LA TEINTE : la tête hôte n'a qu'un rose clair ; sur une carnation profonde il lisait comme un fard posé sur la peau. Règle de peintre :
+ * une lèvre nue n'est jamais beaucoup plus claire que la peau voisine (un rouge choisi — `finish.palette`, `upperColor` — reste prioritaire).
+ */
+export function seatedLip(lip: string, skin: string): string {
+  const rose: RGB = [122, 47, 56];
+  const l = hex(lip), ceiling = luma(hex(skin)) + 14, t = clamp((luma(l) - ceiling) / Math.max(1, luma(l) - luma(rose)), 0, 0.85);
+  return t === 0 ? lip : `#${mix(l, rose, t).map((c) => Math.round(c).toString(16).padStart(2, '0')).join('')}`;
+}
+
 /** TÊTE ENTIÈRE avec la bouche volumétrique, sous tout lacet / tangage / roulis : même géométrie de bouche qu'en gros plan, même caméra que la tête rotative. */
 export function renderHeadWithMouth(spec: HeadTurnSpec, input: Mouth3DInput, view0: View, o: HeadOptions = {}): HeadRender {
   const view = withRig(view0, spec), f = o.frame ?? defaultFrame(620), ss = o.ss ?? 2, pal = spec.palette;
   const hi: Frame = { w: f.w * ss, h: f.h * ss, ppu: f.ppu * ss, ox: f.ox * ss, oy: f.oy * ss };
   const base = Mouth3D.parse(input);
-  const q = Mouth3D.parse({ ...base, jaw: { ...base.jaw, open: base.jaw.open * (o.jawScale ?? 0.8) }, look: { ...base.look, style: 'cel', skin: pal.skin, ink: pal.ink, lightAzimuth: -17, lightElevation: 33 }, lips: { ...base.lips, color: pal.lip, volume: base.lips.volume * (o.lipStyle ?? 0.82) } });
+  const q = Mouth3D.parse({ ...base, jaw: { ...base.jaw, open: base.jaw.open * (o.jawScale ?? 0.8) }, look: { ...base.look, style: 'cel', skin: pal.skin, ink: pal.ink, lightAzimuth: -17, lightElevation: 33 }, lips: { ...base.lips, color: seatedLip(pal.lip, pal.skin), volume: base.lips.volume * (o.lipStyle ?? 0.82) } });
   const fit = fitToHead(spec, q);
   const A = assemble(q, { surface: fit.surface, gravity: unorient(v(0, 1, 0), { yaw: view.yaw, pitch: view.pitch, roll: view.roll ?? 0 }) });
   const { parts, bare } = hostParts(spec, fit, A);
@@ -87,13 +97,24 @@ export function renderHeadWithMouth(spec: HeadTurnSpec, input: Mouth3DInput, vie
   const asHead: HeadMesh[] = outer.map((m) => ({ id: PART.head, P: m.P.map(fit.toHead), N: m.N, T: m.T }));
   const g = rasterHead(cullFarEar([...parts, ...asHead], view), view, hi, neckClipPx(bare, view, hi));
   const painted = paint(bare, g, view, { lineU: o.lineU ?? 0.02, ppuHi: hi.ppu });
+  // Même projection que la tête (orthographique, ou perspective-correcte si `view.persp`).
+  const pivot = toCam(fit.origin, view, 'head'), focus = toCam(v(0, PERSP_FOCUS_Y, 0), { yaw: view.yaw, pitch: view.pitch });
   const cam: Camera = {
-    project: (p) => { const h = fit.toHead(p), c = project(toCam(h, view, 'head'), view); return v(hi.ox + c.x * hi.ppu, hi.oy + c.y * hi.ppu, c.z / fit.k); },
+    project: (p) => {
+      const c = project(toCam(fit.toHead(p), view, 'head'), view), x = hi.ox + c.x * hi.ppu, y = hi.oy + c.y * hi.ppu, z = c.z / fit.k;
+      return view.persp ? { x, y, z, iw: c.iw } : v(x, y, z);
+    },
+    unproject: (x, y, depth) => {
+      const z = depth * fit.k, s = view.persp ? Math.max(0.08 * view.persp, view.persp - (z - focus.z)) / view.persp : 1;
+      const cx = (x - hi.ox) / hi.ppu, cy = (y - hi.oy) / hi.ppu, ux = view.persp ? focus.x + (cx - focus.x) * s : cx, uy = view.persp ? focus.y + (cy - focus.y) * s : cy;
+      return v((ux - pivot.x) / fit.k, (uy - pivot.y) / fit.k, (z - pivot.z) / fit.k);
+    },
     dir: (n) => { const d = dirToCam(n, view, 'head', fit.origin.y); return v(d.x, d.y, d.z); },
   };
-  const mine = shade({ meshes: A.meshes, wet: A.wet, aperture: A.aperture, cam, w: hi.w, h: hi.h, pxPerMm: hi.ppu * fit.k, background: [0, 0, 0], q: A.q });
+  const mine = shade({ meshes: A.meshes, wet: A.wet, aperture: A.aperture, cam, w: hi.w, h: hi.h, pxPerMm: hi.ppu * fit.k, ss, lines: A.lips, background: [0, 0, 0], q: A.q });
   const bg = hex(o.background ?? '#3b4157'), rgb = new Float32Array(hi.w * hi.h * 3), visible: Record<number, number> = {};
   const r = Math.max(1, Math.round(((o.lineU ?? 0.02) * hi.ppu) / 2));
+  const bareLips = ['minimal', 'minimalAsym', 'closureLine', 'partial'].includes(A.q.repr.mode);
   const nearBackground = (x: number, y: number): boolean => [[r, 0], [-r, 0], [0, r], [0, -r], [r, r], [-r, -r], [r, -r], [-r, r]].some(([dx, dy]) => { const xx = x + dx!, yy = y + dy!; return xx < 0 || yy < 0 || xx >= hi.w || yy >= hi.h || !g.id[yy * hi.w + xx]; });
   for (let y = 0; y < hi.h; y++) for (let x = 0; x < hi.w; x++) {
     const i = y * hi.w + x;
@@ -101,11 +122,18 @@ export function renderHeadWithMouth(spec: HeadTurnSpec, input: Mouth3DInput, vie
     const id = mine.gb.id[i]!;
     // Dans la fenêtre, la surface vue par la tête est la membrane : on la remplace par ce qui est derrière (sauf si nez ou joue passent devant).
     const through = !!mine.window.id[i] && g.depth[i]! <= mine.window.depth[i]! * fit.k + 0.8 * fit.k;
+    // Traits des modes graphiques : ils se posent aussi sur la peau de la tête.
+    const inked = mine.ink?.alpha[i] ?? 0;
     const wetHere = !!mine.wet?.id[i] && (through || mine.wet.depth[i]! * fit.k >= g.depth[i]! - 0.6 * fit.k);
     if ((!id || (!through && mine.gb.depth[i]! * fit.k < g.depth[i]! - 0.7 * fit.k)) && !wetHere) continue;
     const mat = id ? A.meshes[id - 1]!.mat : MAT.saliva;
     if (g.id[i] && nearBackground(x, y) && !through) continue;   // le contour d'encre de la tête reste maître sur la silhouette
-    if (mat === MAT.skin && !wetHere) { const k = 1 - 0.4 * (1 - mine.gb.occ[i]!); for (let c = 0; c < 3; c++) rgb[3 * i + c]! *= k; continue; }
+    // Peau (et lèvres « sans couleur » des modes graphiques) : la peau peinte de la tête reste maîtresse, on n'y porte que les reliefs et l'encre.
+    if ((mat === MAT.skin || (bareLips && mat === MAT.vermilion)) && !wetHere) {
+      const k = 1 - 0.4 * (1 - mine.gb.occ[i]!);
+      for (let c = 0; c < 3; c++) rgb[3 * i + c] = rgb[3 * i + c]! * k * (1 - inked) + (mine.ink?.color[c] ?? 0) * inked;
+      continue;
+    }
     for (let c = 0; c < 3; c++) rgb[3 * i + c] = mine.rgb[3 * i + c]!;
     visible[mat] = (visible[mat] ?? 0) + 1;
   }

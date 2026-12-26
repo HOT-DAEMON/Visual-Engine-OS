@@ -4,7 +4,7 @@ import type { Mandible } from '../pose/mandible';
 import type { Mouth3D } from '../schema';
 import type { LipRig } from './lip-rig';
 
-const NV = 30, NP = 30;
+const NV = 34, NP = 44;
 
 /**
  * Langue lofée le long de sa ligne centrale (racine → pointe), portée par la mandibule. `lift` monte la pointe vers le palais, `out` la fait passer PAR-DESSUS
@@ -13,8 +13,9 @@ const NV = 30, NP = 30;
 export function tongueMesh(q: Mouth3D, rig: LipRig, J: Mandible): { mesh: Mesh; spine: V3[] } {
   const T = q.tongue, out = smooth(T.out), o1 = smooth(T.out * 3), c = rig.at(0);
   const m = (x: number, y: number, z: number, w = 0.9): V3 => J.move(v(x, y, z), w);
-  const root = m(0, 17, -52, 0.6), mid = m(T.side * 2, 6.5 - 9 * T.lift, -35 + 4 * T.advance + 6 * out);
-  const rest = m(T.side * 8, 5.8 - 11 * T.lift - 4 * T.curl, -22.5 + 3 * T.advance - 3 * Math.abs(T.curl));
+  // La langue est portée par l'os hyoïde et ses muscles : elle ne descend pas autant que l'arcade quand la mâchoire s'ouvre.
+  const root = m(0, 17, -52, 0.5), mid = m(T.side * 2, 6.5 - 9 * T.lift, -35 + 4 * T.advance + 6 * out, 0.74);
+  const rest = m(T.side * 8, 5.8 - 11 * T.lift - 4 * T.curl, -22.5 + 3 * T.advance - 3 * Math.abs(T.curl), 0.84);
   const teeth = m(T.side * 5, -2.6, -13.5, 1);
   const lip = v(T.side * 8, c.yL - 3.4, c.zL + 1.5);
   const end = v(T.side * 12, c.yL + 4 + 13 * out - 9 * T.curl * out, c.zL + 5 + 4 * out);
@@ -24,21 +25,29 @@ export function tongueMesh(q: Mouth3D, rig: LipRig, J: Mandible): { mesh: Mesh; 
   const rows: Vert[][] = [];
   for (let i = 0; i <= NV; i++) {
     const t = i / NV, p = spine[i]!, tg = norm(sub(spine[Math.min(NV, i + 1)]!, spine[Math.max(0, i - 1)]!));
-    const up = norm(cross(v(1, 0, 0), tg)), right = norm(cross(tg, up));
+    const up0 = norm(cross(v(1, 0, 0), tg)), right0 = norm(cross(tg, up0));
+    // Torsion progressive autour de l'axe de la langue (la racine reste à plat).
+    const tw = 0.55 * T.twist * smooth(t * 1.3 - 0.15), ct = Math.cos(tw), st = Math.sin(tw);
+    const up = add(mul(up0, ct), mul(right0, st)), right = add(mul(right0, ct), mul(up0, -st));
     const tip = Math.sqrt(Math.max(0, 1 - t ** (2.2 + 4 * (1 - T.point)))), back = 0.72 + 0.28 * smooth(t * 3);
     let W = (13 + 5 * T.width) * back * tip;
     // Contenue par l'arcade inférieure : demi-largeur disponible à cette profondeur (parabole de l'arcade moins l'épaisseur des dents).
     const room = Math.sqrt(Math.max(0, (-15.4 + J.move(v(0, 0, -15)).z + 15 - p.z) * 18)) - 2.5;
-    W = lerp(Math.min(W, Math.max(3.5, room)), W, o1);
+    // Minimum ADOUCI : une coupure franche donnait des flancs droits (langue en trapèze).
+    const soft = -Math.log(Math.exp(-W / 2.2) + Math.exp(-Math.max(3.5, room + 1.2) / 2.2)) * 2.2;
+    W = lerp(Math.max(3, soft), W, o1);
     W = lerp(W, Math.min(W, lipW), o1 * smooth((t - 0.45) / 0.35));
     const H = (4.4 + 4.4 * T.thickness) * Math.sqrt(Math.max(0, 1 - t ** 3.2)) * (1 - 0.42 * o1 * smooth((t - 0.5) / 0.4));
     rows.push(Array.from({ length: NP }, (_, j) => {
       const a = (j / NP) * 2 * Math.PI, cs = Math.cos(a), sn = Math.sin(a), top = sn > 0;
-      const ex = Math.sign(cs) * Math.abs(cs) ** 0.82;
+      const ex = Math.sign(cs) * Math.abs(cs) ** 1.04;
       // Face dorsale bombée et fendue d'un sillon, face ventrale plus plate.
-      const h = top ? sn * H * 0.72 - 1.9 * T.groove * gauss(cs, 0, 0.2) * tip * clamp(t * 2.5, 0, 1) : sn * H * (0.55 + 0.75 * (1 - o1) * Math.sin(Math.PI * clamp(t * 1.2, 0, 1)));
+      // Relief du dos : bombé central (dorsum), deux bourrelets paramédians, sillon médian profond, bords roulés.
+      const bulk = tip * clamp(t * 2.5, 0, 1) * (1 - 0.6 * o1), hump = 10.5 * T.dorsum * gauss(t, 0.5, 0.2) * (1 - o1) * (0.35 + 0.65 * smooth(q.jaw.open * 1.6));
+      const dorsal = sn * H * 0.76 + hump * Math.max(0, sn) ** 1.6 + (1.5 * gauss(Math.abs(cs), 0.48, 0.2) - 3.4 * T.groove * gauss(cs, 0, 0.17) - 0.9 * gauss(Math.abs(cs), 0.86, 0.07)) * bulk * Math.max(0, sn) ** 0.4;
+      const h = top ? dorsal : sn * H * (0.55 + 0.75 * (1 - o1) * Math.sin(Math.PI * clamp(t * 1.2, 0, 1)));
       const pos = add(add(p, mul(right, ex * W)), mul(up, h));
-      return { p: pos, u: (ex + 1) / 2, v: t, occ: clamp((0.45 + 0.6 * smooth((t - 0.1) / 0.55)) * (top ? 1 - 0.2 * T.groove * gauss(cs, 0, 0.16) : 0.6), 0, 1) };
+      return { p: pos, u: (ex + 1) / 2, v: t, occ: clamp((0.5 + 0.58 * smooth((t - 0.1) / 0.6)) * (top ? 1 - 0.34 * T.groove * gauss(cs, 0, 0.13) - 0.2 * smooth((Math.abs(cs) - 0.82) / 0.18) : 0.55), 0, 1) };
     }));
   }
   return { mesh: grid('tongue', MAT.tongue, rows, (i) => spine[i]!, { wrap: true }), spine };

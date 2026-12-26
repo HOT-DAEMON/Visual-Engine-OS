@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { Finish, Nose, Repr, Vis } from './schema-style';
 
 /**
  * CONTRAT DU MOTEUR DE BOUCHE VOLUMÉTRIQUE. Longueurs en millimètres anatomiques (adulte moyen) ; actions musculaires en 0–1.
@@ -25,7 +26,9 @@ export type ToothSpec = z.infer<typeof ToothSpec>;
 export const Teeth = z.object({
   family: z.enum(['natural', 'square', 'round', 'triangular', 'shark', 'continuous', 'spaced', 'irregular', 'exaggerated']).default('natural'),
   color: Hex.default('#efe8d8'), yellowing: U(0.12), size: Mm(0.75, 1.25, 1), diastema: Mm(0, 4, 0), irregularity: U(0.08), wear: U(0), seed: Seed,
-  each: z.record(z.string().regex(/^[1-4][1-7]$/), ToothSpec.partial()).default({}),
+  /** Troisièmes molaires (28 → 32 dents). */
+  wisdom: z.boolean().default(false),
+  each: z.record(z.string().regex(/^[1-4][1-8]$/), ToothSpec.partial()).default({}),
 }).strict();
 
 export const Gums = z.object({
@@ -38,6 +41,12 @@ export const Lips = z.object({
   volume: Mm(0.6, 1.5, 1), balance: S(0),
   projection: S(0), eversion: S(0), cupid: U(0.6), cupidWidth: U(0.5), tubercle: U(0.45), curve: S(0.05), asymmetry: S(0),
   color: Hex.default('#c4626c'), furrows: U(0.4),
+  /** Affaissement de la lèvre inférieure ; hauteur visible du vermillon et netteté de son liseré (distinctes de l'épaisseur). */
+  sag: U(0), vermilion: z.object({ height: U(0.5), border: U(0.5) }).strict().default({}),
+  /** Fente labiale : hauteur, côté (−1 … +1 ≈ crêtes philtrales ; 0 = médiane, anatomiquement rare), relief de la cicatrice. */
+  cleft: z.object({ amount: U(0), offset: S(-1), scar: U(0.4) }).strict().default({}),
+  /** Part de l'ouverture mandibulaire qui découvre les incisives supérieures (0 = lèvre supérieure strictement immobile) ; profondeur des commissures. */
+  upperFollow: Mm(0, 1.5, 1), cornerDepth: U(0.5),
 }).strict();
 
 /** Mandibule : ouverture (rotation condylienne puis translation), propulsion, latéralité, serrage. */
@@ -50,10 +59,12 @@ export const Muscles = z.object({
   lowerTuck: U(0),
 }).strict();
 
-export const Cheeks = z.object({ puff: U(0), hollow: U(0), fat: U(0.5), nasolabial: U(0.25), mentolabial: U(0.5), philtrum: U(0.6), dimple: U(0), asymmetry: S(0) }).strict();
+export const Cheeks = z.object({ puff: U(0), hollow: U(0), fat: U(0.5), nasolabial: U(0.25), mentolabial: U(0.5), philtrum: U(0.6), dimple: U(0), asymmetry: S(0), /** Menton fuyant (−1) … saillant (+1) : un menton fuyant fait forcer le muscle mentonnier pour sceller. */ chin: S(0) }).strict();
 
 export const Tongue = z.object({
   color: Hex.default('#c4616c'), width: U(0.5), thickness: U(0.5), lift: U(0.25), advance: U(0.3), out: U(0), curl: S(0), side: S(0), groove: U(0.5), point: U(0.4), papillae: U(0.5),
+  /** Bombé du dos de la langue (indépendant de la pointe) et torsion sur son axe. */
+  dorsum: U(0.5), twist: S(0),
 }).strict();
 
 export const SALIVA_STATES = ['dry', 'light', 'wet', 'pooling', 'strings', 'drops', 'flowing'] as const;
@@ -63,12 +74,20 @@ export const Saliva = z.object({
   film: z.number().min(0).max(1).nullable().default(null),
   local: z.object({ lips: U(1), tongue: U(1), teeth: U(1), gums: U(1), cavity: U(1) }).strict().default({}),
   droplets: z.number().int().min(0).max(40).nullable().default(null), dropletSize: Mm(0.3, 2.5, 0.9),
-  strings: z.number().int().min(0).max(8).nullable().default(null), stringRadius: Mm(0.1, 1.2, 0.45), breakLength: Mm(4, 45, 24), opacity: U(0.35), tint: Hex.default('#e2eaf2'), stringAnchor: z.enum(['lips', 'tongue', 'teeth']).default('lips'),
+  strings: z.number().int().min(0).max(8).nullable().default(null), stringRadius: Mm(0.1, 1.2, 0.45), breakLength: Mm(4, 45, 24), opacity: U(0.35), tint: Hex.default('#e2eaf2'), stringAnchor: z.enum(['lips', 'tongue', 'teeth', 'palate']).default('lips'),
+  /** Gouttes posées à des emplacements choisis (s = abscisse sur la lèvre inférieure, t = hauteur, taille en mm). */
+  dropletsAt: z.array(z.object({ s: S(0), t: U(0.5), size: Mm(0.3, 2.5, 1) }).strict()).max(20).default([]),
+  /** Reflet de la salive : taille et netteté, séparées. */
+  glint: z.object({ size: U(0.5), sharpness: U(0.5) }).strict().default({}),
   pool: z.number().min(0).max(1).nullable().default(null), flow: z.number().min(0).max(1).nullable().default(null), seed: Seed,
 }).strict();
 
-export const Look = z.object({ style: z.enum(['painted', 'cel']).default('painted'), skin: Hex.default('#c99a80'), lightAzimuth: Mm(-180, 180, -35), lightElevation: Mm(-60, 80, 40), ink: Hex.default('#3f2a28'), gloss: U(0.55) }).strict();
+export const Look = z.object({ style: z.enum(['painted', 'cel']).default('painted'), skin: Hex.default('#c99a80'), lightAzimuth: Mm(-180, 180, -35), lightElevation: Mm(-60, 80, 40), ink: Hex.default('#3f2a28'), gloss: U(0.55),
+  /** Six éclairages prêts à l'emploi ; `custom` = azimut/élévation ci-dessus. */
+  preset: z.enum(['custom', 'frontal', 'lateral', 'top', 'under', 'backlit', 'dramatic']).default('custom'),
+  /** Reflet rouge de la langue sur le bord des dents ; lumière traversant l'émail (contre-jour). */
+  bounce: U(0.35), enamelLight: U(0) }).strict();
 
-export const Mouth3D = z.object({ lips: Lips.default({}), jaw: Jaw.default({}), muscles: Muscles.default({}), cheeks: Cheeks.default({}), teeth: Teeth.default({}), gums: Gums.default({}), tongue: Tongue.default({}), saliva: Saliva.default({}), look: Look.default({}) }).strict();
+export const Mouth3D = z.object({ lips: Lips.default({}), jaw: Jaw.default({}), muscles: Muscles.default({}), cheeks: Cheeks.default({}), teeth: Teeth.default({}), gums: Gums.default({}), tongue: Tongue.default({}), saliva: Saliva.default({}), look: Look.default({}), finish: Finish.default({}), repr: Repr.default({}), vis: Vis, nose: Nose.default({}) }).strict();
 export type Mouth3D = z.infer<typeof Mouth3D>;
 export type Mouth3DInput = z.input<typeof Mouth3D>;

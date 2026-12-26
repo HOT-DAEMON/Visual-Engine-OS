@@ -2,7 +2,7 @@ import type { Assembly } from '../assemble';
 import { len, sub, v, type V3 } from '../math';
 import { MAT } from '../mesh';
 
-export interface Check { readonly layer: 'geometry' | 'anatomy' | 'style'; readonly id: string; readonly ok: boolean; readonly value: number; readonly expected: string }
+export interface Check { readonly layer: 'geometry' | 'anatomy' | 'style' | 'art'; readonly id: string; readonly ok: boolean; readonly value: number; readonly expected: string }
 export const check = (layer: Check['layer'], id: string, value: number, min: number, max: number): Check => ({ layer, id, value: Math.round(value * 1000) / 1000, ok: Number.isFinite(value) && value >= min && value <= max, expected: `[${min}, ${max}]` });
 
 /** Plus grand écart entre deux suites de points. */

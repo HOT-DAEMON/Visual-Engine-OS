@@ -7,7 +7,9 @@ export interface Actions {
   readonly smileAvg: number; readonly frownAvg: number; readonly sneerMax: number;
   readonly m: Mouth3D['muscles'];
 }
-export function resolveActions(m: Mouth3D['muscles']): Actions {
+/** `chin` < 0 (menton fuyant) : sceller les lèvres fait forcer le mentonnier (incompétence labiale) — peau du menton capitonnée. */
+export function resolveActions(m0: Mouth3D['muscles'], chin = 0): Actions {
+  const m = chin < 0 ? { ...m0, mentalis: Math.min(1, m0.mentalis + -chin * 0.7 * Math.max(m0.seal, m0.press)) } : m0;
   const u = (x: number): number => clamp(x, 0, 1);
   const smile: [number, number] = [u(m.smile + m.smileL), u(m.smile + m.smileR)];
   const frown: [number, number] = [u(m.frown + m.frownL), u(m.frown + m.frownR)];

@@ -4,23 +4,26 @@ import { cavityMesh, floorMesh, palateMeshes } from './anatomy/cavity';
 import { gumMesh } from './anatomy/gums';
 import { lipRig, type LipRig } from './anatomy/lip-rig';
 import { lipMeshes, type LipMeshes } from './anatomy/lips';
-import { salivaMeshes } from './anatomy/saliva';
-import { defaultSurface, skinMesh, skirtMesh, type FaceSurface } from './anatomy/skin';
+import { salivaMeshes, type SalivaContext } from './anatomy/saliva';
+import type { SalivaState } from './anatomy/saliva-motion';
+import { vis } from './vis';
+import { defaultSurface, perioral, skinMesh, type FaceSurface } from './anatomy/skin';
+import { noseMesh, shellMesh, type NoseSpec } from './anatomy/nose';
 import { teethMeshes } from './anatomy/teeth';
 import { tongueMesh } from './anatomy/tongue';
 import { norm, sub, add, v, type V3 } from './math';
-import type { Mesh } from './mesh';
+import { MAT, type Mesh } from './mesh';
 import { resolveActions } from './pose/actions';
 import { mandible, type Mandible } from './pose/mandible';
 import { Mouth3D, type Mouth3DInput } from './schema';
 
 export interface Assembly {
-  readonly q: Mouth3D; readonly rig: LipRig; readonly jaw: Mandible; readonly lips: LipMeshes;
+  readonly q: Mouth3D; readonly anchors: SalivaContext; readonly nose: NoseSpec | null; readonly rig: LipRig; readonly jaw: Mandible; readonly lips: LipMeshes;
   readonly arches: { upper: Arch; lower: Arch };
   /** Surfaces opaques puis salive (translucide). */
   readonly meshes: Mesh[]; readonly wet: Mesh[]; readonly skinOuter: V3[]; /** Fenêtre buccale (jamais peinte). */ readonly aperture: Mesh;
 }
-export interface AssembleOptions { readonly surface?: FaceSurface; /** Direction de la gravité dans le repère bouche (défaut : vers le bas de la tête). */ readonly gravity?: V3 }
+export interface AssembleOptions { readonly surface?: FaceSurface; /** Direction de la gravité dans le repère bouche (défaut : vers le bas de la tête). */ readonly gravity?: V3; /** Salive simulée (voir `animateSaliva`) ; absente : pose statique. */ readonly saliva?: SalivaState }
 
 /** Applique un déplacement rigide à un maillage (sommets ET normales). */
 function moved(m: Mesh, f: (p: V3) => V3): Mesh {
@@ -30,22 +33,34 @@ function moved(m: Mesh, f: (p: V3) => V3): Mesh {
 
 /** Construit la bouche complète d'une description : une seule géométrie, valable pour toutes les vues et toutes les matières. */
 export function assemble(input: Mouth3DInput | Mouth3D, o: AssembleOptions = {}): Assembly {
-  const q = Mouth3D.parse(input), A = resolveActions(q.muscles), J = mandible(q.jaw), g = norm(o.gravity ?? v(0, 1, 0));
+  const q = Mouth3D.parse(input), A = resolveActions(q.muscles, q.cheeks.chin), J = mandible(q.jaw), g = norm(o.gravity ?? v(0, 1, 0));
   const rig = lipRig(q, A, J), lips = lipMeshes(rig), S = o.surface ?? defaultSurface();
   const closed: Mouth3D = { ...q, jaw: { open: 0, protrude: 0, lateral: 0, clench: 0 } };
-  const rest = lipMeshes(lipRig(closed, A, mandible(closed.jaw)));
+  const restRig = lipRig(closed, A, mandible(closed.jaw)), rest = lipMeshes(restRig);
   const skin = skinMesh(q, A, rig, lips, rest, J, S);
+  // Sans hôte : nez et calotte arrière ferment le volume ; avec un hôte (`surface`), c'est sa tête qui les porte.
+  let nose: NoseSpec | null = null;
+  const bust: Mesh[] = [];
+  if (!o.surface) {
+    bust.push(shellMesh(skin.outer));
+    if (q.nose.show) {
+      const relief = perioral(q, A, rig, { top: rest.border.upper[rest.border.upper.length >> 1]!.y, bottom: rest.border.lower[rest.border.lower.length >> 1]!.y });
+      const n = noseMesh(q, A, (x, y) => S.z(x, y) + relief(x, y).dz * S.relief);
+      bust.push(n.mesh); nose = n.spec;
+    }
+  }
   const upper = arch(q.teeth, true), lower = arch(q.teeth, false);
   const lowerMeshes = [...teethMeshes(lower), gumMesh(q.gums, lower)].map((m) => moved(m, (p) => J.move(p)));
   const upperMeshes = [...teethMeshes(upper), gumMesh(q.gums, upper)];
   const tongue = tongueMesh(q, rig, J);
-  // Sans hôte, un socle ferme le volume ; avec un hôte (`surface`), c'est la tête de l'hôte qui l'assure.
-  const meshes: Mesh[] = [skin.mesh, ...(o.surface ? [] : [skirtMesh(skin.outer)]), ...lips.meshes, cavityMesh(rig, lips, J), ...palateMeshes(upper), floorMesh(lower, J), ...upperMeshes, ...lowerMeshes, tongue.mesh];
+  const show = (m: Mesh): boolean => (m.mat === MAT.enamel ? vis(q, 'teeth').geo > 0 : m.mat === MAT.gum ? vis(q, 'gums').geo > 0 : m.mat === MAT.tongue ? vis(q, 'tongue').geo > 0 : true);
+  const all: Mesh[] = [skin.mesh, ...bust, ...lips.meshes, cavityMesh(rig, lips, J), ...palateMeshes(upper), floorMesh(lower, J), ...upperMeshes, ...lowerMeshes, tongue.mesh], meshes = all.filter(show);
   const edge = (a: Arch, jaw: boolean) => (x: number): V3 => {
     const t = a.teeth.filter((k) => !k.spec.missing).reduce((b, k) => (Math.abs(k.c.x - x) < Math.abs(b.c.x - x) ? k : b));
     const p = v(t.c.x + t.n.x, t.edgeY, t.c.z + t.n.z);
     return jaw ? J.move(p) : p;
   };
-  const wet = salivaMeshes(q, { rig, surfaces: meshes, tongue: tongue.spine, upperEdge: edge(upper, false), lowerEdge: edge(lower, true), skinZ: S.z }, g);
-  return { q, rig, jaw: J, lips, arches: { upper, lower }, meshes, wet, skinOuter: skin.outer, aperture: apertureMesh(lips.contact.upper, lips.contact.lower) };
+  const anchors: SalivaContext = { rig, surfaces: meshes, tongue: tongue.spine, upperEdge: edge(upper, false), lowerEdge: edge(lower, true), skinZ: S.z };
+  const wet = vis(q, 'saliva').geo > 0 ? salivaMeshes(q, anchors, g, o.saliva) : [];
+  return { q, anchors, rig, jaw: J, lips, nose, arches: { upper, lower }, meshes, wet, skinOuter: skin.outer, aperture: apertureMesh(lips.contact.upper, lips.contact.lower) };
 }

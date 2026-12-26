@@ -1,4 +1,4 @@
-/** Vérification : `npx tsx scripts/verify-mouth3d.ts [graines] [--from=N] [--matrix] [--morphos]`. */
+/** Vérification : `npx tsx scripts/verify-mouth3d.ts [graines] [--from=N] [--matrix [--step=N]] [--morphos]`. */
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { EXPRESSIONS, express, generateMouth, type ExpressionName } from '../src/mouth3d';
 import { verifyMouth, rotationMatrix } from '../src/mouth3d/verify';
@@ -18,10 +18,11 @@ console.log(`graines ${from}–${from + N - 1} : ${total} contrôles, ${((Date.n
 console.table(Object.fromEntries(failures));
 if (process.argv.includes('--matrix')) {
   const t = Date.now();
-  const m = rotationMatrix({ jaw: { open: 0.5 }, muscles: { smile: 0.5 } });
+  const step = Number(process.argv.find((a) => a.startsWith('--step='))?.slice(7) ?? 10);
+  const m = rotationMatrix({ jaw: { open: 0.5 }, muscles: { smile: 0.5 } }, step);
   console.log({ ...m, failures: m.failures.slice(0, 8), nFailures: m.failures.length }, `${((Date.now() - t) / 1000).toFixed(0)} s`);
-  mkdirSync('artefacts/mouth3d', { recursive: true });
-  writeFileSync('artefacts/mouth3d/matrice-rotations.json', JSON.stringify({ ...m, failures: m.failures.slice(0, 50), nFailures: m.failures.length }, null, 2));
+  mkdirSync('artefacts/mouth3d-v2', { recursive: true });
+  writeFileSync('artefacts/mouth3d-v2/matrice-rotations.json', JSON.stringify({ ...m, failures: m.failures.slice(0, 50), nFailures: m.failures.length }, null, 2));
 }
 if (process.argv.includes('--morphos')) {
   // Les trois axes (pas de 30°) sur douze morphologies et expressions différentes.
@@ -30,6 +31,6 @@ if (process.argv.includes('--morphos')) {
     return { graine: 500 + i, expression: name, poses: m.poses, echecs: m.failures.length, symetrie: Number(m.maxMirrorDrift.toFixed(3)) };
   });
   console.table(rows);
-  mkdirSync('artefacts/mouth3d', { recursive: true });
-  writeFileSync('artefacts/mouth3d/matrice-morphologies.json', JSON.stringify(rows, null, 1));
+  mkdirSync('artefacts/mouth3d-v2', { recursive: true });
+  writeFileSync('artefacts/mouth3d-v2/matrice-morphologies.json', JSON.stringify(rows, null, 1));
 }

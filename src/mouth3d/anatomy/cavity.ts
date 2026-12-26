@@ -16,8 +16,10 @@ export function cavityMesh(rig: LipRig, lips: LipMeshes, J: Mandible): Mesh {
     const t = r / N, bulge = Math.sin(Math.PI * Math.min(1, t * 1.04)) ** 0.55;
     return loop.map((p, k) => {
       const s = clamp(p.x / rig.halfW, -1, 1), sg = k < nU ? -1 : 1, dy = sg * Math.sqrt(Math.max(0, 1 - s * s));
-      // Le renflement latéral ne commence qu'une fois la paroi passée DERRIÈRE la peau (sinon il perce la commissure).
-      const x = lerp(p.x, back.x + 9 * s, smooth(t)) + 11 * bulge * s * Math.abs(s) ** 0.2 * smooth((t - 0.22) / 0.3);
+      // Les joues passent À L'EXTÉRIEUR des arcades : la paroi s'écarte d'abord (derrière la peau), puis ne converge qu'au-delà des molaires.
+      // (Se resserrer tout de suite la faisait traverser la denture : en 3/4, la moitié éloignée de la langue et des dents disparaissait.)
+      const cheek = s * Math.abs(s) ** 0.35 * 36, wide = lerp(p.x, cheek, smooth((t - 0.04) / 0.4));
+      const x = lerp(wide, back.x + 9 * s, smooth((t - 0.62) / 0.38));
       const y = lerp(p.y, back.y + 6 * dy, smooth(t)) + (sg < 0 ? 11 : 13) * bulge * dy;
       const z = lerp(p.z, back.z, t ** 1.1) - (1.5 + 5 * Math.abs(s) ** 3) * bulge;
       return { p: v(x, y, z), u: k / loop.length, v: t, occ: lerp(0.66, 0.12, smooth(t * 1.45)) };

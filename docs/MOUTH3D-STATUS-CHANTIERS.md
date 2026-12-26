@@ -1,6 +1,6 @@
 # Statut des 9 chantiers (`TODO-MOUTH-IMPROVEMENT.md`), phrase par phrase
 
-Retour : [MOUTH3D.md](MOUTH3D.md) · **F** fait · **P** partiel (voir note) · **N** non fait. Tout concerne le moteur volumétrique.
+Retour : [MOUTH3D.md](MOUTH3D.md) · mis à jour en [passe 2](MOUTH3D-V2.md) · **F** fait · **P** partiel (voir note) · **N** non fait. Tout concerne le moteur volumétrique.
 
 ## 1. Dents individuelles
 | Exigence | | Note |
@@ -9,10 +9,10 @@ Retour : [MOUTH3D.md](MOUTH3D.md) · **F** fait · **P** partiel (voir note) · 
 | Largeur, hauteur, épaisseur, courbure, angles | F | |
 | Inclinaison, rotation, position dans l'arcade | F | `torque`, `tip`, `turn`, `buccal`, `extrude`, `shift` |
 | Irrégularité, usure, cassure, couleur | F | un seul type de fracture (angle) |
-| Translucidité | P | bord incisif bleuté peint ; pas de lumière transmise |
+| Translucidité | P | bord incisif peint, teinte de contre-jour (`enamelLight`) ; pas de transmission physique |
 | Relief | P | mamelons seulement |
 | Relation avec la gencive | F | feston et récession par dent |
-| Relation avec les voisines | P | placement et diastème ; chevauchements non résolus |
+| Relation avec les voisines | F | espacement selon la rotation, contrôle d’interpénétration ; pas de moteur de collision |
 
 ## 2. Volume des lèvres
 | Exigence | | Note |
@@ -20,7 +20,7 @@ Retour : [MOUTH3D.md](MOUTH3D.md) · **F** fait · **P** partiel (voir note) · 
 | Épaisseur, projection, retournement | F | |
 | Volumes internes | P | muqueuse en surface, pas de tissu musculaire |
 | Rapports entre les lèvres, transition peau/vermillon | F | |
-| Profondeur des commissures | P | calculée, pas réglable |
+| Profondeur des commissures | F | `lips.cornerDepth` |
 | Ombres de contact | F | ombres portées + occlusion |
 | Déformation du volume aux expressions | P | loi d'épaisseur, pas de conservation exacte |
 | Même anatomie face, 3/4, profil, dessus | F | |
@@ -29,7 +29,7 @@ Retour : [MOUTH3D.md](MOUTH3D.md) · **F** fait · **P** partiel (voir note) · 
 | Exigence | | Note |
 |---|---|---|
 | X, Y, Z de −90° à +90°, inverses, combinées (pas 10°) | F | 6 859 poses calculées ; images échantillonnées |
-| Perspective | N | caméra orthographique |
+| Perspective | F | `distance` en gros plan, `view.persp` sur la tête ; hors matrice |
 | Occlusion, profondeur, visibilité des dents, langue | F | |
 | Commissures | F | géométrie 3D |
 | Géométrie partagée | F | |
@@ -39,7 +39,7 @@ Retour : [MOUTH3D.md](MOUTH3D.md) · **F** fait · **P** partiel (voir note) · 
 |---|---|---|
 | Rotation et translation condyliennes, trajectoire | F | modèle en deux temps simplifié |
 | Propulsion, latéralité, serrage, interpolation | F | |
-| Mastication | P | pose statique, pas de cycle |
+| Mastication | F | cycle `chew` (goutte d’eau, côté travaillant) |
 | Tissus, dents inférieures, langue qui suivent | F | |
 
 ## 5. Joues et muscles
@@ -57,8 +57,8 @@ Retour : [MOUTH3D.md](MOUTH3D.md) · **F** fait · **P** partiel (voir note) · 
 |---|---|---|
 | Transitions, coarticulation, interpolation temporelle | F | dominance de Cohen–Massaro |
 | Déformation progressive, mâchoire, contact dents-lèvres | F | contact par paramètre |
-| Synchronisation avec le son | P | horodatage + enveloppe ; ni analyse audio ni texte → phonèmes |
-| Déplacement de la langue | P | dos et pointe non séparés |
+| Synchronisation avec le son | P | horodatage + enveloppe d’un WAV ; ni phonèmes depuis l’audio ni depuis le texte |
+| Déplacement de la langue | P | bombé et torsion réglables ; visèmes sans dos/pointe séparés |
 
 ## 7. Variété et corrélations
 | Exigence | | Note |
@@ -72,7 +72,7 @@ Retour : [MOUTH3D.md](MOUTH3D.md) · **F** fait · **P** partiel (voir note) · 
 ## 8. Gencives
 | Composant | | Note |
 |---|---|---|
-| Marginale (épaisseur, hauteur, contour, courbure) | F | pas d'interrupteur de visibilité propre |
+| Marginale (épaisseur, hauteur, contour, courbure) | F | visibilité par `vis.gums` |
 | Attachée (largeur, relief, texture, volume) | P | volume limité |
 | Papilles (hauteur, remplissage, asymétrie, forme) | F | forme via le feston |
 | Sillon (profondeur, largeur, ombrage, continuité) | P | ombrage seulement |
@@ -86,12 +86,12 @@ Retour : [MOUTH3D.md](MOUTH3D.md) · **F** fait · **P** partiel (voir note) · 
 | Composant | | Note |
 |---|---|---|
 | Film (brillance, couverture) | P | par zone ; ni épaisseur ni continuité |
-| Gouttelettes | P | positions tirées par graine, non choisies |
+| Gouttelettes | F | tirées par graine ou placées (`dropletsAt`) |
 | Filaments (longueur, épaisseur, courbure, tension, rupture) | F | |
-| Accumulation (volume, gravité, écoulement) | P | plancher seulement |
-| Ponts | P | lèvres, dents, langue ; pas le palais |
+| Accumulation (volume, gravité, écoulement) | P | plancher seulement ; ballotte en animation |
+| Ponts | F | lèvres, dents, langue, palais (attache fixe) |
 | Humidité localisée (5 zones) | F | |
-| Reflets | P | intensité et direction ; taille et netteté liées |
+| Reflets | F | intensité, direction, taille et netteté (`glint`) |
 | Transparence | P | opacité et teinte ; pas de transmission |
 | États sec → écoulement, rupture | F | |
-| Salive en mouvement | N | calcul pose par pose, sans mémoire |
+| Salive en mouvement | F | `animateSaliva` : inertie, rupture, rétraction, chute, reformation ; les gouttes n’adhèrent pas au menton |
