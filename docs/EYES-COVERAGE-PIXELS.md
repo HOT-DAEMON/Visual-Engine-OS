@@ -12,7 +12,7 @@ Les « 57 sans effet » et « 76 sans pixel » de la passe 51 venaient **de l'ou
 3. **Blocs jamais allumés.** `facets`, `bubbles`, `rainbow`, `accent`, `lids.liner`, `lashes.upper.flick` n'étaient déclarés par aucun contexte.
 4. **Conditions non posées.** `shard`/`dust`/`lit` exigent `facets.cut` ou `depth` > 0 ; les effets d'apparence sont neutralisés par le fini `cel` ; `imperfections` dépend de la graine.
 
-Résultat sur la base de la passe 51 (avant les changements de la passe 52) : voir `EYES-PASS-52.md`.
+Relevé après la passe 52 : 414 feuilles, 411 visibles, 3 exemptées (voir `EYES-PASS-52.md` § 1).
 
 ## Ce que ce relevé ne prouve pas
 

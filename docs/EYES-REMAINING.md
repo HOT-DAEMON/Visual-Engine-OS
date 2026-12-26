@@ -97,3 +97,15 @@ Archives déplacées telles quelles ; leurs points ouverts encore valables sont 
 - ⬜ Spec universelle : seule la couverture par feuille jusqu'au pixel est faite (`EYES-COVERAGE-PIXELS.md` : suspects à examiner un par un) ; états combinés et masques par composant non faits.
 - ⬜ Les points ouverts des sections 01 à 09 et des passes 47 à 50 non cités ici n'ont pas été traités.
 
+### Passe 52 (`EYES-PASS-52.md`)
+- ✅ Résout de la passe 51 : liner / fard / ombre lavande, cils tracés réglables, plis doublés, formes dans le pipeline par défaut, sclère franche, couverture au pixel.
+- ⬜ **Yeux fermés** : aucune forme (réfs 38 droite, 42c, 45).
+- ⬜ **Têtes en rotation** (`head-turntable`) : ni enveloppes tracées ni habillage ; seuls les nouveaux motifs d'iris y passent.
+- ⬜ Encre : petits jours restants sur `doll`, `hooded`, `feline` ; fard à paliers visibles, très pâle sur `hooded`.
+- 🟡 Iris encore en deçà des références : lune (cratères durs), flammes (pas d'éclaboussures), givre (grain trop régulier), fleurs sans texture peinte.
+- ⬜ Iris en aplats et pupilles ovales des réfs 13 / 14 ; reflets groupés de la réf. 14 ; sous-iris pluie et neige de la réf. 42 ; réfs 35 et 39 sans iris.
+- ⬜ Références non relevées en enveloppe : 12, 16, 17, 35, 37, 42, 45.
+- ⬜ Spec universelle (`EYES-UNIVERSAL-COVERAGE-SPEC.md`) : états combinés et masques par composant non confrontés.
+- ⬜ Coût de génération (~20× avec le défaut) ; `verifyEye` sans cache.
+- ⬜ Vérification : pas de règle dédiée à la déformation des cils ni à la fidélité des couleurs ; recombinaisons non jugées sur un large échantillon.
+- ⬜ Suite complète non rejouée d'un bloc ; fichiers sans rapport avec les yeux ou les visages non relancés.
