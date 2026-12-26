@@ -20,8 +20,9 @@ const along = (y0: number, y1: number, stops: Grad['stops']): Grad => ({ a: [0, 
 function litSheet(S: Sheet, tips: Tips, top: number, T: number, g: () => number): Piece[] {
   const out: Piece[] = [
     { kind: 'lit', ring: band(S, 0.45, 2.8, 0.05, 0.56 + 0.08 * g(), 0.2, 0.55), grad: along(top, T, [[0, LQ.lit + 12, 0.15], [0.3, LQ.lit + 12, 0.7], [0.7, LQ.lit + 6, 0.45], [1, LQ.lit, 0]]) },
-    { kind: 'turn', ring: band(S, 0.95, 2.99, 0.82, 1.01, 1, 0.45), grad: along(0.4, T, [[0, LQ.mid, 0], [0.35, LQ.mid, 0.85], [0.75, LQ.mid - 20, 0.85], [1, PLUM, 0.95]]) },
-    { kind: 'panel', ring: band(S, 1.65 + 0.2 * g(), 2.99, 0.5, 0.8, 0.8, 0.5), grad: along(0.9, T, [[0, LQ.lit - 30, 0], [0.45, LQ.mid + 20, 0.55], [1, LQ.mid - 16, 0.75]]) },
+    { kind: 'turn', ring: band(S, 0.95, 2.99, 0.82, 1.01, 1, 0.45), grad: along(0.4, T, [[0, LQ.lit - 24, 0], [0.35, LQ.lit - 20, 0.75], [0.75, LQ.deep + 30, 0.85], [1, PLUM, 0.95]]) },
+    { kind: 'flare-light', ring: band(S, 1.9, 2.93, 0.05, 0.34, 0.2, 0.6), grad: along(1.0, T, [[0, LQ.halo, 0], [0.45, LQ.halo, 0.5], [0.8, LQ.lit + 16, 0.45], [1, LQ.lit, 0]]) },
+    { kind: 'panel', ring: band(S, 1.65 + 0.2 * g(), 2.99, 0.5, 0.8, 0.8, 0.5), grad: along(0.9, T, [[0, LQ.lit - 24, 0], [0.45, LQ.lit - 30, 0.55], [1, LQ.deep + 24, 0.75]]) },
   ];
   for (const n of tips.notches) out.push({ kind: 'crease', ring: crease(S, 2.4 + 0.15 * g(), n.u, () => n.v, 0.007, 1.4), gray: LQ.mid - 26 });
   return out;
@@ -30,9 +31,9 @@ function litSheet(S: Sheet, tips: Tips, top: number, T: number, g: () => number)
 /** Côté de la RAIE (ombre propre) : aplat quasi uni sous la calotte, une seule reprise de lumière, la couronne reste claire. */
 function shadowSheet(S: Sheet, tips: Tips, top: number, T: number, g: () => number): Piece[] {
   const out: Piece[] = [
-    { kind: 'near-shadow', ring: band(S, 0.12, 2.99, 0.07, 1.02, 1, 0.3), grad: along(top, T, [[0, LQ.mid, 0], [0.16, LQ.mid + 10, 0.25], [0.34, LQ.mid + 12, 0.88], [0.75, LQ.mid - 8, 0.92], [1, PLUM, 0.92]]) },
-    { kind: 'panel', ring: band(S, 0.6, 2.75, 0.16, 0.44 + 0.08 * g(), 0.3, 0.7), grad: along(0.3, T, [[0, LQ.lit - 4, 0], [0.35, LQ.lit - 6, 0.85], [0.75, LQ.lit - 24, 0.6], [1, LQ.mid, 0]]) },
-    { kind: 'panel', ring: band(S, 1.3 + 0.2 * g(), 2.6, 0.24, 0.31, 0.5, 0.8), grad: along(0.6, T, [[0, LQ.halo - 20, 0], [0.45, LQ.halo - 14, 0.55], [1, LQ.lit, 0]]) },
+    { kind: 'near-shadow', ring: band(S, 0.12, 2.99, 0.07, 1.02, 1, 0.3), grad: along(top, T, [[0, LQ.lit - 24, 0], [0.12, LQ.lit - 30, 0.45], [0.3, LQ.deep + 38, 0.96], [0.6, LQ.deep + 22, 0.96], [1, PLUM, 0.96]]) },
+    { kind: 'panel', ring: band(S, 0.6, 2.75, 0.16, 0.44 + 0.08 * g(), 0.3, 0.7), grad: along(0.3, T, [[0, LQ.lit - 14, 0], [0.35, LQ.lit - 22, 0.75], [0.75, LQ.lit - 34, 0.55], [1, LQ.mid, 0]]) },
+    { kind: 'panel', ring: band(S, 1.3 + 0.2 * g(), 2.6, 0.24, 0.31, 0.5, 0.8), grad: along(0.6, T, [[0, LQ.lit, 0], [0.45, LQ.lit + 6, 0.45], [1, LQ.mid, 0]]) },
   ];
   for (const n of tips.notches) out.push({ kind: 'crease', ring: crease(S, 2.5 + 0.15 * g(), n.u, () => n.v, 0.006, 1.4), gray: LQ.deep });
   return out;
@@ -64,13 +65,11 @@ export function paintSheets(S: SweepHairSpec, F: Frame, g: () => number): { piec
   out.push({ kind: 'part-shade', ring: stroke(part.map(([s, t]) => [s - 0.012, t] as P2), 0.038, 0.75), gray: LQ.mid, opacity: 0.55 }, { kind: 'part', ring: stroke(part, 0.0125, 0.6), gray: LQ.deep });
   out.push(...partRoots(S, F, g));
   const shine = mainShine(S, far, g); out.push(...shine.pieces);
-  // reflet côté raie : la MÊME couronne de lumière, plus petite, interrompue par la raie (les deux éclats se répondent au même niveau du crâne)
-  const nearShine = tornSheen(near, { v0: 0.1, v1: 0.66, u: (k) => shine.u0 - 0.04 - 0.24 * k + 0.07 * Math.sin(Math.PI * k), depth: S.shine * (0.6 + 0.35 * g()), teeth: 2 + Math.floor(g() * 3), spike: 0.05 + 0.08 * g() }, g);
-  out.push({ kind: 'halo', ring: nearShine.ring, gray: LQ.halo, opacity: 0.66 });
+  // UN SEUL éclat (passe 52, observé sur la réf. 05 §4.4) : un second reflet jumeau côté raie aplatissait le dôme en le rendant symétrique ; le côté raie garde la lumière de masse douce
   if (S.flow === 'wavy') out.push(...waveLights(S, far, near, g));
   // LISERÉ de contour (atlas 05 §4.4 « reflets de bord ») : CONTINU du sommet aux longueurs côté balayé (crème puis fondu), discret côté raie
-  out.push({ kind: 'rim', ring: band(far, 0.16, 2.72, 0.004, 0.072, 0.05, 0.3), grad: along(top, T, [[0, LQ.halo + 6, 0.7], [0.14, LQ.halo + 14, 1], [0.45, LQ.halo + 4, 0.95], [0.75, LQ.halo, 0.7], [1, LQ.lit, 0]]) },
-    { kind: 'rim-shade', ring: band(near, 0.2, 2.7, 0.006, 0.052, 0.05, 0.35), grad: along(top, F.Tn, [[0, LQ.halo, 0.7], [0.3, LQ.lit, 0.75], [0.7, LQ.lit - 30, 0.6], [1, LQ.mid, 0]]) });
+  out.push({ kind: 'rim', ring: band(far, 0.16, 2.72, 0.004, 0.072, 0.05, 0.3), grad: along(top, T, [[0, LQ.halo + 6, 0.7], [0.14, LQ.halo + 14, 1], [0.42, LQ.halo, 0.75], [0.66, LQ.lit + 10, 0.25], [1, LQ.lit, 0]]) },
+    { kind: 'rim-shade', ring: band(near, 0.2, 2.7, 0.006, 0.052, 0.05, 0.35), grad: along(top, F.Tn, [[0, LQ.halo, 0.6], [0.3, LQ.lit - 20, 0.4], [0.7, LQ.mid, 0.2], [1, LQ.mid, 0]]) });
   // ombre portée sur la peau, hors du découpage : le long de la lisière et de la joue côté raie
   const hemOf = (A: Sheet, u1: number, drop: number, inward: number): P2[] => {
     const up: P2[] = []; const low: P2[] = [];

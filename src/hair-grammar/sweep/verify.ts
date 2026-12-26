@@ -4,8 +4,8 @@ import { faceHalfAt } from '../puff/puff';
 import { SWEEP_RANGES, type SweepHairSpec } from './spec';
 import { sweepShape, type SweepShape } from './shape';
 import { sweepFrame } from './guides';
-import { onSheet, type Sheet } from '../sheet/surface';
-import { endAngles, openRuns, slenderness } from './verify-form';
+import { guidePoints, onSheet, type Sheet } from '../sheet/surface';
+import { endAngles, extentAt, maxTurn, openRuns, slenderness } from './verify-form';
 import { prng } from '../vec';
 import { LQ } from '../repr/palette-lacquer';
 
@@ -40,6 +40,10 @@ export const MAX_END_ANGLE = 128;
 /** Écart minimal (H) de la mèche de visage à l'axe au-dessus du menton : au-delà des commissures et des ailes du nez. DÉDUIT. */
 export const TENDRIL_CLEAR = 0.24;
 export const MIN_PART_SLENDER = 14;
+/** Passe 52. Cassure de lisière (`maxTurn`, mesurée ≤ 28° sur 1 000 graines : contour d'oreille et tempe compris) ; écart d'ampleur entre côté balayé et côté raie à 1,2 ≤ t ≤ 1,6 (mesuré 0,27 à 0,52 H) ;
+ * débord admis d'une pièce de mèche hors de la silhouette arrière (le fond est de la chevelure : au-delà, une tache flotte sur le décor). Bornes DÉDUITES avec marge. */
+export const MAX_HAIRLINE_TURN = 36;
+export const MIN_SIDE_CONTRAST = 0.16;
 export function verifySweep(S: SweepHairSpec, H: SweepShape = sweepShape(S)): SweepIssue[] {
   const out: SweepIssue[] = []; const add = (layer: SweepIssue['layer'], message: string): void => { out.push({ layer, message }); };
   const pieces = [...H.pieces, ...H.under, ...H.backShade];
@@ -86,6 +90,17 @@ export function verifySweep(S: SweepHairSpec, H: SweepShape = sweepShape(S)): Sw
   if (S.tendril && !lock) add('style', 'mèche de visage demandée mais absente');
   if (lock && (KEEP_CLEAR.some((q) => inside(lock.ring, q)) || lock.ring.some(([s, t]) => t < 1 && Math.abs(s) < TENDRIL_CLEAR))) add('anatomy', 'la mèche de visage empiète sur les traits');
   if (S.flow === 'wavy' && H.pieces.filter((p) => p.kind === 'wave-light').length < 2) add('style', 'longueurs ondulées sans reflet sur les bombés');
+  // LISIÈRE en arc (atlas 05 §1.2) : ni coin à la tempe, ni cassure
+  for (const [name, sheet] of [['balayée', F.far], ['raie', F.near]] as const) { const a = maxTurn(guidePoints(sheet.inner.slice(0, 2), 40)); if (a > MAX_HAIRLINE_TURN) add('anatomy', `lisière anguleuse côté ${name} (${a.toFixed(0)}°)`); }
+  // côté raie : la nappe couvre le bord du visage (sinon un liseré de peau et l'oreille percent entre joue et cheveux)
+  for (const t of [0.3, 0.45, 0.6]) if (!inside(H.ring, [-S.side * 0.35, t])) add('anatomy', `bord du visage découvert côté raie à t=${t}`);
+  // ASYMÉTRIE (atlas 05 §0, §6.1) : deux rideaux jumeaux refusés
+  const contrast = extentAt(H.ring, S.side, 1.2, 1.6) - extentAt(H.ring, -S.side as 1 | -1, 1.2, 1.6);
+  if (contrast < MIN_SIDE_CONTRAST) add('style', `côtés jumeaux (écart ${contrast.toFixed(2)} H)`);
+  // UN éclat (réf. 05) et UNE nappe arrière d'un seul contour
+  for (const kind of ['halo', 'core']) if (H.pieces.filter((p) => p.kind === kind).length > 1) add('style', `plusieurs éclats (${kind})`);
+  if (H.backShade.filter((p) => p.kind === 'back-ink').length !== 1) add('style', 'masse arrière en morceaux cernés séparément');
+  if (selfCrossings(H.backSilhouette) > 0) add('geometry', 'la nappe arrière se recoupe');
   if (S.templeT - S.hairT < 0.18) add('style', 'lisière presque horizontale (la nappe ne balaie pas)');
   if (H.shineDepths.length < SWEEP_RANGES.teeth[0]) add('style', 'reflet sans dents');
   else if (cv(H.shineDepths) < 0.2) add('style', `dents du reflet régulières (cv ${cv(H.shineDepths).toFixed(2)}) : impression de scie`);

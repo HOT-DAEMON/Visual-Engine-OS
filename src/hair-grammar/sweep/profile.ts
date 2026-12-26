@@ -13,6 +13,8 @@ import type { SweepHairSpec } from './spec';
  * silhouette (seule l'ombre portée sur la peau vit hors du découpage).
  */
 export const SWEEP_BACK_GRAY = LQ.abyss;
+/** Lacet (degrés) jusqu'auquel le dessin de face de cette famille suit la tête (`repr/pose-profile.ts`) ; au-delà il reste à cette pose : à 45° l'arc de la frange se tend en une droite (constaté sur le rendu, docs/HAIR-PASS52-POSE.md). */
+export const SWEEP_FOLLOW_YAW = 30;
 export const SWEEP_LIMITS = { crown: [0.05, 0.2], overhang: [-0.1, 0.9], width: [0.8, 1.4], fringe: [-1, 1], side: [-1, 2.2] } as const;
 
 const r4 = (x: number): number => Math.round(x * 1e4) / 1e4;
@@ -31,7 +33,7 @@ const painted = (q: Piece): Pick<BackingBand, 'gray' | 'grad' | 'ink' | 'opacity
 export function sweepProfileOf(S: SweepHairSpec, H: SweepShape = sweepShape(S)): RibbonProfile {
   const A = afro as unknown as RibbonProfile; const ring = uv(H.ring); const solid = area(ring) > 0 ? [...ring].reverse() : ring;
   const base: Accessory = { kind: 'sweep-base', ring: uv(inset(H.ring, lineWeight(S.side))), crisp: true, clip: solid,
-    grad: { a: uv1([0, -S.crown]), b: uv1([0, S.length]), stops: [[0, LQ.lit - 12], [0.16, LQ.lit], [0.5, LQ.lit - 4], [0.72, LQ.lit - 14], [0.9, LQ.lit - 36], [1, LQ.mid - 20]] } };
+    grad: { a: uv1([0, -S.crown]), b: uv1([0, S.length]), stops: [[0, LQ.lit - 6], [0.16, LQ.lit], [0.5, LQ.lit - 2], [0.72, LQ.lit - 10], [0.9, LQ.lit - 30], [1, LQ.deep + 22]] } };
   const orient = (r: (readonly [number, number])[]): (readonly [number, number])[] => (area(r) > 0 ? [...r].reverse() : r);
   const flicks = H.flicks.map((r) => orient(uv(r)));
   // ordre : mèches libres, puis l'ENCRE de la masse (elle recouvre leurs racines), puis la masse et son modelé
@@ -42,4 +44,5 @@ export function sweepProfileOf(S: SweepHairSpec, H: SweepShape = sweepShape(S)):
   return { frame: A.frame, landmarks: A.landmarks, protect: A.protect, limits: SWEEP_LIMITS as never, styleLimits: { ...A.styleLimits, median: [0.3, 2.5], maxThin: [0.5, 3.5] } as never, countLimits: [0, 40], isoLimits: A.isoLimits, ribbons: [], solids: [{ role: 'hair', ring: solid }, ...flicks.map((r) => ({ role: 'hair' as const, ring: r }))], tones: [], accessories: acc } as RibbonProfile;
 }
 export const sweepBackingOf = (H: SweepShape): (readonly [number, number])[] => uv(H.backing);
-export const sweepBackingBandsOf = (H: SweepShape): BackingBand[] => H.backShade.map((q) => ({ ring: uv(q.ring), ...painted(q) }));
+/** Modelé du fond : chaque détail est découpé à la silhouette de la nappe (un trait qui finissait entre deux mèches de l'ourlet ressortait sous la coiffure). */
+export const sweepBackingBandsOf = (H: SweepShape): BackingBand[] => { const hold = uv(H.backSilhouette); return H.backShade.map((q) => ({ ring: uv(q.ring), ...painted(q), ...(q.kind === 'back-ink' ? {} : { clip: hold }) })); };

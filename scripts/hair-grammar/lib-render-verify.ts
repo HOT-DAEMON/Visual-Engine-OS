@@ -6,6 +6,7 @@ import { ensureGenerated, type GenFamily } from '../../src/hair-grammar/puff/gen
 import { getRepresentation, registerRepresentation } from '../../src/hair-grammar/repr/registry';
 import { fitYaw } from '../../src/hair-grammar/repr';
 import type { RibbonProfile } from '../../src/hair-grammar/ribbon';
+import { posedFace } from '../../src/face/pose';
 
 /**
  * COUCHE DE VÉRIFICATION DE RENDU, toutes familles (passe 26, docs/HAIR-RENDER-VERIFY-GEN.md ; généralise `verify-render-braid.ts` de la passe 25). La couche MODÈLE ne voit pas ce que le moteur peint : chaque graine est rendue DEUX fois
@@ -32,12 +33,13 @@ export const EXPECT: Readonly<Record<GenFamily, Expect>> = {
   // sweep (passes 47-48) : REMESURÉ en passe 48 sur les graines 1-24 × visages 321 et 900 (700 px) : 1 composante, asymétrie ≤ 0,283 (balayage d'un côté, oreille dégagée), largeur/peau ≤ 1,57, blanc ≤ 0,13 %,
   // pièces ≤ 0,61 (la matière de la famille est faite de pièces), sommet 100 %, teintes σ ≤ 2,7°. Seuils resserrés avec ~15-50 % de marge (garde-fous de régression, pas des juges de beauté).
   // Fond enclos : ≤ 0,6 % de la surface (max mesuré 0,43 % : intervalles VOULUS entre les mèches sous le menton), mais AUCUN trou au-dessus du menton (`maxHighHoles`).
-  sweep: { maxComps: 2, hangs: false, maxAsym: 0.33, minCrown: 0.98, maxWidthRatio: 1.85, maxHueSd: 8, maxHoleShare: 0.006, maxAcc: 0.75, maxWhite: 0.004, maxHighHoles: 3 },
+  // passe 52 : côté balayé évasé, côté raie étroit et court (asymétrie VOULUE, réf. 05) : remesuré sur les mêmes 48 rendus, asymétrie ≤ 0,43, emprise ≤ 1,91, trous ≤ 49 px, aucun au-dessus du menton.
+  sweep: { maxComps: 2, hangs: false, maxAsym: 0.48, minCrown: 0.98, maxWidthRatio: 2.0, maxHueSd: 8, maxHoleShare: 0.006, maxAcc: 0.75, maxWhite: 0.004, maxHighHoles: 3 },
   buns: { maxComps: 6, hangs: false, maxAsym: 0.45, minCrown: 0.0, maxWidthRatio: 3.2, maxHueSd: 14, maxHoleShare: 0.0003, maxAcc: 0.2 },
 };
 export interface Metrics { holes: number; comps: number; centerCover: number; crownCover: number; widthRatio: number; asym: number; lowestBelowChin: number; white: number; levels: number; sd: number; hueSd: number; hairPx: number; accShare: number; holeAt?: string; highHoles: number }
 export interface Shot { rgba: Uint8Array; w: number; h: number; png: Buffer; chinPx: number }
-export interface RenderOpts { /** Rend la coiffure SANS ses accessoires (liens, reflets) : sert à isoler leur contribution (passe 28). */ plain?: boolean; faceSeed?: number; width?: number; color?: string; look?: { tipColor: string; tipReach: number } }
+export interface RenderOpts { /** Rend la coiffure SANS ses accessoires (liens, reflets) : sert à isoler leur contribution (passe 28). */ plain?: boolean; faceSeed?: number; width?: number; color?: string; look?: { tipColor: string; tipReach: number }; /** Lacet imposé (passe 52) : tête nue ET coiffée sont posées pareil. */ yawDeg?: number }
 const BG = [0xef, 0xec, 0xe6] as const;
 /** Les visages aléatoires tirent AUSSI un `look` (pointes/mi-longueur colorées), une `appearance`, une couleur de racine et des reflets : pour juger la GÉOMÉTRIE d'une famille on les neutralise (couleur unie `color`, sans reflet), sinon l'accord de teinte jugerait le tirage du visage (visage 900 : pointes vertes) et non la coiffure. */
 const NEUTRAL = (h: Record<string, unknown>): Record<string, unknown> => { const { look: _l, appearance: _a, rootColor: _r, ...rest } = h; void _l; void _a; void _r; return { ...rest, highlight: 0 }; };
@@ -47,7 +49,8 @@ export function renderShot(family: GenFamily, seed: number, bald: boolean, o: Re
   const P = rep.faithful as RibbonProfile; const color = o.color ?? '#2a1d18';
   const f = generateRandomFace(o.faceSeed ?? 321, { id: 'h', transform: { x: 430, y: 470, scale: 0.62 }, hair: { style: 'bald', color, seed: 4 } } as never);
   const host = f.objects[0] as unknown as { face: Record<string, unknown>; width: number; height: number };
-  if (!bald) { const lm = faceLandmarks(FaceParams.parse(host.face), host.width, host.height); const fit = fitYaw(P, rep.anchor, lm); host.face = { ...host.face, headPose: { yawDeg: fit.yawDeg }, hair: { ...NEUTRAL(host.face.hair as Record<string, unknown>), ...(o.look ? { look: o.look } : {}), reference: { id: rep.id, layers: 'ribbons' } } }; }
+  if (!bald) { const lm = faceLandmarks(FaceParams.parse(host.face), host.width, host.height); const fit = fitYaw(P, rep.anchor, lm); host.face = { ...host.face, headPose: { yawDeg: o.yawDeg ?? fit.yawDeg }, hair: { ...NEUTRAL(host.face.hair as Record<string, unknown>), ...(o.look ? { look: o.look } : {}), reference: { id: rep.id, layers: 'ribbons' } } }; }
+  else if (o.yawDeg !== undefined) host.face = { ...host.face, headPose: { yawDeg: o.yawDeg } };
   const lmP = faceLandmarks(FaceParams.parse(host.face), host.width, host.height); const px0 = (o.width ?? 700) / 860; const chinPx = (470 + 0.62 * lmP.chinY) * px0;
   const sc = compileScene({ width: 860, height: 1100, background: '#efece6', objects: f.objects } as SceneInput); if (!sc.ok) throw new Error(sc.issues.join('\n'));
   const r = new Resvg(sc.svg, { fitTo: { mode: 'width', value: o.width ?? 700 } }).render(); return { rgba: r.pixels as unknown as Uint8Array, w: r.width, h: r.height, png: r.asPng(), chinPx };
@@ -89,6 +92,21 @@ export function measure(A: Shot, B: Shot, C?: Shot): Metrics & { mask: Uint8Arra
   const cs = hues.reduce((s, t) => s + Math.cos((t * Math.PI) / 180), 0) / Math.max(1, hues.length); const sn = hues.reduce((s, t) => s + Math.sin((t * Math.PI) / 180), 0) / Math.max(1, hues.length); const R = Math.min(1, Math.hypot(cs, sn));
   return { holes, comps: components(hair, w, h), centerCover: cov / tot, crownCover: crownHit / Math.max(1, crownCols), widthRatio: (hx1 - hx0) / Math.max(1, x1 - x0), asym: Math.abs(left - right) / Math.max(1, left + right), lowestBelowChin: (lowest - y1) / Math.max(1, y1 - y0),
     white: lum.filter((l) => l > 215).length / Math.max(1, lum.length), levels: new Set(lum.map((l) => Math.floor(l / 16))).size, sd, hueSd: hues.length < 200 ? 0 : (Math.sqrt(-2 * Math.log(Math.max(R, 1e-9))) * 180) / Math.PI, hairPx: total, accShare: acc / Math.max(1, total), holeAt, highHoles, mask: hair };
+}
+/** Part la plus forte d'un ŒIL (ellipse autour de sa position POSÉE) couverte par la coiffure, tête nue `B` contre tête coiffée `A` (passe 52 : tête tournée, l'œil se déplace sous la frange). */
+export function eyeCover(A: Shot, B: Shot, faceSeed: number, yawDeg: number): number {
+  const host = generateRandomFace(faceSeed, { id: 'h', transform: { x: 430, y: 470, scale: 0.62 }, hair: { style: 'bald', color: '#2a1d18', seed: 4 } } as never).objects[0] as unknown as { face: Record<string, unknown>; width: number; height: number };
+  const lm = faceLandmarks(FaceParams.parse(host.face), host.width, host.height); const posed = posedFace(lm, yawDeg); const s = A.w / 860; let worst = 0;
+  for (const id of ['eyeL', 'eyeR']) {
+    const n = posed.nodes.get(id)!; const cx = (430 + 0.62 * n.x) * s; const cy = (470 + 0.62 * n.y) * s; const rx = 0.085 * lm.W * 0.62 * s * Math.max(0.4, n.scaleX); const ry = 0.04 * lm.W * 0.62 * s;
+    let covered = 0; let total = 0;
+    for (let y = Math.floor(cy - ry); y <= cy + ry; y++) for (let x = Math.floor(cx - rx); x <= cx + rx; x++) {
+      if (((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 > 1) continue; const i = 4 * (y * A.w + x); total++;
+      const a = px(A.rgba, i); const b = px(B.rgba, i); if (Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) > 24) covered++;
+    }
+    worst = Math.max(worst, covered / Math.max(1, total));
+  }
+  return worst;
 }
 export function issuesOf(m: Metrics, family: GenFamily, opts: { gradient?: boolean } = {}): string[] {
   const e = EXPECT[family]; const out: string[] = [];

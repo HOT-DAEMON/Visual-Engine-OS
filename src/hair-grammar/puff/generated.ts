@@ -18,7 +18,7 @@ import { bobProfileOf, napeBackingOf, napeBandsOf } from '../bob/profile';
 import { sampleWavy, wavyToSleek } from '../wavy/spec';
 import { sampleSweepHair } from '../sweep/spec';
 import { sweepShape } from '../sweep/shape';
-import { sweepBackingBandsOf, sweepBackingOf, sweepProfileOf, SWEEP_BACK_GRAY } from '../sweep/profile';
+import { sweepBackingBandsOf, sweepBackingOf, sweepProfileOf, SWEEP_BACK_GRAY, SWEEP_FOLLOW_YAW } from '../sweep/profile';
 
 /**
  * RÉSOLVEUR EXPLICITE des familles génératives. Une représentation générée a l'id `gen:<famille>:<graine>` (`gen:puff:7`, `gen:twin:3`) ; elle n'est JAMAIS enregistrée par effet de bord (même règle que `ensureBuiltinRepresentations`,
@@ -39,7 +39,7 @@ const NOTE: Record<GenFamily, string> = { sweep: 'longue nappe balayée à raie 
 export function generatedRepresentation(family: GenFamily, seed: number): HairRepresentation {
   if (!Number.isInteger(seed) || seed < 0) throw new RangeError(`graine invalide : ${seed}`);
   const id = genId(family, seed); const src = family === 'sweep' ? 'sweep/shape.ts' : family === 'braid' ? 'braid/braid.ts' : family === 'buns' ? 'buns/buns.ts' : family === 'hime' ? 'hime/profile.ts' : family === 'sleek' ? 'sleek/profile.ts' : family === 'bob' ? 'bob/spec.ts' : family === 'wavybob' || family === 'wavylong' ? 'wavy/spec.ts' : `puff/${family === 'puff' ? 'puff' : 'twin'}.ts`;
-  if (family === 'sweep') { const S = sampleSweepHair(seed); const H = sweepShape(S); return { ...faithfulRepresentation(id, sweepProfileOf(S, H), { kind: 'derived', source: src, note: `${NOTE.sweep}, graine ${seed}` }, GEN_ANCHOR), jawBacking: sweepBackingOf(H), jawBackingGray: SWEEP_BACK_GRAY, jawBackingBands: sweepBackingBandsOf(H), defaultColors: 'lacquer' as const }; }
+  if (family === 'sweep') { const S = sampleSweepHair(seed); const H = sweepShape(S); return { ...faithfulRepresentation(id, sweepProfileOf(S, H), { kind: 'derived', source: src, note: `${NOTE.sweep}, graine ${seed}` }, GEN_ANCHOR), jawBacking: sweepBackingOf(H), jawBackingGray: SWEEP_BACK_GRAY, jawBackingBands: sweepBackingBandsOf(H), defaultColors: 'lacquer' as const, followYawDeg: SWEEP_FOLLOW_YAW }; }
   if (family === 'puff') { const S = sampleSpec(seed); return { ...faithfulRepresentation(id, puffProfile(S), { kind: 'derived', source: src, note: `${NOTE.puff}, graine ${seed}` }, GEN_ANCHOR), jawBacking: jawBackingOf(S) }; }
   if (family === 'braid') { const S = sampleBraid(seed); return { ...faithfulRepresentation(id, braidProfile(S), { kind: 'derived', source: src, note: `${NOTE.braid}, graine ${seed}` }, GEN_ANCHOR), jawBacking: braidBackingOf(S) }; }
   if (family === 'hime') { const S = sampleHime(seed); return { ...faithfulRepresentation(id, himeProfile(S), { kind: 'derived', source: src, note: `${NOTE.hime}, graine ${seed}` }, GEN_ANCHOR), jawBacking: himeBackingOf(S) }; }

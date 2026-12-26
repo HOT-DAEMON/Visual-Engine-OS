@@ -1,3 +1,4 @@
+import { earGeometry } from './ears-geometry';
 import { clamp } from '../core/math';
 import { mulberry32 } from '../core/prng';
 import type { Vec } from '../geometry/eye/primitives';
@@ -104,8 +105,8 @@ function beardPoly(p: FaceParams, lm: FaceLandmarks): Poly | null {
 }
 
 /**
- * Favoris : bande de l'oreille vers la joue. Avant la fin de la zone des yeux (`lowerLimitY`) la largeur reste
- * ≤ 0,04 W (marge de tempe réservée aux yeux) ; seuls les « mutton chops » s'élargissent plus bas.
+ * Favoris : bande de la tempe vers la joue, DEVANT l'oreille, effilée (naissance fondue sous la chevelure, bas en pointe : plus de bouts carrés).
+ * Avant la fin de la zone des yeux (`lowerLimitY`) la largeur reste ≤ 0,04 W (marge de tempe réservée aux yeux) ; seuls les « mutton chops » s'élargissent plus bas et gardent un bas large.
  */
 function sideburnPolys(p: FaceParams, lm: FaceLandmarks): Poly[] {
   const kind = p.facialHair.sideburns;
@@ -116,14 +117,24 @@ function sideburnPolys(p: FaceParams, lm: FaceLandmarks): Poly[] {
   const y0 = lm.hair.templeY + 0.02 * H;
   const y1 = Math.max(kind === 'short' ? lm.eyeY + 0.1 * H : kind === 'long' ? lm.jawY - 0.05 * H : lm.jawY + 0.02 * H, y0 + 0.02 * H);
   const u = (y: number): number => clamp((y - y0) / (y1 - y0), 0, 1);
+  const taper = (k: number): number => (0.4 + 0.6 * smooth(clamp(k / 0.22, 0, 1))) * (kind === 'mutton' ? 1 - 0.35 * k ** 8 : 1 - 0.9 * k ** 3);
   const w = (y: number): number => {
-    const base = (kind === 'short' ? 0.026 : 0.034) * W * (1 - 0.45 * u(y));
-    if (kind !== 'mutton' || y <= lm.lowerLimitY) return Math.min(base, 0.04 * W);
-    return base + 0.05 * W * smooth(clamp((y - lm.lowerLimitY) / Math.max(1e-6, y1 - lm.lowerLimitY), 0, 1));
+    const base = (kind === 'short' ? 0.028 : 0.036) * W * (1 - 0.3 * u(y));
+    if (kind !== 'mutton' || y <= lm.lowerLimitY) return Math.min(base, 0.04 * W) * taper(u(y));
+    return (base + 0.05 * W * smooth(clamp((y - lm.lowerLimitY) / Math.max(1e-6, y1 - lm.lowerLimitY), 0, 1))) * taper(u(y));
   };
-  const ys = span(y0, y1, 16);
-  const right: Vec[] = [...ys.map((y) => ({ x: hw(y) + 0.002 * W, y })), ...[...ys].reverse().map((y) => ({ x: hw(y) - w(y), y }))];
-  return [orient(right), orient(right.map(mirrorX))];
+  // Devant l'oreille : à la hauteur du pavillon le favori se décale PROGRESSIVEMENT vers l'intérieur du contour (le tragus est en deçà de la silhouette).
+  const ears = earGeometry(p, lm);
+  const ys = span(y0, y1, 24);
+  return ([1, -1] as const).map((side) => {
+    const ear = ears.find((e) => e.side === side);
+    const earTop = ear ? Math.min(...ear.poly.map((q) => q.y)) : Infinity;
+    const outer = (y: number): number => hw(y) + 0.002 * W - 0.022 * W * smooth(clamp((y - earTop + 0.05 * H) / (0.07 * H), 0, 1));
+    // les « mutton chops » reculent leur bord extérieur SANS pousser leur large bas vers les yeux
+    const inner = (y: number): number => (kind === 'mutton' ? Math.min(outer(y) - 0.006 * W, hw(y) + 0.002 * W - w(y)) : outer(y) - w(y));
+    const right: Vec[] = [...ys.map((y) => ({ x: outer(y), y })), ...[...ys].reverse().map((y) => ({ x: inner(y), y }))];
+    return orient(side === 1 ? right : right.map(mirrorX));
+  });
 }
 
 /** Pilosité faciale : GÉOMÉTRIE PURE, lue par le rendu et par les tests de cohérence. */

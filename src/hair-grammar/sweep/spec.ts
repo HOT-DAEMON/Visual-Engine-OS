@@ -31,7 +31,7 @@ export interface SweepHairSpec {
 export const HEM_CUTS = ['u', 'v', 'diagonal'] as const;
 export type HemCut = (typeof HEM_CUTS)[number];
 export const SWEEP_RANGES = {
-  part: [0.12, 0.2], hairT: [0.165, 0.21], templeT: [0.4, 0.44], crown: [0.085, 0.125], wNear: [0.45, 0.49], wFar: [0.52, 0.58], length: [1.72, 2.04], nearRatio: [0.76, 0.87], flare: [0.035, 0.13],
+  part: [0.12, 0.2], hairT: [0.165, 0.21], templeT: [0.43, 0.465], crown: [0.085, 0.125], wNear: [0.45, 0.49], wFar: [0.55, 0.61], length: [1.74, 2.0], nearRatio: [0.58, 0.7], flare: [0.05, 0.13],
   tipsFar: [2, 3], tipsNear: [2, 2], wave: [0, 0.022], waveK: [5, 8], teeth: [3, 5], shine: [0.062, 0.08],
   drift: [0.015, 0.085], lift: [0.008, 0.034], roots: [3, 4],
 } as const;
@@ -40,7 +40,7 @@ export function sampleSweepHair(seed: number): SweepHairSpec {
   const g = prng(seed * 911 + 47); const R = SWEEP_RANGES;
   const u = (r: readonly [number, number]): number => r[0] + (r[1] - r[0]) * g();
   const n = (r: readonly [number, number]): number => r[0] + Math.floor(g() * (r[1] - r[0] + 1));
-  return { seed, side: g() < 0.5 ? 1 : -1, part: u(R.part), hairT: u(R.hairT), templeT: u(R.templeT), crown: u(R.crown), wNear: u(R.wNear), wFar: u(R.wFar), length: u(R.length), nearRatio: u(R.nearRatio), flare: u(R.flare), tuck: g() < 0.65,
+  return { seed, side: g() < 0.5 ? 1 : -1, part: u(R.part), hairT: u(R.hairT), templeT: u(R.templeT), crown: u(R.crown), wNear: u(R.wNear), wFar: u(R.wFar), length: u(R.length), nearRatio: u(R.nearRatio), flare: u(R.flare), tuck: g() < 0.82,
     tipsFar: n(R.tipsFar), tipsNear: n(R.tipsNear), wave: u(R.wave), waveK: u(R.waveK), teeth: n(R.teeth), shine: u(R.shine), drift: u(R.drift), lift: u(R.lift), roots: n(R.roots), cut: HEM_CUTS[Math.floor(g() * HEM_CUTS.length)]!,
     flow: g() < 0.4 ? 'wavy' : 'sleek', tendril: g() < 0.55 };   // tirés EN DERNIER : les autres paramètres ne changent pas
 }
