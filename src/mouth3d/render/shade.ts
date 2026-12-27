@@ -4,7 +4,7 @@ import { vis } from '../vis';
 import { MAT, type Mesh } from '../mesh';
 import { isInternal } from '../anatomy/aperture';
 import type { Mouth3D } from '../schema';
-import { hex, mix, scale, type RGB } from './color';
+import { hex, mix, scale, type RGB, luma } from './color';
 import { palette, surfaceOf, type Pal } from './materials';
 import { rasterize, type Camera, type GB } from './raster';
 import { inkStrokes, type Ink, type LipLines } from './repr';
@@ -46,8 +46,16 @@ export interface ShadeInput { meshes: readonly Mesh[]; wet: readonly Mesh[]; ape
 const UNFILLED = ['minimal', 'minimalAsym', 'closureLine', 'partial'];
 function graphicFill(q: Mouth3D, pal: Pal, c: RGB, lit: RGB, upper: boolean, u: number, vv: number): RGB {
   const mode = q.repr.mode;
-  if (UNFILLED.includes(mode)) return lit;
   const lip = upper ? pal.lip.upper : pal.lip.lower;
+  if (UNFILLED.includes(mode)) {
+    // Peau foncée : un trait seul n'a plus de valeur pour se détacher — l'illustrateur ajoute un ton à la lèvre INFÉRIEURE.
+    const k = upper ? 0 : 0.45 * smooth((125 - luma(pal.skin)) / 60);
+    if (!k) return lit;
+    const toned: RGB = [lit[0] * lerp(1, lip[0] / Math.max(1, pal.skin[0]), k), lit[1] * lerp(1, lip[1] / Math.max(1, pal.skin[1]), k), lit[2] * lerp(1, lip[2] / Math.max(1, pal.skin[2]), k)];
+    // La TEINTE change, la VALEUR presque pas (au plus +18 %) : sinon la lèvre s'allume comme du plastique à contre-jour.
+    const gain = Math.min(1, (1.18 * luma(lit)) / Math.max(1, luma(toned)));
+    return [toned[0] * gain, toned[1] * gain, toned[2] * gain];
+  }
   if (mode === 'full') return upper ? scale(lip, 0.86) : lip;
   if (mode === 'illustrative') { const two = upper ? scale(lip, 0.84) : vv > 0.56 ? scale(lip, 0.82) : mix(lip, [255, 214, 205], 0.12); return Math.hypot((u - 0.38) / 0.09, (vv - 0.4) / 0.07) < 1 && !upper ? mix(two, [255, 244, 240], 0.85) : two; }
   return c;
@@ -76,8 +84,8 @@ export function shade(I: ShadeInput): Shaded {
       const pc = cam.unproject ? cam.unproject(x + 0.5, y + 0.5, gb.depth[i]!) : v((x + 0.5 - origin.x) / k, (y + 0.5 - origin.y) / k, gb.depth[i]! - origin.z);
       // ÉMAIL : l'ombre de la lèvre reste au COLLET (bandeau qui donne le volume) ; les deux tiers libres restent clairs, sinon les incisives grisent.
       const enamel = m.mat === MAT.enamel, tongue = m.mat === MAT.tongue, neck = enamel ? smooth((0.5 - vv) / 0.45) : 0;
-      const raw = gb.occ[i]! * ao(x, y), occ = enamel ? lerp(0.83 + 0.17 * raw, 0.4 + 0.6 * raw, neck) : tongue ? 0.2 + 0.8 * raw : raw;
-      const sh = shadows(pc), nl = dot(n, L), floor = enamel ? lerp(0.93, 0.6, neck) : tongue ? 0.74 : m.mat === MAT.skin ? 0.46 : 0.28;
+      const raw = gb.occ[i]! * ao(x, y), occ = enamel ? lerp(0.83 + 0.17 * raw, 0.4 + 0.6 * raw, neck) : tongue ? 0.2 + 0.8 * raw : m.mat === MAT.gum ? 0.42 + 0.58 * raw : raw;
+      const sh = shadows(pc), nl = dot(n, L), floor = enamel ? lerp(0.93, 0.6, neck) : tongue ? 0.74 : m.mat === MAT.gum ? 0.66 : m.mat === MAT.skin ? 0.46 : 0.28;
       // LANGUE : le dos reçoit la lumière du haut, les flancs tombent — c'est ce qui la fait lire comme un volume.
       const form = tongue ? clamp(0.94 - 0.55 * n.y - 0.25 * Math.abs(n.x), 0.5, 1.3) : 1;
       const diff = clamp((nl + s.wrap) / (1 + s.wrap), 0, 1) * (floor + (1 - floor) * sh) * form * Lt.key;
@@ -98,7 +106,8 @@ export function shade(I: ShadeInput): Shaded {
         c = scale(s.c, light);
         // Ombres chaudes (diffusion sous la surface) plutôt que grises ; sur l'émail, ivoire.
         const warm = clamp(1 - light, 0, 1); c = enamel ? [c[0] * (1 + 0.07 * warm), c[1] * (1 - 0.01 * warm), c[2] * (1 - 0.1 * warm)] : [c[0] * (1 + 0.1 * warm), c[1] * (1 - 0.06 * warm), c[2] * (1 - 0.04 * warm)];
-        c = mix(c, s.c, s.glow);
+        // L'auto-éclairage des muqueuses internes SUIT la lumière de la scène : à contre-jour, la bouche s'éteint avec le visage.
+        c = mix(c, s.c, m.mat === MAT.cavity || m.mat === MAT.palate || m.mat === MAT.gum ? s.glow * clamp(Lt.ambient * Lt.key, 0, 1) ** 2 : s.glow);
         const sp = s.spec * (Math.pow(Math.max(0, dot(n, H)), s.gloss) * sh * Lt.key + 0.28 * Math.pow(Math.max(0, dot(n, norm(v(fill.x, fill.y, fill.z + 1)))), s.gloss * 0.6)) * occ;
         c = mix(c, s.tint ?? [255, 248, 240], clamp(sp, 0, 0.92));
         if (s.rim > 0) c = mix(c, s.tint ?? (s.rim > 0.5 ? mix(s.c, [255, 255, 255], 0.45) : [255, 214, 200]), s.rim * Math.pow(1 - clamp(n.z, 0, 1), s.rim > 0.5 ? 1.3 : 2.5) * occ);
@@ -109,16 +118,20 @@ export function shade(I: ShadeInput): Shaded {
       if (enamel && q.look.bounce > 0) c = mix(c, [c[0], c[1] * 0.78, c[2] * 0.74], q.look.bounce * 0.55 * smooth((vv - 0.62) / 0.38) * (1 - 0.5 * sh));
       // COULOIR BUCCAL : la lumière n'entre pas jusqu'au fond — molaires, gencives et racine de la langue s'éteignent avec la profondeur.
       if (enamel || tongue || m.mat === MAT.gum) { const deep = smooth((-p.z - 19) / 22); if (deep > 0) c = mix(c, [58, 18, 24], (enamel ? 0.5 : 0.42) * deep); }
-      if (Lt.rim > 0) c = mix(c, [255, 196, 164], Lt.rim * Math.pow(1 - clamp(n.z, 0, 1), 1.7));
+      // Contre-jour : la lumière arrière rase l'EXTÉRIEUR seulement — l'intérieur de la bouche ne la reçoit pas.
+      if (Lt.rim > 0 && !isInternal(m, out)) c = mix(c, [255, 196, 164], Lt.rim * Math.pow(1 - clamp(n.z, 0, 1), 1.7));
       if (lipMat && graphic) c = graphicFill(q, pal, c, c, m.tag !== 2, uu, vv);
     }
     rgb[3 * i] = c[0]; rgb[3 * i + 1] = c[1]; rgb[3 * i + 2] = c[2];
   }
+  transmit(I, gb, rgb, pal, window.id, detail);
   lineWork(I, gb, rgb, ink, detail, q.repr.mode !== 'volumetric' && q.repr.mode !== 'hybrid');
   const drawn = I.lines && q.repr.mode !== 'volumetric' ? inkStrokes(q, pal, I.lines, cam, gb, I.pxPerMm, I.ss) : null;
-  if (drawn) for (let i = 0; i < w * h; i++) if (drawn.alpha[i]! > 0) for (let c = 0; c < 3; c++) rgb[3 * i + c] = lerp(rgb[3 * i + c]!, drawn.color[c]!, drawn.alpha[i]!);
+  // Le trait reste TOUJOURS plus sombre que ce qu'il recouvre (au plus 30 % de la valeur locale) : lisible sur toute carnation et sous tout éclairage.
+  if (drawn) for (let i = 0; i < w * h; i++) if (drawn.alpha[i]! > 0) for (let c = 0; c < 3; c++) rgb[3 * i + c] = lerp(rgb[3 * i + c]!, unfilled ? Math.min(drawn.color[c]!, 0.3 * rgb[3 * i + c]!) : drawn.color[c]!, drawn.alpha[i]!);
   const body = q.saliva.opacity / 0.35, tint = hex(q.saliva.tint);
   const wetGB = I.wet.length ? rasterize(I.wet, cam, w, h, gate(I.wet)) : null;
+  const under = wetGB ? Float32Array.from(rgb) : null, lens = 1.6 * I.pxPerMm;
   if (wetGB) for (let i = 0; i < w * h; i++) {
     if (!wetGB.id[i] || wetGB.depth[i]! < gb.depth[i]! - 0.3) continue;
     let n = norm(v(wetGB.N[3 * i]!, wetGB.N[3 * i + 1]!, wetGB.N[3 * i + 2]!));
@@ -126,11 +139,32 @@ export function shade(I: ShadeInput): Shaded {
     const G = q.saliva.glint, e = 12 + 130 * (1 - G.size), edge = Math.pow(1 - n.z, 1.6), raw = Math.pow(Math.max(0, dot(n, H)), e) + 0.5 * Math.pow(Math.max(0, dot(n, fill)), e * 1.2);
     // Netteté : reflet à bord franc (1) ou diffus (0), à taille égale.
     const glint = lerp(raw, smooth((raw - 0.25) / 0.3), clamp(G.sharpness * 2 - 1, 0, 1)) * (0.55 + 0.9 * Math.min(0.5, G.sharpness));
-    let c: RGB = [rgb[3 * i]!, rgb[3 * i + 1]!, rgb[3 * i + 2]!];
+    // RÉFRACTION : l'eau agit comme une lentille — on lit ce qui est derrière, décalé selon la pente de la surface, un peu concentré.
+    const sx = Math.round(clamp((i % w) - n.x * lens, 0, w - 1)), sy = Math.round(clamp(Math.floor(i / w) - n.y * lens, 0, h - 1)), j = 3 * (sy * w + sx), focus = 1 + 0.16 * (1 - edge);
+    let c: RGB = [under![j]! * focus, under![j + 1]! * focus, under![j + 2]! * focus];
     c = mix(c, tint, clamp((0.13 + 0.42 * edge) * body, 0, 0.95)); c = mix(c, [255, 255, 255], clamp(glint, 0, 0.95));
     rgb[3 * i] = c[0]; rgb[3 * i + 1] = c[1]; rgb[3 * i + 2] = c[2];
   }
   return { rgb, gb, wet: wetGB, window, ink: drawn };
+}
+
+/**
+ * TRANSMISSION de l'émail : près du bord libre, la couronne est mince et laisse voir ce qui est DERRIÈRE (noir de la cavité, rose de la langue).
+ * Second tampon géométrique sans les dents ; en vignette l'effet est invisible, on l'épargne.
+ */
+function transmit(I: ShadeInput, gb: GB, rgb: Float32Array, pal: Pal, window: Int16Array, detail: number): void {
+  if (detail < 0.6 || !I.meshes.some((m) => m.mat === MAT.enamel)) return;
+  const behind = I.meshes.filter((m) => m.mat !== MAT.enamel), out = I.q.tongue.out, bg = rasterize(behind, I.cam, gb.w, gb.h, (i) => (isInternal(behind[i]!, out) ? window : null));
+  for (let i = 0; i < gb.w * gb.h; i++) {
+    const id = gb.id[i], b = bg.id[i];
+    if (!id || !b) continue;
+    const m = I.meshes[id - 1]!, vv = gb.uv[2 * i + 1]!;
+    if (m.mat !== MAT.enamel || m.tag % 10 > 3 || vv < 0.76) continue;
+    const k = 0.62 * (I.q.teeth.each[String(m.tag)]?.translucency ?? 0.35) * smooth((vv - 0.76) / 0.2), o = behind[b - 1]!;
+    const s = surfaceOf(I.q, pal, o, bg.uv[2 * i]!, bg.uv[2 * i + 1]!, v(bg.P[3 * i]!, bg.P[3 * i + 1]!, bg.P[3 * i + 2]!), 0);
+    const lit = 0.3 + 0.6 * bg.occ[i]!;
+    for (let c = 0; c < 3; c++) rgb[3 * i + c] = lerp(rgb[3 * i + c]!, s.c[c]! * lit, k);
+  }
 }
 
 /** Traits : ligne de fermeture, séparations des dents, bord du vermillon, discontinuités de profondeur. À petite taille, la fermeture s'affirme. */

@@ -1,0 +1,2 @@
+lot 1/2 : 112 cas sur 223, 2346 contrôles, 0 échec(s) ; 2617 paires de facteurs couvertes par le plan complet
+

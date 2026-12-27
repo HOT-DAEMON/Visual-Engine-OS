@@ -35,6 +35,17 @@ export function checkArt(R: Rendered): Check[] {
   if (painted && m.upper.n > 150 && q.teeth.yellowing < 0.5) out.push(check('art', 'chaleur-email-rouge-moins-bleu', (m.upper.r - m.upper.b) / m.upper.n, 12, 90));
   if (painted && m.tongue.n > 600) out.push(check('art', 'relief-langue-contraste', Math.sqrt(Math.max(0, m.tongue.y2 / m.tongue.n - luma(m.tongue) ** 2)) / luma(m.tongue), 0.12, 0.6));
   if (painted && m.back.n > 150 && m.front.n > 150) out.push(check('art', 'molaires-en-retrait', luma(m.back) / luma(m.front), 0.2, 0.93));
+  // Grande ouverture de face : l'isthme (voile, piliers, luette, paroi) doit se LIRE — un aplat noir ne compte pas.
+  if (painted && q.jaw.open >= 0.7 && q.tongue.out < 0.03) {
+    const { gb, rgb, window } = R.shaded, M = R.assembly.meshes;
+    let inside = 0, throat = 0;
+    for (let i = 0; i < gb.w * gb.h; i++) {
+      if (!window.id[i]) continue;
+      inside++;
+      const id = gb.id[i]; if (id && M[id - 1]!.mat === MAT.palate && 0.299 * rgb[3 * i]! + 0.587 * rgb[3 * i + 1]! + 0.114 * rgb[3 * i + 2]! > 30) throat++;
+    }
+    if (inside > 400) out.push(check('art', 'isthme-lisible-part-de-la-bouche', throat / inside, 0.12, 0.9));
+  }
   if (R.assembly.nose) out.push(check('art', 'nez-present-%-image', (100 * m.nose) / m.total, 0.8, 22));
   return out;
 }

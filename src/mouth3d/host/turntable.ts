@@ -13,7 +13,7 @@ import { headRelief } from '../../head-turntable/engines/head-relief';
 import { skullSurfacePoint } from '../../head-turntable/mesh';
 import type { HeadTurnSpec, View } from '../../head-turntable/types';
 import { assemble, type Assembly } from '../assemble';
-import { jawWeight, type FaceSurface } from '../anatomy/skin';
+import { mandibleWeight, masseterSwell, type FaceSurface } from '../anatomy/skin';
 import { isInternal } from '../anatomy/aperture';
 import { clamp, add, lerp, norm, sub, unorient, v, type V3 } from '../math';
 import { MAT } from '../mesh';
@@ -45,7 +45,7 @@ export function fitToHead(spec: HeadTurnSpec, q: Mouth3D): Fit {
     return lerp(lerp(tab[j]![i]!, tab[j]![i + 1]!, u - i), lerp(tab[j + 1]![i]!, tab[j + 1]![i + 1]!, u - i), w - j);
   };
   const top = Math.max(-21, (spec.nose.baseY + 0.008 - my) / k), bottom = Math.max(18, (chinY - 0.014 - my) / k);
-  return { k, origin, surface: { z, top, bottom, halfW: q.lips.width / 2 + 11, relief: 0.55 }, toHead: (p) => v(origin.x + p.x * k, origin.y + p.y * k, origin.z + p.z * k), toMouth: (p) => v((p.x - origin.x) / k, (p.y - origin.y) / k, (p.z - origin.z) / k) };
+  return { k, origin, surface: { z, top, bottom, halfW: q.lips.width / 2 + 11, relief: 0.55, weight: mandibleWeight }, toHead: (p) => v(origin.x + p.x * k, origin.y + p.y * k, origin.z + p.z * k), toMouth: (p) => v((p.x - origin.x) / k, (p.y - origin.y) / k, (p.z - origin.z) / k) };
 }
 
 const inPolygon = (P: readonly V3[], x: number, y: number): boolean => {
@@ -55,23 +55,29 @@ const inPolygon = (P: readonly V3[], x: number, y: number): boolean => {
 };
 
 /** Tête de l'hôte : bouche peinte et bosse labiale retirées, menton et mâchoire portés par la mandibule, fenêtre découpée sous la pièce péri-orale. */
-function hostParts(spec: HeadTurnSpec, fit: Fit, A: Assembly): { parts: HeadMesh[]; bare: HeadTurnSpec } {
+function hostParts(spec: HeadTurnSpec, fit: Fit, A: Assembly): { parts: HeadMesh[]; bare: HeadTurnSpec; follow: number | null } {
   const bare: HeadTurnSpec = { ...spec, mouth: { ...spec.mouth, halfW: -1, knots: spec.mouth.knots.map(([y]) => [y, sectionAt(spec, y).zf - 0.05, 0.002] as const) } };
   const J = mandible(A.q.jaw);
   const hole = A.skinOuter.map((p) => { const h = fit.toHead(p), c = fit.toHead(v(0, 6, 0)); return v(c.x + (h.x - c.x) * 0.975, c.y + (h.y - c.y) * 0.975, h.z); });
   const xs = hole.map((p) => p.x), ys = hole.map((p) => p.y), box = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)] as const;
   const zMin = fit.origin.z - 46 * fit.k;
+  let follow: number | null = null;
   const parts = buildParts(bare).map((m): HeadMesh => {
     if (m.id !== PART.head) return m;
-    const f = (p: V3): V3 => { const q = fit.toMouth(p); return fit.toHead(J.move(q, jawWeight(q.x, q.y, q.z))); };
+    const f = (p: V3): V3 => { const q = fit.toMouth(p), bulge = masseterSwell(A.q, q.x, q.y, q.z); return fit.toHead(J.move(v(q.x + Math.sign(q.x) * bulge, q.y, q.z), mandibleWeight(q.x, q.y, q.z))); };
     const P = m.P.map(f), N = m.N.map((n, i) => norm(sub(f(add(m.P[i]!, v(n.x * fit.k, n.y * fit.k, n.z * fit.k))), P[i]!)));
+    // COHÉRENCE DE LA MÂCHOIRE, mesurée sur le maillage rendu : le dessous du menton (30 mm en arrière) se déplace avec la pointe du menton.
+    const mid = m.P.map((p, i) => ({ q: fit.toMouth(p), d: Math.hypot(P[i]!.x - p.x, P[i]!.y - p.y, P[i]!.z - p.z) })).filter(({ q }) => Math.abs(q.x) < 18 && q.y > 8);
+    const low = Math.max(...mid.map(({ q }) => q.y)), chin = mid.filter(({ q }) => q.y > low - 8).reduce((a, b) => (b.q.z > a.q.z ? b : a));
+    const under = mid.filter(({ q }) => q.z < chin.q.z - 16 && q.z > chin.q.z - 48).reduce((a, b) => (b.q.y > a.q.y ? b : a), chin);
+    if (chin.d > 0.5 * fit.k && under !== chin) follow = under.d / chin.d;
     return { ...m, P, N, clip: (p) => !(p.z > zMin && p.x > box[0] && p.x < box[1] && p.y > box[2] && p.y < box[3] && inPolygon(hole, p.x, p.y)) };
   });
-  return { parts, bare };
+  return { parts, bare, follow };
 }
 
 export interface HeadOptions { readonly frame?: Frame; readonly ss?: number; readonly background?: string; readonly lineU?: number; /** Part de l'ouverture anatomique appliquée à la tête stylisée. */ readonly jawScale?: number; /** Volume des lèvres relatif à l'anatomie, pour rester dans le style de la tête. */ readonly lipStyle?: number }
-export interface HeadRender { readonly width: number; readonly height: number; readonly rgba: Uint8ClampedArray; readonly png: Buffer; readonly assembly: Assembly; readonly fit: Fit; /** Pixels (sur-échantillonnés) où la bouche est visible, par matière. */ readonly visible: Readonly<Record<number, number>> }
+export interface HeadRender { readonly width: number; readonly height: number; readonly rgba: Uint8ClampedArray; readonly png: Buffer; readonly assembly: Assembly; readonly fit: Fit; /** Déplacement du sous-menton rapporté à celui du menton (null mâchoire close) : lu par `verify/head.ts`. */ readonly jawFollow: number | null; /** Pixels (sur-échantillonnés) où la bouche est visible, par matière. */ readonly visible: Readonly<Record<number, number>> }
 
 /**
  * ASSISE DE LA TEINTE : la tête hôte n'a qu'un rose clair ; sur une carnation profonde il lisait comme un fard posé sur la peau. Règle de peintre :
@@ -91,7 +97,7 @@ export function renderHeadWithMouth(spec: HeadTurnSpec, input: Mouth3DInput, vie
   const q = Mouth3D.parse({ ...base, jaw: { ...base.jaw, open: base.jaw.open * (o.jawScale ?? 0.8) }, look: { ...base.look, style: 'cel', skin: pal.skin, ink: pal.ink, lightAzimuth: -17, lightElevation: 33 }, lips: { ...base.lips, color: seatedLip(pal.lip, pal.skin), volume: base.lips.volume * (o.lipStyle ?? 0.82) } });
   const fit = fitToHead(spec, q);
   const A = assemble(q, { surface: fit.surface, gravity: unorient(v(0, 1, 0), { yaw: view.yaw, pitch: view.pitch, roll: view.roll ?? 0 }) });
-  const { parts, bare } = hostParts(spec, fit, A);
+  const { parts, bare, follow } = hostParts(spec, fit, A);
   // La tête ne voit que l'enveloppe (peau, lèvres, langue tirée) : par l'ouverture, elle voit sa propre nuque ou le fond ; l'intérieur est composé ensuite.
   const outer = [...A.meshes.filter((m) => m.mat === MAT.skin || m.mat === MAT.vermilion || m.mat === MAT.mucosa || (m.mat === MAT.tongue && !isInternal(m, A.q.tongue.out)))];
   const asHead: HeadMesh[] = outer.map((m) => ({ id: PART.head, P: m.P.map(fit.toHead), N: m.N, T: m.T }));
@@ -131,12 +137,12 @@ export function renderHeadWithMouth(spec: HeadTurnSpec, input: Mouth3DInput, vie
     // Peau (et lèvres « sans couleur » des modes graphiques) : la peau peinte de la tête reste maîtresse, on n'y porte que les reliefs et l'encre.
     if ((mat === MAT.skin || (bareLips && mat === MAT.vermilion)) && !wetHere) {
       const k = 1 - 0.4 * (1 - mine.gb.occ[i]!);
-      for (let c = 0; c < 3; c++) rgb[3 * i + c] = rgb[3 * i + c]! * k * (1 - inked) + (mine.ink?.color[c] ?? 0) * inked;
+      for (let c = 0; c < 3; c++) { const under = rgb[3 * i + c]! * k; rgb[3 * i + c] = under * (1 - inked) + Math.min(mine.ink?.color[c] ?? 0, 0.3 * under) * inked; }   // trait toujours plus sombre que la peau
       continue;
     }
     for (let c = 0; c < 3; c++) rgb[3 * i + c] = mine.rgb[3 * i + c]!;
     visible[mat] = (visible[mat] ?? 0) + 1;
   }
   const rgba = downsample(rgb, f.w, f.h, ss);
-  return { width: f.w, height: f.h, rgba, png: encodePngRgba(f.w, f.h, rgba), assembly: A, fit, visible };
+  return { width: f.w, height: f.h, rgba, png: encodePngRgba(f.w, f.h, rgba), assembly: A, fit, visible, jawFollow: follow };
 }

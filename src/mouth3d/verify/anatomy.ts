@@ -28,6 +28,14 @@ export function checkAnatomy(A: Assembly): Check[] {
     for (let i = 1; i < row.length; i++) { const p = row[i - 1]!, n = row[i]!; if (n.pos === p.pos + 1) worst = Math.min(worst, Math.hypot(n.c.x - p.c.x, n.c.z - p.c.z) / ((p.w + n.w) / 2)); }
   }
   out.push(check('anatomy', 'voisines-sans-interpenetration', worst, 0.72, 9));
+  // Point de contact des incisives centrales : sans diastème ni anomalie, elles se touchent au tiers incisif (pas de « triangle noir »).
+  const edge = (fdi: number, pick: (a: number, b: number) => number): number | null => {
+    const m = A.meshes.find((k) => k.name === `tooth-${fdi}`);
+    return m ? m.P.filter((_, i) => m.UV[i]![1] > 0.55 && m.UV[i]![1] < 0.85).map((p) => p.x).reduce((a, b) => pick(a, b)) : null;
+  };
+  const r11 = edge(11, Math.max), l21 = edge(21, Math.min), own = (f: string): boolean => Object.keys(q.teeth.each[f] ?? {}).length === 0;
+  if (r11 !== null && l21 !== null && q.teeth.diastema === 0 && q.teeth.irregularity < 0.15 && ['natural', 'square', 'continuous'].includes(q.teeth.family) && own('11') && own('21'))
+    out.push(check('anatomy', 'contact-incisives-centrales-mm', l21 - r11, -1.2, 0.45));
   if (q.teeth.family === 'natural' && Object.keys(q.teeth.each).length === 0 && q.teeth.irregularity < 0.15) {
     const sum = (a: readonly Placed[], n: number): number => a.filter((t) => t.pos <= n).reduce((s, t) => s + t.w, 0);
     out.push(check('anatomy', 'bolton-anterieur-%', (100 * sum(A.arches.lower.teeth, 3)) / sum(A.arches.upper.teeth, 3), 73.9, 80.5));

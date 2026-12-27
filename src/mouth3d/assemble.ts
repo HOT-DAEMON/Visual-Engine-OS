@@ -4,6 +4,7 @@ import { cavityMesh, floorMesh, palateMeshes } from './anatomy/cavity';
 import { gumMesh } from './anatomy/gums';
 import { lipRig, type LipRig } from './anatomy/lip-rig';
 import { lipMeshes, type LipMeshes } from './anatomy/lips';
+import { pharynxMeshes } from './anatomy/pharynx';
 import { salivaMeshes, type SalivaContext } from './anatomy/saliva';
 import type { SalivaState } from './anatomy/saliva-motion';
 import { vis } from './vis';
@@ -52,15 +53,18 @@ export function assemble(input: Mouth3DInput | Mouth3D, o: AssembleOptions = {})
   const upper = arch(q.teeth, true), lower = arch(q.teeth, false);
   const lowerMeshes = [...teethMeshes(lower), gumMesh(q.gums, lower)].map((m) => moved(m, (p) => J.move(p)));
   const upperMeshes = [...teethMeshes(upper), gumMesh(q.gums, upper)];
-  const tongue = tongueMesh(q, rig, J);
+  const tongue = tongueMesh(q, rig, J, lower);
   const show = (m: Mesh): boolean => (m.mat === MAT.enamel ? vis(q, 'teeth').geo > 0 : m.mat === MAT.gum ? vis(q, 'gums').geo > 0 : m.mat === MAT.tongue ? vis(q, 'tongue').geo > 0 : true);
-  const all: Mesh[] = [skin.mesh, ...bust, ...lips.meshes, cavityMesh(rig, lips, J), ...palateMeshes(upper), floorMesh(lower, J), ...upperMeshes, ...lowerMeshes, tongue.mesh], meshes = all.filter(show);
+  const all: Mesh[] = [skin.mesh, ...bust, ...lips.meshes, cavityMesh(rig, lips, J), ...palateMeshes(upper), ...pharynxMeshes(q.palate), floorMesh(lower, J), ...upperMeshes, ...lowerMeshes, tongue.mesh], meshes = all.filter(show);
   const edge = (a: Arch, jaw: boolean) => (x: number): V3 => {
     const t = a.teeth.filter((k) => !k.spec.missing).reduce((b, k) => (Math.abs(k.c.x - x) < Math.abs(b.c.x - x) ? k : b));
     const p = v(t.c.x + t.n.x, t.edgeY, t.c.z + t.n.z);
     return jaw ? J.move(p) : p;
   };
-  const anchors: SalivaContext = { rig, surfaces: meshes, tongue: tongue.spine, upperEdge: edge(upper, false), lowerEdge: edge(lower, true), skinZ: S.z };
+  // Peau POSÉE : cote du sommet le plus proche (menton mobile et reliefs compris).
+  const chin = skin.mesh.P.filter((p) => p.y > 0 && Math.abs(p.x) < 34);
+  const posed = (x: number, y: number): number => chin.reduce((b, p) => (Math.hypot(p.x - x, p.y - y) < Math.hypot(b.x - x, b.y - y) ? p : b), chin[0] ?? v(x, y, S.z(x, y))).z;
+  const anchors: SalivaContext = { rig, surfaces: meshes, tongue: tongue.spine, upperEdge: edge(upper, false), lowerEdge: edge(lower, true), skinZ: posed };
   const wet = vis(q, 'saliva').geo > 0 ? salivaMeshes(q, anchors, g, o.saliva) : [];
   return { q, anchors, rig, jaw: J, lips, nose, arches: { upper, lower }, meshes, wet, skinOuter: skin.outer, aperture: apertureMesh(lips.contact.upper, lips.contact.lower) };
 }

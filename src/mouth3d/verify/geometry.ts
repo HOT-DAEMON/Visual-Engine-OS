@@ -1,6 +1,9 @@
 import type { Assembly } from '../assemble';
 import { len, sub, v, type V3 } from '../math';
 import { MAT } from '../mesh';
+import { lipRig, lipVolume } from '../anatomy/lip-rig';
+import { resolveActions } from '../pose/actions';
+import { mandible } from '../pose/mandible';
 
 export interface Check { readonly layer: 'geometry' | 'anatomy' | 'style' | 'art'; readonly id: string; readonly ok: boolean; readonly value: number; readonly expected: string }
 export const check = (layer: Check['layer'], id: string, value: number, min: number, max: number): Check => ({ layer, id, value: Math.round(value * 1000) / 1000, ok: Number.isFinite(value) && value >= min && value <= max, expected: `[${min}, ${max}]` });
@@ -29,12 +32,17 @@ export function checkGeometry(A: Assembly): Check[] {
   const shift = A.jaw.move(v(0, 0, -15)).z + 15;
   if (A.q.tongue.out < 0.03) for (const m of A.meshes) if (m.mat === MAT.tongue) for (const p of m.P) {
     total++;
-    // Parabole de l'arcade inférieure (centre des couronnes) à la profondeur du sommet.
-    const depth = -15.4 + shift - p.z;
-    if (depth < -1 || Math.abs(p.x) > Math.sqrt(Math.max(0, depth) * 18) + 2) outside++;
+    // Courbe de l'arcade inférieure (centre des couronnes) à la profondeur du sommet.
+    const half = A.arches.lower.half(p.z - shift);
+    if (half <= 0 ? A.arches.lower.half(p.z - shift - 1) <= 0 : Math.abs(p.x) > half + 2) outside++;
   }
-  const sealed = A.q.jaw.open < 0.01 && A.q.muscles.part + A.q.muscles.upperRaise + A.q.muscles.lowerDepress + A.q.muscles.sneerL + A.q.muscles.sneerR + A.q.muscles.smile === 0;
+  const sealed = A.q.jaw.open < 0.01 && ['part', 'upperRaise', 'upperRaiseL', 'upperRaiseR', 'lowerDepress', 'lowerDepressL', 'lowerDepressR', 'sneerL', 'sneerR', 'smile', 'smileL', 'smileR'].every((k) => A.q.muscles[k as keyof typeof A.q.muscles] === 0);
+  // Conservation du volume labial : la pose comparée à la MÊME anatomie au repos.
+  const still = { ...A.q, jaw: { open: 0, protrude: 0, lateral: 0, clench: 0 } };
+  const calm = Object.fromEntries(Object.keys(A.q.muscles).map((k) => [k, 0])) as typeof A.q.muscles;
+  const volume = lipVolume(A.rig) / lipVolume(lipRig(still, resolveActions(calm), mandible(still.jaw)));
   return [
+    check('geometry', 'volume-levres-conserve', volume, 0.5, 1.25),
     check('geometry', 'sommets-non-finis', bad, 0, 0),
     check('geometry', 'etancheite-peau-levres-mm', gapOf(loop, skin.P.slice(0, loop.length)), 0, 0.001),
     check('geometry', 'etancheite-levres-cavite-mm', gapOf(rim, cavity.P.slice(0, rim.length)), 0, 0.001),

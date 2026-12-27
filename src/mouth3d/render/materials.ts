@@ -21,6 +21,16 @@ export type Bump = (scaleMm: number, amp: number, seed: number) => void;
 export function surfaceOf(q: Mouth3D, pal: Pal, m: Mesh, u: number, v: number, p: V3, detail = 1): Surface {
   const s: Surface = { c: [0, 0, 0], gloss: 12, spec: 0.04, wrap: 0.35, bx: 0, by: 0, rim: 0, glow: 0, tint: null };
   const bump: Bump = (scaleMm, amp, seed) => { s.bx += (noise(p.x / scaleMm, p.y / scaleMm, seed) - 0.5) * amp * detail; s.by += (noise(p.x / scaleMm, p.y / scaleMm, seed + 1) - 0.5) * amp * detail; };
+  // CONTINUITÉ du film : sous 1, l'humidité se déchire en plaques (échelle de quelques mm, stables sur le tissu).
+  const hole = 1 - q.saliva.continuity, patch = hole <= 0.001 ? 1 : smooth((noise(p.x / 3.2 + p.z / 9, p.y / 2.4, q.saliva.seed % 997) * 0.75 + noise(p.x / 1.1, p.y / 1.1, 91) * 0.25 - 0.75 * hole + 0.12) / 0.16);
+  const wetPal = patch === 1 ? pal : { ...pal, film: pal.film * patch };
+  const out = surface(q, wetPal, s, m, u, v, p, bump, detail);
+  // ÉPAISSEUR : une nappe épaisse élargit et renforce le reflet, une pellicule fine le resserre.
+  if (out.spec > 0 && m.mat !== MAT.skin) { const t = q.saliva.thickness - 0.5; out.spec *= 1 + 1.3 * t * patch; out.gloss *= 1 - 0.9 * t; }
+  return out;
+}
+
+function surface(q: Mouth3D, pal: Pal, s: Surface, m: Mesh, u: number, v: number, p: V3, bump: Bump, detail: number): Surface {
   if (m.mat === MAT.skin) return skin(q, pal, s, v, p, bump);
   if (m.mat === MAT.vermilion) return vermilion(q, pal, s, m.tag !== 2, u, v, bump, detail);
   if (m.mat === MAT.mucosa) {

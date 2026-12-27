@@ -18,28 +18,33 @@ export interface LipRig { readonly halfW: number; readonly gap: number; readonly
  */
 export function lipRig(q: Mouth3D, A: Actions, J: Mandible): LipRig {
   const L = q.lips, M = A.m, open = q.jaw.open;
-  const halfW = (L.width / 2) * (1 + 0.13 * M.stretch + 0.11 * A.smileAvg - 0.42 * M.pucker) * (1 - 0.13 * open);
+  const halfW = (L.width / 2) * (1 + 0.04 * M.buccinator + 0.13 * M.stretch + 0.11 * A.smileAvg - 0.42 * M.pucker) * (1 - 0.13 * open);
   const k = clamp((L.width / 2) / halfW, 0.65, 1.6);
   const drop = Math.max(0, J.drop);
   // Le serrage des dents met les lèvres en tension (amincies, moins projetées) sans les empêcher de découvrir les dents.
   const press = clamp(M.press + 0.3 * q.jaw.clench, 0, 1);
   const free = 1 - clamp(M.seal + M.press, 0, 1);
-  const raiseC = free * (Math.min(drop, 36) * 0.085 * L.upperFollow + 6.5 * M.upperRaise + 2.6 * A.smileAvg * Math.min(1, M.part * 3 + drop / 6) + 4.2 * M.part);
-  const dropC = free * Math.max(0, drop * 0.94 + Math.min(3.4, drop * 0.35) + 2.8 * M.part + 6 * M.lowerDepress + 1.4 * A.smileAvg * Math.min(1, M.part * 3 + drop / 6));
+  const raiseC = free * (Math.min(drop, 36) * 0.085 * L.upperFollow + 2.6 * A.smileAvg * Math.min(1, M.part * 3 + drop / 6) + 4.2 * M.part);
+  const dropC = free * Math.max(0, drop * 0.94 + Math.min(3.4, drop * 0.35) + 2.8 * M.part + 1.4 * A.smileAvg * Math.min(1, M.part * 3 + drop / 6));
   const corner = (i: 0 | 1): number => -9.5 * A.smile[i] + 6.5 * A.frown[i] - 2 * A.sneer[i] + drop * free * 0.4 - 3.4 * L.curve + 1.8 * L.asymmetry * (i ? -1 : 1);
   const cornerY: [number, number] = [corner(0), corner(1)];
-  const thick = k ** 0.45 * (1 + 0.14 * M.pucker) * (1 - 0.5 * press) * L.volume;
+  // VOLUME CONSERVÉ : épaisseur × projection × largeur reste celui du repos (le serrage en roule 35 % vers l'intérieur). Sans cela, la moue gonflait les lèvres de 76 %.
+  const g = 1 + 0.55 * L.projection + 0.7 * M.pucker, shape = k ** 0.45 * (1 + 0.14 * M.pucker) * (1 - 0.5 * press);
+  const fill = Math.sqrt(((L.width / 2) * (1 + 0.55 * L.projection) * (1 - 0.35 * press)) / (halfW * shape * g * k ** 0.5 * (1 - 0.4 * press)));
+  const thick = shape * fill * L.volume, deep = g * k ** 0.5 * (1 - 0.4 * press) * fill;
   const Tu = L.upper * (1 + 0.28 * L.balance) * thick, Tl = L.lower * (1 - 0.28 * L.balance) * thick;
   const ub = 0.2 + 0.18 * L.cupidWidth;
   const at = (s: number): LipStation => {
     const a = Math.min(1, Math.abs(s)), i = s < 0 ? 0 : 1, x = s * halfW;
+    // Élévateurs et abaisseurs propres à chaque côté, fondus sur la ligne médiane.
+    const side = smooth((s + 0.25) / 0.5), raise = lerp(A.raise[0], A.raise[1], side), depress = lerp(A.depress[0], A.depress[1], side);
     // Ligne de fermeture : tubercule central, deux flancs qui remontent (« M »), puis la courbe jusqu'aux commissures.
     const base = cornerY[i] * a ** 1.9 + (1 - a * a) * (0.95 * L.tubercle * gauss(a, 0, 0.15) - 0.75 * L.cupid * gauss(a, ub + 0.08, 0.17));
     const shU = Math.max(0, 1 - a ** 2.2) ** 1.05, shL = Math.max(0, 1 - a ** 2.5) ** 0.92;
     const sneer = 6.2 * A.sneer[i] * gauss(a, 0.4, 0.42) * free * (1 - a ** 4);
     // BUTÉE des élévateurs : même en cumulant rire, cri et rictus, le philtrum ne se raccourcit que d'environ un tiers (élévation ≤ ~7 mm).
-    const pull = raiseC * shU + sneer, knee = 3.5, room = Math.max(1.5, Math.min(3.8, 13.5 - Tu));
-    const rise = pull <= knee ? pull : knee + room * Math.tanh((pull - knee) / room), fall = dropC * shL;
+    const pull = (raiseC + free * 6.5 * raise) * shU + sneer, knee = 3.5, room = Math.max(1.5, Math.min(3.8, 13.5 - Tu));
+    const rise = pull <= knee ? pull : knee + room * Math.tanh((pull - knee) / room), fall = (dropC + free * 6 * depress) * shL;
     let yU = base - rise, yL = base + fall;
     const bow = 1 + L.cupid * (0.2 * gauss(a, ub, 0.14) - 0.27 * gauss(a, 0, 0.12));
     const tU = Math.max(0, Tu * Math.max(0, 1 - a * a) ** 0.62 * bow);
@@ -57,8 +62,14 @@ export function lipRig(q: Mouth3D, A: Actions, J: Mandible): LipRig {
     // Sous 0,9 mm, l'écart se referme en douceur : une fente d'un demi-millimètre laissait passer un pointillé de dents.
     const slit = yL - Math.min(yU, yL);
     yU = (slit < 0.9 ? yL - slit * smooth(slit / 0.9) ** 2 : Math.min(yU, yL)) - nk * (2 + 0.55 * Tu);
-    const g = 1 + 0.55 * L.projection + 0.7 * M.pucker;
-    return { x, yU, yL, zU, zL, tU: tU * (1 - 0.45 * nk), tL, pU: 4.6 * g * k ** 0.5 * (1 - 0.4 * press) * (1 - 0.6 * nk), pL: 4.1 * g * k ** 0.5 * (1 - 0.4 * press) * (1 - 0.5 * tuck), ev: clamp(L.eversion + 0.6 * M.pucker - 0.9 * press - 0.8 * tuck + 0.5 * L.sag, -1, 1) };
+    return { x, yU, yL, zU, zL, tU: tU * (1 - 0.45 * nk), tL, pU: 4.6 * deep * (1 - 0.6 * nk), pL: 4.1 * deep * (1 - 0.5 * tuck), ev: clamp(L.eversion + 0.6 * M.pucker - 0.9 * press - 0.8 * tuck + 0.5 * L.sag, -1, 1) };
   };
   return { halfW, gap: Math.max(0, at(0).yL - at(0).yU), cornerY, at };
+}
+
+/** Volume labial (mm³ relatifs) : intégrale de l'épaisseur × projection sur la largeur — contrôlé par `verify/geometry.ts`. */
+export function lipVolume(rig: LipRig): number {
+  let V = 0;
+  for (let k = 0; k < 40; k++) { const c = rig.at(-1 + (k + 0.5) / 20); V += ((c.tU * c.pU + c.tL * c.pL) * rig.halfW) / 20; }
+  return V;
 }

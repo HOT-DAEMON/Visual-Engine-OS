@@ -1,6 +1,6 @@
 # Moteur de bouche : statut point par point et reste à faire
 
-> **Passe volumétrique** (`src/mouth3d/`) : le statut à jour des restes ci-dessous est dans [MOUTH3D-STATUS-REMAINING](MOUTH3D-STATUS-REMAINING.md), complété en [passe 2](MOUTH3D-V2.md). Le tableau qui suit décrit le moteur 2D, inchangé.
+> **Passe volumétrique** (`src/mouth3d/`) : le statut à jour des restes ci-dessous est dans [MOUTH3D-STATUS-REMAINING](MOUTH3D-STATUS-REMAINING.md), complété en [passe 2](MOUTH3D-V2.md) et [version 3](MOUTH3D-V3.md). Le tableau qui suit décrit le moteur 2D, inchangé.
 
 Suite de [MOUTH-ENGINE.md](MOUTH-ENGINE.md). **5e passe : voir [REMAINING-5](MOUTH-ENGINE-REMAINING-5.md).** **4e passe (modelé sculpté, dents par dent, lumière dans les dents, FV/TH, transitions, références mesurées) : voir [REMAINING-4](MOUTH-ENGINE-REMAINING-4.md).** Mis à jour après la 3e passe (grammaire expressive T4, lien yeux ↔ bouche, vérification 3, matrice croisée frontale : voir [REMAINING-3](MOUTH-ENGINE-REMAINING-3.md) pour le détail phrase par phrase et les liens en bas). Légende : **Fait** (implémenté + testé + planche) · **Partiel** (voir note) · **Non fait**. Les noms de sections suivent `TODO-MOUTH-RENFORCEMENT.md`.
 
@@ -139,7 +139,7 @@ Condyle, interpolation temporelle, visèmes, lip-sync.
 ## Problèmes connus
 
 - `tests/nose-visibility.test.ts` (hash « d'avant le pivot » du nez) échoue à l'identique à l'état initial.
-- Niveau `experimental` : ~1 tirage sur 40 où les arcades se croisent de plus d'une unité (famille `irregular`, inclinaison et irrégularité ≈ 1). **Défaut de la dentition (1re passe)**, détecté par la vérification et explicitement toléré, avec son identifiant, dans `tests/mouth-ext2.test.ts` (`KNOWN`).
+- ~~Niveau `experimental` : arcades qui se croisent~~ : **résolu** depuis la rédaction (`KNOWN` est vide dans `tests/mouth-ext2.test.ts`).
 - **Anneau elliptique sous la lèvre inférieure** (arc avec trois points) : présent en rendu historique, donc **hors moteur de bouche** (module de mâchoire, `render/face/jaw.ts`). Non touché.
 - Bouche très ouverte (`open` = 1) : la lèvre inférieure devient très longue (géométrie historique).
 - Le contrôle « langue sur le plancher » comparait au point le plus bas de la cavité : faux positif corrigé (plancher local). Les traits de la représentation graphique pouvaient atteindre 8 u : plafonnés à 4,8 u (verdict visuel `regress.ts` inchangé).

@@ -1,15 +1,17 @@
 # Moteur de bouche volumétrique (`src/mouth3d/`)
 
-Documents : [anatomie](MOUTH3D-ANATOMY.md) · [vérification](MOUTH3D-VERIFY.md) · [statut des 9 chantiers](MOUTH3D-STATUS-CHANTIERS.md) · [statut de l'ancien reste-à-faire](MOUTH3D-STATUS-REMAINING.md) · preuves : [`artefacts/mouth3d-v2/`](../artefacts/mouth3d-v2/README.md)
+Documents : [anatomie](MOUTH3D-ANATOMY.md) · [vérification](MOUTH3D-VERIFY.md) · [statut des 9 chantiers](MOUTH3D-STATUS-CHANTIERS.md) · [statut de l'ancien reste-à-faire](MOUTH3D-STATUS-REMAINING.md) · preuves : [`artefacts/mouth3d-v3/`](../artefacts/mouth3d-v3/README.md) (et [v2](../artefacts/mouth3d-v2/README.md))
 
 **Passe 2** : [jugement et nouveautés](MOUTH3D-V2.md) · [reste à faire](MOUTH3D-V2-REMAINING.md)
+
+**Version 3** : [jugement et travaux](MOUTH3D-V3.md) · [vérification](MOUTH3D-V3-VERIFY.md) · [reste à faire](MOUTH3D-V3-REMAINING.md)
 
 ## Jugement sur les consignes (avant de faire)
 
 - **« Moteur de cheveux »** : les deux documents désignés traitent de la bouche. C'est la bouche qui a été traitée.
 - **Retoucher le 2D ne suffisait pas.** Volume, rotation, mandibule, dents individuelles, gencives et salive ont besoin d'une même géométrie. Empiler des calques aurait produit un dessin par angle, ce que le chantier 3 interdit.
 - **Grille de rotation (19³ = 6 859 poses)** : vérifiée par calcul sur la géométrie réelle. Les images ne sont qu'un échantillon lisible.
-- **Synchronisation son** : elle demande un aligneur forcé. Le moteur consomme des phonèmes horodatés et une enveloppe d'énergie ; il ne prétend pas reconnaître la parole.
+- **Synchronisation son** : elle demande un aligneur forcé. Le moteur consomme des phonèmes horodatés (au besoin tirés d'un texte français) et une enveloppe d'énergie ; il ne prétend pas reconnaître la parole.
 - **Perspective** : orthographique par défaut ; `distance` (gros plan) ou `view.persp` (tête) l'activent.
 
 Le moteur 2D (`src/face/mouth/`) est **inchangé** et reste le défaut des visages existants.
@@ -40,13 +42,13 @@ Une dent se règle seule (notation FDI) :
 | Dossier / fichier | Rôle |
 |---|---|
 | `schema.ts`, `schema-style.ts` | contrat Zod strict, en millimètres et actions 0–1 |
-| `anatomy/` | rig labial, lèvres, peau péri-orale, arcade, dents, gencives, langue, cavité, salive, fenêtre |
+| `anatomy/` | rig labial, lèvres, peau péri-orale, arcade, dents, gencives, langue, oropharynx, cavité, salive, fenêtre |
 | `pose/` | mandibule, actions musculaires par côté |
 | `assemble.ts` | une description → une géométrie unique |
 | `render/` | tampon de profondeur, matières, éclairage, styles `painted` / `cel`, PNG et APNG |
-| `host/` | branchement sur la tête rotative, pont depuis `FaceParams.mouth` |
-| `expressions.ts`, `speech.ts`, `variety.ts`, `motion.ts`, `audio.ts` | comportements et temps |
-| `verify/` | géométrie, anatomie, style, art, matrice de rotations |
+| `host/` | branchement sur la tête rotative, ponts depuis `FaceParams.mouth` et la grammaire expressive |
+| `expressions.ts`, `speech.ts`, `g2p-fr.ts`, `variety.ts`, `motion.ts`, `audio.ts` | comportements et temps |
+| `verify/` | géométrie, anatomie, style, art, tête, matrices de rotations et croisée |
 
 ## Choix structurants
 

@@ -1,6 +1,6 @@
 # Statut des restes de `MOUTH-ENGINE-REMAINING.md`
 
-Retour : [MOUTH3D.md](MOUTH3D.md). Seules les lignes « Partiel » ou « Non fait » d'origine sont reprises. Mis à jour en [passe 2](MOUTH3D-V2.md).
+Retour : [MOUTH3D.md](MOUTH3D.md). Seules les lignes « Partiel » ou « Non fait » d'origine sont reprises. Mis à jour en [passe 2](MOUTH3D-V2.md), complété en [version 3](MOUTH3D-V3.md) (grammaire 2D portée, matrice croisée avec lumière et rendu).
 
 ## Traité dans le moteur volumétrique
 
@@ -30,8 +30,8 @@ visibilités relief / trait / lumière, 8 finitions, sécheresse et gerçures, t
 
 ## Reste à faire
 
-Liste par composant : [MOUTH3D-V2-REMAINING](MOUTH3D-V2-REMAINING.md). Palais de face : invisible tête droite, ce qui est anatomique.
-Croisement systématique avec lumière et rendu : non fait. Migration de `random-face` : non faite (graines historiques).
+Liste par composant : [MOUTH3D-V3-REMAINING](MOUTH3D-V3-REMAINING.md). Palais de face : invisible tête droite, ce qui est anatomique.
+Croisement systématique avec lumière et rendu : fait en version 3 ([vérification](MOUTH3D-V3-VERIFY.md)). Migration de `random-face` : non faite (graines historiques).
 
 ## Problèmes connus hors périmètre (non touchés)
 

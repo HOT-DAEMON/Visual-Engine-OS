@@ -1,6 +1,6 @@
 # Bouche volumétrique : ce qui reste à faire, par composant
 
-Retour : [MOUTH3D-V2.md](MOUTH3D-V2.md).
+Retour : [MOUTH3D-V2.md](MOUTH3D-V2.md). **Liste dépassée** : voir [MOUTH3D-V3-REMAINING](MOUTH3D-V3-REMAINING.md).
 
 ## Priorité 1 : défauts visibles
 

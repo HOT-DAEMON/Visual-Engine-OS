@@ -8,6 +8,8 @@ import { checkStyle } from './style';
 export type { Check } from './geometry';
 export { rotationMatrix } from './matrix';
 export { checkArt, checkLegibility } from './art';
+export { checkHead } from './head';
+export { crossedCases, crossedCampaign, FACTORS } from './crossed';
 export interface Verdict { readonly ok: boolean; readonly checks: Check[]; readonly render: Rendered }
 
 /** COUCHE DE VÉRIFICATION d'un rendu : géométrie, anatomie, style. À appeler après tout rendu dont la qualité doit être garantie. */

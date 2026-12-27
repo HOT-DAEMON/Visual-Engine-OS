@@ -1,4 +1,4 @@
-import { cross, norm, sub, v, type V3 } from './math';
+import { add, cross, mul, norm, sub, v, type V3 } from './math';
 
 /** Matières : décident couleur, brillance et humidité au rendu. */
 export const MAT = { skin: 1, vermilion: 2, mucosa: 3, enamel: 4, gum: 5, tongue: 6, palate: 7, cavity: 8, saliva: 9 } as const;
@@ -29,4 +29,14 @@ export function grid(name: string, mat: Mat, rows: Vert[][], inside: (i: number,
   }
   for (let i = 0; i + 1 < ni; i++) for (let j = 0; j < (wrap ? nj : nj - 1); j++) T.push([at(i, j), at(i, j + 1), at(i + 1, j)], [at(i, j + 1), at(i + 1, j + 1), at(i + 1, j)]);
   return { name, mat, P, N, T, UV: flat.map((q) => [q.u, q.v]), occ: flat.map((q) => q.occ), tag: o.tag ?? 0, tint: o.tint ?? null };
+}
+
+/** Tube à rayon variable le long d'une polyligne (filaments et gouttes de salive). */
+export function tube(name: string, path: V3[], radius: (t: number) => number, o: { mat?: Mat; sides?: number } = {}): Mesh {
+  const sides = o.sides ?? 9, rows: Vert[][] = path.map((p, i) => {
+    const t = i / (path.length - 1), tg = norm(sub(path[Math.min(path.length - 1, i + 1)]!, path[Math.max(0, i - 1)]!));
+    const a = norm(cross(tg, Math.abs(tg.z) < 0.9 ? v(0, 0, 1) : v(1, 0, 0))), b = norm(cross(tg, a)), r = radius(t);
+    return Array.from({ length: sides }, (_, j) => { const f = (j / sides) * 2 * Math.PI; return { p: add(p, add(mul(a, r * Math.cos(f)), mul(b, r * Math.sin(f)))), u: j / sides, v: t, occ: 1 }; });
+  });
+  return grid(name, o.mat ?? MAT.saliva, rows, (i) => path[i]!, { wrap: true });
 }

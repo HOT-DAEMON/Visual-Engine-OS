@@ -99,7 +99,9 @@ describe('mouth3d : rotations et tête entière', () => {
     const before = JSON.stringify(buildParts(spec)[0]!.P.slice(0, 200));
     const front = renderHeadWithMouth(spec, { jaw: { open: 0.5 } }, { yaw: 0, pitch: 0 }, { ss: 1 }), side = renderHeadWithMouth(spec, { jaw: { open: 0.5 } }, { yaw: 90, pitch: 0 }, { ss: 1 });
     expect(front.visible[2]).toBeGreaterThan(200); expect(front.visible[4]).toBeGreaterThan(20);
-    expect(side.visible[8] ?? 0).toBeLessThan((front.visible[8] ?? 0) * 0.35);
+    // Fond de bouche = oropharynx (MAT.palate, 7) + poche (MAT.cavity, 8) : visible de face, pas à travers la joue.
+    const deep = (v: Record<number, number>): number => (v[7] ?? 0) + (v[8] ?? 0);
+    expect(deep(front.visible)).toBeGreaterThan(100); expect(deep(side.visible)).toBeLessThan(deep(front.visible) * 0.35);
     expect(JSON.stringify(buildParts(spec)[0]!.P.slice(0, 200))).toBe(before);
   });
 });
