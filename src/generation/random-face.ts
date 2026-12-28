@@ -22,6 +22,7 @@ import { drawStructure, type StructureOverride } from './random-face-structure';
 import { noseArchetype, NOSE_ARCHETYPE_NAMES, type NoseArchetypeName } from '../face/nose/archetypes';
 import { applyStylization } from '../face/stylize';
 import { composeFaceVariety, NECK_VARIETY, type FaceVariety } from './face-variety';
+import { beardClearOfChin, drawFeatures, faceAspect, featurePatch, visibleUnder, type DiversityOption, type FaceFeatures } from './face-diversity';
 import { composeNose, NOSE_FAMILY_NAMES, type ComposedNose, type NoseAmplitude, type NoseFamily } from '../face/nose/grammar';
 import { faceIsCel } from '../face/head-style';
 import { skinAppearance } from '../render/face/face';
@@ -31,6 +32,12 @@ import { personaAnatomy, personaBase, personaExtras, type Persona } from './pers
 export type { Persona } from './persona';
 
 export interface RandomFaceOptions extends ExtrasOverride {
+  /**
+   * DIVERSITÉ (`docs/FACE-DIVERSITY.md`), ACTIVE PAR DÉFAUT : chaque fonctionnalité développée (menton sculpté et ses traits, grande variété, persona,
+   * lèvres détaillées, galerie d'yeux complète…) a une présence tirée dans un flux dérivé. Un objet force des présences ; `null` : visages d'avant, à l'octet près.
+   * Les options explicites de l'appelant (`variety`, `structure`, `persona`, `anatomy`, options d'yeux) gardent le dernier mot.
+   */
+  readonly diversity?: DiversityOption;
   /** Sexe et âge (années) de l'hôte (itération 21, `persona.ts`) : mâchoire, menton, lèvres, cou, pilosité, coiffure, cheveux gris, bajoues. OPT-IN : absent, le visage est identique octet pour octet ; les surcharges explicites (`hair`, `facialHair`, `neck`, `anatomy`) l'emportent. Canon artistique, non mesuré. */
   readonly persona?: Persona;
   /** Amplitude du tirage du SYSTÈME de cou (masse, âge, trapèzes, tension, plis…), 0–1 ; défaut 0 = cou neutre d'avant (OPT-IN : le système change le cadre `lm.neck`, donc des visages existants bougeraient). Flux dérivé : le reste du visage ne bouge pas. */
@@ -134,6 +141,8 @@ export interface RandomFace {
   readonly fits: Record<EyeSide, EyeFit>;
   /** Axes indépendants tirés pour ce visage (pli de l'œil, sourcils/cils) : pour les tests et les artefacts. */
   readonly axes: { readonly fold: EyelidFold; readonly browLash: BrowLash };
+  /** Présences tirées par la couche de diversité (`null` si `diversity: null`). */
+  readonly features: FaceFeatures | null;
   /** Nez composé par la grammaire (famille, facteurs, asymétrie) quand `variety` ou `noseFamily` est demandé ; sinon `null`. */
   readonly noseMorphology: ComposedNose | null;
 }
@@ -145,10 +154,19 @@ export interface RandomFace {
  * celle du visage, leur taille est bornée par lui, quelle que soit leur forme.
  */
 export function generateRandomFace(seed: number, options0: RandomFaceOptions = {}): RandomFace {
-  const options: RandomFaceOptions = options0.eyePreset === 'full' ? { ...options0, eyeSource: options0.eyeSource ?? 'extended4', eyeLidDetail: options0.eyeLidDetail ?? 'auto', eyeFeatureVariation: options0.eyeFeatureVariation ?? 'rich' } : options0;
+  const callerMorphology = !!(options0.variety || options0.noseFamily || options0.noseArchetype || options0.structure || options0.anatomy?.nose);
+  const drawnFeatures = options0.diversity === null ? null : drawFeatures(seed, { callerMorphology, structured: !!options0.structure || !!options0.variety, persona: options0.persona }, options0.diversity);
+  // Les présences tirées deviennent des options, seulement là où l'appelant n'a rien choisi.
+  const eyesFree = options0.eyeSource === undefined && options0.identity === undefined && options0.lashFamily === undefined && options0.eyeLidDetail === undefined && options0.eyeFeatureVariation === undefined;
+  const persona = options0.persona ?? drawnFeatures?.persona ?? undefined;
+  const amplitude = options0.variety ?? drawnFeatures?.morphology ?? undefined;
+  const preset = options0.eyePreset ?? (drawnFeatures?.richEyes && eyesFree ? 'full' as const : undefined);
+  const drawnOptions: RandomFaceOptions = { ...options0, ...(persona ? { persona } : {}), ...(amplitude ? { variety: amplitude } : {}) };
+  const options: RandomFaceOptions = preset === 'full' ? { ...drawnOptions, eyeSource: options0.eyeSource ?? 'extended4', eyeLidDetail: options0.eyeLidDetail ?? 'auto', eyeFeatureVariation: options0.eyeFeatureVariation ?? 'rich' } : drawnOptions;
   const rnd = mulberry32(seed >>> 0);
   const width = range(rnd, 300, 380);
-  const height = width * range(rnd, 1.1, 1.4);
+  const drawnAspect = range(rnd, 1.1, 1.4);
+  const height = width * (drawnFeatures?.faceType ? faceAspect(seed, drawnFeatures.faceType) : drawnAspect);
   const skin = drawSkin(rnd);
   const kind = options.expression?.kind ?? pick(rnd, FACE_EXPRESSIONS);
   const intensity = options.expression?.intensity ?? range(rnd, 0.5, 1);
@@ -159,6 +177,9 @@ export function generateRandomFace(seed: number, options0: RandomFaceOptions = {
   // Persona : calculé APRÈS tous les tirages (flux dérivé), sous les surcharges explicites de l'appelant (`options.hair`, `facialHair`, `neck`).
   const px = personaExtras(seed, options.persona, extras0 as never);
   const extras = px ? { ...extras0, neck: { ...extras0.neck, ...px.neck, ...options.neck }, hair: { ...extras0.hair, ...px.hair, ...options.hair }, facialHair: { ...extras0.facialHair, ...px.facialHair, ...options.facialHair } } as typeof extras0 : extras0;
+  // Un détail du menton tiré retire la barbe qui le couvrirait (la pilosité imposée par l'appelant reste).
+  const facialHair = drawnFeatures && !options.facialHair ? beardClearOfChin(drawnFeatures, extras.facialHair as { beard?: string }) : extras.facialHair;
+  const features = drawnFeatures && visibleUnder(drawnFeatures, (extras.hair as { style: string }).style, options0.diversity ?? {});
   // Identité et paire d'yeux : calculées ICI (avant l'anatomie) car `eyeFinish: 'auto'` lit leur fini pour décider du style de la tête ; aucun tirage `rnd` entre les deux : flux inchangés.
   const expression = { kind, intensity };
   const source = options.eyeSource ?? 'gallery';
@@ -187,7 +208,7 @@ export function generateRandomFace(seed: number, options0: RandomFaceOptions = {
   const variety: FaceVariety | null = options.variety ? composeFaceVariety(seed, { amplitude: options.variety, width, height, ...(family ? { noseFamily: family } : {}) }) : null;
   // Sous `variety`, le cou varie aussi (sauf réglage explicite de l'appelant).
   const neckVariety = options.neckVariety ?? (options.variety ? NECK_VARIETY[options.variety] : 0);
-  const merged = { ...base, ...anatomy, nose: { ...(base.nose ?? {}), ...(anatomy.nose ?? {}) }, neck: randomNeck(seed, extras.neck as Record<string, unknown>, options.neck as Record<string, unknown> | undefined, { variety: neckVariety, preset: options.neckPreset }), hair: extras.hair, facialHair: extras.facialHair, asymmetry: extras.asymmetry };
+  const merged = { ...base, ...anatomy, nose: { ...(base.nose ?? {}), ...(anatomy.nose ?? {}) }, neck: randomNeck(seed, extras.neck as Record<string, unknown>, options.neck as Record<string, unknown> | undefined, { variety: neckVariety, preset: options.neckPreset }), hair: extras.hair, facialHair, asymmetry: extras.asymmetry };
   // Structure (optionnelle) : axes tirés dans un flux dérivé, fusionnés en profondeur. Puis profil de stylisation appliqué UNE fois (idempotent) : les repères qui suivent
   // (ajustement des yeux) lisent déjà la géométrie stylisée.
   const withStructure = options.structure ? deepMerge(merged, drawStructure(seed, options.structure === true ? {} : options.structure)) : merged;
@@ -195,7 +216,9 @@ export function generateRandomFace(seed: number, options0: RandomFaceOptions = {
   const composed: ComposedNose | null = variety ? variety.nose : options.noseFamily ? composeNose(seed, { amplitude: 'wide', eyeGap: withStructure.eyeGap ?? 0.2, ...(family ? { family } : {}) }) : null;
   const over = JSON.parse(JSON.stringify({ nose: anatomyOver?.nose, chin: anatomyOver?.chin, jaw: anatomyOver?.jaw })) as Record<string, unknown>;
   const layer = variety ? personaBase(variety.params, options.persona) : composed ? { nose: composed.nose } : null;
-  const grammar = layer ? deepMerge(deepMerge(withStructure, layer as Record<string, unknown>), over) : withStructure;
+  const composedFace = layer ? deepMerge(deepMerge(withStructure, layer as Record<string, unknown>), over) : withStructure;
+  // Diversité : traits présents, puis de nouveau les choix du persona, de l'appelant (`anatomy`) et sa surcharge de structure, qui priment.
+  const grammar = features ? deepMerge(deepMerge(deepMerge(composedFace, featurePatch(seed, features) as Record<string, unknown>), over), typeof options.structure === 'object' ? (options.structure.patch as Record<string, unknown> | undefined) : undefined) : composedFace;
   const params = applyStylization(FaceParams.parse(grammar));
   const lm = faceLandmarks(params, width, height);
 
@@ -261,7 +284,7 @@ export function generateRandomFace(seed: number, options0: RandomFaceOptions = {
   }
   if (shapeFam && fits.left.eye.kind === 'eye') {   // passe 51 : iris lisible sur les enveloppes tracées (expression comprise), même correction pour les deux yeux
     const kept = keepIrisReadable([fits.left.eye, fits.right.eye]);
-    if (!kept) return generateRandomFace(seed, { ...options, eyeShapes: null });   // la famille tirée ne tient pas sur ce visage : son œil d'origine, à l'octet près
+    if (!kept) return generateRandomFace(seed, { ...options0, eyeShapes: null });   // la famille tirée ne tient pas sur ce visage : son œil d'origine, à l'octet près
     fits.left = { ...fits.left, eye: kept[0]! }; fits.right = { ...fits.right, eye: kept[1]! };
   }
   // Teinte d'ombre des yeux accordée à celle de la tête (passe 38, opt-in) : seule `light.shadow` est transmise (aucun étalonnage ni effet).
@@ -274,5 +297,5 @@ export function generateRandomFace(seed: number, options0: RandomFaceOptions = {
     const fit = fits[side];
     return { ...fit.eye, id: `${id}-eye-${side}`, place: { host: id, anchors: [`canthus-${side}`] }, transform: fit.transform };
   });
-  return { objects: [host, ...eyes], identity, width, height, params, fits, axes: { fold: extras.fold, browLash: extras.browLash }, noseMorphology: composed };
+  return { objects: [host, ...eyes], identity, width, height, params, fits, axes: { fold: extras.fold, browLash: extras.browLash }, noseMorphology: composed, features };
 }
