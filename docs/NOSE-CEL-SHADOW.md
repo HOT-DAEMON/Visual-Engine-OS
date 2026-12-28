@@ -1,5 +1,7 @@
 # Nez volumétrique : ombre dessinée
 
+> **Suite :** le principe décrit ici a été refondu (deux formes fermées, tout le nez franc dessiné). Voir [NOSE-TRANSITIONS-2.md](NOSE-TRANSITIONS-2.md).
+
 Retour d'origine : les ombres sous le nez étaient fragmentées et donnaient une impression de surface sale, au lieu d'une ombre posée par un animateur.
 
 ## Cause

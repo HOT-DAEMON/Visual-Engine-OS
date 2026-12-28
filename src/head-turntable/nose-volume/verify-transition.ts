@@ -48,18 +48,48 @@ export function sillLip(F: NoseField, F0: NoseField, offset: number): number {
   return F.nostrils.reduce((sum, n, i) => sum + Math.max(...arc.map((th) => low(F, n, th) - low(F0, F0.nostrils[i]!, th))) / 2, 0);
 }
 
-export interface TransitionFacts { readonly depth: number; /** Creux commandé (U) : le levier, plafonné à une part de la hauteur du lobule. */ readonly commanded: number; readonly lobeHeight: number; readonly lip: number; readonly infratip: number; readonly sill: number }
-export function transitionFacts(s: HeadTurnSpec): TransitionFacts {
-  const F = noseVolume(s).field, r = s.nose.regions!, D = r.volume!, v = D.v;
-  return { depth: breakDepth(F), commanded: F.anchors.bowl.depth, lobeHeight: F.anchors.tipRy, lip: v.sill > 0 ? sillLip(F, noseField(s, r, { ...D, v: { ...v, sill: 0 } }), sillOffset(D.rim, SILL_R * v.sill)) : 0, infratip: v.infratip, sill: v.sill };
+/** Hauteur (y, vers le bas) du dessous du volume à la verticale de (x, z). */
+function lowestY(F: NoseField, x: number, z: number): number {
+  for (let y = F.box.y1; y >= F.box.y0; y -= SCAN) if (F.sdf(x, y, z) < 0) return y;
+  return NaN;
 }
 
+/** Écart latéral minimal (U) au plan de la columelle où l'on mesure le couloir, et marge au-delà d'une columelle large (sinon la mesure tombait sur la pente). */
+const LANE = 0.015, LANE_CLEAR = 0.006;
+/**
+ * SAILLIE DE LA COLUMELLE (U) : de combien elle pend sous le couloir narinaire, du côté le moins marqué, à l'avant des narines. Nulle ou négative, la columelle
+ * est noyée dans le plan de base : ni raccord pointe-columelle, ni raccord columelle-septum, et rien à lire de profil.
+ */
+export function columellaShow(F: NoseField): number {
+  const [, mid] = F.anchors.columella, z = mid.z + 0.008, col = undersideY(F, z);
+  return Math.min(...([-1, 1] as const).map((s) => col - lowestY(F, mid.x + s * Math.max(LANE, F.anchors.columellaHalf + LANE_CLEAR), z)));
+}
+
+/** CONTACT AILE-JOUE (U) : à l'arrière de chaque aile, plus grande hauteur au-dessus de la peau où la matière commence (un jour sous l'aile la ferait flotter). */
+export function alaCheekGap(F: NoseField): number {
+  return Math.max(...F.anchors.folds.map((g) => {
+    const x = F.anchors.tip.x + g.side * (Math.abs(g.c.x - F.anchors.tip.x)), y = g.c.y, skin = F.face(x, y);
+    for (let h = 0.0005; h <= 0.02; h += SCAN) if (F.sdf(x, y, skin + h) < 0) return h;
+    return 0.02;
+  }));
+}
+
+export interface TransitionFacts { /** Saillie de la columelle sous les couloirs et jour entre aile et joue (U). */ readonly show: number; readonly cheekGap: number; readonly depth: number; /** Creux commandé (U) : le levier, plafonné à une part de la hauteur du lobule. */ readonly commanded: number; readonly lobeHeight: number; readonly lip: number; readonly infratip: number; readonly sill: number }
+export function transitionFacts(s: HeadTurnSpec): TransitionFacts {
+  const F = noseVolume(s).field, r = s.nose.regions!, D = r.volume!, v = D.v;
+  return { show: columellaShow(F), cheekGap: alaCheekGap(F), depth: breakDepth(F), commanded: F.anchors.bowl.depth, lobeHeight: F.anchors.tipRy, lip: v.sill > 0 ? sillLip(F, noseField(s, r, { ...D, v: { ...v, sill: 0 } }), sillOffset(D.rim, SILL_R * v.sill)) : 0, infratip: v.infratip, sill: v.sill };
+}
+
+/** Bornes calibrées sur les 14 familles (graine 102) : saillie mesurée 0,011 à 0,021 U, jour 0,0005 U. */
+const SHOW_MIN = 0.006, CHEEK_GAP_MAX = 0.002;
 export const noseVolumeTransition = (s: HeadTurnSpec): Check[] => transitionChecks(transitionFacts(s));
 
 /** Règles sur des mesures données (pures) : les tests y injectent un défaut (levier commandé ≠ levier mesuré). */
 export function transitionChecks(f: TransitionFacts): Check[] {
   const G = 'geometry' as const, A = 'anatomy' as const, EPS = 0.0015;
   return [
+    check(A, 'vol.nose.columella-show', 'Saillie de la columelle sous les couloirs narinaires (U) : raccords pointe-columelle et columelle-septum', f.show, SHOW_MIN, 0.035),
+    check(G, 'vol.nose.ala-cheek', 'Contact aile-joue : hauteur au-dessus de la peau où commence la matière à l’arrière de l’aile (U)', f.cheekGap, 0, CHEEK_GAP_MAX),
     check(G, 'vol.nose.infratip-depth', 'Cassure sous la pointe : creux de profil mesuré ÷ creux commandé (marge 0,0015 U : à 0, aucune inflexion)', (f.depth + EPS) / (f.commanded + EPS), 0.6, 2.3),
     check(A, 'vol.nose.infratip-bite', 'Cassure sous la pointe : creux ÷ hauteur du lobule (une cassure, pas une morsure)', f.depth / f.lobeHeight, 0, 0.35),
     check(G, 'vol.nose.sill-lip', 'Seuil narinaire : saillie mesurée ÷ saillie commandée (marge 0,0008 U)', (f.lip + 0.0008) / (1.25 * SILL_R * f.sill + 0.0008), 0.3, 2.5),

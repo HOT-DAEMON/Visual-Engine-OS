@@ -15,7 +15,7 @@ import { nostrilWall } from './cavity';
 import { noseVolumeCast, noseVolumeTones } from './verify-lit';
 import { noseVolumeLights } from './verify-lights';
 import { noseVolumeViews } from './verify-views';
-import { noseCelCheck } from './verify-cel';
+import { noseCelCheck, noseCelIslands } from './verify-cel';
 import { noseVolumeTransition } from './verify-transition';
 import { noseVolumeFrame } from './verify-anatomy';
 
@@ -121,5 +121,5 @@ const COMPUTED_ONLY: ReadonlySet<string> = new Set(['vol.nose.creases-in-shadow'
 function shadingChecks(s: HeadTurnSpec): Check[] {
   const all = [...noseVolumeViews(s), ...noseVolumeLights(s)];
   if (s.nose.regions!.volume!.v.material.shading === 'computed') return all;
-  return [...all.map((c): Check => (COMPUTED_ONLY.has(c.id) ? { ...c, kind: 'info', note: 'ombre dessinée : règle de l’ombre calculée, non bloquante' } : c)), noseCelCheck(s)];
+  return [...all.map((c): Check => (COMPUTED_ONLY.has(c.id) ? { ...c, kind: 'info', note: 'ombre dessinée : règle de l’ombre calculée, non bloquante' } : c)), noseCelCheck(s), noseCelIslands(s)];
 }

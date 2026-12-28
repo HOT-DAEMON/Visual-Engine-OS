@@ -73,8 +73,8 @@ export function paint(spec: HeadTurnSpec, g: GBuf, view: View, o: PaintOpts): Pa
   const R = spec.hairline.region, RF = R ? regionField(R) : null;   // champ de distance de la lisière : résolu UNE fois (et non par pixel)
   const lumA = (c: RGB): number => 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2];
   const rgba = new Float32Array(n * 4), region = new Uint8Array(n), hairShade = hex(spec.palette.hairShade), L = o.light, rl = L ? reliefLight(spec, g, o, L, view) : null, wing = L ? wingLighter(spec, view, L) : null;
-  const coreK = L && spec.nose.regions?.volume ? spec.nose.regions.volume.v.material.core : 0, creaseK = L && spec.nose.regions?.volume ? spec.nose.regions.volume.v.material.crease : 0, self = L && spec.nose.regions?.volume ? noseSelfShadow(spec, view, L) : null, relief = self ? noseReliefWeight(spec) : null, proxy = self ? noseProxy(spec, view!, L!.dir) : null, round = self ? noseSmoothNormal(spec) : null, seam = self ? noseSeamNormal(spec) : null;
-  const cel = L && view ? noseCel(spec, view, L) : null;
+  const cel = L && view ? noseCel(spec, view, L) : null, computed = L && !cel ? spec.nose.regions?.volume : undefined;   // ombre DESSINÉE : ni cœur ni pli calculé au pixel (ils posaient des filets sur la couture)
+  const coreK = computed ? computed.v.material.core : 0, creaseK = computed ? computed.v.material.crease : 0, self = L && spec.nose.regions?.volume ? noseSelfShadow(spec, view, L) : null, relief = self ? noseReliefWeight(spec) : null, proxy = self ? noseProxy(spec, view!, L!.dir) : null, round = self ? noseSmoothNormal(spec) : null, seam = self ? noseSeamNormal(spec) : null;
   for (let k = 0; k < n; k++) {
     const id = g.id[k]!;
     if (!id) continue;
@@ -129,7 +129,7 @@ export function paint(spec: HeadTurnSpec, g: GBuf, view: View, o: PaintOpts): Pa
     if (sh && L && !ink && id !== PART.nose) col = rimScreen(col, sh, L);   // le nez volumétrique pose ses propres reflets (`shadeNose`)   // contour de lumière et reflet : jamais sur un trait d'encre, ni sur le cou (coupe)
     rgba[4 * k] = col[0]; rgba[4 * k + 1] = col[1]; rgba[4 * k + 2] = col[2]; rgba[4 * k + 3] = 1; region[k] = reg;
   }
-  outline(g, rgba, pal.ink, o);
+  outline(g, rgba, pal.ink, o, spec.nose.regions?.volume ? NOSE_OCCLUDE : Infinity);
   return { rgba, region };
 }
 
@@ -139,7 +139,39 @@ const NB4 = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;   // voisinage 4 : hiss
 const lightOf = (sh: ReturnType<typeof shadeAt> | null, rl: { readonly tones: Parameters<typeof lightMul>[1] } | null, litB: number, t: number, c: RGB, legacyShade: RGB): RGB => (sh && rl ? lightMul(c, rl.tones, sh, litB) : mix(legacyShade, c, t));
 
 /** Contours : discontinuités de silhouette (fond), de groupe (côté proche) ou de profondeur (oreilles, > 0,045 U), élargies d'un disque. */
-function outline(g: GBuf, rgba: Float32Array, ink: RGB, o: PaintOpts): void {
+/** Saut de profondeur (U) à partir duquel le nez volumétrique OCCULTE le visage et reçoit son trait (de trois quarts, l'arête passe devant la joue lointaine). Au contact (racine, pied d'aile) le saut est nul : aucun trait. */
+export const NOSE_OCCLUDE = 0.016;
+/** Part du seuil à partir de laquelle un trait d'occultation se PROLONGE, et longueur minimale (en épaisseurs de trait) pour exister. */
+const OCCLUDE_KEEP = 0.55, OCCLUDE_MIN = 3;
+/**
+ * CONTOUR D'OCCULTATION du nez, à HYSTÉRÉSIS (principe de Canny) : un trait naît là où le saut de profondeur est franc, se prolonge tant qu'il reste net,
+ * et n'existe que s'il est assez long. Ni miette isolée au-dessus de la pointe, ni pointillé là où le saut oscille autour du seuil.
+ */
+export function occlusionInk(g: GBuf, occlude: number, width: number): Uint8Array {
+  const { w, h } = g, step = new Uint8Array(w * h), out = new Uint8Array(w * h);
+  if (!Number.isFinite(occlude)) return out;
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+    const k = y * w + x; if (g.id[k] !== PART.nose) continue;
+    for (const j of [k - 1, k + 1, k - w, k + w]) {
+      if (g.id[j] !== PART.head) continue;
+      const dz = g.depth[k]! - g.depth[j]!;
+      if (dz > occlude) step[k] = 2; else if (dz > occlude * OCCLUDE_KEEP && !step[k]) step[k] = 1;
+    }
+  }
+  const seen = new Uint8Array(w * h), least = Math.max(4, Math.round(width * OCCLUDE_MIN));
+  for (let start = 0; start < w * h; start++) {
+    if (!step[start] || seen[start]) continue;
+    const part = [start]; let strong = false; seen[start] = 1;
+    for (let i = 0; i < part.length; i++) {
+      const k = part[i]!; if (step[k] === 2) strong = true;
+      for (const j of [k - w - 1, k - w, k - w + 1, k - 1, k + 1, k + w - 1, k + w, k + w + 1]) if (step[j] && !seen[j]) { seen[j] = 1; part.push(j); }
+    }
+    if (strong && part.length >= least) for (const k of part) out[k] = 1;
+  }
+  return out;
+}
+
+function outline(g: GBuf, rgba: Float32Array, ink: RGB, o: PaintOpts, occlude: number): void {
   const { w, h } = g, sil = new Uint8Array(w * h), earSil = new Uint8Array(w * h), inner = new Uint8Array(w * h), thin = new Uint8Array(w * h), r = Math.max(1, Math.round((o.lineU * o.ppuHi) / 2)), ri = Math.max(1, Math.round(r / 2));
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const k = y * w + x, gi = group(g.id[k]!);
@@ -165,6 +197,7 @@ function outline(g: GBuf, rgba: Float32Array, ink: RGB, o: PaintOpts): void {
     }
   };
   stamp(sil, r); stamp(earSil, Math.max(1, Math.round(r * 0.6))); stamp(inner, ri); stamp(thin, Math.max(1, Math.round(ri / 2)));
+  stamp(occlusionInk(g, occlude, r), Math.max(1, Math.round(ri / 2)));
   for (let k = 0; k < w * h; k++) if (out[k]) { rgba[4 * k] = ink[0]; rgba[4 * k + 1] = ink[1]; rgba[4 * k + 2] = ink[2]; }
 }
 
