@@ -4,6 +4,7 @@ import { WHITE } from './eye-colors';
 import { inPoly } from './engines/face-parts';
 import { upperProfile48, INNER_CLEAR_TRIM } from '../render/eye/lid-edge-render';
 import { halftoneCovers } from '../render/eye/iris-halftone';
+import { chromaAt } from '../render/eye/iris-paint';
 import type { HostEye, HostEyeLook } from './types';
 
 /**
@@ -13,7 +14,7 @@ import type { HostEye, HostEyeLook } from './types';
 
 /** Atomes d'iris sous la pupille : fleur (fond sombre entre les pétales, pétales dégradés de la base au bout) puis trame de points, par-dessus la couleur `c` de l'iris. */
 export function irisAtoms(l: HostEyeLook, c: RGB, nx: number, ny: number, rho: number, deep: RGB, mid: RGB): RGB {
-  let out = c;
+  let out = l.chroma ? mix(c, hex(chromaAt(l.chroma, rho, Math.atan2(ny, nx))), l.chroma.opacity) : c;
   const f = l.flower;
   if (f && rho < f.reach * 0.94) {
     out = mix(out, mix(deep, [0, 0, 0], 0.35), 0.85 * f.gap);
@@ -25,6 +26,8 @@ export function irisAtoms(l: HostEyeLook, c: RGB, nx: number, ny: number, rho: n
     if (fillHit) out = mix(out, hex(m.fill as string), m.opacity);
     if (m.stroke !== null && m.polys.some((p) => nearPolyEdge(p, nx, ny, m.strokeWidth / 2))) out = mix(out, hex(m.stroke), m.opacity);
   }
+  for (const o of l.ornaments ?? []) if (inPoly(o.pts as { x: number; y: number }[], nx, ny)) out = mix(out, hex(o.color), o.opacity);
+  for (const g of l.grain ?? []) if ((nx - g.x) ** 2 + (ny - g.y) ** 2 < g.r * g.r) out = mix(out, hex(g.color), g.opacity);
   const h = l.halftone;
   if (h && halftoneCovers({ pitch: h.pitch, angle: h.angle, size: h.size, falloff: h.falloff, axisDeg: h.axisDeg, shape: h.shape, color: null, opacity: h.opacity }, nx, ny)) out = mix(out, hex(h.color), h.opacity);
   return out;

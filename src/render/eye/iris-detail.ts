@@ -11,6 +11,8 @@ import { FLOWER_SALT, flower, flowerBase } from './iris-flower';
 import { halftone } from './iris-halftone';
 import { emblem } from './iris-emblem';
 import { motifPupilRho, motifs } from './iris-motifs';
+import { chromaPalette, filaments, grain } from './iris-paint';
+import { renderOrnaments } from './ornament';
 import { bubbles, facets, lightRays, rainbow } from './iris-crystal';
 import { collarette, crypts, fineFibreFrom, flames, irisFrame, irisPalette, sparkles, stromaFibers, type FiberExtra } from './iris-strands';
 
@@ -36,7 +38,8 @@ export function renderIrisDetail(eye: EyeSpec, c: Vec, rx: number, ry: number, i
   const layers: string[] = [];
   const f = irisFrame(c, rx, ry, pxPerUnit);
   const lod = irisLod(pxPerUnit === null ? null : 2 * rx * pxPerUnit);
-  const pal = irisPalette(eye.iris.material.base);
+  const chroma = eye.iris.chroma;
+  const pal = chroma ? chromaPalette(chroma) : irisPalette(eye.iris.material.base);
   const rnd = mulberry32((eye.seed ^ 0x1f3d5b79) >>> 0);
   const rhoP = irisPupilRho(eye.pupil.shape, eye.pupil.size);
   const rhoC = d.collarette ? Math.max(d.collarette.radius, rhoP + 0.1) : rhoP + 0.2;
@@ -70,6 +73,8 @@ export function renderIrisDetail(eye: EyeSpec, c: Vec, rx: number, ry: number, i
   ];
   // Densité ET contraste nuls = aplat voulu (cel) : aucune fibre tracée ; les tirages sont faits quand même (les couches suivantes ne bougent pas).
   if (d.density > 0 || d.contrast > 0) layers.push(...stroma);
+  // 4b. Passe 53 : mèches peintes (teintes locales du fond).
+  d.filaments?.forEach((o, k) => layers.push(filaments(f, pal, chroma, o, rhoP, eye.seed + k * 7919)));
   // 5. Cryptes.
   if (d.crypts > 0) layers.push(crypts(f, pal, rnd, d.crypts, rhoC));
   // 5b. Facettes (cristal / gemme) : par-dessus les fibres et cryptes pour rester lisibles. Graine propre : n'altère pas le tirage des autres couches.
@@ -139,6 +144,10 @@ export function renderIrisDetail(eye: EyeSpec, c: Vec, rx: number, ry: number, i
   if (d.motifs?.length) layers.push(motifs(f, pal, d.motifs, motifPupilRho(eye.pupil), eye.seed, xl, id, defs));
   // 11g. Passe 51 : l'ombre de la paupière haute retombe AUSSI sur la fleur et les motifs (posés après l'ombre de l'étape 9, ils flottaient sans lumière).
   if (d.topShade > 0 && (d.flower || d.motifs?.length)) layers.push(el('ellipse', { ...whole, fill: urlRef(`${id}-ts`), 'fill-opacity': CONTENT_SHADE }));
+  // 11h. Passe 53 : grain de peinture, sur les motifs et les pétales (mouchetures, cratères, paillettes).
+  d.grain?.forEach((o, k) => layers.push(grain(f, pal, chroma, o, rhoP, eye.seed + k * 6271)));
+  // 11i. Passe 53 : ornements (étoiles cernées, couronnes de tirets, guirlandes), au-dessus du grain.
+  if (d.ornaments?.length) layers.push(renderOrnaments(d.ornaments, f.c.x, f.c.y, f.rx, f.ry, eye.seed));
   // 12. Bulles (cristal, eau, givre) : au-dessus de tout le détail, sous la pupille.
   if (d.bubbles) layers.push(bubbles(f, pal, mulberry32((eye.seed ^ 0x2c1b3c6d) >>> 0), d.bubbles, rhoP));
 

@@ -3,6 +3,8 @@ import { Hex, Unit } from './primitives';
 import { ColorSource, MaterialRef } from './color-material';
 import { HighlightItem } from './eye-highlights';
 import { IrisLayer } from './eye-iris-layers';
+import { IrisChroma, IrisFilaments, IrisGrain } from './eye-iris-paint';
+import { Ornament } from './eye-ornament';
 import { PUPIL_SHAPES, PupilCenter, PupilDeform, PupilDepth, PupilEdge, PupilLobes, PupilMultiple, PupilResponse } from './eye-pupil-profile';
 
 /**
@@ -372,6 +374,8 @@ export const IrisDetail = z
               fill: Hex.nullable().default(null),
               stroke: Hex.nullable().default(null),
               strokeWidth: z.number().min(0.004).max(0.1).default(0.02),
+              /** Passe 53 : continuité du contour (1 = plein ; en dessous, tirets). Absent : plein. */
+              continuity: z.number().min(0.1).max(1).optional(),
               opacity: Unit.default(0.9),
               /** Passe 51 : MODELÉ du motif (face éclairée, face sombre, ombre portée côté opposé à la lumière de la scène) ; 0 = aplat (historique). */
               shade: Unit.default(0),
@@ -391,9 +395,15 @@ export const IrisDetail = z
               points: z.number().int().min(0).max(8).default(0),
               /** Passe 52 : ondulation en S de l'axe (flammes du soleil, réf. 42c), en fraction de la largeur de la perle. */
               wave: z.number().min(-1.5).max(1.5).default(0),
+              /** Passe 53 : `wedge` = pan d'anneau (bords radiaux droits) de demi-angle `size / rho` au bord externe, resserré vers le centre par `taper` < 0 : évidements de jante (réf. 42a), cadrans. Absent : ovale. */
+              shape: z.enum(['oval', 'wedge']).optional(),
               jitter: Unit.default(0.3),
               twist: z.number().min(-180).max(180).default(0),
               fill: Hex.nullable().default(null),
+              /** Passe 53 : BORDURE des perles (couleur, épaisseur en rayons d'iris, continuité). Absents : sans bordure (historique). */
+              stroke: Hex.nullable().optional(),
+              strokeWidth: z.number().min(0.004).max(0.1).optional(),
+              continuity: z.number().min(0.1).max(1).optional(),
               opacity: Unit.default(0.9),
               /** Passe 51 : MODELÉ du motif (face éclairée, face sombre, ombre portée côté opposé à la lumière de la scène) ; 0 = aplat (historique). */
               shade: Unit.default(0),
@@ -416,6 +426,12 @@ export const IrisDetail = z
       )
       .max(6)
       .optional(),
+    /** Passe 53 — MÈCHES radiales peintes (≤ 3 jeux), par-dessus les fibres du stroma : voir `eye-iris-paint.ts`. */
+    filaments: z.array(IrisFilaments).max(3).optional(),
+    /** Passe 53 — GRAIN de peinture (≤ 3 jeux), au-dessus des motifs : mouchetures, cratères, paillettes, voir `eye-iris-paint.ts`. */
+    grain: z.array(IrisGrain).max(3).optional(),
+    /** Passe 53 — ORNEMENTS (unité = rayon d'iris), sous la pupille : voir `eye-ornament.ts`. */
+    ornaments: z.array(Ornament).max(10).optional(),
   })
   .strict();
 
@@ -444,6 +460,8 @@ export const Iris = z
     detail: IrisDetail.nullable().default(null),
     /** Couches de couleur à masques/gradients (EYE-04) — voir `eye-iris-layers.ts`. Vide : aucune (comportement historique). */
     layers: z.array(IrisLayer).max(8).default([]),
+    /** Passe 53 — FOND PEINT (couleurs radiales haut / bas) sous les couches, les fibres et le détail. `null` : matériau seul (historique). */
+    chroma: IrisChroma.nullable().default(null),
     /**
      * VIBRANCE (passe 11, opt-in, 0 = aucun filtre : rendu historique) : sature le disque de l'iris (couches, fibres, détail ; pas la pupille ni les reflets)
      * par une matrice de couleur de saturation 1 + 1,6 × valeur. Réfs 04 / 07 / 08 / 10 : pics saturés à 0,72–0,79 contre 0,41–0,65 pour les couches

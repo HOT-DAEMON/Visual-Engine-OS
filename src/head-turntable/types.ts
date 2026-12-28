@@ -1,3 +1,4 @@
+import type { IrisChromaSpec } from '../schema/eye-iris-paint';
 /**
  * TÊTE EN ROTATION (`src/head-turntable`) — contrat des types.
  *
@@ -78,11 +79,22 @@ export interface HostEye {
   readonly pupil: { readonly contours: readonly (readonly { x: number; y: number }[])[]; readonly color: string };
   /** Sourcil de l'hôte au-dessus de cet œil (absent = l'hôte n'a pas de sourcil de ce côté) : voir `HostBrow`. */
   readonly brow?: HostBrow;
+  /**
+   * Passe 53 — ŒIL FERMÉ : encre de la paupière close (cils, liner, aile, encre tracée de CET œil, `geometry/eye/closed.ts`). Chaque groupe est rempli en
+   * pair/impair, les groupes s'additionnent. Présent : `upper` = `lower` = ligne de fermeture, et le cil de bout historique n'est pas peint.
+   */
+  readonly shutInk?: readonly (readonly (readonly { x: number; y: number }[])[])[];
   /** Passe 48 : ce que le moteur d'œil dessine en plus de l'ouverture, de l'iris et de la pupille (iris-fleur, trame, profondeur de pupille, reflets, bord supérieur). Absent = rendu historique de l'hôte, octet pour octet. */
   readonly look?: HostEyeLook;
 }
 /** Passe 48 — `look` d'un œil d'hôte : mêmes valeurs que `EyeSpec` (couleurs en hexadécimal, positions en rayons d'iris, repère unitaire de l'iris, y vers le bas). */
 export interface HostEyeLook {
+  /** Passe 53 : ornements d'iris, polygones en rayons d'iris (repère unitaire), peints sous la pupille. */
+  readonly ornaments?: readonly { pts: readonly { x: number; y: number }[]; color: string; opacity: number }[];
+  /** Passe 53 : fond peint (`iris.chroma`), évalué par `chromaAt` comme sur la face. */
+  readonly chroma?: IrisChromaSpec;
+  /** Passe 53 : grain de peinture, disques en rayons d'iris (repère unitaire). Les mèches (`filaments`) restent propres à la face. */
+  readonly grain?: readonly { x: number; y: number; r: number; color: string; opacity: number }[];
   readonly flower?: { readonly petals: readonly (readonly { x: number; y: number }[])[]; readonly tint: string; readonly gap: number; readonly reach: number; readonly opacity: number; readonly core: string | null; readonly coreSize: number; /** Passe 50 : seconde couronne (`flower.whorl`). */ readonly whorl?: { readonly petals: readonly (readonly { x: number; y: number }[])[]; readonly tint: string; readonly opacity: number } };
   /** Passe 50 : `iris.detail.motifs` ramenés au repère unitaire : `polys` = contours fermés (une rosace, ou une perle chacune), `fill` / `stroke` en hexadécimal (null = absent), `strokeWidth` en rayons d'iris. */
   readonly motifs?: readonly { readonly polys: readonly (readonly { x: number; y: number }[])[]; readonly fill: string | null; readonly stroke: string | null; readonly strokeWidth: number; readonly opacity: number }[];

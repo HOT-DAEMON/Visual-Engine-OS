@@ -13,6 +13,7 @@ import { renderCaruncle } from './caruncle-render';
 import { renderIrisDetail } from './iris-detail';
 import { renderHighlights } from './highlights-render';
 import { renderIrisLayers } from './iris-layers-render';
+import { renderChroma } from './iris-paint';
 import { renderMicrodetail } from './micro-render';
 import { flatSurface, hasCastShadow, isFlat } from './flat-finish';
 import { corneaProjection, limbalHaze } from './cornea';
@@ -84,7 +85,8 @@ export function renderGlobeInner(
   // Couches de couleur (EYE-04) : sous les fibres, pour que la texture radiale reste lisible par-dessus.
   const layers = renderIrisLayers(eye, c, irisRx, irisRy, id);
   defs.push(...layers.defs);
-  const irisGroup: string[] = [iris.markup, ...layers.markup, irisFibers(eye, c, irisRx, irisRy)];
+  const chroma = eye.iris.chroma ? renderChroma(eye.iris.chroma, c, irisRx, irisRy, id, defs) : '';
+  const irisGroup: string[] = [iris.markup, ...(chroma ? [chroma] : []), ...layers.markup, irisFibers(eye, c, irisRx, irisRy)];
 
   // Anneau limbique
   const ring = limbalRing(eye, c, irisRx, irisRy);

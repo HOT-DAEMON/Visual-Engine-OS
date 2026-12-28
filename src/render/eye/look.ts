@@ -36,7 +36,8 @@ export function gradeEye(eye: EyeSpec): EyeSpec {
   const g = { contrast: a.contrast, saturation: a.saturation, brightness: a.brightness };
   return {
     ...eye,
-    iris: { ...eye.iris, material: { ...eye.iris.material, base: gradeSource(eye.iris.material.base, g) } },
+    // Passe 53 : le fond peint suit le même étalonnage que le matériau (sans lui, `contrast` / `saturation` / `brightness` seraient sans effet sur ces iris).
+    iris: { ...eye.iris, material: { ...eye.iris.material, base: gradeSource(eye.iris.material.base, g) }, chroma: eye.iris.chroma ? { ...eye.iris.chroma, upper: eye.iris.chroma.upper.map((c) => grade(c, g)), lower: eye.iris.chroma.lower?.map((c) => grade(c, g)) ?? null } : null },
     sclera: { ...eye.sclera, base: gradeSource(eye.sclera.base, g) },
   };
 }

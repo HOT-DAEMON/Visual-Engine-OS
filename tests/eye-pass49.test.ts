@@ -80,7 +80,7 @@ describe('passe 49 : iris de la photo 3 (réfs 41, 44, 45a, 45b) — un iris par
   it('variation DANS la famille : rayons, étoiles, trame, croissant prennent ≥ 3 valeurs sur 40 graines', () => {
     const vals = (f: (typeof PHOTO3_IRIS_FAMILIES)[number], g: (d: Obj) => unknown): number => new Set(Array.from({ length: 40 }, (_, i) => JSON.stringify(g(photoIrisFamily3(f, mulberry32(i * 97 + 1)).detail as Obj)))).size;
     expect(vals('sun-gold', (d) => d.emblem.rays)).toBeGreaterThanOrEqual(3); expect(vals('moon-night', (d) => d.emblem.stars)).toBeGreaterThanOrEqual(3); expect(vals('moon-night', (d) => d.emblem.moonDeg)).toBeGreaterThanOrEqual(10);
-    expect(vals('pop-halftone', (d) => d.halftone.pitch)).toBeGreaterThanOrEqual(3); expect(vals('pop-halftone', (d) => d.halftone.shape)).toBeGreaterThanOrEqual(2); expect(vals('sunburst-gold', (d) => d.accent.spikes)).toBeGreaterThanOrEqual(3);
+    expect(vals('pop-halftone', (d) => d.halftone.pitch)).toBeGreaterThanOrEqual(3); expect(vals('pop-halftone', (d) => d.halftone.shape)).toBeGreaterThanOrEqual(2); expect(vals('sunburst-gold', (d) => d.ornaments[0].count)).toBeGreaterThanOrEqual(3);   // passe 53 : la couronne de tirets remplace les pointes `accent`
   });
   it('toutes les familles passent le schéma et verifyEye sans erreur, 6 variantes chacune', () => {
     const base: Obj = JSON.parse(JSON.stringify(generateExtraEye(6)));

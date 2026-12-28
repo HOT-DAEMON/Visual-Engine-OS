@@ -48,6 +48,13 @@ export function beadsOutlines(f: IrisFrame, o: BeadsMotif, rhoP: number, seed: n
   for (let i = 0; i < o.count; i++) {
     const a = phase + (i / o.count) * TAU + (rnd() - 0.5) * (TAU / o.count) * o.jitter; const rho = Math.min(0.97, Math.max(rhoP + MOTIF_PUPIL_GAP + 0.02, o.rho + (rnd() - 0.5) * 2 * o.spread));
     const size = o.size * (1 + (rnd() - 0.5) * 2 * o.jitter); const ca = Math.cos(a); const sa = Math.sin(a); const A = size * o.elong; const B = size; const pts: Pt[] = [];
+    if (o.shape === 'wedge') {
+      // Pan d'anneau : arc externe puis arc interne (parcouru en sens inverse).
+      const r0 = Math.max(rhoP + MOTIF_PUPIL_GAP, rho - size * o.elong), r1 = Math.min(0.99, rho + size * o.elong), half = size / Math.max(0.1, rho), inner = half * Math.max(0.05, 1 + o.taper);
+      const arc = (r: number, h: number, dir: 1 | -1): Pt[] => Array.from({ length: 9 }, (_, k) => f.at(r, a + dir * h * (k / 4 - 1)));
+      out.push({ c: f.at(rho, a), rho, size, pts: [...arc(r1, half, 1), ...arc(r0, inner, -1)] });
+      continue;
+    }
     const points = o.points ?? 0, wave = o.wave ?? 0; const N = points > 0 ? points * 2 : wave !== 0 ? 28 : 20;
     for (let k = 0; k < N; k++) {
       const p = (k / N) * TAU; const cp = Math.cos(p);
@@ -89,6 +96,11 @@ export const MOTIF_SHADOW_OFFSET = 0.035;
 export function motifs(f: IrisFrame, pal: IrisPalette, list: readonly Motif[], rhoP: number, seed: number, light: Pt = { x: 0, y: -1 }, id = 'iris', defs: string[] = []): string {
   const out: string[] = []; const minPx = irisLod(f.pxPerUnit === null ? null : 1).minAtomPx;
   const len = Math.hypot(light.x, light.y) || 1; const lx = light.x / len; const ly = light.y / len;
+  /** Contour d'un motif ; `continuity` < 1 = tirets de plus en plus espacés (même loi que les ornements). */
+  const border = (d: string, color: string, width: number, continuity: number, opacity: number): string => {
+    const w = f.rx * width;
+    return el('path', { d, fill: 'none', stroke: color, 'stroke-width': +w.toFixed(3), 'stroke-opacity': opacity, 'stroke-linejoin': 'round', ...(continuity < 1 ? { 'stroke-linecap': 'round', 'stroke-dasharray': `${f2(w * 1.5 + f.rx * 0.12 * continuity)} ${f2(w * 1.5 + f.rx * 0.2 * (1 - continuity))}` } : {}) });
+  };
   list.forEach((m, rank) => {
     const k = m.shade; let ref: string | null = null;
     if (k > 0) {
@@ -104,13 +116,15 @@ export function motifs(f: IrisFrame, pal: IrisPalette, list: readonly Motif[], r
     if (m.kind === 'rosette') {
       const fill = m.fill ?? (m.stroke ? null : lighten(pal.light, 0.5)); const d = poly(rosetteOutline(f, m, rhoP));
       if (fill) paint(d, fill);
-      if (m.stroke && !subPixel(f, m.strokeWidth * f.rx, minPx)) out.push(el('path', { d, fill: 'none', stroke: m.stroke, 'stroke-width': +(f.rx * m.strokeWidth).toFixed(3), 'stroke-opacity': m.opacity, 'stroke-linejoin': 'round' }));
+      if (m.stroke && !subPixel(f, m.strokeWidth * f.rx, minPx)) out.push(border(d, m.stroke, m.strokeWidth, m.continuity ?? 1, m.opacity));
     } else if (m.kind === 'crescent') {
       // Lumière RÉFLÉCHIE, pas un autocollant : trois croissants emboîtés (halo large et faible → cœur étroit et vif), bords fondus par paliers.
       if (!subPixel(f, m.width * f.rx, minPx)) for (const [kw, ks, ko] of [[1.7, 1.08, 0.24], [1, 1, 0.4], [0.42, 0.82, 0.75]] as const) out.push(el('path', { d: poly(crescentOutline(f, { ...m, width: m.width * kw, span: Math.min(300, m.span * ks) })), fill: m.fill ?? lighten(pal.light, 0.7), 'fill-opacity': +(m.opacity * ko).toFixed(3) }));
     } else if (!subPixel(f, m.size * f.rx * 0.6, minPx)) {
       const fill = m.fill ?? lighten(pal.light, 0.7);
-      for (const b of beadsOutlines(f, m, rhoP, seed, rank)) paint(poly(b.pts), fill);
+      const beads = beadsOutlines(f, m, rhoP, seed, rank).map((b) => poly(b.pts));
+      for (const d of beads) paint(d, fill);
+      if (m.stroke) out.push(border(beads.join(''), m.stroke, m.strokeWidth ?? 0.014, m.continuity ?? 1, m.opacity));
     }
   });
   return out.length ? el('g', {}, out) : '';

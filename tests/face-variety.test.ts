@@ -11,7 +11,8 @@ import { coverageOf, numericAxes, sampleFaces } from '../scripts/diversity/cover
 const hash = (seed: number, options: RandomFaceOptions): string => {
   // Passe 39 : `eyeShade` est adopté par défaut ; ces empreintes datent d'AVANT (`eyeShade: null`) et prouvent que `variety` / la grammaire ne changent rien aux visages existants : on isole donc cette option.
   // Passe 52 : même règle pour les formes d'œil tracées, actives par défaut (`eyeShapes: null` = rendu antérieur, à l'octet près : ces empreintes inchangées le prouvent).
-  const F = generateRandomFace(seed, { id: 'f', transform: { x: 200, y: 270 }, eyeShade: null, eyeShapes: null, ...options });
+  // Passe 53 : même règle pour les familles d'iris (`eyeIris: null`).
+  const F = generateRandomFace(seed, { id: 'f', transform: { x: 200, y: 270 }, eyeShade: null, eyeShapes: null, eyeIris: null, ...options });
   const objects: unknown[] = [...F.objects];
   if (seed % 10 === 0) objects.push({ kind: 'head_3d', id: 'h3', host: 'f', yaw: 45, resolution: 1, transform: { x: 200, y: 20 } });
   const r = compileScene({ width: 400, height: 520, background: '#ffffff', objects } as never);

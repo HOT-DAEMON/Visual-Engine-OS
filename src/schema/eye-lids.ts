@@ -119,6 +119,8 @@ export const Lids = z
       })
       .strict()
       .default({}),
+    /** Passe 53 — ŒIL FERMÉ (clignement, repos, sourire, paupières serrées) : voir `geometry/eye/closed.ts`. `null` : œil ouvert (historique). */
+    closed: z.object({ mood: z.enum(['rest', 'smile', 'tight']).default('rest') }).strict().nullable().default(null),
     /** Ligne humide du bord palpébral inférieur (0 = invisible). */
     waterline: Unit.default(0.4),
     /** Liner ailé — voir `Liner`. null : aucun (comportement historique). */

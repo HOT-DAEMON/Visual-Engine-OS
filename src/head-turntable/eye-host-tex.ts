@@ -13,6 +13,8 @@ function prep(e: HostEye): Prep {
   let r = PREP.get(e);
   if (!r) {
     const outline = [...e.upper, ...[...e.lower].reverse()], xs = outline.map((q) => q.x), ys = outline.map((q) => q.y);
+    // Œil fermé : la boîte englobe aussi l'encre transportée (les cils descendent sous la ligne).
+    for (const q of (e.shutInk ?? []).flat(2)) { xs.push(q.x); ys.push(q.y); }
     const x0 = Math.min(...xs), x1 = Math.max(...xs);
     PREP.set(e, (r = { outline, x0, x1, y0: Math.min(...ys), y1: Math.max(...ys), cx: (x0 + x1) / 2, hw: (x1 - x0) / 2, outer: e.upper[e.upper.length - 1]! }));
   }
@@ -35,10 +37,11 @@ export function eyeTexHost(E: HostEyes, p: V3, k: number, pal: Pal): Tex | null 
   if (x < g.x0 - 0.05 || x > g.x1 + 0.08 || y < g.y0 - 0.08 || y > g.y1 + 0.05) return null;
   const ink: Tex = { c: pal.ink, region: REGION.eye, ink: true }, s = g.hw / 0.085;
   // Cil de bout : part du canthus externe, vers l'extérieur et le haut (mêmes proportions que la planche, ramenées à la taille de l'œil).
-  if (dseg(x, y, g.outer.x - 0.1 * g.hw, g.outer.y - 0.01 * s, g.outer.x + 0.3 * g.hw, g.outer.y - 0.034 * s) < 0.0045 * k) return ink;
+  if (e.shutInk?.some((group) => group.reduce((n, c) => (inPoly(c as { x: number; y: number }[], x, y) ? n + 1 : n), 0) % 2 === 1)) return ink;
+  if (!e.shutInk && dseg(x, y, g.outer.x - 0.1 * g.hw, g.outer.y - 0.01 * s, g.outer.x + 0.3 * g.hw, g.outer.y - 0.034 * s) < 0.0045 * k) return ink;
   const inside = inPoly(g.outline, x, y), au = clamp((x - g.cx) / g.hw, -1, 1);
   const ui = upperInk(e, x, g.x0, g.x1);   // passe 48 : profil du bord supérieur (pointe au canthus interne, tarse renflé) ; sans `look.edge` : k = 1, rien de coupé
-  const dUp = distPolyline(e.upper, x, y), th = 0.0115 * k * (0.7 + 0.5 * Math.pow(Math.max(0, 1 - au * au), 0.5)) * ui.k;
+  const dUp = distPolyline(e.upper, x, y), th = 0.0115 * k * (e.shutInk ? 0.6 : 1) * (0.7 + 0.5 * Math.pow(Math.max(0, 1 - au * au), 0.5)) * ui.k;   // œil fermé : trait plus fin, les cils transportés portent le dessin
   if (!ui.cut && (dUp < th * 0.6 || (dUp < th && !inside && y < upperY(e, x)))) return ink;
   if (Math.abs(au) < 0.95 && distPolyline(e.lower, x, y) < 0.0035 * k) return ink;
   if (!inside) return null;

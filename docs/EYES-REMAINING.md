@@ -109,3 +109,14 @@ Archives déplacées telles quelles ; leurs points ouverts encore valables sont 
 - ⬜ Coût de génération (~20× avec le défaut) ; `verifyEye` sans cache.
 - ⬜ Vérification : pas de règle dédiée à la déformation des cils ni à la fidélité des couleurs ; recombinaisons non jugées sur un large échantillon.
 - ⬜ Suite complète non rejouée d'un bloc ; fichiers sans rapport avec les yeux ou les visages non relancés.
+
+### Passe 53 (`EYES-PASS-53.md`)
+- ✅ Résout de la passe 52 : yeux fermés (avec la forme des cils), familles d'iris dans le pipeline par défaut, grain / éclaboussures / textures, roue à évidements anguleux, iris des têtes en rotation (fond, grain, ornements).
+- ⬜ Familles 04, 07, 08a, 10a, 10b à retravailler sans dégrader leurs mesures calibrées.
+- 🟡 Encore en deçà des références : 05 (reflets du ciel), 06 et 09 (arabesques), 36c, 42c.
+- ⬜ Réfs 11, 18 à 29, 31, 32, 35, 39 sans famille d'iris ; sous-iris pluie et neige de la réf. 42.
+- 🟡 Yeux fermés : second trait fin sous la ligne sur certaines formes tracées (`keen`, `glamour`) ; cils moins fournis qu'ouverts sur `upswept`, `feline`, `hooded` ; aucune transition animée (mi-clos → clos).
+- ⬜ Têtes en rotation : mèches (`filaments`) non peintes.
+- ⬜ Variantes : tirage sans jugement esthétique ; certaines combinaisons chargent l'iris.
+- ⬜ Spec universelle : matrices multi-résolutions (§ 7) et par contexte (§ 8) non faites.
+- ⬜ Suite complète non rejouée d'un bloc après les derniers changements.

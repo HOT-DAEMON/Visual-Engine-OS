@@ -26,6 +26,8 @@ import { checkIris48 } from './eye-iris48';
 import { checkIris49 } from './eye-iris49';
 import { checkMotifs50 } from './eye-motifs50';
 import { checkPass52 } from './eye-pass52';
+import { checkClosedEye } from './eye-closed';
+import { checkIrisPaint } from './eye-iris-paint';
 import { checkPupil49 } from './eye-pupil49';
 import { checkFeatureVariation } from './eye-variation45';
 import { checkRichVariation } from './eye-variation46';
@@ -71,6 +73,10 @@ export function verifyEye(input: unknown, light: LightVector = lightVector(REFER
   const eye = resolveEye(raw, light.intensity);
   const out: Check[] = [];
   const { g0, turned, g } = eyeTurn(eye); const ht = eye.headTurn;
+  if (eye.lids.closed) {   // passe 53 : œil fermé (eye-closed.ts) — ni ouverture ni iris à mesurer
+    const c = compileEye(raw, light), s = c.defs.join('') + c.markup;
+    return { ...report(checkClosedEye(eye, g, s)), metrics: { openingArea: 0, irisToOpeningWidth: 0, pupilToIris: 0, irisVisible: 0, filters: (s.match(/<filter /g) ?? []).length, svgBytes: s.length, lashes: { upperCount: eye.lashes.upper.count, lowerCount: 0, medianPosition: 0, maxLengthOverWidth: 0, outwardShare: 0, worstRootDist: 0 } } };
+  }
   const lodEye = withAutoLod(eye, 1, apparentWidthRatio(g0, turned)).eye; // exactement l'œil que le rendu dessine (LOD, raccourcissement de rotation compris)
   const edges = eyeEdges(lodEye, g); const fr = edges ? edgeFrames(g, edges) : null; // bords irréguliers : cils et contour lus sur le tracé réellement dessiné
   const { rx: irisRx, ry: irisRy } = irisRadii(eye);
@@ -139,6 +145,7 @@ export function verifyEye(input: unknown, light: LightVector = lightVector(REFER
   const lashCheck = checkEyeLashes(eye, g, lashTh, eyeLashSet(lodEye, g, lashTh, edges, turned?.jac ?? null), fr?.upper ?? ((t) => upperFrame(g, t)), fr?.lower ?? ((t) => lowerFrame(g, t)), poly); // cils : géométrie / anatomie / style (eye-lashes.ts)
   out.push(...lashCheck.checks);
   if (eye.iris.detail?.motifs?.length) out.push(...checkMotifs50(eye));   // passe 50 : motifs d’iris
+  out.push(...checkIrisPaint(eye));   // passe 53 : fond peint, mèches, grain (eye-iris-paint.ts)
   out.push(...checkPass52(eye));   // passe 52 : habillage et contour d’iris
   out.push(...checkCanthusLines(lodEye, g, lashTh, poly, isFlat(lodEye))); // plis des canthi (07G) : géométrie, anatomie, style
   {   // passe 25 : paupière inférieure (01C / 01F), plica semilunaris (02D), projection cornéenne (03G) — mêmes fonctions que le rendu, sur le bord réellement dessiné

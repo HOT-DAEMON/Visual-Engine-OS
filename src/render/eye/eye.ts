@@ -21,6 +21,9 @@ import { inkMixOf } from '../../geometry/eye/envelope-ink';
 import { DEFAULT_SKIN } from './default-skin';
 import { gradeEye, resolveEyeLook } from './look';
 import { flatSurface, flattenEye, isFlat } from './flat-finish';
+import { renderClosedEye } from './eye-closed';
+import type { OpeningGeometry } from '../../geometry/eye/opening';
+import type { Jacobian } from '../../geometry/eye/turn3d';
 import { applyCornea } from './cornea';
 import { effectiveFinish, eyeLevers } from './appearance-levers';
 
@@ -58,6 +61,8 @@ export function compileEye(rawEye: EyeSpec, worldLight: LightVector, opts: { rea
   // Rotation 3D : modèle `sphere` = enveloppe reprojetée point par point sur la sphère de la tête (turn3d.ts) ; `flat` = écrasement uniforme historique (headWrap).
   // Le LOD lit la largeur APPARENTE de l'œil (raccourcie par la rotation) : un œil vu à 70° n'a pas besoin du détail d'un œil de face.
   const { g0, turned, g } = eyeTurn(resolved);
+  // Passe 53 : œil fermé — ni globe ni iris ; la peau du visage reste visible, seuls le modelé, la ligne, les cils et le sourcil sont posés.
+  if (resolved.lids.closed) return compileClosed(resolved, g, turned?.jac ?? null, worldLight);
   const { eye, eyePx } = withAutoLod(resolved, opts.pixelRatio ?? 1, apparentWidthRatio(g0, turned));
   const id = eye.id;
   const rot = eye.transform.rotationDeg;
@@ -125,4 +130,13 @@ export function compileEye(rawEye: EyeSpec, worldLight: LightVector, opts: { rea
 
   const markup = el('g', { transform: objectTransform(eye.transform), ...(levers.opacity < 1 ? { opacity: levers.opacity } : {}) }, [el('g', headWrap ? { transform: headWrap } : {}, content)]);
   return { defs, markup };
+}
+
+function compileClosed(eye: EyeSpec, g: OpeningGeometry, jac: Jacobian | null, worldLight: LightVector): CompiledObject {
+  const L = toLocal(rotateLightForHeadTurn(worldLight, eye.headTurn.yawDeg, eye.headTurn.pitchDeg), eye.transform.rotationDeg);
+  const brow = renderEyebrow(eye, g, L, eye.transform.rotationDeg, eye.id, jac);
+  const headProj = headTurnOf(eye.headTurn.yawDeg, eye.headTurn.pitchDeg, eye.shape.width * 0.9);
+  const headWrap = jac ? '' : `translate(${num(headProj.dx)} ${num(headProj.dy)}) ${foreshortenTransform(0, 0, headProj)}`;
+  const shut = renderClosedEye(eye, g);
+  return { defs: [...shut.defs, ...brow.defs], markup: el('g', { transform: objectTransform(eye.transform) }, [el('g', headWrap ? { transform: headWrap } : {}, [...shut.markup, ...brow.outside])]) };
 }

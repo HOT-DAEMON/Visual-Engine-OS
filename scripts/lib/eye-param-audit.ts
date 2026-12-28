@@ -71,6 +71,8 @@ export const CONTEXTS: Obj[] = [
   merge(BASE, { pupil: { size: 0.2, response: { model: 'circular', light: 0.1 } }, iris: { pupilFollow: 0.5, layers: [{ color: '#ffffff', mask: 'ring', inner: 0.5, outer: 0.6 }], detail: { collarette: {}, voids: [{ inner: 0.3, outer: 0.5 }], arcs: {}, constellation: {}, embers: {}, slits: {} } } }) as Obj,   // passe 43 : suivi de la pupille (la pupille change de taille, des atomes radiaux existent)   // passe 36 : ramifications (04N) et relief (04K) des fibres du stroma — blocs opt-in absents de toutes les galeries
   merge(BASE, { iris: { contour: {} } }) as Obj,   // passe 52 : contour festonné de l’iris
   merge(BASE, { lids: { paint: { halo: '#b54289', line: '#9e367a', cast: '#9d9bcb' } } }) as Obj,   // passe 52 : habillage (fard, liner du bas, ombre teintée)
+  merge(BASE, { lids: { closed: {} } }) as Obj,   // passe 53 : œil fermé
+  merge(BASE, { iris: { chroma: { upper: ['#301010', '#e0a040'], lower: ['#103050', '#a0e0ff'], from: 0.1, to: 0.9 }, detail: { filaments: [{ branch: 0.3, volute: 0.3 }], grain: [{ size: 0.03, soft: 0.3 }], ornaments: [{ shape: 'star', path: 'ring', stroke: '#ffffff', length: 0.14 }] } } }) as Obj,   // passe 53 : peinture d'iris et ornements
 ];
 
 export function auditEyeParams(opts: { corpusPerGallery?: number } = {}): AuditReport {

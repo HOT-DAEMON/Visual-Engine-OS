@@ -13,6 +13,7 @@ import { LashFamilyId, applyLashFamily, lashFamilyForSeed } from './eye-lash-fam
 import { LOWER_PEAK_RANGE } from './eye-gallery-ext4';
 import { EXTENDED_IDENTITIES, EXTENDED2_IDENTITIES, EXTENDED3_IDENTITIES, EXTENDED4_IDENTITIES, extended2Pair, extended3Pair, extended4Pair, extendedPair, galleryPair, GALLERY_IDENTITIES } from './eye-pool';
 import { generateRandomEye } from './random-eye';
+import { applyIrisFamily, irisFamilyForSeed, irisVariantForSeed } from './eye-iris-pipeline';
 import { drawFaceParams, drawSkin, FACE_EXPRESSIONS, mouthFor, type ExpressionKind } from './random-face-helpers';
 import { drawFaceExtras, type ExtrasOverride } from './random-face-extras';
 import { deepMerge, drawAnatomy, type AnatomyOverride } from './random-face-anatomy';
@@ -99,6 +100,19 @@ export interface RandomFaceOptions extends ExtrasOverride {
    * `null` : visages identiques à ceux d'avant la passe 52, octet pour octet.
    */
   readonly eyeShapes?: 'auto' | null;
+  /**
+   * Passe 53 — FAMILLES D'IRIS tirées des références, dans le pipeline principal : `'auto'` (défaut, absent) en pose une sur 40 % des graines (les mêmes pour les deux yeux, graine propre) ;
+   * un identifiant du registre (`IRIS_FAMILY_IDS`) l'impose. Yeux en aplats (`flat` / `cel`) : inchangés. `eyeSource`, `identity`, `lashFamily` ou le mode `rich` désactivent le tirage `'auto'`.
+   * `null` : visages identiques à ceux d'avant la passe 53, octet pour octet.
+   */
+  readonly eyeIris?: 'auto' | (string & {}) | null;
+  /**
+   * Passe 53 — VARIANTE de la famille d'iris (`eye-iris-variation.ts`) : un numéro (0 = fidèle à la référence). Absent ou `'auto'` : tirée de la graine pour une famille
+   * tirée (un quart reste fidèle), 0 pour une famille imposée par `eyeIris`. `null` : toujours fidèle.
+   */
+  readonly eyeIrisVariation?: 'auto' | number | null;
+  /** Passe 53 — YEUX FERMÉS (`lids.closed`) : `rest` / `smile` / `tight` pour les deux yeux, `wink` = clin d'œil (l'œil droit sourit fermé). Absent : ouverts. */
+  readonly eyeClosed?: 'rest' | 'smile' | 'tight' | 'wink';
   /** Identité de galerie imposée (0–47, 0–147 si eyeSource = 'extended', 0–247 si 'extended2', 0–347 si 'extended3', 0–447 si 'extended4') ; sinon tirée. Ignoré si eyeSource = 'random'. */
   readonly identity?: number;
   /** Expression imposée (yeux ET bouche) ; sinon tirée. */
@@ -199,7 +213,19 @@ export function generateRandomFace(seed: number, options0: RandomFaceOptions = {
   const imposed = options.eyeFeatureVariation !== 'rich' && (options.identity != null || options.lashFamily != null || options.eyeSource != null);
   const shapeFam = options.eyeShapes === null || imposed ? null : shapeFamilyForSeed(seed);
   const withShape = (e: EyeInput): EyeInput => (shapeFam ? applyShapeFamily(e, shapeFam, shapeFamilyRnd(seed)) : e);
-  const pair: Record<EyeSide, EyeInput> = { left: withFinish(withPeak(withLashes(withShape(pair0.left)))), right: withFinish(withPeak(withLashes(withShape(pair0.right)))) };
+  // Passe 53 : famille d'iris (voir `eyeIris`), après la forme (sa géométrie est gardée) ; ni sur l'encre ni sur le cel, qui retirent tout ce qu'elle peint.
+  const irisAuto = options.eyeIris === undefined || options.eyeIris === 'auto';
+  const irisFam = inkPair || finish === 'cel' || finish === 'flat' ? null : irisAuto ? (imposed || options.eyeFeatureVariation === 'rich' ? null : irisFamilyForSeed(seed)) : (options.eyeIris as string | null);
+  const vary = options.eyeIrisVariation;
+  const variant = typeof vary === 'number' ? vary : vary === null || (vary === undefined && !irisAuto) ? 0 : irisVariantForSeed(seed);
+  const withIris = (e: EyeInput): EyeInput => (irisFam ? applyIrisFamily(e, irisFam, seed, variant) : e);
+  const dress = (e: EyeInput): EyeInput => withFinish(withPeak(withLashes(withIris(withShape(e)))));
+  const shut = (e: EyeInput, side: EyeSide): EyeInput => {
+    const c = options.eyeClosed;
+    if (!c || e.kind !== 'eye' || (c === 'wink' && side !== 'right')) return e;
+    return { ...e, lids: { ...(e.lids ?? {}), closed: { mood: c === 'wink' ? 'smile' : c } } } as EyeInput;
+  };
+  const pair: Record<EyeSide, EyeInput> = { left: shut(dress(pair0.left), 'left'), right: shut(dress(pair0.right), 'right') };
 
   const sides: EyeSide[] = ['left', 'right'];
   const anchors = sides.map((side) => {
