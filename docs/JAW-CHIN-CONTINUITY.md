@@ -42,7 +42,7 @@ Contrôle négatif testé : l'ancienne géométrie (contrôle intérieur) dépas
 
 ## Reste à faire (honnête)
 
-- Évasement gonial : mesuré hors du corps ; pas de borne dédiée (à ajouter si une mâchoire « en oreilles » apparaît).
+- Évasement gonial : signalé par `jaw-gonial-flare` (avertissement, menton sculpté seulement) ; le contour ne le borne pas.
 - Seuils fixés sur 10 000 visages tirés, pas sur des mâchoires dessinées à la main ; l'œil du directeur artistique reste le dernier juge (planches 01–03 re-générées).
-- Menton fendu (`cleft`) : mêmes contraintes, non testé séparément.
+- Menton fendu (`cleft`) : mêmes contraintes ; rendu et débordement testés dans `tests/chin-sculpted.test.ts`.
 - Rendu 3/4 et profil : la silhouette de face seule est garantie.

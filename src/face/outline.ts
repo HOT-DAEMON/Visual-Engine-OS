@@ -25,6 +25,23 @@ export interface Outline {
   readonly bottomY: number;
   /** Points clés du contour bas, pour les repères et la vérification. */
   readonly keys: { readonly gonion: Vec; readonly chinCorner: Vec; readonly bottom: Vec };
+  /**
+   * MENTON DÉVIÉ : cisaillement latéral de la ligne médiane, nul au coin de mâchoire (`fromY`), égal à `dx` au bas du menton (`toY`).
+   * La demi-largeur à chaque hauteur est INCHANGÉE (seul l'axe se déplace) : `halfWidthAt` reste exact. Absent = visage symétrique.
+   */
+  readonly shift?: { readonly fromY: number; readonly toY: number; readonly dx: number };
+}
+
+/** Décalage de la ligne médiane (px) à la hauteur y (0 pour un visage symétrique). */
+export function axisAt(o: Outline, y: number): number {
+  const s = o.shift;
+  return s ? s.dx * Math.min(1, Math.max(0, (y - s.fromY) / Math.max(1e-6, s.toY - s.fromY))) : 0;
+}
+
+/** Déviation demandée (px) : asymétrie morphologique, plus la translation de la mandibule quand le menton est sculpté. */
+export function chinDeviationPx(p: FaceParams, W: number): number {
+  const jaw = p.chin.finish === 'sculpted' ? p.deform.articulation.jawShift * 0.02 * W : 0;
+  return p.asymmetry.chinShift * W + jaw;
 }
 
 export function headOutline(p: FaceParams, W: number, H: number): Outline {
@@ -37,14 +54,15 @@ export function headOutline(p: FaceParams, W: number, H: number): Outline {
     p3: temple,
   };
   const low = lowerContour(p, W, H, temple);
-  return { right: [seg1, ...low.segments], W, H, chinHalf: low.chinHalf, chinHalfRequested: low.chinHalfRequested, bottomY: low.bottom.y, keys: { gonion: low.gonion, chinCorner: low.chinCorner, bottom: low.bottom } };
+  const dx = chinDeviationPx(p, W);
+  return { right: [seg1, ...low.segments], W, H, chinHalf: low.chinHalf, chinHalfRequested: low.chinHalfRequested, bottomY: low.bottom.y, keys: { gonion: low.gonion, chinCorner: low.chinCorner, bottom: low.bottom }, ...(dx === 0 ? {} : { shift: { fromY: low.gonion.y, toY: low.bottom.y, dx } }) };
 }
 
 const mirror = (v: Vec): Vec => ({ x: -v.x, y: v.y });
 
 /** Chemin SVG fermé du contour complet (droite descendante, centre du bas du menton, gauche montante). */
 export function outlinePath(o: Outline): string {
-  const f = (v: Vec): string => `${num(v.x)} ${num(v.y)}`;
+  const f = (v: Vec): string => `${num(o.shift ? v.x + axisAt(o, v.y) : v.x)} ${num(v.y)}`;
   const down = (c: Cubic): string => `C${f(c.p1)} ${f(c.p2)} ${f(c.p3)}`;
   const up = (c: Cubic): string => `C${f(mirror(c.p2))} ${f(mirror(c.p1))} ${f(mirror(c.p0))}`;
   const first = o.right[0] as Cubic;

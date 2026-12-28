@@ -1,4 +1,5 @@
 import { outlinePath, headPoly, chinPoly, earGeometry, noseGeometry, rightSamples, type FaceLandmarks, type NoseGeometry, type Outline } from '../../face';
+import { axisAt } from '../../face/outline';
 import { superEllipse } from '../../face/curve';
 import { hairGeometry } from '../../face/hair';
 import type { Poly } from '../../face/poly';
@@ -11,7 +12,8 @@ import { neckModelFor } from '../../neck';
 /** Arête ouverte du menton : le contour réel du sillon mentolabial au bas, puis symétriquement (sans la corde du sillon). */
 const chinEdge = (lm: FaceLandmarks): { x: number; y: number }[] => {
   const r = rightSamples(lm.outline, 24).filter((q) => q.y >= lm.chin.sulcusY);
-  return [...[...r].reverse().map((q) => ({ x: -q.x, y: q.y })), ...r];
+  const o = lm.outline;
+  return [...[...r].reverse().map((q) => ({ x: axisAt(o, q.y) - q.x, y: q.y })), ...r.map((q) => ({ x: q.x + axisAt(o, q.y), y: q.y }))];
 };
 
 /** Polygone approchant l'ellipse (cx, cy, rx, ry). */

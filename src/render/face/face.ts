@@ -122,7 +122,7 @@ export function faceParts(h: HostSpec, L: LightVector, rot: number, orbits?: Pub
   }
   const hair = renderHair(h.id, params, lm, L, rot, mix(skin, skinRa.shadow, 0.9), skin, posed, orbits);
   const neck = renderNeck(h.id, params, lm, skin, skinRa, L, regions, sex);
-  const chin = renderChin(h.id, params, lm, skinRa, L, silhouette);
+  const chin = renderChin(h.id, params, lm, skinRa, L, silhouette, skin);
   const fh = renderFacialHair(h.id, params, lm, L, rot);
   defs.push(...hair.defs, ...neck.defs, ...chin.defs, ...fh.defs);
   // Bouche et moustache forment UN groupe : l'asymétrie les incline ensemble autour du centre de la bouche.
@@ -137,7 +137,7 @@ export function faceParts(h: HostSpec, L: LightVector, rot: number, orbits?: Pub
     ...feat('eyeL', [shadow('orbitL')]), ...feat('eyeR', [shadow('orbitR')]), ...(st ? st.tissue : []),
     // Fini `sculpted` : le nez peint lui-même ses bords et ses reflets ; les liserés fermés de pointe et d'ailes (effet « plaques ») sont omis.
     ...feat('nose', params.nose.finish === 'sculpted' ? [shadow('nose'), ...nose.markup] : [shadow('nose'), shadow('alaL'), shadow('alaR'), ...nose.markup, ...(st ? st.noseRegions : []), rim('nose'), rim('tip'), rim('alaL'), rim('alaR')]),
-    ...feat('chin', chin.markup), ...chin.jaw,
+    ...(chin.clip ? [el('g', { 'clip-path': urlRef(chin.clip) }, [...feat('chin', chin.markup), ...chin.contour])] : feat('chin', chin.markup)), ...chin.jaw,
     ...feat('mouth', [shadow('mouth'), tilt === 0 ? mouthGroup.join('') : el('g', { transform: `rotate(${tilt} 0 ${lm.mouthY})` }, mouthGroup), rim('mouth')]),
     ...(st ? st.after : []), ...fh.beard, shadow('hair'), rim('chin'), rim('head'), ...hair.front,
   );
@@ -147,7 +147,7 @@ export function faceParts(h: HostSpec, L: LightVector, rot: number, orbits?: Pub
     if (!posed) return [...ears.flatMap((e, i) => [e, shadow(i === 0 ? 'earL' : 'earR')]), rim('earL'), rim('earR')];
     return ears.flatMap((e, i) => { const id = i === 0 ? 'earL' : 'earR'; return featureVisible(posed, id) ? feat(id, [e, shadow(id), rim(id)]) : []; });
   };
-  const behind = [...hair.back, ...neck.markup, ...(st ? st.neck : []), shadow('head'), rim('neck'), ...earMarkup(renderEars(params, lm, skin, skinRa, L, defs))];
+  const behind = [...hair.back, ...neck.markup, ...(st ? st.neck : []), ...chin.behind, shadow('head'), rim('neck'), ...earMarkup(renderEars(params, lm, skin, skinRa, L, defs))];
   defs.push(...rimKit.defs);
   // Rendu `ink` : un filtre global (niveaux de gris + seuil) ; aucune anatomie n'est reconstruite.
   const ink = params.renderMode === 'ink' ? inkFilter(h.id, lm.W, lm.H, inkThreshold(skin)) : null;

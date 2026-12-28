@@ -164,7 +164,7 @@ Cheveux ↔ crâne (coque anatomique par coiffure, portée des formes libres, ma
 Formes de cheveux face au crâne (ailes, frange, implantation, queue, cônes v2), vent 2D, lisière sur la tête tournante, vérification 3 couches : `docs/HAIR-SHAPES.md`, `docs/HAIR-WIND.md`, `docs/HEAD-TURNTABLE-HAIR.md`, reste à faire `docs/HAIR-SHAPES-REMAINING.md`, preuves `artefacts/hair-shapes/` (`npx tsx scripts/artefacts-hair-shapes.ts`).
 
 Moteur de visage (nez, menton / mâchoire, matériau de peau, éclairage, ombres de contact, lumières de contour) : `docs/FACE-ANATOMY.md`, `docs/SKIN-LIGHT.md`,
-`docs/CONTACT-RIM.md`, `docs/TODO-FACE.md` ; preuves dans `artefacts/face-anatomy/` (`npx tsx scripts/artefacts-face-nose-jaw.ts`, `npx tsx scripts/artefacts-face-skin.ts`).
+`docs/CONTACT-RIM.md`, `docs/TODO-FACE.md` ; menton sculpté (`chin.finish: 'sculpted'`) : `docs/CHIN-ENGINE.md`, preuves `artefacts/chin-sculpt/` ; diversité des visages tirés (active par défaut) : `docs/FACE-DIVERSITY.md` ; preuves dans `artefacts/face-anatomy/` (`npx tsx scripts/artefacts-face-nose-jaw.ts`, `npx tsx scripts/artefacts-face-skin.ts`).
 
 Moteur de structure du visage (`anatomyEngine: 'structured'` : régions du nez, mandibule, menton, tissus mous, bouche, trois déformations, stylisation, vérification de rendu) :
 `docs/FACE-STRUCTURE.md` (+ suites `FACE-STRUCTURE-NOSE/JAW/MOUTH/DEFORM/STYLE.md`), état par composant `docs/FACE-STRUCTURE-STATUS.md`, artefacts `artefacts/face-structure/`.

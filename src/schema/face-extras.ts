@@ -162,6 +162,8 @@ export const FaceAsymmetry = z
     eyeDy: z.number().min(-0.012).max(0.012).default(0),
     /** Inclinaison de la bouche (et de la moustache qui la surmonte), en degrés. */
     mouthTiltDeg: z.number().min(-4).max(4).default(0),
+    /** Menton dévié vers la droite de l'image (>0) ou la gauche (<0), fraction de W : l'axe du bas du visage glisse depuis le coin de mâchoire, les largeurs ne changent pas. */
+    chinShift: z.number().min(-0.04).max(0.04).default(0),
   })
   .strict();
 

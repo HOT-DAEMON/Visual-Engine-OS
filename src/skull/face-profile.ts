@@ -1,3 +1,5 @@
+import { foldDepth } from '../face/jaw/chin-forms';
+import { chinShape } from '../face/jaw/structure';
 import { bipolar, humpWeight, irregularWave } from '../face/nose/morph';
 import type { FaceParams } from '../schema';
 import type { Frame } from './frame';
@@ -35,7 +37,14 @@ export function facePoints(face: FaceParams, sk: SkullParams, fr: Frame): CPoint
   const sub: CPoint = { x: x.sub, y: y('sub'), s: 0.55, id: 'subnasale' };
   const col: CPoint = { x: (tipUnder.x + sub.x) / 2 + 0.006 * H, y: (tipUnder.y + sub.y) / 2 };
   const lipTopY = y('lsTop');
-  return [
+  // Menton sculpté de profil : la forme décide de l'angle du bas (carré : front vertical ; pointu : fuyant sous le pogonion), la galoche remonte la
+  // pointe, et le tissu sous-mentonnier dessine un pli puis une poche entre le menton et la gorge.
+  const sculpted = face.chin.finish === 'sculpted';
+  const shapeC = chinShape(face);
+  const square = sculpted ? Math.max(0, (shapeC.flat - 0.55) / 0.35) * (1 - shapeC.pointedness) : 0;
+  const galoche = sculpted ? Math.max(0, face.chin.projection - 0.65) / 0.35 : 0;
+  const mentonX = x.menton + (sculpted ? (0.024 * square - 0.012 * shapeC.pointedness + 0.012 * galoche) * H : 0);
+  const chain: CPoint[] = [
     { x: x.glabella + 0.008 * H * sk.browRidge, y: y('glabella'), id: 'glabella' },
     { x: N.x, y: N.y, s: 0.2, id: 'nasion' },
     dorsum(0.22, 'rhinion'), ...mid.map((t) => dorsum(t)),
@@ -50,7 +59,16 @@ export function facePoints(face: FaceParams, sk: SkullParams, fr: Frame): CPoint
     { x: x.li - 0.008 * H, y: y('liBot'), s: 0.2, id: 'vermilionInf' },
     { x: x.sulcus, y: y('sulcus'), s: 0.3, id: 'sublabiale' },
     { x: x.pogonion, y: y('pogonion'), id: 'pogonion' },
-    { x: x.pogonion - 0.012 * H, y: y('pogonion') + 0.62 * (H - y('pogonion')) },
-    { x: x.menton, y: H, id: 'menton' },
+    { x: x.pogonion - (0.012 - 0.008 * square - 0.014 * galoche) * H, y: y('pogonion') + (0.62 - 0.18 * galoche) * (H - y('pogonion')) },
+    { x: mentonX, y: H, id: 'menton' },
   ];
+  // Pli sous-mentonnier : une entaille nette juste derrière la pointe, avant la poche de chair dessinée par la face antérieure du cou.
+  // Elle naît avec le pli (acuité et profondeur proportionnelles) : aucun cran à l'apparition du double menton.
+  const pouch = sculpted ? foldDepth(face, H) : 0;
+  if (pouch > 0) {
+    // Posé SUR la pente du dessous du menton (angle cervico-mentonnier), puis remonté de la part du pli : entaille nulle quand la poche est nulle.
+    const slope = Math.tan((Math.max(5, Math.min(40, face.neck.cervicomentalDeg - 90)) * Math.PI) / 180);
+    chain.push({ x: mentonX - 0.045 * H, y: H + 0.045 * H * slope - Math.min(0.7 * pouch, 0.022 * H), s: Math.min(0.55, pouch / (0.05 * H)), id: 'submentalCrease' });
+  }
+  return chain;
 }

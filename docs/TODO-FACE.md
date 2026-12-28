@@ -11,8 +11,8 @@ Rien ci-dessous n'est simulé : ce qui n'est pas fait est écrit comme tel.
 
 ## Menton et mâchoire
 - Fait : hauteur / projection / largeur indépendantes et mesurées, angle, taper, 4 symphyses, abaissement, déformation des tissus, transition cou.
-- À faire : mandibule VOLUMIQUE (ramus et masséter ombrés) ; bord inférieur de la mandibule ; muscles du cou (platysma) à l'ouverture ; pli mentonnier (double menton
-  rendu comme pli, pas seulement comme ombre) ; menton asymétrique ; projection visible autrement que par la lumière (nécessite la vue 3/4).
+- Fait (menton sculpté, `docs/CHIN-ENGINE.md`) : double menton rendu comme pli ; menton asymétrique ; projection lisible au profil ; volumes du menton.
+- À faire : mandibule VOLUMIQUE (ramus et masséter ombrés) ; bord inférieur de la mandibule ; muscles du cou (platysma) à l'ouverture (`docs/CHIN-ENGINE-REMAINING.md`).
 - Limite : une mâchoire étroite + grand `taper` donne un bas de visage « en entonnoir » (artefacts 05/06) ; les bornes de génération l'évitent en partie.
 
 ## Peau

@@ -1,3 +1,4 @@
+import { jawOuterHalf } from '../face/jaw/structure';
 import { faceLandmarks, halfWidthAt, noseGeometry, type FaceLandmarks, type NoseGeometry } from '../face';
 import { facePose } from '../face/deform';
 import { mouthGeometry, type MouthGeo } from '../face/mouth';
@@ -86,7 +87,7 @@ export function structureAnatomyChecks(c: StructureContext): Check[] {
   k('structure-groove-outside-nostril', '>=', Math.min(...[R.grooves.left, R.grooves.right].map((gr, i) => Math.min(...gr.line.map((q) => Math.abs(q.x))) - Math.abs((i === 0 ? nose.nostrils.left : nose.nostrils.right).c.x) * 0.9)), 0, 'un sillon alaire est à l\'intérieur d\'une narine');
   k('structure-masseter-between-zygoma-and-gonion', '>=', Math.min(g.mandible.masseter.right.c.y - g.tissue.cheeks.right.zygoma.c.y, g.mandible.gonion.y - g.mandible.masseter.right.c.y), 0, 'le masséter n\'est pas entre la pommette et l\'angle de la mâchoire');
   const s = g.mandible.silhouette;
-  k('structure-jaw-width-decomposition', '==', s.outerHalf, Math.min(0.495 * lm.W, s.boneHalf + s.muscleHalf + s.fatHalf), 'la silhouette de la mâchoire n\'est pas la somme os + muscle + graisse', 'error', 1e-6);
+  k('structure-jaw-width-decomposition', '==', s.outerHalf, jawOuterHalf(s.boneHalf, s.muscleHalf, s.fatHalf, lm.W, p.chin.finish === 'sculpted'), 'la silhouette de la mâchoire n\'est pas la somme os + muscle + graisse', 'error', 1e-6);
   k('structure-silhouette-covers-bone', '>=', s.outerHalf, s.boneHalf - 1e-6, 'les tissus mous rétrécissent la mâchoire sous son os');
   // Maintien du volume des lèvres : même visage SANS expression → rapport des aires.
   const rest = mouthGeometry(FaceParams.parse({ ...p, deform: { ...p.deform, expression: {} } }), lm);

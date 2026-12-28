@@ -47,7 +47,7 @@ export function renderStructure(id: string, p: FaceParams, lm: FaceLandmarks, no
   // Extensions de la bouche (docs/MOUTH-ENGINE.md) : le rendu historique reste le référent neutre, identique à l'octet près tant qu'aucune extension n'est demandée.
   const mouth = mouthExtActive(p) ? renderMouthExtended(c, mouthGeo, skin, mouthExt(p, lm, mouthGeo, nose)) : renderMouthStructured(c, mouthGeo, skin);
   const cheek = cheekGeo(p, lm, mouthGeo);
-  const after = [...(cheek ? cheekGroup(renderCheek(c, cheek)) : []), ...renderFolds(c, geometry, mouthGeo, pose.field, pose.pulls.foldDeepen), ...renderChinStructure(c, geometry), ...renderInk(c, lm, nose, geometry, mouthGeo, outline)];
+  const after = [...(cheek ? cheekGroup(renderCheek(c, cheek)) : []), ...renderFolds(c, geometry, mouthGeo, pose.field, pose.pulls.foldDeepen), ...(p.chin.finish === 'sculpted' ? [] : renderChinStructure(c, geometry)), ...renderInk(c, lm, nose, geometry, mouthGeo, outline)];
   const neck = renderNeckStructure(c, lm, geometry);
   return { defs: [...c.kit.defs, ...mouth.defs], tissue, noseRegions, mouth: mouth.markup, after, neck, geometry, mouthGeo };
 }

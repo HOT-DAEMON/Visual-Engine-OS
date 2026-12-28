@@ -10,10 +10,9 @@ POURQUOI ce n'est pas fait. Les tâches faites sont dans `docs/FACE-STRUCTURE-ST
 - ⬜ Règles de perturbation dédiées (T10) : la carte d'influence et le résolveur les couvrent en partie.
 
 ## Mâchoire et menton (T3, T5, T6)
-- ⬜ Asymétrie latérale du contour (`jawShift` ne déplace que dents et lèvre) : demande un déplacement du contour par côté et de nouvelles relations.
-- ⬜ Menton en « galoche » de profil ; ⬜ graisse asymétrique, double menton sculpté.
-- 🟡 Zone morte `jawWidth` ≥ 0,9 quand masséter et graisse sont au maximum (cas 02) : documentée, non corrigée.
-- 🟡 Hauteur du menton bornée par la place sous la lèvre (`chin-height-room`, enregistrée mais ne peut que diminuer).
+Traité par le menton sculpté (`chin.finish: 'sculpted'`, `docs/CHIN-ENGINE.md`) ; en `veil` (défaut) ces limites demeurent.
+- ✅ Asymétrie latérale du contour (`asymmetry.chinShift`, `jawShift`). ✅ Galoche de profil, double menton en pli. ✅ Zone morte `jawWidth` (butée douce).
+- ⬜ Graisse asymétrique. 🟡 Hauteur du menton bornée par la place sous la lèvre (`chin-height-room`). Détail : `docs/CHIN-ENGINE-REMAINING.md`.
 
 ## Bouche (T7, T12)
 - ✅ **Bouche écrasée dans une mâchoire étroite (cas 01) : NON reproductible le 10 nov. 2026.** Mesure sur le code actuel : largeur demandée 25,5 px = appliquée 25,5 px, aucune correction ; graines 1–100 (`structure: true`) : pire ratio appliqué/demandé 0,63, `mouth-inside-contour` se déclenche 2 fois (53 annoncé avant : périmé ou autres graines). Rien n'a été corrigé.

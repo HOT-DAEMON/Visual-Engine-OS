@@ -16,9 +16,14 @@ import { Unit } from './primitives';
 
 export const SYMPHYSIS_SHAPES = ['round', 'square', 'pointed', 'cleft'] as const;
 
+/** `veil` : rendu d'avant (voiles d'ombre discrets), identique à l'octet près. `sculpted` : menton modelé en volumes (docs/CHIN-ENGINE.md). */
+export const CHIN_FINISHES = ['veil', 'sculpted'] as const;
+
 /** Menton : hauteur, projection, forme de la symphyse mentonnière, sillon mentolabial, coussinet. */
 export const FaceChin = z
   .object({
+    /** Fini du menton : voir `CHIN_FINISHES`. */
+    finish: z.enum(CHIN_FINISHES).default('veil'),
     /** Hauteur du menton (sillon mentolabial → menton), fraction de H. Bornée par la lèvre inférieure (voir repères). */
     height: z.number().min(0.08).max(0.24).default(0.15),
     projection: Unit.default(0.5),
@@ -58,7 +63,7 @@ export const FaceJaw = z
     taper: Unit.default(0.5),
     /** Transition mâchoire → cou : 0 = angle cervico-mentonnier net, 1 = fondu doux. */
     neckTransition: Unit.default(0.5),
-    /** Épaisseur de tissu sous-mentonnier (double menton) : durcit l'ombre sous la mâchoire et l'étale. */
+    /** Épaisseur de tissu sous-mentonnier (double menton) : durcit l'ombre sous la mâchoire et l'étale ; au-delà de 0,2 le menton `sculpted` forme un pli. */
     submental: Unit.default(0.15),
     /** Mobilité : part de l'ouverture de la bouche qui se traduit par un ABAISSEMENT de la mandibule (0 = rigide). */
     mobility: Unit.default(0.5),

@@ -1,3 +1,4 @@
+import { foldDepth } from '../face/jaw/chin-forms';
 import { Resolver, type Correction } from '../core/resolve';
 import type { FaceParams } from '../schema';
 import type { Frame } from './frame';
@@ -55,10 +56,12 @@ export function neckGeometry(face: FaceParams, sk: SkullParams, fr: Frame, vault
   const avail = yBase - throat.y;
   const yTh = throat.y + 0.3 * avail;
   const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
+  // Poche du double menton (menton sculpté) : la chair pend entre le pli et la gorge, au plus creux à mi-chemin.
+  const pouch = face.chin.finish === 'sculpted' ? foldDepth(face, H) : 0;
   const front: CPoint[] = [
-    { x: lerp(x.menton, tx, 0.38), y: lerp(H, ty, 0.38) + sag * 0.5 + 0.004 * H },
-    { x: lerp(x.menton, tx, 0.72), y: lerp(H, ty, 0.72) + sag * 0.9 },
-    throat,
+    { x: lerp(x.menton, tx, 0.38), y: lerp(H, ty, 0.38) + sag * 0.5 + 0.004 * H + pouch },
+    { x: lerp(x.menton, tx, 0.72), y: lerp(H, ty, 0.72) + sag * 0.9 + 0.8 * pouch },
+    { ...throat, y: throat.y + 0.35 * pouch },
     { x: xFront(throat.y + 0.14 * avail) + 0.006 * H * thy, y: throat.y + 0.14 * avail },
     { x: xFront(yTh) + 0.022 * H * thy, y: yTh, id: 'thyroid' },
     { x: xFront(throat.y + 0.5 * avail) + 0.004 * H * thy, y: throat.y + 0.5 * avail },

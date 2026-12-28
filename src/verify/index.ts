@@ -26,6 +26,7 @@ import { checkNoseRelief } from './nose-relief';
 import { checkNoseView } from './nose-underview';
 import { checkNoseLit } from './nose-lit';
 import { checkPerimeters } from './perimeters';
+import { checkChin } from './chin';
 import { report, type Check, type Report } from './types';
 
 export { checkHairZones } from './hair-zones';
@@ -46,6 +47,8 @@ export { paletteStats, isVivid } from './style';
 export type { Check, Report, VerifyLayer } from './types';
 export { engineContext, REFERENCE_LIGHT, type EngineContext } from './face-engine';
 export { checkPerimeters } from './perimeters';
+export { checkChin, chinContext, CHIN_LIMITS, type ChinContext } from './chin';
+export { chinVolumeChecks, chinVisibility, chinVisibilityChecks, CHIN_AXES, CHIN_PIXEL_LIMITS, type Raster } from './chin-pixels';
 export { checkNoseRelief, noseReliefChecks, NOSE_RELIEF_LIMITS } from './nose-relief';
 export { checkNoseView, noseViewChecks, NOSE_VIEW_LIMITS } from './nose-underview';
 export { checkNoseLit, noseLitReliefChecks, noseLitStyleChecks, silhouetteOf, NOSE_LIT_LIMITS } from './nose-lit';
@@ -75,6 +78,8 @@ export function verifyFace(face: RandomFace): Report {
   checks.push(...checkStructure(face));
   // Périmètres d'occupation des composants enfants (structured) : chaîne verticale, nez sous la zone entre les yeux, écart sourcil / paupière, rapports canoniques.
   checks.push(...checkPerimeters(face));
+  // Menton sculpté (liste vide en `veil`) : géométrie des formes peintes, anatomie, valeurs (`chin.ts`).
+  checks.push(...checkChin(face));
   // Relief du nez lu par le moteur d'éclairage : continuité, bornes, anatomie, style.
   checks.push(...checkNoseRelief(face));
   checks.push(...checkNoseView(face));

@@ -44,7 +44,9 @@ export function skullFrame(face: FaceParams, sk: SkullParams, H: number): Frame 
   const xGl = Lf;
   const xNas = xGl - (0.012 + 0.028 * face.nose.root.depth + 0.012 * sk.browRidge) * H;
   const xSub = xGl - 0.018 * H + 0.05 * H * sk.maxilla;
-  const xPg = xSub - 0.004 * H + (face.chin.projection - 0.5) * 0.07 * H;
+  // Menton sculpté : course de la projection élargie (menton fuyant ↔ galoche) et houppe charnue qui avance le pogonion. `veil` : formule d'avant.
+  const sculpted = face.chin.finish === 'sculpted';
+  const xPg = xSub - 0.004 * H + (face.chin.projection - 0.5) * (sculpted ? 0.115 : 0.07) * H + (sculpted ? (face.chin.pad - 0.45) * 0.035 * H : 0);
   const nasalLen = (fSub - fNasion) * H;
   const xTip = xSub + nasalLen * (0.5 + 0.22 * face.nose.tip.projection);
   // Ligne E (pointe du nez → pogonion) : les lèvres restent derrière elle (contrainte anatomique consignée si elle ramène une valeur).

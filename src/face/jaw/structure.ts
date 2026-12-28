@@ -22,6 +22,19 @@ export interface JawSilhouette {
 const MUSCLE_MAX = 0.04;
 const FAT_MAX = 0.03;
 
+/**
+ * Demi-largeur visible de la mâchoire : os + tissus, plafonnée à 0,495 W. `soft` (menton sculpté) remplace la butée franche par une butée DOUCE
+ * au-delà de 0,47 W — jamais sous l'os — pour qu'aucune plage de `jawWidth` / masséter / graisse ne devienne morte. Lue aussi par la vérification.
+ */
+export function jawOuterHalf(boneHalf: number, muscleHalf: number, fatHalf: number, W: number, soft: boolean): number {
+  // Ordre d'addition conservé : un autre ordre change le dernier bit, donc des octets du rendu `veil`.
+  const raw = boneHalf + muscleHalf + fatHalf;
+  const cap = 0.495 * W;
+  const knee = Math.max(0.47 * W, Math.min(boneHalf, cap));
+  if (!soft || raw <= knee) return Math.min(cap, raw);
+  return knee >= cap ? cap : knee + (cap - knee) * (1 - Math.exp(-(raw - knee) / (cap - knee)));
+}
+
 export function jawSilhouette(p: FaceParams, W: number): JawSilhouette {
   // Os : le paramètre historique `jawWidth` est désormais LA largeur osseuse.
   const boneHalf = (p.jawWidth * W) / 2;
@@ -31,7 +44,7 @@ export function jawSilhouette(p: FaceParams, W: number): JawSilhouette {
   // Graisse : ajout direct.
   const fatHalf = p.softTissue.fat * FAT_MAX * W;
   // Silhouette : somme, puis plafond (le crâne a une demi-largeur W/2 à la tempe).
-  const outerHalf = Math.min(0.495 * W, boneHalf + muscleHalf + fatHalf);
+  const outerHalf = jawOuterHalf(boneHalf, muscleHalf, fatHalf, W, p.chin.finish === 'sculpted');
   return { boneHalf, muscleHalf, fatHalf, outerHalf };
 }
 
