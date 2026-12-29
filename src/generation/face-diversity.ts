@@ -2,7 +2,7 @@ import { mulberry32 } from '../core/prng';
 import { mouthExtDraw } from '../face/mouth/ext';
 import type { NoseAmplitude } from '../face/nose/grammar';
 import type { FaceParamsInput } from '../schema';
-import type { Persona } from './persona';
+import { personaBase, type Persona } from './persona';
 import { range } from './random-eye-helpers';
 
 /**
@@ -20,7 +20,7 @@ export type FaceType = (typeof FACE_TYPES)[number];
 type Span = readonly [number, number];
 export const FACE_TYPE_RANGES: Record<FaceType, { readonly aspect: Span; readonly jawWidth: Span; readonly chinWidth: Span; readonly jawY: Span; readonly templeY: Span }> = {
   oval: { aspect: [1.27, 1.35], jawWidth: [0.69, 0.77], chinWidth: [0.22, 0.3], jawY: [0.72, 0.76], templeY: [0.34, 0.4] },
-  round: { aspect: [1.04, 1.12], jawWidth: [0.88, 0.95], chinWidth: [0.38, 0.48], jawY: [0.73, 0.79], templeY: [0.36, 0.42] },
+  round: { aspect: [1.08, 1.14], jawWidth: [0.88, 0.95], chinWidth: [0.38, 0.48], jawY: [0.73, 0.79], templeY: [0.36, 0.42] },
   square: { aspect: [1.15, 1.25], jawWidth: [0.89, 0.94], chinWidth: [0.4, 0.46], jawY: [0.79, 0.83], templeY: [0.32, 0.38] },
   long: { aspect: [1.45, 1.56], jawWidth: [0.74, 0.84], chinWidth: [0.3, 0.4], jawY: [0.77, 0.82], templeY: [0.3, 0.38] },
   heart: { aspect: [1.22, 1.32], jawWidth: [0.62, 0.68], chinWidth: [0.13, 0.19], jawY: [0.69, 0.73], templeY: [0.32, 0.38] },
@@ -164,7 +164,9 @@ export function featurePatch(seed: number, f: FaceFeatures): FaceParamsInput {
   if (f.faceType) {
     const t = FACE_TYPE_RANGES[f.faceType];
     const at = (i: number, [lo, hi]: Span): number => v(i, lo, hi);
-    Object.assign(patch, { jawWidth: at(2, t.jawWidth), chinWidth: at(4, t.chinWidth), jawY: at(6, t.jawY), templeY: at(8, t.templeY) });
+    // Le persona garde sa règle (mâchoire et menton affinés) PAR-DESSUS le type : un visage carré féminin reste carré, plus fin.
+    const shaped = personaBase({ jawWidth: at(2, t.jawWidth), chinWidth: at(4, t.chinWidth) }, f.persona ?? undefined);
+    Object.assign(patch, { jawWidth: shaped.jawWidth, chinWidth: shaped.chinWidth, jawY: at(6, t.jawY), templeY: at(8, t.templeY) });
   }
   // Sous la grande variété, hauteur et projection sont déjà corrélées et réconciliées avec les zones du visage : seuls les traits francs les déplacent.
   if (f.morphology === null) Object.assign(chin, { height: v(0, 0.085, 0.15), projection: v(1, 0.15, 0.85) });

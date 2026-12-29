@@ -154,13 +154,17 @@ export interface RandomFace {
  * celle du visage, leur taille est bornée par lui, quelle que soit leur forme.
  */
 export function generateRandomFace(seed: number, options0: RandomFaceOptions = {}): RandomFace {
-  const callerMorphology = !!(options0.variety || options0.noseFamily || options0.noseArchetype || options0.structure || options0.anatomy?.nose);
+  // Seuls `variety` et `structure` décident de la morphologie ; les choix de nez (`noseFamily`, `noseArchetype`, `anatomy.nose`) ne touchent que le nez.
+  const callerMorphology = !!(options0.variety || options0.structure);
   const drawnFeatures = options0.diversity === null ? null : drawFeatures(seed, { callerMorphology, structured: !!options0.structure || !!options0.variety, persona: options0.persona }, options0.diversity);
   // Les présences tirées deviennent des options, seulement là où l'appelant n'a rien choisi.
   const eyesFree = options0.eyeSource === undefined && options0.identity === undefined && options0.lashFamily === undefined && options0.eyeLidDetail === undefined && options0.eyeFeatureVariation === undefined;
   const persona = options0.persona ?? drawnFeatures?.persona ?? undefined;
   const amplitude = options0.variety ?? drawnFeatures?.morphology ?? undefined;
-  const preset = options0.eyePreset ?? (drawnFeatures?.richEyes && eyesFree ? 'full' as const : undefined);
+  // La galerie complète (mode `rich`) coupe les familles d'iris tirées (passe 53) : quand la graine en porte une, c'est elle qui est montrée.
+  const irisDue = (options0.eyeIris === undefined || options0.eyeIris === 'auto') && irisFamilyForSeed(seed) !== null;
+  const richForced = typeof options0.diversity === 'object' && options0.diversity?.richEyes === true;
+  const preset = options0.eyePreset ?? (drawnFeatures?.richEyes && eyesFree && (!irisDue || richForced) ? 'full' as const : undefined);
   const drawnOptions: RandomFaceOptions = { ...options0, ...(persona ? { persona } : {}), ...(amplitude ? { variety: amplitude } : {}) };
   const options: RandomFaceOptions = preset === 'full' ? { ...drawnOptions, eyeSource: options0.eyeSource ?? 'extended4', eyeLidDetail: options0.eyeLidDetail ?? 'auto', eyeFeatureVariation: options0.eyeFeatureVariation ?? 'rich' } : drawnOptions;
   const rnd = mulberry32(seed >>> 0);
@@ -179,7 +183,8 @@ export function generateRandomFace(seed: number, options0: RandomFaceOptions = {
   const extras = px ? { ...extras0, neck: { ...extras0.neck, ...px.neck, ...options.neck }, hair: { ...extras0.hair, ...px.hair, ...options.hair }, facialHair: { ...extras0.facialHair, ...px.facialHair, ...options.facialHair } } as typeof extras0 : extras0;
   // Un détail du menton tiré retire la barbe qui le couvrirait (la pilosité imposée par l'appelant reste).
   const facialHair = drawnFeatures && !options.facialHair ? beardClearOfChin(drawnFeatures, extras.facialHair as { beard?: string }) : extras.facialHair;
-  const features = drawnFeatures && visibleUnder(drawnFeatures, (extras.hair as { style: string }).style, options0.diversity ?? {});
+  // `richEyes` n'est annoncé que si la galerie complète est réellement posée.
+  const features = drawnFeatures && visibleUnder({ ...drawnFeatures, richEyes: preset === 'full' && options0.eyePreset === undefined }, (extras.hair as { style: string }).style, options0.diversity ?? {});
   // Identité et paire d'yeux : calculées ICI (avant l'anatomie) car `eyeFinish: 'auto'` lit leur fini pour décider du style de la tête ; aucun tirage `rnd` entre les deux : flux inchangés.
   const expression = { kind, intensity };
   const source = options.eyeSource ?? 'gallery';

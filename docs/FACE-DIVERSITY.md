@@ -24,7 +24,7 @@ Les options explicites de l'appelant (`variety`, `structure`, `persona`, `anatom
 | `morphology` | 80 % | grande variété `natural` (35 %) ou `wide` (45 %) : moteur `structured`, nez composé sculpté, cou |
 | `faceType` | 75 % | ovale, rond, carré, allongé ou cœur |
 | `sculptedChin` | 65 % | menton en volumes (`CHIN-ENGINE.md`) |
-| `richEyes` | 50 % | galerie d'yeux complète |
+| `richEyes` | 50 %, sauf famille d'iris | galerie d'yeux complète ; cède devant une famille d'iris tirée (passe 53), qu'elle couperait (29,5 % des visages) |
 | `detailedLips`, `lipColor`, `fantasyEars` | 30, 20, 7 % | visages `structured` seulement |
 | Traits du menton (menton sculpté seulement) | 10 à 22 % | fente, fossette, sillon, double menton, déviation, galoche, fuyant, pli profond, houppe, bajoues |
 
@@ -45,8 +45,8 @@ se compensaient : sur la première planche, les silhouettes étaient presque ide
 ## Ce que cela coûte (mesuré)
 
 - Rendu médian : 190 ms sans diversité, 478 ms avec (mesure faite avant les types de visage). L'essentiel vient de la grande variété.
-- `contract-filter-budget` (avertissement, 160 filtres) : 68 visages sur 200 le dépassent, aucun sur 100 sans diversité. **Non résolu.**
-- `verifyFace` : 3 visages en erreur sur 200 (`dome-shoulder-round`, `chin-tip-rounded`), contre 2 sur 100 sans diversité.
+- `contract-filter-budget` (avertissement, 160 filtres) : 65 visages sur 200 le dépassent, aucun sur 100 sans diversité. **Non résolu.**
+- `verifyFace` : 2 visages en erreur sur 200 (graine 160 `dome-shoulder-round`, 185 `chin-tip-rounded`), contre 2 sur 100 sans diversité.
 - L'amplitude `extreme` n'est pas tirée : elle échoue à des règles (narines, oreilles, cou) même sans cette couche.
 
 ## Reste à faire

@@ -12,7 +12,8 @@ const hash = (seed: number, options: RandomFaceOptions): string => {
   // Passe 39 : `eyeShade` est adopté par défaut ; ces empreintes datent d'AVANT (`eyeShade: null`) et prouvent que `variety` / la grammaire ne changent rien aux visages existants : on isole donc cette option.
   // Passe 52 : même règle pour les formes d'œil tracées, actives par défaut (`eyeShapes: null` = rendu antérieur, à l'octet près : ces empreintes inchangées le prouvent).
   // Passe 53 : même règle pour les familles d'iris (`eyeIris: null`).
-  const F = generateRandomFace(seed, { id: 'f', transform: { x: 200, y: 270 }, eyeShade: null, eyeShapes: null, eyeIris: null, ...options });
+  // Diversité du visage (docs/FACE-DIVERSITY.md), active par défaut : `diversity: null` = visages d'avant, à l'octet près (ces empreintes le prouvent).
+  const F = generateRandomFace(seed, { id: 'f', transform: { x: 200, y: 270 }, eyeShade: null, eyeShapes: null, eyeIris: null, diversity: null, ...options });
   const objects: unknown[] = [...F.objects];
   if (seed % 10 === 0) objects.push({ kind: 'head_3d', id: 'h3', host: 'f', yaw: 45, resolution: 1, transform: { x: 200, y: 20 } });
   const r = compileScene({ width: 400, height: 520, background: '#ffffff', objects } as never);
@@ -80,7 +81,8 @@ describe('variety : couverture des plages (campagne NOSE-RND-02/03 étendue à t
 
 describe('priorités : grammaire < persona < surcharges de l\'appelant', () => {
   it('une persona féminine s\'applique par-dessus la variété', () => {
-    const a = generateRandomFace(6, { variety: 'wide' }).params, b = generateRandomFace(6, { variety: 'wide', persona: { sex: 'female', age: 28 } as never }).params;
+    // `diversity: null` : le témoin doit être sans persona (la diversité en tire un par défaut).
+    const a = generateRandomFace(6, { variety: 'wide', diversity: null }).params, b = generateRandomFace(6, { variety: 'wide', diversity: null, persona: { sex: 'female', age: 28 } as never }).params;
     expect(b.jawWidth).toBeLessThan(a.jawWidth);
   });
   it('les surcharges explicites gagnent sur la grammaire', () => {
@@ -88,7 +90,7 @@ describe('priorités : grammaire < persona < surcharges de l\'appelant', () => {
     expect(p.nose.length).toBe(0.2);
   });
   it('`noseFamily` seul ne touche ni le moteur, ni les proportions, ni le reste du visage', () => {
-    const base = generateRandomFace(8).params, only = generateRandomFace(8, { noseFamily: 'aquilin' }).params;
+    const base = generateRandomFace(8, { diversity: null }).params, only = generateRandomFace(8, { noseFamily: 'aquilin', diversity: null }).params;
     expect(only.anatomyEngine).toBe('classic');
     expect(only.proportions).toBe('canon');
     expect({ ...only, nose: null }).toEqual({ ...base, nose: null });

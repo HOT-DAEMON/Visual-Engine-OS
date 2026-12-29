@@ -3,10 +3,10 @@
 | Trait | Visages |
 |---|---:|
 | sculptedChin | 62.3 % |
-| richEyes | 48.8 % |
 | morphologie wide | 43.2 % |
 | sans persona | 42.8 % |
 | morphologie natural | 37.0 % |
+| richEyes | 29.5 % |
 | persona male | 28.8 % |
 | persona female | 28.3 % |
 | detailedLips | 24.3 % |

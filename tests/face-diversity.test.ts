@@ -53,6 +53,25 @@ describe('visages générés', () => {
     const f = generateRandomFace(11, { anatomy: { chin: { finish: 'veil' } }, diversity: { sculptedChin: true } });
     expect(f.params.chin.finish).toBe('veil');
   });
+  // Sous la grande variété, les yeux et la bouche se réajustent à la taille du nez (moteur existant) : on fige ce qui ne doit pas bouger.
+  it('`noseFamily` ne change ni le moteur, ni les traits tirés, ni la silhouette', () => {
+    for (const seed of [2, 8, 13]) {
+      const base = generateRandomFace(seed), only = generateRandomFace(seed, { noseFamily: 'aquilin' });
+      expect(only.features, `graine ${seed}`).toEqual(base.features);
+      expect([only.params.anatomyEngine, only.params.jawWidth, only.params.chinWidth, only.height]).toEqual([base.params.anatomyEngine, base.params.jawWidth, base.params.chinWidth, base.height]);
+    }
+  });
+  it('un persona féminin affine la mâchoire même sous un type carré', () => {
+    const at = (sex: 'female' | 'male') => generateRandomFace(5, { persona: { sex, age: 30 }, diversity: { faceType: 'square' } }).params.jawWidth;
+    expect(at('female')).toBeLessThan(at('male'));
+  });
+  it('les familles d’iris tirées (passe 53) ne sont pas étouffées par la galerie d’yeux', () => {
+    for (let seed = 1; seed <= 12; seed++) {
+      const eyes = (o: object) => JSON.stringify(generateRandomFace(seed, o).objects.slice(1));
+      const carries = eyes({ diversity: null }) !== eyes({ diversity: null, eyeIris: null });
+      expect(eyes({}) !== eyes({ eyeIris: null }), `graine ${seed}`).toBe(carries);
+    }
+  }, 120_000);
   it('un détail du menton retire la barbe qui le couvrirait', () => {
     for (let seed = 1; seed <= 40; seed++) {
       const f = generateRandomFace(seed);
