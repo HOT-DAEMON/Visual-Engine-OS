@@ -72,7 +72,10 @@ export function noseHighlights(spec: HeadTurnSpec, c: RGB, p: V3, n: V3, view: V
     if (near <= 0) continue;
     const ux = x / g.ex, uy = y / g.ey, uz = z / g.ez, m = Math.hypot(ux, uy, uz) || 1;
     near *= smooth(0.55, 0.8, (n.x * ux + n.y * uy + n.z * uz) / m);   // la peau doit être celle de l'aile (pas le plan de base voisin)
-    if (near > 0) k = Math.max(k, near * lobe(ndh(ux, uy, uz), 0.07, 0.008, R.alae));
+    if (near <= 0) continue;
+    // dessin à aplats : sur l'aile, un reflet n'existe que si la peau y est nettement plus brillante que mate, et il est à bord NET (un voile pâle se lisait comme une salissure)
+    const wide = 0.16 * gloss * Math.max(0, 0.7 - R.alae);
+    k = Math.max(k, lit.drawn ? (wide > 0 ? near * smooth(0, 0.004, ndh(ux, uy, uz) - (1 - wide)) * (0.35 + 0.4 * gloss) : 0) : near * lobe(ndh(ux, uy, uz), 0.07, 0.008, R.alae));
   }
   k = Math.min(1, k * lit.sh);
   return k > 0 ? mix(c, mix(parseHex(lit.L.color) as RGB, [255, 255, 255], 0.5), k) : c;

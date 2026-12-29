@@ -42,10 +42,12 @@ export function sulcusDistance(path: readonly (readonly [number, number])[], z: 
 
 /** Part de la courbe sur laquelle le trait naît au pied : courte, l'enroulement sous l'aile doit se lire. */
 const FOOT_FADE = 0.08;
+/** Abscisse où la traîne du pli meurt, réglée par `groove.length`. */
+export const sulcusEnd = (length: number): number => 0.72 + 0.28 * length;
 /** Effilage le long de la courbe : le pied s'éteint dans la joue ; vers la pointe, `length` règle où la traîne meurt. */
 export function sulcusTaper(at: number, length: number): number {
   const s = (a: number, b: number, v: number): number => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
-  const end = 0.72 + 0.28 * length;
+  const end = sulcusEnd(length);
   return s(0, FOOT_FADE, at) * (1 - s(end - 0.2, end, at));
 }
 
@@ -92,10 +94,6 @@ const rimRing = (arch: number): readonly (readonly [number, number])[] => [[0.86
 const PILLOW = 0.62, PILLOW_EDGE = 0.013, PILLOW_MAX = 0.018;
 /** Galbe en HAUTEUR (vu de face, le flanc de l'aile est rond et non plan) : retrait au bord haut et bas, en parts du coussin ; centre du galbe sous le milieu de l'aile. */
 const ROUND = 0.75, ROUND_AT = 0.12;
-
-/** ARC DU REBORD tel qu'il se DESSINE (avancée, hauteur en demi-dimensions du pli) : haut au milieu de l'aile, il redescend vers la pointe et vers le pied. */
-const RIM_ARC: readonly (readonly [number, number])[] = [[0.84, 0.24], [0.62, -0.06], [0.4, -0.18], [0.16, -0.12], [-0.04, 0.1], [-0.18, 0.42]];
-export const rimArc = (g: SulcusWing): [number, number][] => RIM_ARC.map(([u, v]): [number, number] => [g.c.z + u * g.ez, g.c.y + v * g.ey]);
 
 /** Contour fermé de l'aile dans le plan de profil (z, y). */
 export function wingRing(g: SulcusWing, arch: number): [number, number][] {

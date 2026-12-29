@@ -14,7 +14,9 @@ import { bounceAt, shadeAt, tonesOf, type LightModel, type Shade, type Tones } f
 import { hairSheen, hairTones, sheenScreen } from './hair-light';
 import { strandColor } from './hair-strands';
 import { bounceAo, litDepth, wingLighter } from './nose-light';
-import { shadeNose } from './nose-volume/paint';
+import { creaseColor, creaseWeight, shadeNose } from './nose-volume/paint';
+import { strokeCrease } from './nose-volume/crease-stroke';
+import { noseVolume } from './nose-volume/mesh';
 import { noseProxy, noseOccluderless, noseReliefWeight, noseSelfShadow, noseSmoothNormal, noseFaceShadowHit, noseSeamNormal, type CastHit } from './nose-volume/light';
 import { noseCel } from './nose-volume/cel';
 import { noseCore, noseCreaseShade } from './nose-volume/core';
@@ -129,7 +131,8 @@ export function paint(spec: HeadTurnSpec, g: GBuf, view: View, o: PaintOpts): Pa
     if (sh && L && !ink && id !== PART.nose) col = rimScreen(col, sh, L);   // le nez volumétrique pose ses propres reflets (`shadeNose`)   // contour de lumière et reflet : jamais sur un trait d'encre, ni sur le cou (coupe)
     rgba[4 * k] = col[0]; rgba[4 * k + 1] = col[1]; rgba[4 * k + 2] = col[2]; rgba[4 * k + 3] = 1; region[k] = reg;
   }
-  outline(g, rgba, pal.ink, o, spec.nose.regions?.volume ? NOSE_OCCLUDE : Infinity);
+  if (cel && rl) strokeCrease(spec, view, g, rgba, o.ppuHi, creaseColor(hex(rl.tones.shadow), pal), creaseWeight(spec));   // pli aile-joue DESSINÉ (trait projeté, sous les contours)
+  outline(g, rgba, pal.ink, o, spec.nose.regions?.volume ? NOSE_OCCLUDE : Infinity, noseFloatY(spec));
   return { rgba, region };
 }
 
@@ -143,11 +146,20 @@ const lightOf = (sh: ReturnType<typeof shadeAt> | null, rl: { readonly tones: Pa
 export const NOSE_OCCLUDE = 0.016;
 /** Part du seuil à partir de laquelle un trait d'occultation se PROLONGE, et longueur minimale (en épaisseurs de trait) pour exister. */
 const OCCLUDE_KEEP = 0.55, OCCLUDE_MIN = 3;
+/** Au-dessus de la pointe (en demi-hauteurs du lobule), un trait n'existe que s'il DESCEND jusqu'à elle ou s'il est long (en épaisseurs de trait) : un court arc posé sur le dos flottait dans le front. */
+const FLOAT_ABOVE = 1.6;
+export const FLOAT_LONG = 28;
+/** Hauteur (y tête, vers le bas) au-dessus de laquelle un court trait d'occultation « flotte » ; `Infinity` sans nez volumétrique. */
+export function noseFloatY(spec: HeadTurnSpec): number {
+  if (!spec.nose.regions?.volume) return Infinity;
+  const A = noseVolume(spec).field.anchors;
+  return A.tip.y - FLOAT_ABOVE * A.tipRy;
+}
 /**
  * CONTOUR D'OCCULTATION du nez, à HYSTÉRÉSIS (principe de Canny) : un trait naît là où le saut de profondeur est franc, se prolonge tant qu'il reste net,
  * et n'existe que s'il est assez long. Ni miette isolée au-dessus de la pointe, ni pointillé là où le saut oscille autour du seuil.
  */
-export function occlusionInk(g: GBuf, occlude: number, width: number): Uint8Array {
+export function occlusionInk(g: GBuf, occlude: number, width: number, floatY = Infinity): Uint8Array {
   const { w, h } = g, step = new Uint8Array(w * h), out = new Uint8Array(w * h);
   if (!Number.isFinite(occlude)) return out;
   for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
@@ -166,12 +178,13 @@ export function occlusionInk(g: GBuf, occlude: number, width: number): Uint8Arra
       const k = part[i]!; if (step[k] === 2) strong = true;
       for (const j of [k - w - 1, k - w, k - w + 1, k - 1, k + 1, k + w - 1, k + w, k + w + 1]) if (step[j] && !seen[j]) { seen[j] = 1; part.push(j); }
     }
-    if (strong && part.length >= least) for (const k of part) out[k] = 1;
+    const floats = Number.isFinite(floatY) && part.length < width * FLOAT_LONG && part.every((k) => g.P[3 * k + 1]! < floatY);
+    if (strong && part.length >= least && !floats) for (const k of part) out[k] = 1;
   }
   return out;
 }
 
-function outline(g: GBuf, rgba: Float32Array, ink: RGB, o: PaintOpts, occlude: number): void {
+function outline(g: GBuf, rgba: Float32Array, ink: RGB, o: PaintOpts, occlude: number, floatY: number): void {
   const { w, h } = g, sil = new Uint8Array(w * h), earSil = new Uint8Array(w * h), inner = new Uint8Array(w * h), thin = new Uint8Array(w * h), r = Math.max(1, Math.round((o.lineU * o.ppuHi) / 2)), ri = Math.max(1, Math.round(r / 2));
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const k = y * w + x, gi = group(g.id[k]!);
@@ -197,7 +210,7 @@ function outline(g: GBuf, rgba: Float32Array, ink: RGB, o: PaintOpts, occlude: n
     }
   };
   stamp(sil, r); stamp(earSil, Math.max(1, Math.round(r * 0.6))); stamp(inner, ri); stamp(thin, Math.max(1, Math.round(ri / 2)));
-  stamp(occlusionInk(g, occlude, r), Math.max(1, Math.round(ri / 2)));
+  stamp(occlusionInk(g, occlude, r, floatY), Math.max(1, Math.round(ri / 2)));
   for (let k = 0; k < w * h; k++) if (out[k]) { rgba[4 * k] = ink[0]; rgba[4 * k + 1] = ink[1]; rgba[4 * k + 2] = ink[2]; }
 }
 

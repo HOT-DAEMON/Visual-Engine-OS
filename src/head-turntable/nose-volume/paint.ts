@@ -3,7 +3,7 @@ import type { Pal } from '../face-tex';
 import type { HeadTurnSpec, V3, View } from '../types';
 import { dirToCam } from '../math';
 import { noseVolume } from './mesh';
-import { rimArc, sulcusDistance, sulcusGate, sulcusPath, sulcusTaper, type SulcusWing } from './sulcus';
+import { sulcusDistance, sulcusGate, sulcusPath, sulcusTaper, type SulcusWing } from './sulcus';
 import { noseHighlights, shadowMatter, type LitNose } from './matter';
 
 /** DESSIN du nez volumétrique : intérieur des narines, occlusion de contact, traits. Rebond, translucidité et reflets : `matter.ts`. */
@@ -28,21 +28,6 @@ export function alarGroove(spec: HeadTurnSpec, p: V3): number {
   return (1 - smooth(0.55 * w, w, d)) * sulcusTaper(at, D.grooveLength) * gate;
 }
 
-/** Demi-largeur (U) et force du trait du rebord ; part de ses extrémités en fondu. */
-const RIM_LINE_W = 0.0018, RIM_LINE_INK = 0.68, RIM_LINE_FADE = 0.16, RIM_ARCH_GAIN = 0.3;
-/**
- * TRAIT DU REBORD narinaire : la ligne fine qui sépare, de profil, l'aile de la columelle (sans elle le bas du nez est un aplat d'un seul tenant).
- * Un arc posé sur le bas du flanc de l'aile (`rimArc`), seulement sur le flanc.
- */
-export function alarRimLine(spec: HeadTurnSpec, p: V3): number {
-  const D = spec.nose.regions!.volume!, A = noseVolume(spec).field.anchors, g = A.folds[p.x < A.tip.x ? 0 : 1]!;
-  const gate = sulcusGate(g.side, p.x, A.tip.x, A.tipHalf);
-  if (gate <= 0) return 0;
-  // `morph.alae.arch` hausse l'arc ; au ras de l'arête basse le trait de silhouette, plus épais, le recouvrirait
-  const { d, at } = sulcusDistance(rimArc(g), p.z, p.y + RIM_ARCH_GAIN * D.arch * g.ey);
-  return d >= RIM_LINE_W ? 0 : RIM_LINE_INK * gate * (1 - (d / RIM_LINE_W) ** 2) * smooth(0, RIM_LINE_FADE, at) * smooth(0, RIM_LINE_FADE, 1 - at);
-}
-
 /**
  * TRAITS DE LA POINTE (loi des petites morphologies) : une petite pointe se lit par son CONTOUR (trait sous le lobule : V si pointue, U si ronde, plat si carrée ; sillon médian si fendue) ;
  * une grande pointe se lit par son RELIEF, le trait s'y efface. Retourne la force 0 … 1.
@@ -56,6 +41,10 @@ export function tipStroke(spec: HeadTurnSpec, p: V3): number {
   return Math.max(under * small, cleft);
 }
 
+/** Encre du pli : chaude, lisible en lumière comme dans l'ombre ; son opacité suit `groove.depth`. */
+export const creaseColor = (shadow: RGB, pal: Pal): RGB => mix(shadow, pal.ink, 0.72);
+export const creaseWeight = (spec: HeadTurnSpec): number => 0.72 + 0.28 * spec.nose.regions!.volume!.groove;
+
 export function shadeNose(spec: HeadTurnSpec, col: RGB, p: V3, view: View, cav: number, open: number, pal: Pal, lit: LitNose | null, n: V3): RGB {
   const D = spec.nose.regions!.volume!, F = noseVolume(spec).field, shadow = lit ? hex(lit.tones.shadow) : pal.shade;
   let c = col;
@@ -67,8 +56,9 @@ export function shadeNose(spec: HeadTurnSpec, col: RGB, p: V3, view: View, cav: 
   if (point > 0) c = mix(c, mix(shadow, pal.ink, 0.3), point * 0.75);
   // sillon alaire : LE trait qui fait lire l'aile au dessin
   // un trait vu DE CHANT se réduit à un point isolé (miette d'encre) : il s'efface quand sa surface fuit le regard
-  const stroke = cav > 0.02 ? 0 : Math.max(alarGroove(spec, p), drawn ? alarRimLine(spec, p) : 0) * smooth(GRAZE_LO, GRAZE_HI, dirToCam(n, view).z);
-  if (stroke > 0) c = mix(c, mix(shadow, pal.ink, 0.72), stroke * (0.72 + 0.28 * D.groove));   // encre chaude : lisible en lumière comme dans l'ombre
+  // en mode dessiné le pli n'est PAS peint pixel par pixel : c'est un trait projeté, posé après coup (`crease-stroke.ts`)
+  const stroke = cav > 0.02 || drawn ? 0 : alarGroove(spec, p) * smooth(GRAZE_LO, GRAZE_HI, dirToCam(n, view).z);
+  if (stroke > 0) c = mix(c, creaseColor(shadow, pal), stroke * creaseWeight(spec));
   // ACCENT NARINAIRE (convention de dessin) : la lèvre de l'ouverture est soulignée sur la peau qui la borde ; de face, c'est elle qui fait lire la narine
   if (cav <= 0.02 && !drawn) {
     const q = F.cavity(p.x, p.y, p.z), w = 0.004 + 0.006 * D.visibility, n = F.nostrils[q.side < 0 ? 0 : 1], front = smooth(-0.4 * n.long, 0.5 * n.long, p.z - n.c.z);
