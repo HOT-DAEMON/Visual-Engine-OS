@@ -3,11 +3,12 @@ import { mulberry32 } from '../core/prng';
 import { ornamentColor } from '../geometry/eye/ornament';
 import type { OrnamentSpec } from '../schema/eye-ornament';
 import type { PhotoIris } from './eye-iris-families-photo';
+import { judgeIrisDetail } from './eye-iris-judge';
 
 /**
  * VARIANTES D'UNE FAMILLE D'IRIS (passe 53). La variante 0 est la famille FIDÈLE à sa référence. Les autres gardent sa structure et font varier ses motifs selon des AXES
  * indépendants, tirés par combinaisons de 3 à 6 : nombre, taille, trajectoire, inclinaison, orientation, teinte, saturation, brillance, intensité, irrégularité,
- * bordure, continuité du contour, et motifs ajoutés. La pupille n'est jamais touchée.
+ * bordure, continuité du contour, et motifs ajoutés. La pupille n'est jamais touchée. Passe 54 : la variante est ensuite JUGÉE contre sa famille (`eye-iris-judge.ts`, budget de charge).
  */
 export const IRIS_VARIATION_SALT = 0x7a21a7e5;
 export const IRIS_AXES = ['count', 'size', 'path', 'tilt', 'heading', 'hue', 'saturation', 'brightness', 'intensity', 'irregularity', 'border', 'continuity', 'extras'] as const;
@@ -165,8 +166,8 @@ export function irisAxesOf(variant: number): IrisAxis[] {
   return axes;
 }
 
-/** Variante d'un iris de famille. `axes` force les axes (preuves) ; sinon `irisAxesOf(variant)`. */
-export function varyIris(iris: PhotoIris, variant: number, axes: readonly IrisAxis[] = irisAxesOf(variant)): PhotoIris {
+/** Variante d'un iris de famille. `axes` force les axes (preuves) ; sinon `irisAxesOf(variant)`. `judged: false` = avant le juge (passe 54), pour les preuves avant / après. */
+export function varyIris(iris: PhotoIris, variant: number, axes: readonly IrisAxis[] = irisAxesOf(variant), judged = true): PhotoIris {
   if (!axes.length) return iris;
   const out = JSON.parse(JSON.stringify(iris)) as Obj;
   out.detail = out.detail ?? {};
@@ -183,5 +184,6 @@ export function varyIris(iris: PhotoIris, variant: number, axes: readonly IrisAx
     } else AXIS[axis](out.detail, r, tint);
   }
   keepInIris(out.detail);
+  if (judged) out.detail = judgeIrisDetail((iris.detail ?? {}) as Obj, out.detail as Obj, 7, { light: lighten(tint, 0.45), pale: lighten(tint, 0.75) });
   return out as unknown as PhotoIris;
 }

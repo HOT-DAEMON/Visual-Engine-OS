@@ -1,0 +1,4420 @@
+{
+ "method": "annotation humaine (centre/rayons approchés, planches quadrillées) + limbe par gradient + tout le reste calculé (extract_iris_photos.measure)",
+ "eyes": [
+  {
+   "id": "11",
+   "file": "11.jpg",
+   "note": "aquarium : haut brun-noir, couronne de flammes orange autour de la pupille, bas émeraude-cyan strié",
+   "annotation": {
+    "cx": 368,
+    "cy": 530,
+    "rx": 120,
+    "ry": 120
+   },
+   "limbe": {
+    "cx": 366.5,
+    "cy": 527.2,
+    "rx": 125.9,
+    "ry": 130.0,
+    "angDeg": 0.4,
+    "fitA": 125.9,
+    "fitB": 130.0,
+    "rayonsRetenus": 71,
+    "aspectHW": 1.032
+   },
+   "pupille": {
+    "cx": 0.019,
+    "cy": 0.085,
+    "rOverIris": 0.23,
+    "aspectHW": 1.0,
+    "color": "#080203"
+   },
+   "tone": {
+    "lumMean": 75.4,
+    "darkShare": 0.491,
+    "satPeaks": 0.847,
+    "vividBands": [
+     "#991925",
+     "#d04e2d",
+     "#e7d44e"
+    ]
+   },
+   "radial": [
+    null,
+    {
+     "r": 0.125,
+     "color": "#86222c",
+     "dark": "#672129",
+     "bright": "#9a262c",
+     "lum": 56.1,
+     "lumSpread": 11.0,
+     "sat": 0.745
+    },
+    {
+     "r": 0.208,
+     "color": "#852931",
+     "dark": "#68121d",
+     "bright": "#955455",
+     "lum": 68.7,
+     "lumSpread": 16.9,
+     "sat": 0.727
+    },
+    {
+     "r": 0.292,
+     "color": "#611f22",
+     "dark": "#0c0104",
+     "bright": "#954440",
+     "lum": 53.3,
+     "lumSpread": 40.4,
+     "sat": 0.76
+    },
+    {
+     "r": 0.375,
+     "color": "#4c191b",
+     "dark": "#0c0103",
+     "bright": "#a6483e",
+     "lum": 43.3,
+     "lumSpread": 61.7,
+     "sat": 0.822
+    },
+    {
+     "r": 0.458,
+     "color": "#57211d",
+     "dark": "#130104",
+     "bright": "#be5e44",
+     "lum": 51.2,
+     "lumSpread": 82.1,
+     "sat": 0.815
+    },
+    {
+     "r": 0.542,
+     "color": "#693120",
+     "dark": "#120205",
+     "bright": "#de7c3f",
+     "lum": 67.0,
+     "lumSpread": 105.3,
+     "sat": 0.776
+    },
+    {
+     "r": 0.625,
+     "color": "#7f4c20",
+     "dark": "#070102",
+     "bright": "#f6a821",
+     "lum": 87.5,
+     "lumSpread": 138.9,
+     "sat": 0.735
+    },
+    {
+     "r": 0.708,
+     "color": "#795923",
+     "dark": "#0b0103",
+     "bright": "#f5c320",
+     "lum": 93.4,
+     "lumSpread": 165.8,
+     "sat": 0.696
+    },
+    {
+     "r": 0.792,
+     "color": "#6b5f2c",
+     "dark": "#040102",
+     "bright": "#efda47",
+     "lum": 93.5,
+     "lumSpread": 182.6,
+     "sat": 0.593
+    },
+    {
+     "r": 0.875,
+     "color": "#595b33",
+     "dark": "#020101",
+     "bright": "#e6e366",
+     "lum": 85.9,
+     "lumSpread": 182.6,
+     "sat": 0.517
+    },
+    {
+     "r": 0.958,
+     "color": "#425334",
+     "dark": "#010101",
+     "bright": "#c4da77",
+     "lum": 75.4,
+     "lumSpread": 147.9,
+     "sat": 0.527
+    }
+   ],
+   "secteurs": [
+    {
+     "angleDeg": 0,
+     "color": "#1d0c0f",
+     "vivid": "#450c15"
+    },
+    {
+     "angleDeg": 45,
+     "color": "#272020",
+     "vivid": "#311d1f"
+    },
+    {
+     "angleDeg": 90,
+     "color": "#995e45",
+     "vivid": "#d56638"
+    },
+    {
+     "angleDeg": 135,
+     "color": "#a27120",
+     "vivid": "#f5b816"
+    },
+    {
+     "angleDeg": 180,
+     "color": "#ab8823",
+     "vivid": "#f9bd14"
+    },
+    {
+     "angleDeg": 225,
+     "color": "#ae6731",
+     "vivid": "#f38828"
+    },
+    {
+     "angleDeg": 270,
+     "color": "#542f27",
+     "vivid": "#a32a27"
+    },
+    {
+     "angleDeg": 315,
+     "color": "#1a070a",
+     "vivid": "#4e1219"
+    }
+   ],
+   "anneauLimbique": {
+    "luminanceMin": 73.7,
+    "epaisseurOverRayon": 0.05
+   },
+   "reflets": [
+    {
+     "dx": 0.358,
+     "dy": -0.185,
+     "rOverIris": 0.127
+    },
+    {
+     "dx": 0.164,
+     "dy": -0.278,
+     "rOverIris": 0.071
+    },
+    {
+     "dx": 0.58,
+     "dy": -0.199,
+     "rOverIris": 0.06
+    },
+    {
+     "dx": 0.809,
+     "dy": 0.483,
+     "rOverIris": 0.054
+    },
+    {
+     "dx": 0.392,
+     "dy": 0.865,
+     "rOverIris": 0.044
+    },
+    {
+     "dx": 0.337,
+     "dy": -0.403,
+     "rOverIris": 0.043
+    }
+   ],
+   "fibres": {
+    "ecartTypeLuminance": [
+     45.01,
+     48.08,
+     59.75,
+     71.78
+    ]
+   },
+   "sclere": "#bfc7ba"
+  },
+  {
+   "id": "18",
+   "file": "18.jpg",
+   "note": "kaléidoscope : éclats rouge / orange / turquoise, grande étoile blanche à 4 branches",
+   "annotation": {
+    "cx": 154,
+    "cy": 132,
+    "rx": 50,
+    "ry": 50
+   },
+   "limbe": {
+    "cx": 152.0,
+    "cy": 135.4,
+    "rx": 49.9,
+    "ry": 50.4,
+    "angDeg": 138.5,
+    "fitA": 48.0,
+    "fitB": 52.2,
+    "rayonsRetenus": 71,
+    "aspectHW": 1.01
+   },
+   "pupille": null,
+   "tone": {
+    "lumMean": 151.0,
+    "darkShare": 0.039,
+    "satPeaks": 0.793,
+    "vividBands": [
+     null,
+     "#ea682e",
+     "#e5674b"
+    ]
+   },
+   "radial": [
+    null,
+    null,
+    {
+     "r": 0.208,
+     "color": "#cfb3ad",
+     "dark": "#d49d92",
+     "bright": "#d2bdac",
+     "lum": 197.5,
+     "lumSpread": 12.7,
+     "sat": 0.2
+    },
+    {
+     "r": 0.292,
+     "color": "#cf8d92",
+     "dark": "#cb302d",
+     "bright": "#cebfc2",
+     "lum": 171.0,
+     "lumSpread": 52.3,
+     "sat": 0.387
+    },
+    {
+     "r": 0.375,
+     "color": "#d28c8f",
+     "dark": "#d93533",
+     "bright": "#cebdbf",
+     "lum": 167.4,
+     "lumSpread": 57.0,
+     "sat": 0.414
+    },
+    {
+     "r": 0.458,
+     "color": "#d59999",
+     "dark": "#d95a55",
+     "bright": "#d3bec3",
+     "lum": 173.6,
+     "lumSpread": 41.9,
+     "sat": 0.387
+    },
+    {
+     "r": 0.542,
+     "color": "#d89c93",
+     "dark": "#d8656e",
+     "bright": "#dabeae",
+     "lum": 174.4,
+     "lumSpread": 36.2,
+     "sat": 0.411
+    },
+    {
+     "r": 0.625,
+     "color": "#cd8e7e",
+     "dark": "#a93b63",
+     "bright": "#e7bf87",
+     "lum": 163.3,
+     "lumSpread": 49.2,
+     "sat": 0.472
+    },
+    {
+     "r": 0.708,
+     "color": "#c47d6c",
+     "dark": "#8c2648",
+     "bright": "#eac275",
+     "lum": 147.7,
+     "lumSpread": 76.8,
+     "sat": 0.53
+    },
+    {
+     "r": 0.792,
+     "color": "#c3826c",
+     "dark": "#9b2944",
+     "bright": "#e2be81",
+     "lum": 149.1,
+     "lumSpread": 62.5,
+     "sat": 0.498
+    },
+    {
+     "r": 0.875,
+     "color": "#be7f78",
+     "dark": "#973754",
+     "bright": "#d5c5a1",
+     "lum": 146.9,
+     "lumSpread": 45.8,
+     "sat": 0.466
+    },
+    {
+     "r": 0.958,
+     "color": "#ba717e",
+     "dark": "#8b2d4f",
+     "bright": "#dbba9c",
+     "lum": 141.4,
+     "lumSpread": 49.8,
+     "sat": 0.49
+    }
+   ],
+   "secteurs": [
+    {
+     "angleDeg": 0,
+     "color": "#a77884",
+     "vivid": "#c8887b"
+    },
+    {
+     "angleDeg": 45,
+     "color": "#b07c90",
+     "vivid": "#a42737"
+    },
+    {
+     "angleDeg": 90,
+     "color": "#e48e7b",
+     "vivid": "#df4631"
+    },
+    {
+     "angleDeg": 135,
+     "color": "#ee8b48",
+     "vivid": "#e94f1f"
+    },
+    {
+     "angleDeg": 180,
+     "color": "#e4b46b",
+     "vivid": "#f0a33a"
+    },
+    {
+     "angleDeg": 225,
+     "color": "#b5b2a1",
+     "vivid": "#bb8b7d"
+    },
+    {
+     "angleDeg": 270,
+     "color": "#c76882",
+     "vivid": "#d8244c"
+    },
+    {
+     "angleDeg": 315,
+     "color": "#cc7e94",
+     "vivid": "#d9446b"
+    }
+   ],
+   "anneauLimbique": {
+    "luminanceMin": 139.8,
+    "epaisseurOverRayon": 0.35
+   },
+   "reflets": [
+    {
+     "dx": -0.04,
+     "dy": 0.098,
+     "rOverIris": 0.333
+    },
+    {
+     "dx": 0.474,
+     "dy": -0.75,
+     "rOverIris": 0.162
+    },
+    {
+     "dx": 0.493,
+     "dy": -0.224,
+     "rOverIris": 0.106
+    },
+    {
+     "dx": -0.292,
+     "dy": -0.64,
+     "rOverIris": 0.101
+    },
+    {
+     "dx": -0.943,
+     "dy": 0.01,
+     "rOverIris": 0.057
+    },
+    {
+     "dx": -0.375,
+     "dy": 0.305,
+     "rOverIris": 0.045
+    }
+   ],
+   "fibres": {
+    "ecartTypeLuminance": [
+     26.76,
+     44.75
+    ]
+   },
+   "sclere": "#efdde4"
+  },
+  {
+   "id": "19",
+   "file": "19.jpg",
+   "note": "ambre : bague sombre, anneaux et perles d'or, pupille annulaire, reflets en pastilles",
+   "annotation": {
+    "cx": 407,
+    "cy": 413,
+    "rx": 42,
+    "ry": 42
+   },
+   "limbe": {
+    "cx": 407.3,
+    "cy": 411.6,
+    "rx": 46.5,
+    "ry": 41.3,
+    "angDeg": 111.8,
+    "fitA": 40.3,
+    "fitB": 47.5,
+    "rayonsRetenus": 72,
+    "aspectHW": 0.888
+   },
+   "pupille": {
+    "cx": 0.014,
+    "cy": -0.104,
+    "rOverIris": 0.197,
+    "aspectHW": 0.609,
+    "color": "#18100f"
+   },
+   "tone": {
+    "lumMean": 112.5,
+    "darkShare": 0.308,
+    "satPeaks": 0.89,
+    "vividBands": [
+     "#f7c733",
+     "#eeaf1e",
+     "#d6962d"
+    ]
+   },
+   "radial": [
+    {
+     "r": 0.042,
+     "color": "#7a4b2e",
+     "dark": "#5a3933",
+     "bright": "#a7672a",
+     "lum": 72.2,
+     "lumSpread": 33.2,
+     "sat": 0.649
+    },
+    {
+     "r": 0.125,
+     "color": "#a0782a",
+     "dark": "#493d2c",
+     "bright": "#f8ce38",
+     "lum": 112.3,
+     "lumSpread": 81.7,
+     "sat": 0.717
+    },
+    {
+     "r": 0.208,
+     "color": "#977227",
+     "dark": "#5e5334",
+     "bright": "#f6c436",
+     "lum": 113.7,
+     "lumSpread": 69.5,
+     "sat": 0.749
+    },
+    {
+     "r": 0.292,
+     "color": "#ad7c2f",
+     "dark": "#7e3c25",
+     "bright": "#edc338",
+     "lum": 122.3,
+     "lumSpread": 72.9,
+     "sat": 0.755
+    },
+    {
+     "r": 0.375,
+     "color": "#c5902c",
+     "dark": "#70321b",
+     "bright": "#f6d135",
+     "lum": 145.1,
+     "lumSpread": 91.6,
+     "sat": 0.793
+    },
+    {
+     "r": 0.458,
+     "color": "#b48229",
+     "dark": "#411e13",
+     "bright": "#f5d351",
+     "lum": 138.1,
+     "lumSpread": 94.2,
+     "sat": 0.788
+    },
+    {
+     "r": 0.542,
+     "color": "#ac7e2f",
+     "dark": "#2f1f16",
+     "bright": "#f5d560",
+     "lum": 134.0,
+     "lumSpread": 113.6,
+     "sat": 0.744
+    },
+    {
+     "r": 0.625,
+     "color": "#a98633",
+     "dark": "#3c3029",
+     "bright": "#f7d551",
+     "lum": 132.3,
+     "lumSpread": 120.1,
+     "sat": 0.68
+    },
+    {
+     "r": 0.708,
+     "color": "#876726",
+     "dark": "#1b1615",
+     "bright": "#f3cf42",
+     "lum": 105.8,
+     "lumSpread": 140.0,
+     "sat": 0.681
+    },
+    {
+     "r": 0.792,
+     "color": "#745122",
+     "dark": "#080606",
+     "bright": "#e8b542",
+     "lum": 89.4,
+     "lumSpread": 131.0,
+     "sat": 0.726
+    },
+    {
+     "r": 0.875,
+     "color": "#6d492b",
+     "dark": "#110c0a",
+     "bright": "#d2a055",
+     "lum": 87.2,
+     "lumSpread": 118.5,
+     "sat": 0.642
+    },
+    {
+     "r": 0.958,
+     "color": "#674432",
+     "dark": "#1c1711",
+     "bright": "#bb7e61",
+     "lum": 83.9,
+     "lumSpread": 99.6,
+     "sat": 0.586
+    }
+   ],
+   "secteurs": [
+    {
+     "angleDeg": 0,
+     "color": "#442521",
+     "vivid": "#ac523e"
+    },
+    {
+     "angleDeg": 45,
+     "color": "#51371b",
+     "vivid": "#ac722c"
+    },
+    {
+     "angleDeg": 90,
+     "color": "#c79522",
+     "vivid": "#f0c316"
+    },
+    {
+     "angleDeg": 135,
+     "color": "#e0b03b",
+     "vivid": "#f1b61b"
+    },
+    {
+     "angleDeg": 180,
+     "color": "#eebe59",
+     "vivid": "#de8316"
+    },
+    {
+     "angleDeg": 225,
+     "color": "#eaa926",
+     "vivid": "#eb9613"
+    },
+    {
+     "angleDeg": 270,
+     "color": "#9e7626",
+     "vivid": "#f3be21"
+    },
+    {
+     "angleDeg": 315,
+     "color": "#362319",
+     "vivid": "#6d3921"
+    }
+   ],
+   "anneauLimbique": {
+    "luminanceMin": 82.8,
+    "epaisseurOverRayon": 0.3
+   },
+   "reflets": [
+    {
+     "dx": 0.665,
+     "dy": 0.545,
+     "rOverIris": 0.213
+    },
+    {
+     "dx": 0.088,
+     "dy": 0.927,
+     "rOverIris": 0.141
+    },
+    {
+     "dx": -0.048,
+     "dy": 0.62,
+     "rOverIris": 0.116
+    },
+    {
+     "dx": 0.006,
+     "dy": -0.485,
+     "rOverIris": 0.109
+    },
+    {
+     "dx": -0.796,
+     "dy": 0.381,
+     "rOverIris": 0.06
+    }
+   ],
+   "fibres": {
+    "ecartTypeLuminance": []
+   },
+   "sclere": "#f6e0d8"
+  },
+  {
+   "id": "20",
+   "file": "20.jpg",
+   "note": "astrolabe : anneaux concentriques argent et bleu nuit, croissant et étoile au centre, poussière d'étoiles",
+   "annotation": {
+    "cx": 276,
+    "cy": 228,
+    "rx": 58,
+    "ry": 56
+   },
+   "limbe": {
+    "cx": 275.1,
+    "cy": 228.2,
+    "rx": 61.8,
+    "ry": 59.0,
+    "angDeg": 97.4,
+    "fitA": 59.0,
+    "fitB": 61.9,
+    "rayonsRetenus": 72,
+    "aspectHW": 0.954
+   },
+   "pupille": null,
+   "tone": {
+    "lumMean": 129.3,
+    "darkShare": 0.124,
+    "satPeaks": 0.68,
+    "vividBands": [
+     "#445397",
+     "#3859b8",
+     "#4c7ed1"
+    ]
+   },
+   "radial": [
+    {
+     "r": 0.042,
+     "color": "#d0c8d8",
+     "dark": "#bbb0cb",
+     "bright": "#dfdee0",
+     "lum": 214.5,
+     "lumSpread": 21.4,
+     "sat": 0.08
+    },
+    {
+     "r": 0.125,
+     "color": "#8f90bb",
+     "dark": "#4d5794",
+     "bright": "#cac6dd",
+     "lum": 159.2,
+     "lumSpread": 64.0,
+     "sat": 0.279
+    },
+    {
+     "r": 0.208,
+     "color": "#5b669d",
+     "dark": "#213472",
+     "bright": "#9fa5cf",
+     "lum": 118.2,
+     "lumSpread": 64.9,
+     "sat": 0.476
+    },
+    {
+     "r": 0.292,
+     "color": "#536194",
+     "dark": "#142b68",
+     "bright": "#a6accd",
+     "lum": 108.9,
+     "lumSpread": 63.2,
+     "sat": 0.515
+    },
+    {
+     "r": 0.375,
+     "color": "#5c68a2",
+     "dark": "#13296b",
+     "bright": "#beb9cc",
+     "lum": 113.3,
+     "lumSpread": 86.3,
+     "sat": 0.527
+    },
+    {
+     "r": 0.458,
+     "color": "#5366aa",
+     "dark": "#122a6b",
+     "bright": "#a4aad5",
+     "lum": 113.9,
+     "lumSpread": 68.2,
+     "sat": 0.589
+    },
+    {
+     "r": 0.542,
+     "color": "#6482c6",
+     "dark": "#2f51a0",
+     "bright": "#a1b8e2",
+     "lum": 144.7,
+     "lumSpread": 71.0,
+     "sat": 0.524
+    },
+    {
+     "r": 0.625,
+     "color": "#9babd1",
+     "dark": "#7086ba",
+     "bright": "#c7cedf",
+     "lum": 179.4,
+     "lumSpread": 51.9,
+     "sat": 0.279
+    },
+    {
+     "r": 0.708,
+     "color": "#8195c2",
+     "dark": "#3f5895",
+     "bright": "#c3c9d9",
+     "lum": 159.5,
+     "lumSpread": 59.6,
+     "sat": 0.374
+    },
+    {
+     "r": 0.792,
+     "color": "#6c89c0",
+     "dark": "#344b85",
+     "bright": "#a3b9da",
+     "lum": 144.5,
+     "lumSpread": 50.8,
+     "sat": 0.468
+    },
+    {
+     "r": 0.875,
+     "color": "#6b7fae",
+     "dark": "#31375c",
+     "bright": "#a3bcde",
+     "lum": 131.9,
+     "lumSpread": 82.1,
+     "sat": 0.419
+    },
+    {
+     "r": 0.958,
+     "color": "#697097",
+     "dark": "#282b4f",
+     "bright": "#bbbbcd",
+     "lum": 120.6,
+     "lumSpread": 97.4,
+     "sat": 0.399
+    }
+   ],
+   "secteurs": [
+    {
+     "angleDeg": 0,
+     "color": "#767c9d",
+     "vivid": "#3d569a"
+    },
+    {
+     "angleDeg": 45,
+     "color": "#4365a5",
+     "vivid": "#386fc2"
+    },
+    {
+     "angleDeg": 90,
+     "color": "#677fc4",
+     "vivid": "#476bc8"
+    },
+    {
+     "angleDeg": 135,
+     "color": "#8fa2d3",
+     "vivid": "#587ed1"
+    },
+    {
+     "angleDeg": 180,
+     "color": "#bbc5de",
+     "vivid": "#89a6d7"
+    },
+    {
+     "angleDeg": 225,
+     "color": "#8da4d2",
+     "vivid": "#5b8cd6"
+    },
+    {
+     "angleDeg": 270,
+     "color": "#6e90d5",
+     "vivid": "#4778d9"
+    },
+    {
+     "angleDeg": 315,
+     "color": "#495f9e",
+     "vivid": "#375cb6"
+    }
+   ],
+   "anneauLimbique": {
+    "luminanceMin": 119.4,
+    "epaisseurOverRayon": 0.15
+   },
+   "reflets": [
+    {
+     "dx": 0.015,
+     "dy": 0.349,
+     "rOverIris": 0.396
+    },
+    {
+     "dx": 0.01,
+     "dy": -0.003,
+     "rOverIris": 0.165
+    },
+    {
+     "dx": -0.833,
+     "dy": 0.304,
+     "rOverIris": 0.116
+    },
+    {
+     "dx": 0.856,
+     "dy": 0.364,
+     "rOverIris": 0.094
+    },
+    {
+     "dx": 0.058,
+     "dy": -0.699,
+     "rOverIris": 0.077
+    },
+    {
+     "dx": 0.773,
+     "dy": 0.119,
+     "rOverIris": 0.069
+    }
+   ],
+   "fibres": {
+    "ecartTypeLuminance": [
+     30.65,
+     37.33
+    ]
+   },
+   "sclere": "#b8b2d4"
+  },
+  {
+   "id": "21",
+   "file": "21.jpg",
+   "note": "rubis : rouge profond, éclats sombres en pointes, pupille étoilée",
+   "annotation": {
+    "cx": 265,
+    "cy": 267,
+    "rx": 55,
+    "ry": 45
+   },
+   "limbe": {
+    "cx": 265.0,
+    "cy": 267.0,
+    "rx": 55.0,
+    "ry": 45.0,
+    "angDeg": 0.0,
+    "fitA": 55.0,
+    "fitB": 45.0,
+    "rayonsRetenus": 69,
+    "aspectHW": 0.818
+   },
+   "pupille": null,
+   "tone": {
+    "lumMean": 46.6,
+    "darkShare": 0.683,
+    "satPeaks": 0.799,
+    "vividBands": [
+     "#84091e",
+     "#b21b39",
+     "#d12948"
+    ]
+   },
+   "radial": [
+    {
+     "r": 0.042,
+     "color": "#5d010c",
+     "dark": "#520007",
+     "bright": "#670311",
+     "lum": 31.5,
+     "lumSpread": 5.8,
+     "sat": 0.986
+    },
+    {
+     "r": 0.125,
+     "color": "#690512",
+     "dark": "#4d0107",
+     "bright": "#7d091b",
+     "lum": 36.4,
+     "lumSpread": 13.2,
+     "sat": 0.958
+    },
+    {
+     "r": 0.208,
+     "color": "#720616",
+     "dark": "#4a0208",
+     "bright": "#8f0b22",
+     "lum": 40.2,
+     "lumSpread": 18.5,
+     "sat": 0.951
+    },
+    {
+     "r": 0.292,
+     "color": "#7a091b",
+     "dark": "#4b0208",
+     "bright": "#a71730",
+     "lum": 45.6,
+     "lumSpread": 27.0,
+     "sat": 0.937
+    },
+    {
+     "r": 0.375,
+     "color": "#820f22",
+     "dark": "#520109",
+     "bright": "#ac203b",
+     "lum": 50.6,
+     "lumSpread": 25.8,
+     "sat": 0.901
+    },
+    {
+     "r": 0.458,
+     "color": "#7d0d1e",
+     "dark": "#550209",
+     "bright": "#b11f3b",
+     "lum": 48.5,
+     "lumSpread": 32.6,
+     "sat": 0.917
+    },
+    {
+     "r": 0.542,
+     "color": "#7e0f1f",
+     "dark": "#530207",
+     "bright": "#ba2942",
+     "lum": 50.2,
+     "lumSpread": 35.9,
+     "sat": 0.911
+    },
+    {
+     "r": 0.625,
+     "color": "#831222",
+     "dark": "#550208",
+     "bright": "#cb344e",
+     "lum": 53.6,
+     "lumSpread": 34.0,
+     "sat": 0.9
+    },
+    {
+     "r": 0.708,
+     "color": "#8c1528",
+     "dark": "#5d040e",
+     "bright": "#cf3550",
+     "lum": 59.4,
+     "lumSpread": 31.8,
+     "sat": 0.88
+    },
+    {
+     "r": 0.792,
+     "color": "#9a2035",
+     "dark": "#620612",
+     "bright": "#cf4b65",
+     "lum": 71.6,
+     "lumSpread": 50.6,
+     "sat": 0.82
+    },
+    {
+     "r": 0.875,
+     "color": "#9f263c",
+     "dark": "#5c0512",
+     "bright": "#d65f76",
+     "lum": 76.5,
+     "lumSpread": 66.1,
+     "sat": 0.8
+    },
+    {
+     "r": 0.958,
+     "color": "#9c2d44",
+     "dark": "#590615",
+     "bright": "#da6c84",
+     "lum": 82.5,
+     "lumSpread": 67.9,
+     "sat": 0.752
+    }
+   ],
+   "secteurs": [
+    {
+     "angleDeg": 0,
+     "color": "#891a30",
+     "vivid": "#991332"
+    },
+    {
+     "angleDeg": 45,
+     "color": "#851329",
+     "vivid": "#b32c4a"
+    },
+    {
+     "angleDeg": 90,
+     "color": "#5d030c",
+     "vivid": "#810a1c"
+    },
+    {
+     "angleDeg": 135,
+     "color": "#8c0d20",
+     "vivid": "#cb2042"
+    },
+    {
+     "angleDeg": 180,
+     "color": "#c02b46",
+     "vivid": "#df3a5b"
+    },
+    {
+     "angleDeg": 225,
+     "color": "#b01f35",
+     "vivid": "#d12f49"
+    },
+    {
+     "angleDeg": 270,
+     "color": "#750c1a",
+     "vivid": "#9e192e"
+    },
+    {
+     "angleDeg": 315,
+     "color": "#6d1020",
+     "vivid": "#8a172c"
+    }
+   ],
+   "anneauLimbique": {
+    "luminanceMin": 60.8,
+    "epaisseurOverRayon": 0.15
+   },
+   "reflets": [
+    {
+     "dx": -0.262,
+     "dy": -0.874,
+     "rOverIris": 0.139
+    }
+   ],
+   "fibres": {
+    "ecartTypeLuminance": [
+     27.89,
+     26.48
+    ]
+   },
+   "sclere": "#cfb6c9"
+  },
+  {
+   "id": "22",
+   "file": "22.jpg",
+   "note": "cible incandescente : anneaux rouge / jaune / orange concentriques, traits blancs",
+   "annotation": {
+    "cx": 245,
+    "cy": 256,
+    "rx": 62,
+    "ry": 68
+   },
+   "limbe": {
+    "cx": 246.7,
+    "cy": 259.1,
+    "rx": 66.2,
+    "ry": 73.5,
+    "angDeg": 166.6,
+    "fitA": 65.7,
+    "fitB": 73.9,
+    "rayonsRetenus": 72,
+    "aspectHW": 1.111
+   },
+   "pupille": null,
+   "tone": {
+    "lumMean": 187.9,
+    "darkShare": 0.004,
+    "satPeaks": 0.978,
+    "vividBands": [
+     "#f22705",
+     "#f8a408",
+     "#f98106"
+    ]
+   },
+   "radial": [
+    {
+     "r": 0.042,
+     "color": "#f9e652",
+     "dark": "#f6bc28",
+     "bright": "#fbfc8e",
+     "lum": 213.8,
+     "lumSpread": 25.9,
+     "sat": 0.674
+    },
+    {
+     "r": 0.125,
+     "color": "#f49942",
+     "dark": "#ef3207",
+     "bright": "#fcee98",
+     "lum": 169.6,
+     "lumSpread": 89.6,
+     "sat": 0.738
+    },
+    {
+     "r": 0.208,
+     "color": "#f17d3d",
+     "dark": "#f20f07",
+     "bright": "#f4da7f",
+     "lum": 156.0,
+     "lumSpread": 109.3,
+     "sat": 0.75
+    },
+    {
+     "r": 0.292,
+     "color": "#f19b37",
+     "dark": "#e6250f",
+     "bright": "#f9f867",
+     "lum": 170.1,
+     "lumSpread": 75.0,
+     "sat": 0.779
+    },
+    {
+     "r": 0.375,
+     "color": "#f6c239",
+     "dark": "#ef7211",
+     "bright": "#fafa64",
+     "lum": 193.3,
+     "lumSpread": 61.6,
+     "sat": 0.774
+    },
+    {
+     "r": 0.458,
+     "color": "#f2ce41",
+     "dark": "#e9931f",
+     "bright": "#fafa64",
+     "lum": 201.0,
+     "lumSpread": 55.8,
+     "sat": 0.737
+    },
+    {
+     "r": 0.542,
+     "color": "#f2c53b",
+     "dark": "#e67c15",
+     "bright": "#fafa69",
+     "lum": 196.4,
+     "lumSpread": 56.5,
+     "sat": 0.761
+    },
+    {
+     "r": 0.625,
+     "color": "#f6cc36",
+     "dark": "#f88308",
+     "bright": "#fafa5f",
+     "lum": 199.4,
+     "lumSpread": 55.3,
+     "sat": 0.782
+    },
+    {
+     "r": 0.708,
+     "color": "#f7c631",
+     "dark": "#f77808",
+     "bright": "#faf958",
+     "lum": 196.0,
+     "lumSpread": 57.6,
+     "sat": 0.801
+    },
+    {
+     "r": 0.792,
+     "color": "#f3b533",
+     "dark": "#eb5113",
+     "bright": "#f9f84e",
+     "lum": 186.4,
+     "lumSpread": 59.5,
+     "sat": 0.792
+    },
+    {
+     "r": 0.875,
+     "color": "#ee9f33",
+     "dark": "#da2314",
+     "bright": "#faf442",
+     "lum": 173.5,
+     "lumSpread": 65.7,
+     "sat": 0.786
+    },
+    {
+     "r": 0.958,
+     "color": "#e88e3e",
+     "dark": "#d7230c",
+     "bright": "#f7ec3b",
+     "lum": 163.9,
+     "lumSpread": 72.1,
+     "sat": 0.731
+    }
+   ],
+   "secteurs": [
+    {
+     "angleDeg": 0,
+     "color": "#f69e0e",
+     "vivid": "#fba104"
+    },
+    {
+     "angleDeg": 45,
+     "color": "#f5a51d",
+     "vivid": "#fa9505"
+    },
+    {
+     "angleDeg": 90,
+     "color": "#f18d28",
+     "vivid": "#f94c07"
+    },
+    {
+     "angleDeg": 135,
+     "color": "#f8f345",
+     "vivid": "#f9f831"
+    },
+    {
+     "angleDeg": 180,
+     "color": "#f6ee4c",
+     "vivid": "#f9f632"
+    },
+    {
+     "angleDeg": 225,
+     "color": "#f5ef6c",
+     "vivid": "#faf953"
+    },
+    {
+     "angleDeg": 270,
+     "color": "#f3c74c",
+     "vivid": "#f89009"
+    },
+    {
+     "angleDeg": 315,
+     "color": "#efb631",
+     "vivid": "#f9ae06"
+    }
+   ],
+   "anneauLimbique": {
+    "luminanceMin": 162.8,
+    "epaisseurOverRayon": 0.15
+   },
+   "reflets": [
+    {
+     "dx": -0.632,
+     "dy": 0.424,
+     "rOverIris": 0.304
+    },
+    {
+     "dx": -0.574,
+     "dy": -0.563,
+     "rOverIris": 0.19
+    },
+    {
+     "dx": 0.445,
+     "dy": -0.743,
+     "rOverIris": 0.091
+    },
+    {
+     "dx": -0.027,
+     "dy": 0.07,
+     "rOverIris": 0.085
+    },
+    {
+     "dx": 0.907,
+     "dy": -0.219,
+     "rOverIris": 0.069
+    },
+    {
+     "dx": -0.484,
+     "dy": -0.207,
+     "rOverIris": 0.056
+    }
+   ],
+   "fibres": {
+    "ecartTypeLuminance": [
+     34.03,
+     32.66,
+     32.02,
+     35.6
+    ]
+   },
+   "sclere": "#f2e0de"
+  },
+  {
+   "id": "23a",
+   "file": "23.jpg",
+   "note": "or pâle : croissant indigo et étoiles suspendues",
+   "annotation": {
+    "cx": 198,
+    "cy": 204,
+    "rx": 40,
+    "ry": 40
+   },
+   "limbe": {
+    "cx": 195.4,
+    "cy": 206.0,
+    "rx": 40.5,
+    "ry": 42.7,
+    "angDeg": 33.2,
+    "fitA": 38.9,
+    "fitB": 44.3,
+    "rayonsRetenus": 65,
+    "aspectHW": 1.053
+   },
+   "pupille": null,
+   "tone": {
+    "lumMean": 121.6,
+    "darkShare": 0.133,
+    "satPeaks": 0.844,
+    "vividBands": [
+     "#0d019b",
+     "#1c098b",
+     "#ddaf4a"
+    ]
+   },
+   "radial": [
+    {
+     "r": 0.042,
+     "color": "#0d0291",
+     "dark": "#0b0298",
+     "bright": "#120582",
+     "lum": 27.7,
+     "lumSpread": 5.7,
+     "sat": 0.983
+    },
+    {
+     "r": 0.125,
+     "color": "#2c1b97",
+     "dark": "#0c0298",
+     "bright": "#7158ab",
+     "lum": 49.8,
+     "lumSpread": 42.6,
+     "sat": 0.836
+    },
+    {
+     "r": 0.208,
+     "color": "#553f98",
+     "dark": "#0d0194",
+     "bright": "#836696",
+     "lum": 77.8,
+     "lumSpread": 66.2,
+     "sat": 0.599
+    },
+    {
+     "r": 0.292,
+     "color": "#624a96",
+     "dark": "#13038c",
+     "bright": "#8f7399",
+     "lum": 90.4,
+     "lumSpread": 57.4,
+     "sat": 0.518
+    },
+    {
+     "r": 0.375,
+     "color": "#6d5394",
+     "dark": "#1d0a88",
+     "bright": "#a0829a",
+     "lum": 98.3,
+     "lumSpread": 48.2,
+     "sat": 0.459
+    },
+    {
+     "r": 0.458,
+     "color": "#765c90",
+     "dark": "#24118d",
+     "bright": "#af8f97",
+     "lum": 106.2,
+     "lumSpread": 46.7,
+     "sat": 0.411
+    },
+    {
+     "r": 0.542,
+     "color": "#866886",
+     "dark": "#3a2283",
+     "bright": "#ba988b",
+     "lum": 117.2,
+     "lumSpread": 49.6,
+     "sat": 0.382
+    },
+    {
+     "r": 0.625,
+     "color": "#97787e",
+     "dark": "#573d7a",
+     "bright": "#c6a384",
+     "lum": 129.6,
+     "lumSpread": 46.8,
+     "sat": 0.357
+    },
+    {
+     "r": 0.708,
+     "color": "#a78671",
+     "dark": "#70526c",
+     "bright": "#d0af80",
+     "lum": 141.5,
+     "lumSpread": 51.6,
+     "sat": 0.379
+    },
+    {
+     "r": 0.792,
+     "color": "#b59067",
+     "dark": "#836259",
+     "bright": "#dab67b",
+     "lum": 150.1,
+     "lumSpread": 54.0,
+     "sat": 0.429
+    },
+    {
+     "r": 0.875,
+     "color": "#bc965d",
+     "dark": "#896652",
+     "bright": "#dfbc7d",
+     "lum": 151.9,
+     "lumSpread": 48.7,
+     "sat": 0.501
+    },
+    {
+     "r": 0.958,
+     "color": "#ab884c",
+     "dark": "#5d453b",
+     "bright": "#e1bb72",
+     "lum": 138.6,
+     "lumSpread": 40.9,
+     "sat": 0.573
+    }
+   ],
+   "secteurs": [
+    {
+     "angleDeg": 0,
+     "color": "#8a6868",
+     "vivid": "#8d695d"
+    },
+    {
+     "angleDeg": 45,
+     "color": "#96736d",
+     "vivid": "#ac8550"
+    },
+    {
+     "angleDeg": 90,
+     "color": "#755976",
+     "vivid": "#352083"
+    },
+    {
+     "angleDeg": 135,
+     "color": "#91768e",
+     "vivid": "#5e437d"
+    },
+    {
+     "angleDeg": 180,
+     "color": "#a18798",
+     "vivid": "#533e87"
+    },
+    {
+     "angleDeg": 225,
+     "color": "#c6a27b",
+     "vivid": "#e0b251"
+    },
+    {
+     "angleDeg": 270,
+     "color": "#b48f7c",
+     "vivid": "#be955f"
+    },
+    {
+     "angleDeg": 315,
+     "color": "#614479",
+     "vivid": "#150393"
+    }
+   ],
+   "anneauLimbique": {
+    "luminanceMin": 134.3,
+    "epaisseurOverRayon": 0.1
+   },
+   "reflets": [],
+   "fibres": {
+    "ecartTypeLuminance": []
+   },
+   "sclere": null
+  },
+  {
+   "id": "23b",
+   "file": "23.jpg",
+   "note": "indigo : soleil doré à flammes ondulées et spirale centrale",
+   "annotation": {
+    "cx": 544,
+    "cy": 509,
+    "rx": 37,
+    "ry": 37
+   },
+   "limbe": {
+    "cx": 545.6,
+    "cy": 505.6,
+    "rx": 36.8,
+    "ry": 33.1,
+    "angDeg": 75.6,
+    "fitA": 32.8,
+    "fitB": 37.1,
+    "rayonsRetenus": 72,
+    "aspectHW": 0.9
+   },
+   "pupille": null,
+   "tone": {
+    "lumMean": 112.0,
+    "darkShare": 0.042,
+    "satPeaks": 0.807,
+    "vividBands": [
+     "#c5973f",
+     "#d6a74a",
+     "#301bc3"
+    ]
+   },
+   "radial": [
+    {
+     "r": 0.042,
+     "color": "#a77c5f",
+     "dark": "#9d7364",
+     "bright": "#b68f49",
+     "lum": 134.3,
+     "lumSpread": 8.6,
+     "sat": 0.464
+    },
+    {
+     "r": 0.125,
+     "color": "#a87c5f",
+     "dark": "#926b79",
+     "bright": "#be8f4b",
+     "lum": 135.1,
+     "lumSpread": 22.6,
+     "sat": 0.463
+    },
+    {
+     "r": 0.208,
+     "color": "#ae8259",
+     "dark": "#896080",
+     "bright": "#dba82b",
+     "lum": 137.1,
+     "lumSpread": 39.8,
+     "sat": 0.516
+    },
+    {
+     "r": 0.292,
+     "color": "#a67c6a",
+     "dark": "#856181",
+     "bright": "#d2a146",
+     "lum": 135.0,
+     "lumSpread": 44.2,
+     "sat": 0.419
+    },
+    {
+     "r": 0.375,
+     "color": "#a07976",
+     "dark": "#7a5990",
+     "bright": "#cfa15a",
+     "lum": 133.2,
+     "lumSpread": 49.2,
+     "sat": 0.417
+    },
+    {
+     "r": 0.458,
+     "color": "#a37b75",
+     "dark": "#77559a",
+     "bright": "#d9a948",
+     "lum": 132.8,
+     "lumSpread": 51.9,
+     "sat": 0.46
+    },
+    {
+     "r": 0.542,
+     "color": "#967189",
+     "dark": "#6b4cab",
+     "bright": "#ca9f5e",
+     "lum": 126.7,
+     "lumSpread": 50.5,
+     "sat": 0.441
+    },
+    {
+     "r": 0.625,
+     "color": "#8b6a9b",
+     "dark": "#6447bb",
+     "bright": "#ba957b",
+     "lum": 121.1,
+     "lumSpread": 48.1,
+     "sat": 0.437
+    },
+    {
+     "r": 0.708,
+     "color": "#7f60aa",
+     "dark": "#5e43c4",
+     "bright": "#aa8691",
+     "lum": 112.0,
+     "lumSpread": 47.9,
+     "sat": 0.473
+    },
+    {
+     "r": 0.792,
+     "color": "#6a50b2",
+     "dark": "#3b24bb",
+     "bright": "#987aa9",
+     "lum": 99.8,
+     "lumSpread": 46.4,
+     "sat": 0.559
+    },
+    {
+     "r": 0.875,
+     "color": "#5c45b7",
+     "dark": "#2d1dbd",
+     "bright": "#876aaf",
+     "lum": 89.1,
+     "lumSpread": 40.1,
+     "sat": 0.623
+    },
+    {
+     "r": 0.958,
+     "color": "#513bc4",
+     "dark": "#3120c6",
+     "bright": "#755cc4",
+     "lum": 76.5,
+     "lumSpread": 20.1,
+     "sat": 0.697
+    }
+   ],
+   "secteurs": [
+    {
+     "angleDeg": 0,
+     "color": "#6144a2",
+     "vivid": "#210bb2"
+    },
+    {
+     "angleDeg": 45,
+     "color": "#6d4ea9",
+     "vivid": "#593ccc"
+    },
+    {
+     "angleDeg": 90,
+     "color": "#916e91",
+     "vivid": "#8a6996"
+    },
+    {
+     "angleDeg": 135,
+     "color": "#b18c7c",
+     "vivid": "#e0b341"
+    },
+    {
+     "angleDeg": 180,
+     "color": "#b38d87",
+     "vivid": "#e0b343"
+    },
+    {
+     "angleDeg": 225,
+     "color": "#a17f85",
+     "vivid": "#d1a052"
+    },
+    {
+     "angleDeg": 270,
+     "color": "#6e50ad",
+     "vivid": "#543bcb"
+    },
+    {
+     "angleDeg": 315,
+     "color": "#6649ab",
+     "vivid": "#452dc4"
+    }
+   ],
+   "anneauLimbique": {
+    "luminanceMin": 73.1,
+    "epaisseurOverRayon": 0.2
+   },
+   "reflets": [],
+   "fibres": {
+    "ecartTypeLuminance": []
+   },
+   "sclere": null
+  },
+  {
+   "id": "24",
+   "file": "24.jpg",
+   "note": "gemme d'or : facettes triangulaires, fente en losange, éclats en losange",
+   "annotation": {
+    "cx": 393,
+    "cy": 166,
+    "rx": 126,
+    "ry": 120
+   },
+   "limbe": {
+    "cx": 392.8,
+    "cy": 164.6,
+    "rx": 121.5,
+    "ry": 116.2,
+    "angDeg": 76.2,
+    "fitA": 115.8,
+    "fitB": 121.8,
+    "rayonsRetenus": 72,
+    "aspectHW": 0.956
+   },
+   "pupille": {
+    "cx": 0.057,
+    "cy": -0.027,
+    "rOverIris": 0.085,
+    "aspectHW": 2.714,
+    "color": "#3a2108"
+   },
+   "tone": {
+    "lumMean": 182.8,
+    "darkShare": 0.016,
+    "satPeaks": 0.881,
+    "vividBands": [
+     "#f7c52c",
+     "#f2b61c",
+     "#eeb321"
+    ]
+   },
+   "radial": [
+    {
+     "r": 0.042,
+     "color": "#5b370d",
+     "dark": "#4f2f0b",
+     "bright": "#724713",
+     "lum": 54.4,
+     "lumSpread": 9.3,
+     "sat": 0.865
+    },
+    {
+     "r": 0.125,
+     "color": "#794f12",
+     "dark": "#4c2b09",
+     "bright": "#c39225",
+     "lum": 85.9,
+     "lumSpread": 47.6,
+     "sat": 0.881
+    },
+    {
+     "r": 0.208,
+     "color": "#c69d30",
+     "dark": "#5a3309",
+     "bright": "#fcdf5e",
+     "lum": 155.8,
+     "lumSpread": 113.3,
+     "sat": 0.788
+    },
+    {
+     "r": 0.292,
+     "color": "#dfb338",
+     "dark": "#966415",
+     "bright": "#fce36e",
+     "lum": 178.9,
+     "lumSpread": 48.1,
+     "sat": 0.769
+    },
+    {
+     "r": 0.375,
+     "color": "#e7b838",
+     "dark": "#b97c13",
+     "bright": "#fce578",
+     "lum": 184.7,
+     "lumSpread": 51.5,
+     "sat": 0.768
+    },
+    {
+     "r": 0.458,
+     "color": "#eabc3f",
+     "dark": "#cc8a14",
+     "bright": "#fbe781",
+     "lum": 189.2,
+     "lumSpread": 52.0,
+     "sat": 0.742
+    },
+    {
+     "r": 0.542,
+     "color": "#efc74c",
+     "dark": "#ce8d18",
+     "bright": "#fcea88",
+     "lum": 197.7,
+     "lumSpread": 45.5,
+     "sat": 0.693
+    },
+    {
+     "r": 0.625,
+     "color": "#edc244",
+     "dark": "#cc8a15",
+     "bright": "#fcea85",
+     "lum": 193.7,
+     "lumSpread": 47.5,
+     "sat": 0.726
+    },
+    {
+     "r": 0.708,
+     "color": "#edc03f",
+     "dark": "#ce8d14",
+     "bright": "#fce982",
+     "lum": 191.4,
+     "lumSpread": 48.0,
+     "sat": 0.743
+    },
+    {
+     "r": 0.792,
+     "color": "#e8bc41",
+     "dark": "#c28012",
+     "bright": "#fce77e",
+     "lum": 187.8,
+     "lumSpread": 59.6,
+     "sat": 0.734
+    },
+    {
+     "r": 0.875,
+     "color": "#d9a433",
+     "dark": "#b06e12",
+     "bright": "#f7d666",
+     "lum": 169.8,
+     "lumSpread": 56.3,
+     "sat": 0.779
+    },
+    {
+     "r": 0.958,
+     "color": "#d0a05a",
+     "dark": "#ae6d14",
+     "bright": "#e4c9b8",
+     "lum": 170.0,
+     "lumSpread": 60.8,
+     "sat": 0.594
+    }
+   ],
+   "secteurs": [
+    {
+     "angleDeg": 0,
+     "color": "#ce972a",
+     "vivid": "#e8a91d"
+    },
+    {
+     "angleDeg": 45,
+     "color": "#dda01b",
+     "vivid": "#f3b81a"
+    },
+    {
+     "angleDeg": 90,
+     "color": "#f4cd49",
+     "vivid": "#f2b81d"
+    },
+    {
+     "angleDeg": 135,
+     "color": "#fbde63",
+     "vivid": "#f9c92e"
+    },
+    {
+     "angleDeg": 180,
+     "color": "#f0d56f",
+     "vivid": "#efc343"
+    },
+    {
+     "angleDeg": 225,
+     "color": "#f9d757",
+     "vivid": "#f8c223"
+    },
+    {
+     "angleDeg": 270,
+     "color": "#f7d14e",
+     "vivid": "#f3ba1f"
+    },
+    {
+     "angleDeg": 315,
+     "color": "#dfa523",
+     "vivid": "#f0b31b"
+    }
+   ],
+   "anneauLimbique": {
+    "luminanceMin": 168.0,
+    "epaisseurOverRayon": 0.15
+   },
+   "reflets": [
+    {
+     "dx": 0.027,
+     "dy": 0.705,
+     "rOverIris": 0.261
+    },
+    {
+     "dx": 0.013,
+     "dy": -0.614,
+     "rOverIris": 0.131
+    },
+    {
+     "dx": -0.363,
+     "dy": 0.581,
+     "rOverIris": 0.112
+    },
+    {
+     "dx": -0.099,
+     "dy": -0.93,
+     "rOverIris": 0.095
+    },
+    {
+     "dx": -0.69,
+     "dy": 0.186,
+     "rOverIris": 0.092
+    },
+    {
+     "dx": 0.506,
+     "dy": 0.476,
+     "rOverIris": 0.074
+    }
+   ],
+   "fibres": {
+    "ecartTypeLuminance": [
+     34.16,
+     27.87,
+     29.55,
+     28.62
+    ]
+   },
+   "sclere": "#dfced8"
+  },
+  {
+   "id": "25",
+   "file": "25.jpg",
+   "note": "mosaïque : confettis magenta / cyan / jaune sur fond sombre, gros reflets blancs",
+   "annotation": {
+    "cx": 167,
+    "cy": 208,
+    "rx": 80,
+    "ry": 80
+   },
+   "limbe": {
+    "cx": 166.6,
+    "cy": 206.3,
+    "rx": 74.8,
+    "ry": 86.2,
+    "angDeg": 174.5,
+    "fitA": 74.6,
+    "fitB": 86.3,
+    "rayonsRetenus": 72,
+    "aspectHW": 1.154
+   },
+   "pupille": {
+    "cx": 0.142,
+    "cy": -0.027,
+    "rOverIris": 0.09,
+    "aspectHW": 1.538,
+    "color": "#151129"
+   },
+   "tone": {
+    "lumMean": 115.4,
+    "darkShare": 0.149,
+    "satPeaks": 0.771,
+    "vividBands": [
+     "#3859d9",
+     "#4baec7",
+     "#db4f59"
+    ]
+   },
+   "radial": [
+    {
+     "r": 0.042,
+     "color": "#5d4971",
+     "dark": "#2e1e68",
+     "bright": "#856c7c",
+     "lum": 83.8,
+     "lumSpread": 41.0,
+     "sat": 0.393
+    },
+    {
+     "r": 0.125,
+     "color": "#6d67a0",
+     "dark": "#201d95",
+     "bright": "#cdb8b9",
+     "lum": 109.5,
+     "lumSpread": 111.0,
+     "sat": 0.459
+    },
+    {
+     "r": 0.208,
+     "color": "#7783a4",
+     "dark": "#2e2b7d",
+     "bright": "#c0c3c5",
+     "lum": 128.8,
+     "lumSpread": 112.6,
+     "sat": 0.435
+    },
+    {
+     "r": 0.292,
+     "color": "#747c8f",
+     "dark": "#423c5a",
+     "bright": "#bebcc4",
+     "lum": 127.8,
+     "lumSpread": 88.0,
+     "sat": 0.427
+    },
+    {
+     "r": 0.375,
+     "color": "#6f8a95",
+     "dark": "#413742",
+     "bright": "#c2b9cd",
+     "lum": 134.3,
+     "lumSpread": 79.0,
+     "sat": 0.414
+    },
+    {
+     "r": 0.458,
+     "color": "#677183",
+     "dark": "#332949",
+     "bright": "#b0a1b9",
+     "lum": 116.8,
+     "lumSpread": 79.4,
+     "sat": 0.466
+    },
+    {
+     "r": 0.542,
+     "color": "#836b80",
+     "dark": "#371c33",
+     "bright": "#cea3b9",
+     "lum": 119.7,
+     "lumSpread": 76.7,
+     "sat": 0.46
+    },
+    {
+     "r": 0.625,
+     "color": "#ad607d",
+     "dark": "#62283f",
+     "bright": "#ea99b0",
+     "lum": 124.6,
+     "lumSpread": 74.8,
+     "sat": 0.495
+    },
+    {
+     "r": 0.708,
+     "color": "#ad6178",
+     "dark": "#5e3446",
+     "bright": "#e59bac",
+     "lum": 125.7,
+     "lumSpread": 67.8,
+     "sat": 0.482
+    },
+    {
+     "r": 0.792,
+     "color": "#a75e68",
+     "dark": "#5c2a36",
+     "bright": "#e0999f",
+     "lum": 122.4,
+     "lumSpread": 61.2,
+     "sat": 0.494
+    },
+    {
+     "r": 0.875,
+     "color": "#985f6b",
+     "dark": "#542235",
+     "bright": "#da99a0",
+     "lum": 118.8,
+     "lumSpread": 78.7,
+     "sat": 0.441
+    },
+    {
+     "r": 0.958,
+     "color": "#96535e",
+     "dark": "#551a28",
+     "bright": "#c79ca3",
+     "lum": 112.1,
+     "lumSpread": 76.5,
+     "sat": 0.488
+    }
+   ],
+   "secteurs": [
+    {
+     "angleDeg": 0,
+     "color": "#624a53",
+     "vivid": "#7d3f4b"
+    },
+    {
+     "angleDeg": 45,
+     "color": "#8e7082",
+     "vivid": "#a76c83"
+    },
+    {
+     "angleDeg": 90,
+     "color": "#797379",
+     "vivid": "#6e8182"
+    },
+    {
+     "angleDeg": 135,
+     "color": "#775460",
+     "vivid": "#ab4f57"
+    },
+    {
+     "angleDeg": 180,
+     "color": "#c35372",
+     "vivid": "#ec315f"
+    },
+    {
+     "angleDeg": 225,
+     "color": "#eb8084",
+     "vivid": "#f34e4a"
+    },
+    {
+     "angleDeg": 270,
+     "color": "#a6a0b9",
+     "vivid": "#11c2da"
+    },
+    {
+     "angleDeg": 315,
+     "color": "#a278a0",
+     "vivid": "#7f8bb6"
+    }
+   ],
+   "anneauLimbique": {
+    "luminanceMin": 110.9,
+    "epaisseurOverRayon": 0.15
+   },
+   "reflets": [
+    {
+     "dx": -0.676,
+     "dy": 0.181,
+     "rOverIris": 0.281
+    },
+    {
+     "dx": -0.012,
+     "dy": 0.856,
+     "rOverIris": 0.241
+    },
+    {
+     "dx": 0.589,
+     "dy": -0.161,
+     "rOverIris": 0.22
+    },
+    {
+     "dx": -0.644,
+     "dy": -0.616,
+     "rOverIris": 0.167
+    },
+    {
+     "dx": -0.05,
+     "dy": 0.41,
+     "rOverIris": 0.167
+    },
+    {
+     "dx": 0.539,
+     "dy": -0.593,
+     "rOverIris": 0.09
+    }
+   ],
+   "fibres": {
+    "ecartTypeLuminance": [
+     47.21,
+     45.62,
+     45.46,
+     39.4
+    ]
+   },
+   "sclere": "#fae1dd"
+  },
+  {
+   "id": "26",
+   "file": "26.jpg",
+   "note": "écarlate : rouge vif, pupille en croix pointue, éclats blancs",
+   "annotation": {
+    "cx": 350,
+    "cy": 294,
+    "rx": 32,
+    "ry": 32
+   },
+   "limbe": {
+    "cx": 350.1,
+    "cy": 296.9,
+    "rx": 35.3,
+    "ry": 31.5,
+    "angDeg": 101.1,
+    "fitA": 31.4,
+    "fitB": 35.5,
+    "rayonsRetenus": 72,
+    "aspectHW": 0.892
+   },
+   "pupille": null,
+   "tone": {
+    "lumMean": 95.5,
+    "darkShare": 0.323,
+    "satPeaks": 0.792,
+    "vividBands": [
+     "#8e121c",
+     "#c23340",
+     "#a5232d"
+    ]
+   },
+   "radial": [
+    null,
+    {
+     "r": 0.125,
+     "color": "#8d353b",
+     "dark": "#811119",
+     "bright": "#bc8c8f",
+     "lum": 107.6,
+     "lumSpread": 47.9,
+     "sat": 0.708
+    },
+    {
+     "r": 0.208,
+     "color": "#9b3b42",
+     "dark": "#8a131a",
+     "bright": "#cb8f98",
+     "lum": 109.7,
+     "lumSpread": 69.1,
+     "sat": 0.688
+    },
+    {
+     "r": 0.292,
+     "color": "#bc7076",
+     "dark": "#921921",
+     "bright": "#d3c4c4",
+     "lum": 135.0,
+     "lumSpread": 84.9,
+     "sat": 0.467
+    },
+    {
+     "r": 0.375,
+     "color": "#ba757c",
+     "dark": "#871627",
+     "bright": "#d0c7c6",
+     "lum": 142.7,
+     "lumSpread": 83.9,
+     "sat": 0.466
+    },
+    {
+     "r": 0.458,
+     "color": "#b56d74",
+     "dark": "#812d43",
+     "bright": "#d0bab7",
+     "lum": 133.5,
+     "lumSpread": 74.6,
+     "sat": 0.468
+    },
+    {
+     "r": 0.542,
+     "color": "#a1575d",
+     "dark": "#461726",
+     "bright": "#d3a6a2",
+     "lum": 113.9,
+     "lumSpread": 84.1,
+     "sat": 0.535
+    },
+    {
+     "r": 0.625,
+     "color": "#8c3f45",
+     "dark": "#24131f",
+     "bright": "#d9857c",
+     "lum": 95.8,
+     "lumSpread": 86.7,
+     "sat": 0.633
+    },
+    {
+     "r": 0.708,
+     "color": "#8f454c",
+     "dark": "#2b1321",
+     "bright": "#d58e89",
+     "lum": 95.5,
+     "lumSpread": 78.2,
+     "sat": 0.594
+    },
+    {
+     "r": 0.792,
+     "color": "#914851",
+     "dark": "#3e1223",
+     "bright": "#ca8c8b",
+     "lum": 94.8,
+     "lumSpread": 73.2,
+     "sat": 0.576
+    },
+    {
+     "r": 0.875,
+     "color": "#80444e",
+     "dark": "#4f1828",
+     "bright": "#a67f85",
+     "lum": 96.0,
+     "lumSpread": 81.8,
+     "sat": 0.544
+    },
+    {
+     "r": 0.958,
+     "color": "#7d5a63",
+     "dark": "#441524",
+     "bright": "#b4a6a8",
+     "lum": 109.9,
+     "lumSpread": 95.6,
+     "sat": 0.404
+    }
+   ],
+   "secteurs": [
+    {
+     "angleDeg": 0,
+     "color": "#705762",
+     "vivid": "#813a4a"
+    },
+    {
+     "angleDeg": 45,
+     "color": "#47293a",
+     "vivid": "#6f172b"
+    },
+    {
+     "angleDeg": 90,
+     "color": "#932b37",
+     "vivid": "#c11d31"
+    },
+    {
+     "angleDeg": 135,
+     "color": "#d77372",
+     "vivid": "#d82c38"
+    },
+    {
+     "angleDeg": 180,
+     "color": "#c68683",
+     "vivid": "#cc5145"
+    },
+    {
+     "angleDeg": 225,
+     "color": "#cd7c74",
+     "vivid": "#d75749"
+    },
+    {
+     "angleDeg": 270,
+     "color": "#ac4a57",
+     "vivid": "#a01522"
+    },
+    {
+     "angleDeg": 315,
+     "color": "#692638",
+     "vivid": "#b8203b"
+    }
+   ],
+   "anneauLimbique": {
+    "luminanceMin": 93.4,
+    "epaisseurOverRayon": 0.35
+   },
+   "reflets": [
+    {
+     "dx": -0.021,
+     "dy": -0.255,
+     "rOverIris": 0.209
+    },
+    {
+     "dx": -0.142,
+     "dy": -0.773,
+     "rOverIris": 0.083
+    },
+    {
+     "dx": -0.449,
+     "dy": -0.802,
+     "rOverIris": 0.067
+    },
+    {
+     "dx": -0.573,
+     "dy": 0.117,
+     "rOverIris": 0.061
+    }
+   ],
+   "fibres": {
+    "ecartTypeLuminance": []
+   },
+   "sclere": "#d6cec9"
+  },
+  {
+   "id": "27",
+   "file": "27.jpg",
+   "note": "nacre : lavande et blanc, rayons éclatés depuis un cœur brûlé, étoiles irisées",
+   "annotation": {
+    "cx": 356,
+    "cy": 465,
+    "rx": 130,
+    "ry": 120
+   },
+   "limbe": {
+    "cx": 359.4,
+    "cy": 475.0,
+    "rx": 132.5,
+    "ry": 126.4,
+    "angDeg": 81.0,
+    "fitA": 126.2,
+    "fitB": 132.6,
+    "rayonsRetenus": 70,
+    "aspectHW": 0.954
+   },
+   "pupille": null,
+   "tone": {
+    "lumMean": 157.4,
+    "darkShare": 0.0,
+    "satPeaks": 0.431,
+    "vividBands": [
+     "#c3b9db",
+     "#a1a4d4",
+     "#a48e8d"
+    ]
+   },
+   "radial": [
+    {
+     "r": 0.042,
+     "color": "#d9d2e7",
+     "dark": "#d3cce2",
+     "bright": "#e0d7eb",
+     "lum": 214.8,
+     "lumSpread": 6.3,
+     "sat": 0.092
+    },
+    {
+     "r": 0.125,
+     "color": "#cfc6e0",
+     "dark": "#c4b8d4",
+     "bright": "#dbd3e9",
+     "lum": 203.4,
+     "lumSpread": 14.2,
+     "sat": 0.116
+    },
+    {
+     "r": 0.208,
+     "color": "#bfb6d3",
+     "dark": "#afa1be",
+     "bright": "#d5cee8",
+     "lum": 188.5,
+     "lumSpread": 24.6,
+     "sat": 0.138
+    },
+    {
+     "r": 0.292,
+     "color": "#b7acc6",
+     "dark": "#9c8b9d",
+     "bright": "#dbd3e5",
+     "lum": 179.4,
+     "lumSpread": 42.1,
+     "sat": 0.134
+    },
+    {
+     "r": 0.375,
+     "color": "#b2a9c1",
+     "dark": "#9c898d",
+     "bright": "#d6d0e1",
+     "lum": 175.9,
+     "lumSpread": 38.4,
+     "sat": 0.158
+    },
+    {
+     "r": 0.458,
+     "color": "#b0aabf",
+     "dark": "#938a99",
+     "bright": "#d9d2d8",
+     "lum": 175.8,
+     "lumSpread": 43.0,
+     "sat": 0.186
+    },
+    {
+     "r": 0.542,
+     "color": "#a0a0b8",
+     "dark": "#878298",
+     "bright": "#cccad1",
+     "lum": 163.8,
+     "lumSpread": 40.0,
+     "sat": 0.207
+    },
+    {
+     "r": 0.625,
+     "color": "#a299ab",
+     "dark": "#837584",
+     "bright": "#cec7cd",
+     "lum": 158.7,
+     "lumSpread": 41.9,
+     "sat": 0.213
+    },
+    {
+     "r": 0.708,
+     "color": "#9c8fa7",
+     "dark": "#746a8d",
+     "bright": "#cabbcb",
+     "lum": 150.3,
+     "lumSpread": 46.9,
+     "sat": 0.212
+    },
+    {
+     "r": 0.792,
+     "color": "#94869a",
+     "dark": "#6e5c68",
+     "bright": "#c7b8c3",
+     "lum": 142.0,
+     "lumSpread": 53.1,
+     "sat": 0.291
+    },
+    {
+     "r": 0.875,
+     "color": "#9c8e97",
+     "dark": "#705d67",
+     "bright": "#d9c1ae",
+     "lum": 149.2,
+     "lumSpread": 59.5,
+     "sat": 0.323
+    },
+    {
+     "r": 0.958,
+     "color": "#9f8e90",
+     "dark": "#69555c",
+     "bright": "#e5cbac",
+     "lum": 148.5,
+     "lumSpread": 77.2,
+     "sat": 0.307
+    }
+   ],
+   "secteurs": [
+    {
+     "angleDeg": 0,
+     "color": "#a38a8b",
+     "vivid": "#b48d75"
+    },
+    {
+     "angleDeg": 45,
+     "color": "#a797a8",
+     "vivid": "#9188b3"
+    },
+    {
+     "angleDeg": 90,
+     "color": "#b9b5d0",
+     "vivid": "#a4a8d7"
+    },
+    {
+     "angleDeg": 135,
+     "color": "#e4dae4",
+     "vivid": "#dad6e7"
+    },
+    {
+     "angleDeg": 180,
+     "color": null,
+     "vivid": null
+    },
+    {
+     "angleDeg": 225,
+     "color": "#d0c9de",
+     "vivid": "#b7b0dd"
+    },
+    {
+     "angleDeg": 270,
+     "color": "#9e9fbc",
+     "vivid": "#909cca"
+    },
+    {
+     "angleDeg": 315,
+     "color": "#8580a0",
+     "vivid": "#797fbc"
+    }
+   ],
+   "anneauLimbique": {
+    "luminanceMin": 141.2,
+    "epaisseurOverRayon": 0.3
+   },
+   "reflets": [
+    {
+     "dx": 0.058,
+     "dy": 0.492,
+     "rOverIris": 0.62
+    },
+    {
+     "dx": 0.146,
+     "dy": -0.698,
+     "rOverIris": 0.207
+    },
+    {
+     "dx": -0.611,
+     "dy": -0.71,
+     "rOverIris": 0.055
+    },
+    {
+     "dx": 0.496,
+     "dy": -0.013,
+     "rOverIris": 0.048
+    },
+    {
+     "dx": -0.115,
+     "dy": -0.959,
+     "rOverIris": 0.046
+    },
+    {
+     "dx": -0.793,
+     "dy": -0.172,
+     "rOverIris": 0.043
+    }
+   ],
+   "fibres": {
+    "ecartTypeLuminance": [
+     24.57,
+     29.79,
+     29.89,
+     32.96
+    ]
+   },
+   "sclere": "#aa9ca0"
+  },
+  {
+   "id": "28",
+   "file": "28.jpg",
+   "note": "océan : bleu électrique, anneaux concentriques, fibres claires, reflet en losange",
+   "annotation": {
+    "cx": 292,
+    "cy": 342,
+    "rx": 160,
+    "ry": 155
+   },
+   "limbe": {
+    "cx": 295.0,
+    "cy": 341.2,
+    "rx": 164.4,
+    "ry": 165.1,
+    "angDeg": 137.3,
+    "fitA": 160.3,
+    "fitB": 169.1,
+    "rayonsRetenus": 72,
+    "aspectHW": 1.004
+   },
+   "pupille": {
+    "cx": -0.015,
+    "cy": 0.005,
+    "rOverIris": 0.13,
+    "aspectHW": 0.917,
+    "color": "#030e25"
+   },
+   "tone": {
+    "lumMean": 94.8,
+    "darkShare": 0.321,
+    "satPeaks": 0.774,
+    "vividBands": [
+     "#1857b0",
+     "#359af2",
+     "#438ac7"
+    ]
+   },
+   "radial": [
+    {
+     "r": 0.042,
+     "color": "#172f61",
+     "dark": "#0b2150",
+     "bright": "#46587e",
+     "lum": 36.3,
+     "lumSpread": 5.8,
+     "sat": 0.826
+    },
+    {
+     "r": 0.125,
+     "color": "#092862",
+     "dark": "#081f4c",
+     "bright": "#0d3984",
+     "lum": 37.8,
+     "lumSpread": 13.5,
+     "sat": 0.914
+    },
+    {
+     "r": 0.208,
+     "color": "#144590",
+     "dark": "#092f73",
+     "bright": "#2e6cbb",
+     "lum": 64.1,
+     "lumSpread": 15.9,
+     "sat": 0.871
+    },
+    {
+     "r": 0.292,
+     "color": "#1d5198",
+     "dark": "#09337c",
+     "bright": "#478bc6",
+     "lum": 76.6,
+     "lumSpread": 33.5,
+     "sat": 0.83
+    },
+    {
+     "r": 0.375,
+     "color": "#419cdf",
+     "dark": "#2266bc",
+     "bright": "#6edbf3",
+     "lum": 137.9,
+     "lumSpread": 54.2,
+     "sat": 0.714
+    },
+    {
+     "r": 0.458,
+     "color": "#44a4e1",
+     "dark": "#1f59a8",
+     "bright": "#70e0f6",
+     "lum": 143.6,
+     "lumSpread": 49.8,
+     "sat": 0.706
+    },
+    {
+     "r": 0.542,
+     "color": "#3b8cca",
+     "dark": "#0f3169",
+     "bright": "#6cd4f5",
+     "lum": 124.0,
+     "lumSpread": 78.5,
+     "sat": 0.728
+    },
+    {
+     "r": 0.625,
+     "color": "#2f6eac",
+     "dark": "#0b2756",
+     "bright": "#68c4f1",
+     "lum": 99.9,
+     "lumSpread": 79.2,
+     "sat": 0.763
+    },
+    {
+     "r": 0.708,
+     "color": "#2d6499",
+     "dark": "#071e45",
+     "bright": "#70cbef",
+     "lum": 90.9,
+     "lumSpread": 85.7,
+     "sat": 0.761
+    },
+    {
+     "r": 0.792,
+     "color": "#2b5581",
+     "dark": "#05112b",
+     "bright": "#6cbbeb",
+     "lum": 79.1,
+     "lumSpread": 104.6,
+     "sat": 0.75
+    },
+    {
+     "r": 0.875,
+     "color": "#314768",
+     "dark": "#040d21",
+     "bright": "#82a0c4",
+     "lum": 71.7,
+     "lumSpread": 96.6,
+     "sat": 0.664
+    },
+    {
+     "r": 0.958,
+     "color": "#455773",
+     "dark": "#050b1c",
+     "bright": "#9fb9d6",
+     "lum": 87.8,
+     "lumSpread": 126.5,
+     "sat": 0.553
+    }
+   ],
+   "secteurs": [
+    {
+     "angleDeg": 0,
+     "color": "#1e3c66",
+     "vivid": "#337cc4"
+    },
+    {
+     "angleDeg": 45,
+     "color": "#1e4f8b",
+     "vivid": "#3898ee"
+    },
+    {
+     "angleDeg": 90,
+     "color": "#2f78b5",
+     "vivid": "#369eef"
+    },
+    {
+     "angleDeg": 135,
+     "color": "#55b0df",
+     "vivid": "#44adf3"
+    },
+    {
+     "angleDeg": 180,
+     "color": "#86c7e5",
+     "vivid": "#5cbdf2"
+    },
+    {
+     "angleDeg": 225,
+     "color": "#5fafdb",
+     "vivid": "#45acec"
+    },
+    {
+     "angleDeg": 270,
+     "color": "#2d74b7",
+     "vivid": "#369cf1"
+    },
+    {
+     "angleDeg": 315,
+     "color": "#184a89",
+     "vivid": "#2f8ce8"
+    }
+   ],
+   "anneauLimbique": {
+    "luminanceMin": 71.7,
+    "epaisseurOverRayon": 0.35
+   },
+   "reflets": [
+    {
+     "dx": -0.098,
+     "dy": 0.575,
+     "rOverIris": 0.37
+    },
+    {
+     "dx": 0.087,
+     "dy": -0.449,
+     "rOverIris": 0.11
+    },
+    {
+     "dx": 0.823,
+     "dy": 0.524,
+     "rOverIris": 0.074
+    },
+    {
+     "dx": 0.972,
+     "dy": 0.104,
+     "rOverIris": 0.063
+    },
+    {
+     "dx": 0.396,
+     "dy": 0.254,
+     "rOverIris": 0.05
+    },
+    {
+     "dx": -0.431,
+     "dy": 0.842,
+     "rOverIris": 0.044
+    }
+   ],
+   "fibres": {
+    "ecartTypeLuminance": [
+     37.38,
+     47.11,
+     53.93,
+     63.53
+    ]
+   },
+   "sclere": "#ced5e1"
+  },
+  {
+   "id": "29",
+   "file": "29.jpg",
+   "note": "dragon : braise rouge-or, flammes, fente verticale",
+   "annotation": {
+    "cx": 271,
+    "cy": 291,
+    "rx": 145,
+    "ry": 145
+   },
+   "limbe": {
+    "cx": 274.8,
+    "cy": 295.4,
+    "rx": 136.4,
+    "ry": 137.0,
+    "angDeg": 43.4,
+    "fitA": 131.4,
+    "fitB": 141.8,
+    "rayonsRetenus": 72,
+    "aspectHW": 1.004
+   },
+   "pupille": {
+    "cx": -0.068,
+    "cy": -0.093,
+    "rOverIris": 0.14,
+    "aspectHW": 1.308,
+    "color": "#270e11"
+   },
+   "tone": {
+    "lumMean": 127.9,
+    "darkShare": 0.254,
+    "satPeaks": 0.885,
+    "vividBands": [
+     "#f39824",
+     "#f55f17",
+     "#ee6c2b"
+    ]
+   },
+   "radial": [
+    {
+     "r": 0.042,
+     "color": "#6c1411",
+     "dark": "#510809",
+     "bright": "#81281d",
+     "lum": 43.8,
+     "lumSpread": 17.4,
+     "sat": 0.854
+    },
+    {
+     "r": 0.125,
+     "color": "#893513",
+     "dark": "#4e0b0d",
+     "bright": "#e68724",
+     "lum": 74.3,
+     "lumSpread": 68.8,
+     "sat": 0.869
+    },
+    {
+     "r": 0.208,
+     "color": "#b15419",
+     "dark": "#5f180f",
+     "bright": "#f7a428",
+     "lum": 104.5,
+     "lumSpread": 88.2,
+     "sat": 0.854
+    },
+    {
+     "r": 0.292,
+     "color": "#ad521e",
+     "dark": "#5d130b",
+     "bright": "#f7b639",
+     "lum": 103.4,
+     "lumSpread": 94.3,
+     "sat": 0.829
+    },
+    {
+     "r": 0.375,
+     "color": "#ad491c",
+     "dark": "#510a08",
+     "bright": "#f6a438",
+     "lum": 97.8,
+     "lumSpread": 108.4,
+     "sat": 0.844
+    },
+    {
+     "r": 0.458,
+     "color": "#ac4219",
+     "dark": "#460a09",
+     "bright": "#fb902f",
+     "lum": 93.3,
+     "lumSpread": 111.5,
+     "sat": 0.854
+    },
+    {
+     "r": 0.542,
+     "color": "#af4c1d",
+     "dark": "#430a09",
+     "bright": "#faa539",
+     "lum": 101.0,
+     "lumSpread": 113.1,
+     "sat": 0.845
+    },
+    {
+     "r": 0.625,
+     "color": "#cb7938",
+     "dark": "#6f130b",
+     "bright": "#fbdf5f",
+     "lum": 138.5,
+     "lumSpread": 124.1,
+     "sat": 0.751
+    },
+    {
+     "r": 0.708,
+     "color": "#e29649",
+     "dark": "#a11f10",
+     "bright": "#fdf572",
+     "lum": 164.1,
+     "lumSpread": 107.7,
+     "sat": 0.7
+    },
+    {
+     "r": 0.792,
+     "color": "#d6a156",
+     "dark": "#6c1007",
+     "bright": "#fdf888",
+     "lum": 168.4,
+     "lumSpread": 132.1,
+     "sat": 0.65
+    },
+    {
+     "r": 0.875,
+     "color": "#d09046",
+     "dark": "#61130a",
+     "bright": "#fcf27e",
+     "lum": 154.7,
+     "lumSpread": 142.3,
+     "sat": 0.705
+    },
+    {
+     "r": 0.958,
+     "color": "#c26d31",
+     "dark": "#540d07",
+     "bright": "#fbd35c",
+     "lum": 127.7,
+     "lumSpread": 129.6,
+     "sat": 0.781
+    }
+   ],
+   "secteurs": [
+    {
+     "angleDeg": 0,
+     "color": "#8c2e21",
+     "vivid": "#d83116"
+    },
+    {
+     "angleDeg": 45,
+     "color": "#b2452d",
+     "vivid": "#e6512d"
+    },
+    {
+     "angleDeg": 90,
+     "color": "#f1873a",
+     "vivid": "#ef4f11"
+    },
+    {
+     "angleDeg": 135,
+     "color": "#facc5d",
+     "vivid": "#f77423"
+    },
+    {
+     "angleDeg": 180,
+     "color": "#f8c44b",
+     "vivid": "#fb8a2a"
+    },
+    {
+     "angleDeg": 225,
+     "color": "#faa43b",
+     "vivid": "#f96016"
+    },
+    {
+     "angleDeg": 270,
+     "color": "#ac543a",
+     "vivid": "#cd401f"
+    },
+    {
+     "angleDeg": 315,
+     "color": "#590f08",
+     "vivid": "#a6200c"
+    }
+   ],
+   "anneauLimbique": {
+    "luminanceMin": 121.8,
+    "epaisseurOverRayon": 0.1
+   },
+   "reflets": [
+    {
+     "dx": -0.779,
+     "dy": 0.29,
+     "rOverIris": 0.132
+    },
+    {
+     "dx": 0.353,
+     "dy": -0.668,
+     "rOverIris": 0.114
+    },
+    {
+     "dx": 0.796,
+     "dy": -0.436,
+     "rOverIris": 0.078
+    },
+    {
+     "dx": -0.027,
+     "dy": -0.345,
+     "rOverIris": 0.049
+    },
+    {
+     "dx": 0.03,
+     "dy": -0.63,
+     "rOverIris": 0.033
+    },
+    {
+     "dx": 0.697,
+     "dy": 0.157,
+     "rOverIris": 0.032
+    }
+   ],
+   "fibres": {
+    "ecartTypeLuminance": [
+     55.59,
+     55.84,
+     65.58,
+     62.56
+    ]
+   },
+   "sclere": "#9e8a86"
+  },
+  {
+   "id": "31",
+   "file": "31.jpg",
+   "note": "jade mouillé : vert profond, bas menthe lumineux, anneau intérieur, reflets verticaux",
+   "annotation": {
+    "cx": 239,
+    "cy": 521,
+    "rx": 95,
+    "ry": 95
+   },
+   "limbe": {
+    "cx": 239.5,
+    "cy": 520.6,
+    "rx": 99.8,
+    "ry": 95.1,
+    "angDeg": 100.0,
+    "fitA": 94.9,
+    "fitB": 99.9,
+    "rayonsRetenus": 72,
+    "aspectHW": 0.953
+   },
+   "pupille": {
+    "cx": -0.117,
+    "cy": 0.061,
+    "rOverIris": 0.09,
+    "aspectHW": 2.111,
+    "color": "#112519"
+   },
+   "tone": {
+    "lumMean": 131.2,
+    "darkShare": 0.089,
+    "satPeaks": 0.556,
+    "vividBands": [
+     "#67b793",
+     "#6cefdb",
+     "#5dceb6"
+    ]
+   },
+   "radial": [
+    {
+     "r": 0.042,
+     "color": "#5c9773",
+     "dark": "#37664d",
+     "bright": "#83c698",
+     "lum": 128.0,
+     "lumSpread": 41.8,
+     "sat": 0.43
+    },
+    {
+     "r": 0.125,
+     "color": "#4d8165",
+     "dark": "#2c4f41",
+     "bright": "#78be90",
+     "lum": 105.5,
+     "lumSpread": 60.7,
+     "sat": 0.432
+    },
+    {
+     "r": 0.208,
+     "color": "#3d7361",
+     "dark": "#214a3f",
+     "bright": "#5fb097",
+     "lum": 90.9,
+     "lumSpread": 36.4,
+     "sat": 0.494
+    },
+    {
+     "r": 0.292,
+     "color": "#408b79",
+     "dark": "#1b4038",
+     "bright": "#6ff2d9",
+     "lum": 112.0,
+     "lumSpread": 92.0,
+     "sat": 0.552
+    },
+    {
+     "r": 0.375,
+     "color": "#418e7e",
+     "dark": "#1c3d36",
+     "bright": "#75f3e1",
+     "lum": 117.1,
+     "lumSpread": 93.6,
+     "sat": 0.552
+    },
+    {
+     "r": 0.458,
+     "color": "#469182",
+     "dark": "#1c3e34",
+     "bright": "#73f0e3",
+     "lum": 122.9,
+     "lumSpread": 93.3,
+     "sat": 0.538
+    },
+    {
+     "r": 0.542,
+     "color": "#5ea997",
+     "dark": "#36614b",
+     "bright": "#86e7dd",
+     "lum": 143.8,
+     "lumSpread": 68.9,
+     "sat": 0.469
+    },
+    {
+     "r": 0.625,
+     "color": "#55978b",
+     "dark": "#1b473d",
+     "bright": "#86e0d4",
+     "lum": 132.1,
+     "lumSpread": 72.1,
+     "sat": 0.471
+    },
+    {
+     "r": 0.708,
+     "color": "#558c82",
+     "dark": "#1d3a35",
+     "bright": "#99d9d0",
+     "lum": 125.3,
+     "lumSpread": 87.7,
+     "sat": 0.435
+    },
+    {
+     "r": 0.792,
+     "color": "#648d84",
+     "dark": "#253c36",
+     "bright": "#addbd6",
+     "lum": 129.6,
+     "lumSpread": 97.0,
+     "sat": 0.34
+    },
+    {
+     "r": 0.875,
+     "color": "#688b80",
+     "dark": "#2c3a35",
+     "bright": "#a6dace",
+     "lum": 130.2,
+     "lumSpread": 94.1,
+     "sat": 0.297
+    },
+    {
+     "r": 0.958,
+     "color": "#71887e",
+     "dark": "#2a2e29",
+     "bright": "#a2decf",
+     "lum": 131.1,
+     "lumSpread": 91.4,
+     "sat": 0.287
+    }
+   ],
+   "secteurs": [
+    {
+     "angleDeg": 0,
+     "color": "#49706b",
+     "vivid": "#68b3a9"
+    },
+    {
+     "angleDeg": 45,
+     "color": "#5c8a82",
+     "vivid": "#54a79b"
+    },
+    {
+     "angleDeg": 90,
+     "color": "#326b5e",
+     "vivid": "#3a9989"
+    },
+    {
+     "angleDeg": 135,
+     "color": "#32806e",
+     "vivid": "#52d2b8"
+    },
+    {
+     "angleDeg": 180,
+     "color": "#7bd3ce",
+     "vivid": "#6efaeb"
+    },
+    {
+     "angleDeg": 225,
+     "color": "#72cbbb",
+     "vivid": "#63ecd1"
+    },
+    {
+     "angleDeg": 270,
+     "color": "#5b927a",
+     "vivid": "#60bf9e"
+    },
+    {
+     "angleDeg": 315,
+     "color": "#608a7d",
+     "vivid": "#6cc3ad"
+    }
+   ],
+   "anneauLimbique": {
+    "luminanceMin": 125.4,
+    "epaisseurOverRayon": 0.1
+   },
+   "reflets": [
+    {
+     "dx": -0.229,
+     "dy": 0.832,
+     "rOverIris": 0.19
+    },
+    {
+     "dx": 0.282,
+     "dy": 0.865,
+     "rOverIris": 0.111
+    },
+    {
+     "dx": 0.08,
+     "dy": -0.549,
+     "rOverIris": 0.073
+    },
+    {
+     "dx": 0.401,
+     "dy": -0.493,
+     "rOverIris": 0.071
+    },
+    {
+     "dx": -0.572,
+     "dy": 0.557,
+     "rOverIris": 0.069
+    },
+    {
+     "dx": -0.941,
+     "dy": 0.012,
+     "rOverIris": 0.068
+    }
+   ],
+   "fibres": {
+    "ecartTypeLuminance": [
+     53.61,
+     47.27,
+     43.49,
+     52.16
+    ]
+   },
+   "sclere": "#ded1c9"
+  },
+  {
+   "id": "32",
+   "file": "32.jpg",
+   "note": "miel de poupée : or dégradé, fleur blanche en reflet, pupille orange douce",
+   "annotation": {
+    "cx": 215,
+    "cy": 255,
+    "rx": 50,
+    "ry": 50
+   },
+   "limbe": {
+    "cx": 214.7,
+    "cy": 255.1,
+    "rx": 52.6,
+    "ry": 50.7,
+    "angDeg": 118.7,
+    "fitA": 49.9,
+    "fitB": 53.4,
+    "rayonsRetenus": 66,
+    "aspectHW": 0.964
+   },
+   "pupille": null,
+   "tone": {
+    "lumMean": 192.6,
+    "darkShare": 0.0,
+    "satPeaks": 0.987,
+    "vividBands": [
+     "#f9a901",
+     "#f7aa04",
+     "#edae12"
+    ]
+   },
+   "radial": [
+    {
+     "r": 0.042,
+     "color": "#f7a903",
+     "dark": "#f8a505",
+     "bright": "#f7ad02",
+     "lum": 173.9,
+     "lumSpread": 2.7,
+     "sat": 0.989
+    },
+    {
+     "r": 0.125,
+     "color": "#f6ac0b",
+     "dark": "#f2a502",
+     "bright": "#f8b520",
+     "lum": 177.2,
+     "lumSpread": 8.6,
+     "sat": 0.956
+    },
+    {
+     "r": 0.208,
+     "color": "#f7b118",
+     "dark": "#f1a403",
+     "bright": "#fac444",
+     "lum": 181.6,
+     "lumSpread": 13.3,
+     "sat": 0.903
+    },
+    {
+     "r": 0.292,
+     "color": "#f9b61f",
+     "dark": "#f5a501",
+     "bright": "#fcca4e",
+     "lum": 185.1,
+     "lumSpread": 17.1,
+     "sat": 0.877
+    },
+    {
+     "r": 0.375,
+     "color": "#f9b821",
+     "dark": "#f4a502",
+     "bright": "#fbca46",
+     "lum": 186.5,
+     "lumSpread": 19.8,
+     "sat": 0.867
+    },
+    {
+     "r": 0.458,
+     "color": "#f9bc2b",
+     "dark": "#f4a705",
+     "bright": "#fad256",
+     "lum": 190.3,
+     "lumSpread": 21.5,
+     "sat": 0.828
+    },
+    {
+     "r": 0.542,
+     "color": "#f8c032",
+     "dark": "#f0a505",
+     "bright": "#fcdd6b",
+     "lum": 192.9,
+     "lumSpread": 24.6,
+     "sat": 0.802
+    },
+    {
+     "r": 0.625,
+     "color": "#f7c132",
+     "dark": "#efa906",
+     "bright": "#fce375",
+     "lum": 193.0,
+     "lumSpread": 24.4,
+     "sat": 0.802
+    },
+    {
+     "r": 0.708,
+     "color": "#f5c337",
+     "dark": "#eda906",
+     "bright": "#fde77e",
+     "lum": 194.5,
+     "lumSpread": 30.9,
+     "sat": 0.781
+    },
+    {
+     "r": 0.792,
+     "color": "#f1c64a",
+     "dark": "#dd9c13",
+     "bright": "#fdea87",
+     "lum": 197.1,
+     "lumSpread": 48.3,
+     "sat": 0.703
+    },
+    {
+     "r": 0.875,
+     "color": "#ecc351",
+     "dark": "#d2951e",
+     "bright": "#fdeb89",
+     "lum": 195.8,
+     "lumSpread": 46.6,
+     "sat": 0.662
+    },
+    {
+     "r": 0.958,
+     "color": "#eec862",
+     "dark": "#d79f27",
+     "bright": "#fde989",
+     "lum": 199.9,
+     "lumSpread": 34.7,
+     "sat": 0.588
+    }
+   ],
+   "secteurs": [
+    {
+     "angleDeg": 0,
+     "color": "#f2d166",
+     "vivid": "#eeba2a"
+    },
+    {
+     "angleDeg": 45,
+     "color": "#efb82a",
+     "vivid": "#f5b107"
+    },
+    {
+     "angleDeg": 90,
+     "color": "#f0b626",
+     "vivid": "#f5b10b"
+    },
+    {
+     "angleDeg": 135,
+     "color": "#f9d55b",
+     "vivid": "#f8c22e"
+    },
+    {
+     "angleDeg": 180,
+     "color": "#fad255",
+     "vivid": "#fabb22"
+    },
+    {
+     "angleDeg": 225,
+     "color": "#fbc234",
+     "vivid": "#fbb00e"
+    },
+    {
+     "angleDeg": 270,
+     "color": "#f7b214",
+     "vivid": "#f7aa01"
+    },
+    {
+     "angleDeg": 315,
+     "color": "#f0b428",
+     "vivid": "#efa102"
+    }
+   ],
+   "anneauLimbique": {
+    "luminanceMin": 194.6,
+    "epaisseurOverRayon": 0.15
+   },
+   "reflets": [
+    {
+     "dx": 0.081,
+     "dy": -0.52,
+     "rOverIris": 0.345
+    }
+   ],
+   "fibres": {
+    "ecartTypeLuminance": [
+     19.59,
+     19.4
+    ]
+   },
+   "sclere": "#f2e7cd"
+  },
+  {
+   "id": "35",
+   "file": "35.jpg",
+   "note": "encre : lavis indigo, anneaux et point clair, mouchetures",
+   "annotation": {
+    "cx": 377,
+    "cy": 355,
+    "rx": 52,
+    "ry": 52
+   },
+   "limbe": {
+    "cx": 372.9,
+    "cy": 355.3,
+    "rx": 51.7,
+    "ry": 53.4,
+    "angDeg": 148.1,
+    "fitA": 50.6,
+    "fitB": 54.4,
+    "rayonsRetenus": 72,
+    "aspectHW": 1.032
+   },
+   "pupille": null,
+   "tone": {
+    "lumMean": 88.9,
+    "darkShare": 0.302,
+    "satPeaks": 0.262,
+    "vividBands": [
+     "#7f7f99",
+     "#474861",
+     "#65657f"
+    ]
+   },
+   "radial": [
+    {
+     "r": 0.042,
+     "color": "#9091a9",
+     "dark": "#696984",
+     "bright": "#b9bacf",
+     "lum": 143.4,
+     "lumSpread": 32.8,
+     "sat": 0.166
+    },
+    {
+     "r": 0.125,
+     "color": "#7b7c90",
+     "dark": "#4a4b5f",
+     "bright": "#a4a5b9",
+     "lum": 126.5,
+     "lumSpread": 32.1,
+     "sat": 0.17
+    },
+    {
+     "r": 0.208,
+     "color": "#606173",
+     "dark": "#3c3c4e",
+     "bright": "#a0a1b4",
+     "lum": 103.9,
+     "lumSpread": 50.4,
+     "sat": 0.203
+    },
+    {
+     "r": 0.292,
+     "color": "#555668",
+     "dark": "#2c2c3d",
+     "bright": "#9799a9",
+     "lum": 95.2,
+     "lumSpread": 61.1,
+     "sat": 0.252
+    },
+    {
+     "r": 0.375,
+     "color": "#545668",
+     "dark": "#161523",
+     "bright": "#afb3c3",
+     "lum": 90.2,
+     "lumSpread": 88.3,
+     "sat": 0.309
+    },
+    {
+     "r": 0.458,
+     "color": "#57586a",
+     "dark": "#1a1a28",
+     "bright": "#a5a7b8",
+     "lum": 90.4,
+     "lumSpread": 87.1,
+     "sat": 0.276
+    },
+    {
+     "r": 0.542,
+     "color": "#58596c",
+     "dark": "#1e1e2e",
+     "bright": "#9f9fb4",
+     "lum": 91.6,
+     "lumSpread": 76.3,
+     "sat": 0.26
+    },
+    {
+     "r": 0.625,
+     "color": "#57586b",
+     "dark": "#181927",
+     "bright": "#9697ac",
+     "lum": 89.8,
+     "lumSpread": 82.3,
+     "sat": 0.261
+    },
+    {
+     "r": 0.708,
+     "color": "#505162",
+     "dark": "#181926",
+     "bright": "#9093a7",
+     "lum": 83.3,
+     "lumSpread": 78.1,
+     "sat": 0.269
+    },
+    {
+     "r": 0.792,
+     "color": "#505161",
+     "dark": "#161621",
+     "bright": "#989bac",
+     "lum": 84.3,
+     "lumSpread": 80.9,
+     "sat": 0.263
+    },
+    {
+     "r": 0.875,
+     "color": "#5b5e6b",
+     "dark": "#15161f",
+     "bright": "#afb6bd",
+     "lum": 98.1,
+     "lumSpread": 106.0,
+     "sat": 0.244
+    },
+    {
+     "r": 0.958,
+     "color": "#646873",
+     "dark": "#141520",
+     "bright": "#c7ced3",
+     "lum": 106.6,
+     "lumSpread": 133.1,
+     "sat": 0.25
+    }
+   ],
+   "secteurs": [
+    {
+     "angleDeg": 0,
+     "color": "#32333f",
+     "vivid": "#39394c"
+    },
+    {
+     "angleDeg": 45,
+     "color": "#636276",
+     "vivid": "#6d6b85"
+    },
+    {
+     "angleDeg": 90,
+     "color": "#9294a6",
+     "vivid": "#9796af"
+    },
+    {
+     "angleDeg": 135,
+     "color": "#797b90",
+     "vivid": "#6d6c8c"
+    },
+    {
+     "angleDeg": 180,
+     "color": "#616275",
+     "vivid": "#5d5e77"
+    },
+    {
+     "angleDeg": 225,
+     "color": "#4e5166",
+     "vivid": "#62667f"
+    },
+    {
+     "angleDeg": 270,
+     "color": "#252636",
+     "vivid": "#36384e"
+    },
+    {
+     "angleDeg": 315,
+     "color": "#2f2f3c",
+     "vivid": "#323244"
+    }
+   ],
+   "anneauLimbique": {
+    "luminanceMin": 81.8,
+    "epaisseurOverRayon": 0.15
+   },
+   "reflets": [
+    {
+     "dx": 0.939,
+     "dy": -0.067,
+     "rOverIris": 0.088
+    },
+    {
+     "dx": 0.3,
+     "dy": 0.112,
+     "rOverIris": 0.074
+    },
+    {
+     "dx": -0.681,
+     "dy": 0.579,
+     "rOverIris": 0.07
+    },
+    {
+     "dx": 0.204,
+     "dy": 0.032,
+     "rOverIris": 0.06
+    },
+    {
+     "dx": 0.184,
+     "dy": 0.954,
+     "rOverIris": 0.055
+    },
+    {
+     "dx": 0.01,
+     "dy": -0.364,
+     "rOverIris": 0.042
+    }
+   ],
+   "fibres": {
+    "ecartTypeLuminance": [
+     44.87,
+     42.33
+    ]
+   },
+   "sclere": "#e1e7e9"
+  },
+  {
+   "id": "39",
+   "file": "39.jpg",
+   "note": "croquis : anneaux à la plume, hachures radiales, grand reflet rond",
+   "annotation": {
+    "cx": 492,
+    "cy": 438,
+    "rx": 50,
+    "ry": 52
+   },
+   "limbe": {
+    "cx": 490.0,
+    "cy": 438.7,
+    "rx": 50.6,
+    "ry": 54.6,
+    "angDeg": 10.1,
+    "fitA": 50.5,
+    "fitB": 54.8,
+    "rayonsRetenus": 72,
+    "aspectHW": 1.079
+   },
+   "pupille": {
+    "cx": -0.157,
+    "cy": 0.142,
+    "rOverIris": 0.103,
+    "aspectHW": 1.667,
+    "color": "#070707"
+   },
+   "tone": {
+    "lumMean": 108.7,
+    "darkShare": 0.275,
+    "satPeaks": 0.0,
+    "vividBands": [
+     "#767676",
+     "#868686",
+     "#5d5d5d"
+    ]
+   },
+   "radial": [
+    {
+     "r": 0.042,
+     "color": "#858585",
+     "dark": "#656565",
+     "bright": "#949494",
+     "lum": 132.8,
+     "lumSpread": 20.3,
+     "sat": 0.0
+    },
+    {
+     "r": 0.125,
+     "color": "#737373",
+     "dark": "#565656",
+     "bright": "#969696",
+     "lum": 120.2,
+     "lumSpread": 37.3,
+     "sat": 0.0
+    },
+    {
+     "r": 0.208,
+     "color": "#767676",
+     "dark": "#565656",
+     "bright": "#aeaeae",
+     "lum": 117.9,
+     "lumSpread": 45.1,
+     "sat": 0.0
+    },
+    {
+     "r": 0.292,
+     "color": "#595959",
+     "dark": "#1f1f1f",
+     "bright": "#a3a3a3",
+     "lum": 91.5,
+     "lumSpread": 47.0,
+     "sat": 0.0
+    },
+    {
+     "r": 0.375,
+     "color": "#6c6c6c",
+     "dark": "#272727",
+     "bright": "#b4b4b4",
+     "lum": 114.7,
+     "lumSpread": 80.7,
+     "sat": 0.0
+    },
+    {
+     "r": 0.458,
+     "color": "#929292",
+     "dark": "#636363",
+     "bright": "#bebebe",
+     "lum": 151.4,
+     "lumSpread": 55.9,
+     "sat": 0.0
+    },
+    {
+     "r": 0.542,
+     "color": "#909090",
+     "dark": "#4c4c4c",
+     "bright": "#c6c6c6",
+     "lum": 147.6,
+     "lumSpread": 68.2,
+     "sat": 0.0
+    },
+    {
+     "r": 0.625,
+     "color": "#727272",
+     "dark": "#232323",
+     "bright": "#b6b6b6",
+     "lum": 120.4,
+     "lumSpread": 79.8,
+     "sat": 0.0
+    },
+    {
+     "r": 0.708,
+     "color": "#646464",
+     "dark": "#141414",
+     "bright": "#aeaeae",
+     "lum": 106.7,
+     "lumSpread": 92.5,
+     "sat": 0.0
+    },
+    {
+     "r": 0.792,
+     "color": "#595959",
+     "dark": "#161616",
+     "bright": "#9f9f9f",
+     "lum": 105.2,
+     "lumSpread": 59.6,
+     "sat": 0.0
+    },
+    {
+     "r": 0.875,
+     "color": "#646464",
+     "dark": "#242424",
+     "bright": "#a7a7a7",
+     "lum": 112.1,
+     "lumSpread": 62.1,
+     "sat": 0.0
+    },
+    {
+     "r": 0.958,
+     "color": "#5f5f5f",
+     "dark": "#1e1e1e",
+     "bright": "#adadad",
+     "lum": 105.9,
+     "lumSpread": 82.6,
+     "sat": 0.0
+    }
+   ],
+   "secteurs": [
+    {
+     "angleDeg": 0,
+     "color": "#6c6c6c",
+     "vivid": "#6c6c6c"
+    },
+    {
+     "angleDeg": 45,
+     "color": "#7d7d7d",
+     "vivid": "#7d7d7d"
+    },
+    {
+     "angleDeg": 90,
+     "color": "#717171",
+     "vivid": "#717171"
+    },
+    {
+     "angleDeg": 135,
+     "color": "#838383",
+     "vivid": "#838383"
+    },
+    {
+     "angleDeg": 180,
+     "color": "#484848",
+     "vivid": "#484848"
+    },
+    {
+     "angleDeg": 225,
+     "color": "#787878",
+     "vivid": "#787878"
+    },
+    {
+     "angleDeg": 270,
+     "color": "#5b5b5b",
+     "vivid": "#5b5b5b"
+    },
+    {
+     "angleDeg": 315,
+     "color": "#4d4d4d",
+     "vivid": "#4d4d4d"
+    }
+   ],
+   "anneauLimbique": {
+    "luminanceMin": 102.2,
+    "epaisseurOverRayon": 0.4
+   },
+   "reflets": [
+    {
+     "dx": 0.08,
+     "dy": 0.557,
+     "rOverIris": 0.325
+    },
+    {
+     "dx": -0.378,
+     "dy": -0.329,
+     "rOverIris": 0.303
+    },
+    {
+     "dx": 0.128,
+     "dy": 0.754,
+     "rOverIris": 0.209
+    },
+    {
+     "dx": 0.772,
+     "dy": -0.468,
+     "rOverIris": 0.109
+    },
+    {
+     "dx": 0.528,
+     "dy": -0.338,
+     "rOverIris": 0.086
+    },
+    {
+     "dx": 0.104,
+     "dy": 0.071,
+     "rOverIris": 0.063
+    }
+   ],
+   "fibres": {
+    "ecartTypeLuminance": [
+     41.67,
+     50.79
+    ]
+   },
+   "sclere": "#e8e8e8"
+  },
+  {
+   "id": "42b",
+   "file": "42.jpg",
+   "note": "pluie : haut jaune, bas bleu nuit, pupille en anneau doré",
+   "annotation": {
+    "cx": 366,
+    "cy": 376,
+    "rx": 30,
+    "ry": 28
+   },
+   "limbe": {
+    "cx": 365.7,
+    "cy": 374.7,
+    "rx": 30.7,
+    "ry": 29.4,
+    "angDeg": 81.9,
+    "fitA": 29.4,
+    "fitB": 30.7,
+    "rayonsRetenus": 72,
+    "aspectHW": 0.958
+   },
+   "pupille": {
+    "cx": -0.05,
+    "cy": 0.172,
+    "rOverIris": 0.129,
+    "aspectHW": 1.143,
+    "color": "#212325"
+   },
+   "tone": {
+    "lumMean": 90.6,
+    "darkShare": 0.283,
+    "satPeaks": 0.688,
+    "vividBands": [
+     "#a28d43",
+     "#9e8b51",
+     "#b39249"
+    ]
+   },
+   "radial": [
+    null,
+    {
+     "r": 0.125,
+     "color": "#645c44",
+     "dark": "#514f47",
+     "bright": "#66582e",
+     "lum": 85.9,
+     "lumSpread": 15.1,
+     "sat": 0.334
+    },
+    {
+     "r": 0.208,
+     "color": "#93813e",
+     "dark": "#4c4534",
+     "bright": "#f6d54c",
+     "lum": 113.5,
+     "lumSpread": 58.9,
+     "sat": 0.54
+    },
+    {
+     "r": 0.292,
+     "color": "#95813b",
+     "dark": "#282732",
+     "bright": "#f4cd3e",
+     "lum": 112.2,
+     "lumSpread": 77.3,
+     "sat": 0.569
+    },
+    {
+     "r": 0.375,
+     "color": "#665a38",
+     "dark": "#1f1f39",
+     "bright": "#ccb24f",
+     "lum": 87.1,
+     "lumSpread": 53.1,
+     "sat": 0.55
+    },
+    {
+     "r": 0.458,
+     "color": "#443e36",
+     "dark": "#1b1c36",
+     "bright": "#7b6c3a",
+     "lum": 72.7,
+     "lumSpread": 43.0,
+     "sat": 0.46
+    },
+    {
+     "r": 0.542,
+     "color": "#544c42",
+     "dark": "#211e2c",
+     "bright": "#a18d4f",
+     "lum": 77.3,
+     "lumSpread": 32.5,
+     "sat": 0.388
+    },
+    {
+     "r": 0.625,
+     "color": "#635546",
+     "dark": "#3c3943",
+     "bright": "#b0964f",
+     "lum": 88.1,
+     "lumSpread": 36.8,
+     "sat": 0.343
+    },
+    {
+     "r": 0.708,
+     "color": "#6b5948",
+     "dark": "#2d2c35",
+     "bright": "#c8a35d",
+     "lum": 95.0,
+     "lumSpread": 59.9,
+     "sat": 0.313
+    },
+    {
+     "r": 0.792,
+     "color": "#6d5c49",
+     "dark": "#1d1d25",
+     "bright": "#debd78",
+     "lum": 96.7,
+     "lumSpread": 86.8,
+     "sat": 0.314
+    },
+    {
+     "r": 0.875,
+     "color": "#6b5e52",
+     "dark": "#1c1c1d",
+     "bright": "#dbc69f",
+     "lum": 100.8,
+     "lumSpread": 108.8,
+     "sat": 0.264
+    },
+    {
+     "r": 0.958,
+     "color": "#6b5e51",
+     "dark": "#211f22",
+     "bright": "#dec8a3",
+     "lum": 103.6,
+     "lumSpread": 93.1,
+     "sat": 0.258
+    }
+   ],
+   "secteurs": [
+    {
+     "angleDeg": 0,
+     "color": "#38332a",
+     "vivid": "#665731"
+    },
+    {
+     "angleDeg": 45,
+     "color": "#60563d",
+     "vivid": "#b9a042"
+    },
+    {
+     "angleDeg": 90,
+     "color": "#7b6c43",
+     "vivid": "#f2ce45"
+    },
+    {
+     "angleDeg": 135,
+     "color": "#5f4c57",
+     "vivid": "#634c5f"
+    },
+    {
+     "angleDeg": 180,
+     "color": "#826d60",
+     "vivid": "#9a7c51"
+    },
+    {
+     "angleDeg": 225,
+     "color": "#5b4e4c",
+     "vivid": "#766654"
+    },
+    {
+     "angleDeg": 270,
+     "color": "#645941",
+     "vivid": "#f3cc3e"
+    },
+    {
+     "angleDeg": 315,
+     "color": "#63562d",
+     "vivid": "#f3ce47"
+    }
+   ],
+   "anneauLimbique": {
+    "luminanceMin": 94.6,
+    "epaisseurOverRayon": 0.1
+   },
+   "reflets": [
+    {
+     "dx": -0.43,
+     "dy": 0.744,
+     "rOverIris": 0.175
+    },
+    {
+     "dx": 0.444,
+     "dy": 0.747,
+     "rOverIris": 0.149
+    },
+    {
+     "dx": 0.098,
+     "dy": 0.936,
+     "rOverIris": 0.094
+    }
+   ],
+   "fibres": {
+    "ecartTypeLuminance": []
+   },
+   "sclere": "#dfcdca"
+  },
+  {
+   "id": "42d",
+   "file": "42.jpg",
+   "note": "neige : blanc-gris, trois points noirs empilés",
+   "annotation": {
+    "cx": 335,
+    "cy": 761,
+    "rx": 30,
+    "ry": 30
+   },
+   "limbe": {
+    "cx": 334.9,
+    "cy": 759.1,
+    "rx": 30.2,
+    "ry": 32.6,
+    "angDeg": 24.0,
+    "fitA": 29.6,
+    "fitB": 33.1,
+    "rayonsRetenus": 72,
+    "aspectHW": 1.079
+   },
+   "pupille": {
+    "cx": -0.043,
+    "cy": 0.03,
+    "rOverIris": 0.125,
+    "aspectHW": 0.875,
+    "color": "#1f1f24"
+   },
+   "tone": {
+    "lumMean": 177.3,
+    "darkShare": 0.072,
+    "satPeaks": 0.11,
+    "vividBands": [
+     "#a0a0a7",
+     "#a19ea9",
+     "#bda4a5"
+    ]
+   },
+   "radial": [
+    null,
+    null,
+    {
+     "r": 0.208,
+     "color": "#cbcad1",
+     "dark": "#9fa0a4",
+     "bright": "#dddce3",
+     "lum": 203.3,
+     "lumSpread": 42.5,
+     "sat": 0.032
+    },
+    {
+     "r": 0.292,
+     "color": "#cdccd4",
+     "dark": "#b5b4bb",
+     "bright": "#dbdae0",
+     "lum": 204.9,
+     "lumSpread": 13.3,
+     "sat": 0.039
+    },
+    {
+     "r": 0.375,
+     "color": "#a1a0a8",
+     "dark": "#2f3136",
+     "bright": "#dbdae1",
+     "lum": 171.1,
+     "lumSpread": 73.9,
+     "sat": 0.082
+    },
+    {
+     "r": 0.458,
+     "color": "#8f8e97",
+     "dark": "#1e2026",
+     "bright": "#dad7e0",
+     "lum": 155.0,
+     "lumSpread": 112.5,
+     "sat": 0.113
+    },
+    {
+     "r": 0.542,
+     "color": "#96959e",
+     "dark": "#27272f",
+     "bright": "#dfdde6",
+     "lum": 165.9,
+     "lumSpread": 79.7,
+     "sat": 0.098
+    },
+    {
+     "r": 0.625,
+     "color": "#b6b4be",
+     "dark": "#787883",
+     "bright": "#dddbe3",
+     "lum": 187.2,
+     "lumSpread": 48.1,
+     "sat": 0.066
+    },
+    {
+     "r": 0.708,
+     "color": "#c7c4cd",
+     "dark": "#a2a2ad",
+     "bright": "#e5dfe2",
+     "lum": 199.8,
+     "lumSpread": 28.3,
+     "sat": 0.055
+    },
+    {
+     "r": 0.792,
+     "color": "#c1bdc6",
+     "dark": "#94949f",
+     "bright": "#e1dcdf",
+     "lum": 194.4,
+     "lumSpread": 35.4,
+     "sat": 0.06
+    },
+    {
+     "r": 0.875,
+     "color": "#b7afb5",
+     "dark": "#959098",
+     "bright": "#d4cfd7",
+     "lum": 181.3,
+     "lumSpread": 35.0,
+     "sat": 0.08
+    },
+    {
+     "r": 0.958,
+     "color": "#989095",
+     "dark": "#554d4f",
+     "bright": "#c8c2ca",
+     "lum": 158.8,
+     "lumSpread": 48.3,
+     "sat": 0.104
+    }
+   ],
+   "secteurs": [
+    {
+     "angleDeg": 0,
+     "color": "#aca9b4",
+     "vivid": "#c3c1cd"
+    },
+    {
+     "angleDeg": 45,
+     "color": "#b8b6c1",
+     "vivid": "#9c9daa"
+    },
+    {
+     "angleDeg": 90,
+     "color": "#bdbcc4",
+     "vivid": "#93949f"
+    },
+    {
+     "angleDeg": 135,
+     "color": "#e4dfe1",
+     "vivid": "#dfd0cb"
+    },
+    {
+     "angleDeg": 180,
+     "color": "#747172",
+     "vivid": "#dec7c5"
+    },
+    {
+     "angleDeg": 225,
+     "color": null,
+     "vivid": null
+    },
+    {
+     "angleDeg": 270,
+     "color": "#dad9e0",
+     "vivid": "#cdcbd5"
+    },
+    {
+     "angleDeg": 315,
+     "color": "#b7b5c0",
+     "vivid": "#b2b0bb"
+    }
+   ],
+   "anneauLimbique": {
+    "luminanceMin": 153.3,
+    "epaisseurOverRayon": 0.05
+   },
+   "reflets": [
+    {
+     "dx": -0.224,
+     "dy": 0.309,
+     "rOverIris": 0.591
+    },
+    {
+     "dx": -0.32,
+     "dy": -0.622,
+     "rOverIris": 0.162
+    },
+    {
+     "dx": -0.018,
+     "dy": 0.957,
+     "rOverIris": 0.093
+    },
+    {
+     "dx": -0.111,
+     "dy": -0.897,
+     "rOverIris": 0.088
+    },
+    {
+     "dx": 0.731,
+     "dy": 0.383,
+     "rOverIris": 0.074
+    }
+   ],
+   "fibres": {
+    "ecartTypeLuminance": []
+   },
+   "sclere": "#d4c3c3"
+  }
+ ]
+}

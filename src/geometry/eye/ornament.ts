@@ -35,6 +35,15 @@ function outline(o: OrnamentSpec, L: number, W: number): Vec[] {
       const span = Math.min(360, o.span), n = 48, arc = (r: number): Vec[] => Array.from({ length: n + 1 }, (_, i) => at(-span / 2 + (span * i) / n, r));
       return [...arc(L + W), ...arc(Math.max(0.005, L - W)).reverse()];
     }
+    case 'moon': {
+      // Vraie lune : disque de rayon L privé d'un disque de rayon Ri décalé de d vers la droite ; épaisseur à gauche = W (bornée pour garder deux cornes).
+      const t = Math.min(W, L * 0.95), Ri = L * 0.84, d = Math.max(L - Ri + 1e-3, t - L + Ri);
+      const x = (L * L - Ri * Ri + d * d) / (2 * d), y = Math.sqrt(Math.max(1e-9, L * L - x * x));
+      const a0 = Math.atan2(y, x), b0 = Math.atan2(y, x - d), n = 30;
+      const outer = Array.from({ length: n + 1 }, (_, i) => { const a = a0 + ((TAU - 2 * a0) * i) / n; return { x: L * Math.cos(a), y: L * Math.sin(a) }; });
+      const inner = Array.from({ length: n - 1 }, (_, i) => { const a = TAU - b0 - ((TAU - 2 * b0) * (i + 1)) / n; return { x: d + Ri * Math.cos(a), y: Ri * Math.sin(a) }; });
+      return [...outer, ...inner];
+    }
     case 'heart': return Array.from({ length: 32 }, (_, i) => { const t = (i / 32) * TAU; return { x: (W * 16 * Math.sin(t) ** 3) / 16, y: (-L * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t))) / 16 }; });
     default: return Array.from({ length: 14 }, (_, i) => { const t = (i / 14) * TAU; return { x: Math.cos(t) * W, y: Math.sin(t) * L }; });
   }

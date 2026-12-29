@@ -2,9 +2,10 @@ import { PHOTO_IRIS_FAMILIES, PHOTO_IRIS_MEASURES, photoIrisFamily, type PhotoIr
 import { PHOTO2_IRIS_FAMILIES, PHOTO2_IRIS_MEASURES, photoIrisFamily2 } from './eye-iris-families-photo2';
 import { PHOTO3_IRIS_FAMILIES, PHOTO3_IRIS_MEASURES, photoIrisFamily3 } from './eye-iris-families-photo3';
 import { PHOTO4_IRIS_FAMILIES, PHOTO4_IRIS_MEASURES, photoIrisFamily4 } from './eye-iris-families-photo4';
+import { PHOTO5_IRIS_FAMILIES, PHOTO5_IRIS_MEASURES, photoIrisFamily5 } from './eye-iris-families-photo5';
 
 /**
- * REGISTRE UNIQUE des familles d'iris tirées d'une référence (passes 9, 10, 49, 50) : identifiant → référence mesurée → constructeur.
+ * REGISTRE UNIQUE des familles d'iris tirées d'une référence (passes 9, 10, 49, 50, 54) : identifiant → référence mesurée → constructeur.
  * SOURCE UNIQUE du pipeline de visage (`eyeIris`), de la mesure de fidélité (`scripts/eye-iris-fidelity.ts`) et de la vérification.
  * Les listes d'origine restent la vérité de chaque passe : ce module ne fait que les réunir (aucune donnée recopiée).
  */
@@ -23,6 +24,7 @@ export const IRIS_REGISTRY: readonly IrisFamilyEntry[] = [
   ...entries(PHOTO2_IRIS_FAMILIES, PHOTO2_IRIS_MEASURES, photoIrisFamily2),
   ...entries(PHOTO3_IRIS_FAMILIES, PHOTO3_IRIS_MEASURES, photoIrisFamily3),
   ...entries(PHOTO4_IRIS_FAMILIES, PHOTO4_IRIS_MEASURES, photoIrisFamily4),
+  ...entries(PHOTO5_IRIS_FAMILIES, PHOTO5_IRIS_MEASURES, photoIrisFamily5),
 ];
 
 export const IRIS_FAMILY_IDS: readonly string[] = IRIS_REGISTRY.map((e) => e.id);

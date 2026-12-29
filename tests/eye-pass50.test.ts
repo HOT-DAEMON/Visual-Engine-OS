@@ -1,3 +1,4 @@
+import { PHOTO5_IRIS_FAMILIES } from '../src/generation/eye-iris-families-photo5';
 import { readFileSync } from 'node:fs';
 import { Resvg } from '@resvg/resvg-js';
 import { describe, expect, it } from 'vitest';
@@ -138,7 +139,7 @@ describe('passe 50 : couche de vérification (géométrie / anatomie / style)', 
 describe('passe 50 : échange d’iris et mode rich', () => {
   it('échange d’iris : les 16 % de la passe 49 gardent une famille de la photo 3, les familles de la photo 4 ne viennent qu’en plus', () => {
     const e = eyeBase(); let p3 = 0, p4 = 0;
-    for (let s = 1; s <= 400; s++) { const sel = mulberry32((s ^ IRIS49_SALT) >>> 0)() < IRIS49_SHARE; const r = irisFamilySwap(s, 'shaded', e); if (sel) { expect((PHOTO3_IRIS_FAMILIES as readonly string[]).includes(r!.family)).toBe(true); p3++; } else if (r) { expect((PHOTO4_IRIS_FAMILIES as readonly string[]).includes(r.family)).toBe(true); p4++; } }
+    for (let s = 1; s <= 400; s++) { const sel = mulberry32((s ^ IRIS49_SALT) >>> 0)() < IRIS49_SHARE; const r = irisFamilySwap(s, 'shaded', e); if (sel) { expect((PHOTO3_IRIS_FAMILIES as readonly string[]).includes(r!.family)).toBe(true); p3++; } else if (r && !(PHOTO5_IRIS_FAMILIES as readonly string[]).includes(r.family)) { /* passe 54 : la photo 5 a son propre flux, en plus */ expect((PHOTO4_IRIS_FAMILIES as readonly string[]).includes(r.family)).toBe(true); p4++; } }
     expect(p3).toBeGreaterThan(40); expect(p4).toBeGreaterThan(30);
     expect(irisFamilySwap(5, 'flat', e)).toBeNull();
   });

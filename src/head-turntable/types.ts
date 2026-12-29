@@ -93,8 +93,10 @@ export interface HostEyeLook {
   readonly ornaments?: readonly { pts: readonly { x: number; y: number }[]; color: string; opacity: number }[];
   /** Passe 53 : fond peint (`iris.chroma`), évalué par `chromaAt` comme sur la face. */
   readonly chroma?: IrisChromaSpec;
-  /** Passe 53 : grain de peinture, disques en rayons d'iris (repère unitaire). Les mèches (`filaments`) restent propres à la face. */
+  /** Passe 53 : grain de peinture, disques en rayons d'iris (repère unitaire). */
   readonly grain?: readonly { x: number; y: number; r: number; color: string; opacity: number }[];
+  /** Passe 54 : mèches (`filaments`) et emblème, polygones en rayons d'iris avec leur boîte `[x0, y0, x1, y1]` (rejet rapide au pixel) ; peints juste après le fond. */
+  readonly strokes?: readonly { readonly pts: readonly { readonly x: number; readonly y: number }[]; readonly color: string; readonly opacity: number; readonly box: readonly [number, number, number, number] }[];
   readonly flower?: { readonly petals: readonly (readonly { x: number; y: number }[])[]; readonly tint: string; readonly gap: number; readonly reach: number; readonly opacity: number; readonly core: string | null; readonly coreSize: number; /** Passe 50 : seconde couronne (`flower.whorl`). */ readonly whorl?: { readonly petals: readonly (readonly { x: number; y: number }[])[]; readonly tint: string; readonly opacity: number } };
   /** Passe 50 : `iris.detail.motifs` ramenés au repère unitaire : `polys` = contours fermés (une rosace, ou une perle chacune), `fill` / `stroke` en hexadécimal (null = absent), `strokeWidth` en rayons d'iris. */
   readonly motifs?: readonly { readonly polys: readonly (readonly { x: number; y: number }[])[]; readonly fill: string | null; readonly stroke: string | null; readonly strokeWidth: number; readonly opacity: number }[];

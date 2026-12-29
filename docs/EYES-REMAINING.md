@@ -120,3 +120,11 @@ Archives déplacées telles quelles ; leurs points ouverts encore valables sont 
 - ⬜ Variantes : tirage sans jugement esthétique ; certaines combinaisons chargent l'iris.
 - ⬜ Spec universelle : matrices multi-résolutions (§ 7) et par contexte (§ 8) non faites.
 - ⬜ Suite complète non rejouée d'un bloc après les derniers changements.
+
+### Passe 54 (`EYES-PASS-54.md`)
+- ✅ Résout de la passe 53 : références 11, 18 à 29, 31, 32, 35, 39 et pluie / neige de la 42 avec leur famille ; variantes jugées ; détails fins sur 04, 07, 08a, 10a ; mèches et emblème en rotation.
+- ⬜ 04 Iris : 10b non retravaillé ; `gold-gem`, `rain-ring`, `koi-flame`, `kaleido-star` encore éloignés de leur référence (ΔE ≈ 19 à 20) ; flammes peu peintes (`dragon-ember`), mosaïque moins dense (25), lavis sans grain d'aquarelle (35).
+- ⬜ Juge : borne la charge, ne juge ni la composition ni le contraste ; bornes interprétées, non mesurées.
+- ⬜ Vérification : le budget par rapport à la famille n'est contrôlé que si on lui donne la famille d'origine (pas dans `verifyEye`).
+- ⬜ Rotation : braises, facettes, fentes, constellation et bulles toujours propres à la face ; reflets en losange et en étoile non peints.
+- ⬜ Enveloppes, cils, canthi : non retravaillés dans cette passe.

@@ -128,9 +128,25 @@ function buildPhotoIris2(f: Photo2IrisFamily, rnd: () => number): PhotoIris {
   }
 }
 
+/**
+ * Passe 54 — DÉTAILS FINS relevés sur les références 04, 07, 08, 10a et 10b et qui manquaient aux cinq familles calibrées. Posés PAR-DESSUS, très peu couvrants, sans toucher aux couches
+ * calibrées (tests des passes 11 à 43 rejoués) : couronne de fibres dorées et poussière blanche (04), fibres citron et points de lumière bas (07), pastille rouge au-dessus de la pupille (08a),
+ * étincelles (10a), aucun pour 10b (essai refusé par la mesure de ses étoiles).
+ */
+type Fine = Pick<NonNullable<PhotoIris['detail']>, 'filaments' | 'grain' | 'ornaments'>;
+const grain = (count: number, size: number, zone: 'all' | 'lower' | 'upper' | 'rim', color: string, opacity: number, cluster = 0.4) => ({ count, size, spread: 0.85, zone, tone: 'light' as const, delta: 0.8, opacity, soft: 0.1, ragged: 0, cluster, color });
+const crown = (count: number, from: number, to: number, color: string, opacity: number) => ({ count, from, to, width: 0.006, curl: 0, clump: 0.4, light: 1, delta: 0.3, branch: 0, opacity, color });
+export const PHOTO2_FINE54: Record<Photo2IrisFamily, Fine> = {
+  'prism-star': { filaments: [crown(70, 0.24, 0.46, '#f2c14a', 0.6)], grain: [grain(70, 0.008, 'all', '#ffffff', 0.8)] },
+  'emerald-facets': { filaments: [crown(80, 0.24, 0.45, '#d8f56a', 0.5)], grain: [grain(36, 0.01, 'lower', '#f4fff0', 0.85, 0.6)] },
+  'lime-cyan': { ornaments: [{ shape: 'dot', path: 'center', orient: 'fixed', radius: 0.19, heading: 6, length: 0.04, width: 0.055, color: '#ff5a32', opacity: 0.9 }] },
+  'fire-halo': { grain: [grain(26, 0.009, 'all', '#fff2d0', 0.8, 0.6)] },
+  'ice-star': {},   // rien : tout grain clair ajouté au limbe fausse la mesure « étoiles seules » de 10b (test eye-pass41)
+};
+
 /** La famille + son canthus mesuré (passe 32) : `applyIrisPreset` l'applique à la forme réelle de l'œil (`eye-canthus-fit.ts`). */
 export function photoIrisFamily2(f: Photo2IrisFamily, rnd: () => number): PhotoIris {
   const p = buildPhotoIris2(f, rnd); const c = PHOTO2_IRIS_MEASURES[f].canthus;
-  const q = { ...p, pupilFollow: 1 };   // passe 43 : structure radiale mesurée à la taille de pupille de la référence -> elle suit le bord de la pupille quand la taille change (sans effet en réponse `fixed`)
+  const q = { ...p, detail: { ...(p.detail as NonNullable<PhotoIris['detail']>), ...PHOTO2_FINE54[f] }, pupilFollow: 1 };   // passe 43 : structure radiale mesurée à la taille de pupille de la référence -> elle suit le bord de la pupille quand la taille change (sans effet en réponse `fixed`)
   return c ? { ...q, canthus: c } : q;
 }

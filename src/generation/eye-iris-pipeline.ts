@@ -13,7 +13,8 @@ export const IRIS53_SALT = 0x1e15f530;
 export const IRIS53_SHARE = 0.4;
 
 /** Familles stylisées fortes (emblèmes, objets) : trois fois plus rares que les iris « peints » dans le tirage par défaut. */
-export const IRIS53_RARE: ReadonlySet<string> = new Set(['wheel', 'sun-medallion', 'moon-night', 'full-moon', 'crimson-star', 'sun-gold', 'scallop-bloom', 'prism-star', 'fire-halo', 'pop-halftone']);
+export const IRIS53_RARE: ReadonlySet<string> = new Set(['wheel', 'sun-medallion', 'moon-night', 'full-moon', 'crimson-star', 'sun-gold', 'scallop-bloom', 'prism-star', 'fire-halo', 'pop-halftone',
+  'kaleido-star', 'astrolabe-moon', 'ember-target', 'hanging-moon', 'spiral-sun', 'confetti-mosaic', 'ink-wash', 'pen-sketch', 'rain-ring', 'snow-dots']);
 const weight = (id: string): number => (IRIS53_RARE.has(id) ? 1 : 3);
 
 /** Famille d'iris d'une graine (la même pour les deux yeux) ; `null` = l'iris de l'identité est gardé. */

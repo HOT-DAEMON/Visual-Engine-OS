@@ -5,7 +5,7 @@ import { Hex, Unit } from './primitives';
  * ORNEMENT (passe 53) : atome de motif de l'iris (`iris.detail.ornaments`, unité = rayon d'iris). Une FORME, posée `count` fois le long d'une TRAJECTOIRE, avec orientation, taille, teinte et contour.
  * Repère : 0° = haut, 90° = droite, 180° = bas. Géométrie : `geometry/eye/ornament.ts` (source unique face / tête tournée / vérification).
  */
-export const ORNAMENT_SHAPES = ['star', 'bar', 'dot', 'diamond', 'drop', 'crescent', 'ring', 'heart'] as const;
+export const ORNAMENT_SHAPES = ['star', 'bar', 'dot', 'diamond', 'drop', 'crescent', 'ring', 'heart', 'moon'] as const;
 export const ORNAMENT_PATHS = ['center', 'ring', 'arc', 'spiral', 'line', 'cross', 'scatter'] as const;
 
 export const Ornament = z
@@ -19,7 +19,7 @@ export const Ornament = z
     span: z.number().min(10).max(1080).default(360),
     /** Direction de la trajectoire : haut 0, droite 90, bas 180, gauche 270. */
     heading: z.number().min(-180).max(360).default(0),
-    /** Demi-longueur et demi-largeur d'un motif. */
+    /** Demi-longueur et demi-largeur d'un motif. `moon` (passe 54) : `length` = rayon du disque, `width` = épaisseur maximale du croissant (ouverture vers la droite avant `tilt`). */
     length: z.number().min(0.01).max(1.5).default(0.12),
     width: z.number().min(0.004).max(1).default(0.08),
     /** Branches d'une étoile, et facteurs de longueur par branche (répétés ; la première pointe vers `heading`). */

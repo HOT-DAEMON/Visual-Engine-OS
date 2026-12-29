@@ -15,6 +15,7 @@ import type { HostEye, HostEyeLook } from './types';
 /** Atomes d'iris sous la pupille : fleur (fond sombre entre les pétales, pétales dégradés de la base au bout) puis trame de points, par-dessus la couleur `c` de l'iris. */
 export function irisAtoms(l: HostEyeLook, c: RGB, nx: number, ny: number, rho: number, deep: RGB, mid: RGB): RGB {
   let out = l.chroma ? mix(c, hex(chromaAt(l.chroma, rho, Math.atan2(ny, nx))), l.chroma.opacity) : c;
+  for (const s of l.strokes ?? []) if (nx >= s.box[0] && nx <= s.box[2] && ny >= s.box[1] && ny <= s.box[3] && inPoly(s.pts as { x: number; y: number }[], nx, ny)) out = mix(out, hex(s.color), s.opacity);   // passe 54 : mèches, emblème
   const f = l.flower;
   if (f && rho < f.reach * 0.94) {
     out = mix(out, mix(deep, [0, 0, 0], 0.35), 0.85 * f.gap);

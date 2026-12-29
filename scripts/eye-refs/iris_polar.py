@@ -19,7 +19,7 @@ LOWER = [(20, 160)]
 
 def limbs():
     out = {}
-    for f in ('measures-iris-photos', 'measures-iris-photo3', 'measures-iris-photo4'):
+    for f in ('measures-iris-photos', 'measures-iris-photo3', 'measures-iris-photo4', 'measures-iris-photo5'):
         for e in json.load(open(REF + f + '.json'))['eyes']:
             out[e['id']] = (e['file'], e['limbe']['cx'], e['limbe']['cy'], e['limbe']['rx'], e['limbe']['ry'])
     return out

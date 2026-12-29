@@ -28,6 +28,7 @@ import { checkMotifs50 } from './eye-motifs50';
 import { checkPass52 } from './eye-pass52';
 import { checkClosedEye } from './eye-closed';
 import { checkIrisPaint } from './eye-iris-paint';
+import { checkIrisArt } from './eye-iris-art54';
 import { checkPupil49 } from './eye-pupil49';
 import { checkFeatureVariation } from './eye-variation45';
 import { checkRichVariation } from './eye-variation46';
@@ -146,6 +147,7 @@ export function verifyEye(input: unknown, light: LightVector = lightVector(REFER
   out.push(...lashCheck.checks);
   if (eye.iris.detail?.motifs?.length) out.push(...checkMotifs50(eye));   // passe 50 : motifs d’iris
   out.push(...checkIrisPaint(eye));   // passe 53 : fond peint, mèches, grain (eye-iris-paint.ts)
+  out.push(...checkIrisArt(eye));   // passe 54 : géométrie des motifs, reflets, couverture (règles absolues ; le budget par famille se teste avec la famille d'origine)
   out.push(...checkPass52(eye));   // passe 52 : habillage et contour d’iris
   out.push(...checkCanthusLines(lodEye, g, lashTh, poly, isFlat(lodEye))); // plis des canthi (07G) : géométrie, anatomie, style
   {   // passe 25 : paupière inférieure (01C / 01F), plica semilunaris (02D), projection cornéenne (03G) — mêmes fonctions que le rendu, sur le bord réellement dessiné

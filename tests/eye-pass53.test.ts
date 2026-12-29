@@ -70,11 +70,11 @@ describe('passe 53 — familles d’iris : registre, références, vérification
     return [116 * y - 16, 500 * (x - y), 200 * (y - z)];
   };
 
-  it('26 familles, identifiants uniques, chaque référence mesurée ; fond peint partout sauf les aplats opaques et les 5 familles « photo 2 » déjà calibrées (passes 11 à 42)', () => {
-    expect(IRIS_FAMILY_IDS).toHaveLength(26);
-    expect(new Set(IRIS_FAMILY_IDS).size).toBe(26);
+  it('46 familles (26 + 20 de la passe 54), identifiants uniques, chaque référence mesurée ; fond peint partout sauf les aplats opaques et les 5 familles « photo 2 » déjà calibrées (passes 11 à 42)', () => {
+    expect(IRIS_FAMILY_IDS).toHaveLength(46);
+    expect(new Set(IRIS_FAMILY_IDS).size).toBe(46);
     for (const e of IRIS_REGISTRY) expect(measures.iris[e.ref], e.ref).toBeDefined();
-    expect(IRIS_FAMILY_IDS.filter((id) => !IRIS_CHROMA[id]).sort()).toEqual(['emerald-facets', 'fire-halo', 'ice-star', 'lime-cyan', 'prism-star', 'sun-medallion', 'wheel']);
+    expect(IRIS_FAMILY_IDS.filter((id) => !IRIS_CHROMA[id]).sort()).toEqual(['emerald-facets', 'fire-halo', 'ice-star', 'lime-cyan', 'prism-star', 'snow-dots', 'sun-medallion', 'wheel']);
     for (const id of IRIS53_RARE) expect(IRIS_FAMILY_IDS).toContain(id);
   });
 
