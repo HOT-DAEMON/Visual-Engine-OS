@@ -8,7 +8,7 @@ export { express, EXPRESSIONS, type ExpressionName } from './expressions';
 export { animate, blend, poseAt, toMouth, PHONEMES, type Phone } from './speech';
 export { generateMouth, SKINS } from './variety';
 export { verifyMouth, rotationMatrix, checkArt, checkLegibility, checkHead, crossedCases, crossedCampaign, type Check, type Verdict } from './verify';
-export { textToPhones, wordToPhonemes } from './g2p-fr';
+export { textToPhones, wordToPhonemes } from '../face/mouth/shared/g2p-fr';
 export { applyGrammar } from './host/grammar-bridge';
 export { animateSaliva, chew, tremor } from './motion';
 export { envelopeFromWav } from './audio';

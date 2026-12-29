@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { Hex, Unit } from './primitives';
 import { MouthSculpt } from './face-mouth-sculpt';
+import { archShape, gumTissueShape, MouthIsthmus, toothAnomalyShape } from './face-mouth-rich';
 import { ApertureLocal, MouthVis, MouthFinishVis, MouthSurface, PALETTE_NAMES, furrowsPlusShape, lipsPlusShape, tonguePlusShape } from './face-mouth-ext2';
 
 /**
@@ -93,7 +94,8 @@ export const MouthDentition = z
     overbite: Unit.default(0.3),
     seed: Seed.default(1),
     missing: z.array(Missing).max(8).default([]),
-    broken: z.array(z.object({ slot: Missing, amount: Unit.default(0.5) }).strict()).max(8).default([]),
+    broken: z.array(z.object({ slot: Missing, amount: Unit.default(0.5), kind: toothAnomalyShape.chipKind }).strict()).max(8).default([]),
+    ...archShape,
     /**
      * Surcharges PAR DENT (4e passe) : `width`/`height` −1…+1 (±40 % / ±45 %), `shift` = décalage latéral (part de la largeur), `tilt` en degrés, `turn` = rotation axiale
      * (la dent « tourne » : largeur apparente réduite et bord décalé, comme une incisive en rotation), `taper`/`corner` = forme propre, `yellowing` = teinte propre.
@@ -101,11 +103,11 @@ export const MouthDentition = z
      */
     /** Dents supérieures posées SUR la lèvre inférieure (visème FV/V, « f » de « faire ») : 0 = non, 1 = elles recouvrent la lèvre d'une demi-couronne. */
     tuck: Unit.default(0),
-    teeth: z.array(z.object({ slot: Missing, arch: z.enum(['both', 'upper', 'lower']).default('both'), width: Signed.default(0), height: Signed.default(0), shift: Signed.default(0), tilt: z.number().min(-35).max(35).default(0), turn: Signed.default(0), taper: Unit.nullable().default(null), corner: Unit.nullable().default(null), yellowing: Unit.nullable().default(null) }).strict()).max(16).default([]),
+    teeth: z.array(z.object({ slot: Missing, arch: z.enum(['both', 'upper', 'lower']).default('both'), width: Signed.default(0), height: Signed.default(0), shift: Signed.default(0), tilt: z.number().min(-35).max(35).default(0), turn: Signed.default(0), taper: Unit.nullable().default(null), corner: Unit.nullable().default(null), yellowing: Unit.nullable().default(null), ...toothAnomalyShape }).strict()).max(16).default([]),
     /** Teinte : jaunissement, translucidité du bord libre, couleur imposée (null = émail). */
     tint: z.object({ yellowing: Unit.default(0.1), translucency: Unit.default(0.3), color: Hex.nullable().default(null) }).strict().default({}),
     /** Gencive individualisée : festons, papilles, hauteur de gencive visible au-dessus du collet. */
-    gumline: z.object({ scallop: Unit.default(0.5), papilla: Unit.default(0.5), height: Unit.default(0.3) }).strict().default({}),
+    gumline: z.object({ scallop: Unit.default(0.5), papilla: Unit.default(0.5), height: Unit.default(0.3), ...gumTissueShape }).strict().default({}),
     /** Style graphique : traits de séparation entre dents (null = famille), contour de chaque dent. */
     separation: Unit.nullable().default(null),
     outline: Unit.default(0.4),
@@ -118,10 +120,11 @@ export const MouthOral = z
   .object({
     mode: z.enum(['legacy', 'anatomical']).default('legacy'),
     tongue: z
-      .object({ tip: Signed.default(0.3), bodyWidth: Unit.default(0.5), thickness: Unit.default(0.5), lift: Unit.default(0.2), curl: Signed.default(0), twist: Signed.default(0), groove: Unit.default(0.5), borders: Unit.default(0.5), papillae: Unit.default(0.2), wet: Unit.default(0.5), color: Hex.nullable().default(null), ...tonguePlusShape })
+      .object({ tip: Signed.default(0.3), bodyWidth: Unit.default(0.5), thickness: Unit.default(0.5), lift: Unit.default(0.2), curl: Signed.default(0), twist: Signed.default(0), groove: Unit.default(0.5), borders: Unit.default(0.5), papillae: Unit.default(0.2), wet: Unit.default(0.5), color: Hex.nullable().default(null), /** Dos relevé contre le voile (/k/ /g/). */ back: Unit.default(0), ...tonguePlusShape })
       .strict()
       .default({}),
     palate: z.object({ depth: Unit.default(0.5), rugae: Unit.default(0.3), softPalate: Unit.default(0.4) }).strict().default({}),
+    isthmus: MouthIsthmus.default({}),
     /** Plancher buccal : assombrissement sous la langue. */
     floor: Unit.default(0.4),
     vis: z.object({ tongue: vis(1, 0.5, 1, 0.5), palate: vis(1, 0.3, 1, 0.5), gums: vis(1, 0.4, 1, 0.5) }).strict().default({}),

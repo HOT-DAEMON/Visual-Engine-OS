@@ -1,3 +1,4 @@
+import type { Phone } from '../face/mouth/shared/anatomy';
 import { clamp } from './math';
 import type { Mouth3DInput } from './schema';
 
@@ -36,7 +37,7 @@ export const PHONEMES: Readonly<Record<string, Target>> = {
   th: cons({ open: [0.12, 3], lift: [0.45, 4], advance: [1, 6], out: [0.16, 6], raise: [0.2, 2] }),
 };
 
-export interface Phone { p: string; start: number; dur: number }
+export type { Phone };
 export type Pose = Record<Channel, number>;
 
 export function poseAt(phones: readonly Phone[], t: number): Pose {

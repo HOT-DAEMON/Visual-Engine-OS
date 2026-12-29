@@ -25,6 +25,7 @@ export function renderOral(c: StructureCtx, o: OralGeo, dark: string): { defs: s
     const V = resolveVis(O.vis.tongue), tc = O.tongue.color ?? '#c25c6a', id = `${c.id}-tongue`;
     out.push(blobEl(c, { ...T.shadow, ry: T.shadow.ry * (0.5 + O.floor) }, dark, Math.min(0.85, 0.25 + 0.6 * O.floor) * V.light, 1.2 * u));
     defs.push(el('linearGradient', { id, x1: 0, y1: 0, x2: 0, y2: 1 }, [stop(0, mix(tc, '#ffffff', 0.12), 1), stop(0.55, tc, 1), stop(1, mix(tc, dark, 0.5), 1)]));
+    if (T.dorsum) out.push(el('path', { d: polyD(T.dorsum), fill: mix(tc, dark, 0.32) }), el('path', { d: lineD([T.dorsum[10]!, T.tip]), fill: 'none', stroke: mix(dark, tc, 0.5), 'stroke-width': 0.7 * u, 'stroke-opacity': 0.55 * V.ink }), blobEl(c, { c: { x: T.dorsum[10]!.x, y: T.dorsum[10]!.y + 3.2 * u }, rx: 5 * u, ry: 1.7 * u, rotDeg: 0 }, mix(tc, ra.light, 0.5), 0.6 * V.light, 1.2 * u));
     out.push(el('path', { d: polyD(T.body), fill: urlRef(id) }));
     if (V.light > 0) for (const b of [T.borderLeft, T.borderRight]) out.push(c.kit.stroke(lineD(b), mix(tc, ra.light, 0.5), 0.9 * u * (0.5 + O.tongue.borders), Math.min(0.6, 0.35 * O.tongue.borders * V.light * V.amp) * detail, 0.5 * u));
     if (V.ink > 0 && T.groove.length > 1) out.push(el('path', { d: lineD(T.groove), fill: 'none', stroke: mix(dark, tc, 0.45), 'stroke-width': (0.5 + 0.9 * O.tongue.groove) * u, 'stroke-opacity': Math.min(0.8, 0.5 * O.tongue.groove * V.ink * V.amp), 'stroke-linecap': 'round' }));

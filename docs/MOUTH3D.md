@@ -14,7 +14,7 @@ Documents : [anatomie](MOUTH3D-ANATOMY.md) · [vérification](MOUTH3D-VERIFY.md)
 - **Synchronisation son** : elle demande un aligneur forcé. Le moteur consomme des phonèmes horodatés (au besoin tirés d'un texte français) et une enveloppe d'énergie ; il ne prétend pas reconnaître la parole.
 - **Perspective** : orthographique par défaut ; `distance` (gros plan) ou `view.persp` (tête) l'activent.
 
-Le moteur 2D (`src/face/mouth/`) est **inchangé** et reste le défaut des visages existants.
+Le moteur 2D (`src/face/mouth/`) reste le défaut des visages existants ; il partage le vocabulaire et les capacités de la version 3 ([parité 2D](MOUTH2D-PARITY.md)).
 
 ## Ce qui vient des références de lèvres (`references/`)
 
@@ -47,7 +47,7 @@ Une dent se règle seule (notation FDI) :
 | `assemble.ts` | une description → une géométrie unique |
 | `render/` | tampon de profondeur, matières, éclairage, styles `painted` / `cel`, PNG et APNG |
 | `host/` | branchement sur la tête rotative, ponts depuis `FaceParams.mouth` et la grammaire expressive |
-| `expressions.ts`, `speech.ts`, `g2p-fr.ts`, `variety.ts`, `motion.ts`, `audio.ts` | comportements et temps |
+| `expressions.ts`, `speech.ts`, `../face/mouth/shared/g2p-fr.ts`, `variety.ts`, `motion.ts`, `audio.ts` | comportements et temps |
 | `verify/` | géométrie, anatomie, style, art, tête, matrices de rotations et croisée |
 
 ## Choix structurants

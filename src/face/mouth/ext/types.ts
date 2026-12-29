@@ -1,6 +1,7 @@
 import type { Vec } from '../../../geometry/eye/primitives';
 import type { Poly } from '../../poly';
 import type { ToothFamily } from '../../../schema/face-mouth-ext';
+import type { ToothForm } from '../shared/anatomy';
 
 /** Ellipse orientée (un volume mou) : même forme que `Blob` du moteur de structure, redéclarée ici pour garder la géométrie indépendante du rendu. */
 export interface Bulb { readonly c: Vec; readonly rx: number; readonly ry: number; readonly rotDeg: number }
@@ -59,6 +60,22 @@ export interface Tooth {
   readonly yellow: number | null;
   /** Festons de gencive de cette dent (peints au-dessus du collet). */
   readonly gum: Poly;
+  /** Anomalies (parité 3D) : forme, trait de fêlure, sillon de gémination, tartre 0–1. */
+  readonly form: ToothForm;
+  readonly crack: readonly Vec[] | null;
+  readonly groove: readonly Vec[] | null;
+  readonly stain: number;
+  readonly relief: readonly (readonly Vec[])[];
+  readonly color: string | null;
+  readonly translucency: number | null;
+}
+export interface IsthmusGeo {
+  readonly presence: number; readonly wall: Bulb; readonly velum: Poly; readonly front: Poly; readonly rim: readonly Vec[]; readonly back: Poly; readonly rimBack: readonly Vec[]; readonly uvula: Poly; readonly tonsils: readonly Bulb[];
+}
+export interface SalivaString { readonly a: Vec; readonly b: Vec; readonly mid: Vec; readonly broken: boolean; readonly width: number }
+export interface SalivaGeo {
+  readonly film: readonly Bulb[]; readonly drops: readonly { readonly c: Vec; readonly r: number }[]; readonly strings: readonly SalivaString[];
+  readonly pool: Poly | null; readonly drip: { readonly from: Vec; readonly end: Vec; readonly width: number; readonly bead: number } | null; readonly opacity: number;
 }
 export interface Dentition {
   readonly family: ToothFamily;
@@ -76,7 +93,7 @@ export interface TongueOut { readonly body: Poly; readonly groove: Vec[]; readon
 
 export interface OralGeo {
   readonly out: TongueOut | null;
-  readonly tongue: { readonly contact: TongueContact | null; readonly body: Poly; readonly groove: Vec[]; readonly borderLeft: Vec[]; readonly borderRight: Vec[]; readonly tip: Vec; readonly papillae: Bulb[]; readonly shadow: Bulb } | null;
+  readonly tongue: { readonly contact: TongueContact | null; readonly body: Poly; readonly groove: Vec[]; readonly borderLeft: Vec[]; readonly borderRight: Vec[]; readonly tip: Vec; readonly papillae: Bulb[]; readonly shadow: Bulb; /** Dos relevé contre le voile (/k/). */ readonly dorsum: Poly | null } | null;
   readonly palate: { readonly poly: Poly; readonly rugae: Vec[][]; readonly uvula: Bulb | null } | null;
 }
 
@@ -84,4 +101,8 @@ export interface MouthExt {
   readonly lips: LipAnatomy | null;
   readonly dentition: Dentition | null;
   readonly oral: OralGeo | null;
+  readonly isthmus: IsthmusGeo | null;
+  readonly saliva: SalivaGeo | null;
+  /** Masséters aux angles de la mâchoire (parité 3D). */
+  readonly masseter: { readonly bulbs: readonly Bulb[]; readonly strength: number } | null;
 }

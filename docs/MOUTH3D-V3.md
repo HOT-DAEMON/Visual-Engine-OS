@@ -48,5 +48,5 @@ animate({}, textToPhones('Bonjour, la bouche parle.'), 24);
 
 ## Compatibilité
 
-- Le moteur 2D (`src/face/mouth/`) est inchangé.
+- Le moteur 2D a ensuite reçu les mêmes capacités : [parité 2D](MOUTH2D-PARITY.md). `g2p-fr.ts` vit désormais dans `src/face/mouth/shared/`.
 - **Une même graine donne une bouche volumétrique différente d'avant** : nouveaux traits, volume conservé, contact des incisives. Les tirages antérieurs de `generateMouth` restent dans le même ordre ; les nouveaux utilisent un troisième flux.

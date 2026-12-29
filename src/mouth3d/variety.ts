@@ -1,3 +1,4 @@
+import { oralTraits } from '../face/mouth/shared/traits';
 import { mulberry32 } from '../core/prng';
 import { parseHex } from '../core/color';
 import { LIP_PALETTES, PALETTE_NAMES } from '../schema/face-mouth-ext2';
@@ -49,21 +50,14 @@ export function generateMouth(seed: number): { mouth: Mouth3DInput; latents: Lat
   mouth.cheeks = { ...mouth.cheeks, chin: clamp((r2() + r2() - 1) * 0.8 - 0.3 * projection, -1, 1) };
   mouth.nose = { width: clamp(0.5 + 0.35 * L.breadth + 0.5 * (r2() - 0.5), 0, 1), projection: clamp(r2() * 0.6 + 0.2 + 0.2 * L.age, 0, 1), tip: r2() };
   mouth.teeth = { ...mouth.teeth, wisdom: L.age > 0.2 && r2() < 0.6 };
-  // 3e flux (arcade, biotype, mélanine, isthme, anomalies) : même règle, rien de ce qui précède ne bouge.
-  const r3 = mulberry32((seed * 69069 + 5) >>> 0), g3 = (): number => r3() - 0.5;
-  mouth.teeth.arch = { form: (['tapered', 'ovoid', 'ovoid', 'square'] as const)[clamp(Math.floor(1.6 + 2.2 * L.breadth + 2 * g3()), 0, 3)]!, width: clamp(0.8 * L.breadth + g3(), -1, 1) };
-  mouth.teeth.stain = clamp((1 - L.health) * 0.7 - 0.25 + 0.3 * g3(), 0, 1);
-  // Anomalies RARES et plausibles : conoïdes par paire sur les latérales, fêlure avec l'âge, hypoplasie en cas de santé fragile.
-  const add = (fdi: string, o: Partial<ToothSpec>): void => { each[fdi] = { ...each[fdi], ...o }; };
-  if (r3() < 0.03) { add('12', { form: 'peg' }); add('22', { form: 'peg' }); }
-  if (r3() < 0.25 * L.age) add(r3() < 0.5 ? '11' : '21', { crack: 0.35 + 0.5 * r3(), chipSide: r3() < 0.5 ? -1 : 1 });
-  if (L.health < 0.2 && r3() < 0.5) for (const f of ['11', '21']) add(f, { form: 'hypoplastic' });
-  for (const t of chipped) add(t, { chipKind: (['corner', 'corner', 'edge', 'notch'] as const)[Math.floor(r3() * 4)]! });
+  // 3e flux (arcade, biotype, mélanine, isthme, anomalies) : traits COMMUNS aux deux moteurs (`face/mouth/shared/traits.ts`).
+  const X = oralTraits(mulberry32((seed * 69069 + 5) >>> 0), L, dark, chipped);
+  mouth.teeth.arch = X.arch; mouth.teeth.stain = X.stain;
+  for (const [fdi, o] of Object.entries(X.teeth)) each[fdi] = { ...each[fdi], ...o };
   mouth.teeth.each = { ...each };
-  // Biotype large sur un visage large ; mélanine physiologique d'autant plus fréquente que la carnation est foncée ; la gencive suit le côté dominant.
-  mouth.gums = { ...mouth.gums, thickness: clamp(0.5 + 0.35 * L.breadth + 0.6 * g3(), 0, 1), melanin: r3() < 0.1 + 0.8 * dark ? clamp(dark * (0.5 + r3()), 0, 1) : 0, papillaAsym: clamp(L.side * 0.7, -1, 1) };
-  mouth.cheeks = { ...mouth.cheeks, masseter: clamp(0.35 + 0.4 * L.breadth + 0.5 * g3(), 0, 1) };
-  mouth.palate = { uvula: clamp(0.5 + 0.8 * g3(), 0, 1), tonsils: clamp(0.5 - 0.45 * L.age + 0.8 * g3(), 0, 1), rugae: clamp(0.6 - 0.3 * L.age + 0.5 * g3(), 0, 1) };
-  mouth.saliva = { ...mouth.saliva, thickness: clamp(0.5 + 0.6 * g3(), 0, 1), continuity: clamp(0.95 - 0.5 * L.age ** 2 + 0.2 * g3(), 0, 1) };
+  mouth.gums = { ...mouth.gums, ...X.gums, papillaAsym: clamp(L.side * 0.7, -1, 1) };   // la gencive suit le côté dominant
+  mouth.cheeks = { ...mouth.cheeks, masseter: X.masseter };
+  mouth.palate = X.palate;
+  mouth.saliva = { ...mouth.saliva, ...X.saliva };
   return { mouth, latents: L };
 }

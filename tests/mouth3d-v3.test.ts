@@ -6,7 +6,7 @@ import { Mouth3D, TOOTH_FORMS, type Mouth3DInput } from '../src/mouth3d/schema';
 import { assemble } from '../src/mouth3d/assemble';
 import { express, EXPRESSIONS } from '../src/mouth3d/expressions';
 import { applyGrammar, unmappedPaths } from '../src/mouth3d/host/grammar-bridge';
-import { textToPhones, wordToPhonemes } from '../src/mouth3d/g2p-fr';
+import { textToPhones, wordToPhonemes } from '../src/face/mouth/shared/g2p-fr';
 import { PHONEMES, poseAt } from '../src/mouth3d/speech';
 import { generateMouth } from '../src/mouth3d/variety';
 import { verifyMouth, checkHead } from '../src/mouth3d/verify';

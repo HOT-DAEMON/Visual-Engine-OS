@@ -1,3 +1,4 @@
+import { ARCH_FORMS, CHIP_KINDS, SALIVA_STATES, TOOTH_FORMS } from '../face/mouth/shared/anatomy';
 import { z } from 'zod';
 import { Finish, Nose, Repr, Vis } from './schema-style';
 
@@ -11,7 +12,7 @@ const Mm = (min: number, max: number, d: number) => z.number().min(min).max(max)
 const Hex = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 const Seed = z.number().int().min(0).max(0xffffffff).default(1);
 
-export const TOOTH_FORMS = ['normal', 'peg', 'notched', 'geminated', 'hypoplastic'] as const;
+export { TOOTH_FORMS, SALIVA_STATES };
 
 /** Propriétés d'UNE dent (notation FDI : 11–17 et 41–47 à gauche de l'image, 21–27 et 31–37 à droite). Écarts relatifs à la famille. */
 export const ToothSpec = z.object({
@@ -25,7 +26,7 @@ export const ToothSpec = z.object({
   /** Anomalie de forme : conoïde (« en grain de riz »), incisive de Hutchinson (encoche), gémination (couronne double), hypoplasie (émail piqueté). */
   form: z.enum(TOOTH_FORMS).default('normal'),
   /** Nature de la cassure `chip` : angle, bord entier, encoche en V. Fêlure de l'émail et dépôts (tartre, taches). */
-  chipKind: z.enum(['corner', 'edge', 'notch']).default('corner'), crack: U(0), stain: U(0),
+  chipKind: z.enum(CHIP_KINDS).default('corner'), crack: U(0), stain: U(0),
 }).strict();
 export type ToothSpec = z.infer<typeof ToothSpec>;
 
@@ -33,7 +34,7 @@ export const Teeth = z.object({
   family: z.enum(['natural', 'square', 'round', 'triangular', 'shark', 'continuous', 'spaced', 'irregular', 'exaggerated']).default('natural'),
   color: Hex.default('#efe8d8'), yellowing: U(0.12), size: Mm(0.75, 1.25, 1), diastema: Mm(0, 4, 0), irregularity: U(0.08), wear: U(0), stain: U(0), seed: Seed,
   /** Arcade : en V, ovale ou carrée ; largeur transversale (le corridor noir aux commissures en dépend). */
-  arch: z.object({ form: z.enum(['tapered', 'ovoid', 'square']).default('ovoid'), width: S(0) }).strict().default({}),
+  arch: z.object({ form: z.enum(ARCH_FORMS).default('ovoid'), width: S(0) }).strict().default({}),
   /** Troisièmes molaires (28 → 32 dents). */
   wisdom: z.boolean().default(false),
   each: z.record(z.string().regex(/^[1-4][1-8]$/), ToothSpec.partial()).default({}),
@@ -85,7 +86,6 @@ export const Tongue = z.object({
   tip: S(0), back: U(0),
 }).strict();
 
-export const SALIVA_STATES = ['dry', 'light', 'wet', 'pooling', 'strings', 'drops', 'flowing'] as const;
 export const Saliva = z.object({
   state: z.enum(SALIVA_STATES).default('light'),
   /** `null` = valeur de l'état. Film (humidité) global et local, gouttes, filaments, accumulation, ponts, écoulement. */

@@ -3,7 +3,7 @@ import { FaceParams } from '../src/schema';
 import { mouthExtDraw, type VarietyLevel } from '../src/face/mouth/ext';
 import { mx } from './helpers-mouth-ext';
 
-const EXT = /^(lips|aperture|commissure|dentition|oral|finish|repr)\./;
+const EXT = /^(lips|aperture|commissure|dentition|oral|finish|repr|saliva|muscles)\./;
 /** Feuilles numériques d'un objet, par chemin pointé (les tableaux et les null sont ignorés). */
 function leaves(o: unknown, pre = ''): Record<string, number> {
   const out: Record<string, number> = {};

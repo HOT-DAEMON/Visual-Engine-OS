@@ -11,13 +11,15 @@ import { renderCommissures, renderLips } from './lips';
 import { resolveMaterial } from './material';
 import { renderCavityLight } from './light';
 import { renderOral } from './oral';
+import { renderIsthmus } from './isthmus';
+import { renderSaliva } from './saliva';
 import { renderSurface } from './surface';
 import { renderSculpt } from './sculpt';
 import { renderTeethLight, renderTuck } from './teeth-light';
 import { sculptGeo } from '../../../../face/mouth/ext';
 import { renderTongueContact, renderTongueOut } from './tongue-out';
 import { reprPlan } from './repr';
-import { GUM, renderTeeth } from './teeth';
+import { gumTone, renderTeeth } from './teeth';
 
 /**
  * Bouche ÉTENDUE : même ordre de profondeur que le rendu historique (cavité → palais/langue → gencive → dents → lèvres → reflets → fermeture → commissures)
@@ -29,11 +31,17 @@ export function renderMouthExtended(c: StructureCtx, m: MouthGeo, skin: string, 
   const { p, ra, I, u, detail, dir, kit } = c;
   const mat = resolveMaterial(p, skin);
   const lip = mat.base, dark = mix('#1a0709', ra.shadow, 0.15);
-  const plan = reprPlan(c, m, x, lip);
+  const plan = reprPlan(c, m, x, lip, skin);
   // Contours des lèvres : ceux de l'anatomie détaillée (bord externe décalé) sinon ceux de `mouthGeometry`.
   const detailed = !!x.lips && p.mouth.lips.mode === 'detailed';
   const upperP = detailed ? x.lips!.shape.upper : m.upperLip, lowerP = detailed ? x.lips!.shape.lower : m.lowerLip;
   const defs: string[] = [], out: string[] = [];
+  // Masséters : creux d'ombre en dedans, volume éclairé sur la saillie.
+  if (x.masseter) for (const b of x.masseter.bulbs) {
+    const s = Math.sign(b.c.x);
+    // Flou proportionnel à la taille : un relief se FOND dans la peau, un flou faible dessinait deux ovales collés.
+    out.push(blobEl(c, { ...b, c: { x: b.c.x - s * 0.9 * b.rx, y: b.c.y + 0.25 * b.ry } }, ra.shadow, 0.34 * x.masseter.strength, 0.55 * b.rx), blobEl(c, b, ra.light, 0.22 * x.masseter.strength, 0.6 * b.rx));
+  }
   // Lumière de la cavité (2e passe) : ombre sur le menton d'abord (les lèvres la recouvrent), profondeur / occlusion / liseré aux étages voulus.
   const cl = renderCavityLight(c, m, x, lip);
   defs.push(...cl.defs);
@@ -41,10 +49,13 @@ export function renderMouthExtended(c: StructureCtx, m: MouthGeo, skin: string, 
   // Cavité : sombre ; plus profonde (`cavity`) = plus noire ; le palais, la langue anatomiques ou historiques viennent dessus.
   if (m.cavity.length) out.push(el('path', { d: polyD(m.cavity), fill: mix(dark, '#5a1f28', 1 - p.mouth.cavity) }));
   out.push(...cl.floor);
-  if (x.oral) { const o = renderOral(c, x.oral, dark); defs.push(...o.defs); out.push(...o.markup); if (x.oral.tongue?.contact) out.push(...renderTongueContact(c, x.oral.tongue.contact, dark)); }
+  // Isthme du gosier : derrière la langue ; il remplace alors la petite luette du palais.
+  if (x.isthmus) { const t = renderIsthmus(c, x.isthmus, m.cavity, dark); defs.push(...t.defs); out.push(...t.markup); }
+  if (x.oral) { const o = renderOral(c, x.isthmus && x.oral.palate ? { ...x.oral, palate: { ...x.oral.palate, uvula: null } } : x.oral, dark); defs.push(...o.defs); out.push(...o.markup); if (x.oral.tongue?.contact) out.push(...renderTongueContact(c, x.oral.tongue.contact, dark)); }
   else if (m.tongue.length) out.push(el('path', { d: polyD(m.tongue), fill: mix('#c25c6a', dark, 0.25) }));
   out.push(...cl.depth);
-  if (m.gums.length) out.push(el('path', { d: polyD(m.gums), fill: mix(GUM, ra.shadow, 0.15) }));
+  // Bande de gencive sous la lèvre relevée : même biotype que les festons des dents.
+  if (m.gums.length) out.push(el('path', { d: polyD(m.gums), fill: gumTone(c) }));
   if (x.dentition) { const t = renderTeeth(c, x.dentition); defs.push(...t.defs); out.push(...t.gums, ...t.teeth); }
   else {
     const tg = `${c.id}-teeth`;
@@ -101,6 +112,7 @@ export function renderMouthExtended(c: StructureCtx, m: MouthGeo, skin: string, 
   if (mat.liner.color && volumetric) for (const poly of [upperP, lowerP]) out.push(kit.stroke(polyD(poly), mat.liner.color, (0.5 + 2.2 * mat.liner.width) * u, mat.liner.opacity, 0.35 * u));
   // Langue sortie : par-dessus la lèvre inférieure et ses reflets (elle les masque), avant les traits de la représentation.
   if (x.oral?.out) { const t = renderTongueOut(c, x.oral.out, dark, x.dentition ? x.dentition.upper.map((q) => q.poly) : m.upperTeeth.length ? [m.upperTeeth] : []); defs.push(...t.defs); out.push(...t.markup); }
+  if (x.saliva) out.push(...renderSaliva(c, x.saliva, dark));
   // Traits de la représentation graphique, puis fermeture historique (si le mode ne la dessine pas), puis commissures.
   out.push(...plan.strokes);
   // Ligne de fermeture : épaisseur apparente (`aperture.lineWeight`, 0,5 = historique) et visibilité propre (`aperture.vis.ink`).

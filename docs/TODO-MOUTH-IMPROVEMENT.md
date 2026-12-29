@@ -1,6 +1,6 @@
 # Ce qui manque concrètement pour atteindre une couverture beaucoup plus complète
 
-> Statut phrase par phrase : [MOUTH3D-STATUS-CHANTIERS](MOUTH3D-STATUS-CHANTIERS.md) · reste à faire : [MOUTH3D-V3-REMAINING](MOUTH3D-V3-REMAINING.md) · travaux : [version 3](MOUTH3D-V3.md).
+> Statut phrase par phrase : [MOUTH3D-STATUS-CHANTIERS](MOUTH3D-STATUS-CHANTIERS.md) · reste à faire : [MOUTH3D-V3-REMAINING](MOUTH3D-V3-REMAINING.md) · travaux : [version 3](MOUTH3D-V3.md) · 2D : [parité](MOUTH2D-PARITY.md).
 Voici les chantiers que je retiendrais après confrontation des exigences, des documents de statut et des implémentations consultées.
 Non implémenté ou incomplet
 # Chantier 1 — Véritable anatomie individuelle des dents

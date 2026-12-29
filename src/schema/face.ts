@@ -1,3 +1,4 @@
+import { MouthMuscles, MouthSaliva } from './face-mouth-rich';
 import { z } from 'zod';
 import { Appearance } from './appearance';
 import { Hex, Unit } from './primitives';
@@ -66,6 +67,8 @@ export const FaceMouth = z
     /** Silhouette des lèvres et volumes joue/menton (5e passe) : voir `face-mouth-form.ts`. */
     shape: MouthShape.default({}),
     cheek: MouthCheek.default({}),
+    saliva: MouthSaliva.default({}),
+    muscles: MouthMuscles.default({}),
   })
   .strict();
 

@@ -19,8 +19,20 @@ function visOf(p: FaceParams): Mouth3DInput['vis'] {
   return Object.fromEntries(Object.entries(all).filter(([, o]) => o !== null)) as Mouth3DInput['vis'];
 }
 
+/** Emplacement 2D (signé, − = gauche de l'image) → numéro FDI (la gauche de l'image est la DROITE du sujet). */
+const fdi = (slot: number, lower: boolean): string => `${lower ? (slot < 0 ? 4 : 3) : slot < 0 ? 1 : 2}${Math.abs(slot)}`;
+/** Réglages PAR DENT du 2D : absences, surcharges (largeur, hauteur, décalage, anomalies) et cassures. */
+function teethOf(D: FaceParams['mouth']['dentition']): Record<string, Record<string, unknown>> {
+  const out: Record<string, Record<string, unknown>> = {};
+  const add = (key: string, o: Record<string, unknown>): void => { out[key] = { ...out[key], ...o }; };
+  for (const s of D.missing) if (Math.abs(s) <= 7) add(fdi(s, false), { missing: true });
+  for (const t of D.teeth) if (Math.abs(t.slot) <= 7) for (const lower of t.arch === 'both' ? [false, true] : [t.arch === 'lower']) add(fdi(t.slot, lower), { width: t.width, height: t.height, shift: t.shift, form: t.form, chipKind: t.chipKind, crack: t.crack, wear: t.wear, ...(t.stain > 0 ? { stain: t.stain } : {}), ...(t.relief > 0 ? { relief: t.relief } : {}), ...(t.translucency === null ? {} : { translucency: t.translucency }), ...(t.color ? { color: t.color } : {}) });
+  for (const k of D.broken) if (Math.abs(k.slot) <= 7) add(fdi(k.slot, false), { chip: k.amount, chipKind: k.kind, chipSide: k.slot > 0 ? 1 : -1 });
+  return out;
+}
+
 /**
- * Pont `FaceParams.mouth` (moteur 2D, inchangé) → moteur volumétrique : formes, denture, langue, couleur, fente, affaissement, finitions, palettes, modes graphiques, visibilités.
+ * Pont `FaceParams.mouth` (moteur 2D) → moteur volumétrique : formes, denture, langue, couleur, fente, affaissement, finitions, palettes, modes graphiques, visibilités.
  * Testé sur des visages du générateur, pas sur les variantes de la grammaire expressive. Correspondance assumée : largeur 0,30 W ↔ 50 mm ; épaisseurs 0–1 ↔ 4–14 mm (sup.) et 5–16 mm (inf.).
  */
 export function fromFaceMouth(p: FaceParams, skin?: string): Mouth3DInput {
@@ -40,9 +52,17 @@ export function fromFaceMouth(p: FaceParams, skin?: string): Mouth3DInput {
     repr: { mode: R.mode, lineWeight: R.lineWeight, lineColor: R.lineColor, coverage: R.coverage, accent: R.accent, seed: R.seed },
     vis: visOf(p),
     jaw: { open: clamp(m.open * 0.85, 0, 1) },
-    muscles: { smile: clamp(m.curve * 0.8, 0, 1), frown: clamp(-m.curve * 0.8, 0, 1), pucker: m.shape.pucker, lowerTuck: D.tuck, part: clamp(m.curve * m.open * 2, 0, 1), sneerL: clamp(p.deform.expression.grimace * 0.6, 0, 1) },
-    teeth: { family: D.family, seed: D.seed, diastema: D.medianGap * 3, wisdom: D.count >= 16, each: Object.fromEntries(D.missing.flatMap((s) => (Math.abs(s) <= 7 ? [[`${s < 0 ? 1 : 2}${Math.abs(s)}`, { missing: true }]] : []))) },
-    tongue: { out: T.out, lift: T.lift, curl: T.curl, width: T.bodyWidth, thickness: T.thickness, groove: T.groove, twist: T.twist },
+    muscles: {
+      smile: clamp(m.curve * 0.8, 0, 1), frown: clamp(-m.curve * 0.8, 0, 1), pucker: m.shape.pucker, lowerTuck: D.tuck, part: clamp(m.curve * m.open * 2, 0, 1), sneerL: clamp(p.deform.expression.grimace * 0.6, 0, 1),
+      upperRaiseL: m.muscles.raiseL, upperRaiseR: m.muscles.raiseR, lowerDepressL: m.muscles.depressL, lowerDepressR: m.muscles.depressR,
+    },
+    teeth: { family: D.family, seed: D.seed, diastema: D.medianGap * 3, wisdom: D.count >= 16, arch: { ...D.arch }, stain: D.stain, each: teethOf(D) },
+    gums: { melanin: D.gumline.melanin, thickness: D.gumline.thickness },
+    // La pointe 2D `tip` est une FORME ; l'élévation vient de la position de repos (« teeth » / « palate »).
+    tongue: { out: T.out, lift: T.position === 'palate' ? 0.75 : T.lift, curl: T.curl, width: T.bodyWidth, thickness: T.thickness, groove: T.groove, twist: T.twist, back: T.back, ...(T.position === 'palate' ? { tip: 1 } : {}), ...(T.position === 'teeth' ? { advance: 0.9 } : {}) },
+    palate: { velum: m.oral.isthmus.velum, uvula: m.oral.isthmus.uvula, ...(m.oral.isthmus.fauces > 0 ? { tonsils: m.oral.isthmus.tonsils } : {}), rugae: m.oral.palate.rugae },
+    ...(m.muscles.masseter > 0 ? { cheeks: { masseter: 0.3 + 0.7 * m.muscles.masseter } } : {}),
+    ...(m.saliva.state === 'none' ? {} : { saliva: { state: m.saliva.state, droplets: m.saliva.droplets, strings: m.saliva.strings, thickness: m.saliva.thickness, continuity: m.saliva.continuity, seed: m.saliva.seed } }),
     ...(skin ? { look: { skin } } : {}),
   };
 }

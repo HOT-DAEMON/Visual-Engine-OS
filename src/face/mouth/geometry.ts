@@ -72,7 +72,10 @@ export function mouthGeometry(p: FaceParams, lm: FaceLandmarks): MouthGeo {
   const sep = clamp(1.3 * e.teethBare, 0, 1);
   // Moue ouverte : la lèvre supérieure se cintre avec l'orifice (arche), sinon le bord haut d'un « O » reste plat.
   const arch = shape ? Math.min(1, 2.5 * shape.pucker) * m.open * 0.035 * H : 0;
-  const raise = (x: number): number => e.upperLipRaise * sep * bell(x / hm, 0.9) + arch * Math.max(0, 1 - (x / (hm * Math.max(0.12, m.aperture.span))) ** 2) ** 1.5;
+  // Élévateurs et abaisseurs PAR CÔTÉ (`mouth.muscles`) : une bosse centrée sur la moitié concernée, nulle à la commissure.
+  const M = m.muscles, half = (x: number, s: -1 | 1): number => Math.max(0, 1 - ((x / hm - 0.36 * s) / 0.62) ** 2) ** 1.3 * Math.min(1, 6 * Math.max(0, 1 - (x / hm) ** 2));
+  const sideRaise = (x: number): number => M.raiseL * half(x, -1) + M.raiseR * half(x, 1), sideDrop = (x: number): number => M.depressL * half(x, -1) + M.depressR * half(x, 1);
+  const raise = (x: number): number => 0.03 * H * sideRaise(x) + e.upperLipRaise * sep * bell(x / hm, 0.9) + arch * Math.max(0, 1 - (x / (hm * Math.max(0.12, m.aperture.span))) ** 2) ** 1.5;
   const upperBottom = closure.map((q) => ({ x: q.x, y: q.y - raise(q.x) }));
   // (5) Arc de Cupidon : deux pics à ±ub (largeur) et un creux central (profondeur) ; tubercule = bosse vers le bas du bord bas de la lèvre supérieure.
   const ub = 0.1 + 0.12 * m.cupid.width;
@@ -95,7 +98,7 @@ export function mouthGeometry(p: FaceParams, lm: FaceLandmarks): MouthGeo {
     const oval = apertureProfile(0, m.aperture) * Math.sqrt(Math.max(0, 1 - (ui / Math.max(0.12, m.aperture.span)) ** 2));
     return k + (oval - k) * ring;
   };
-  const dep = (x: number): number => e.lowerLipDepress * sep * bell(x / hm, 0.9);
+  const dep = (x: number): number => e.lowerLipDepress * sep * bell(x / hm, 0.9) + 0.034 * H * sideDrop(x);
   const lowerTop = closure.map((q, i) => {
     // Silhouette active : le poids mandibulaire est arrondi au centre (le poids historique y fait une pointe : sourire ouvert en « V »).
     const ui = u[i] as number, soft = shape ? Math.sqrt((ui * ui + 0.12) / 1.12) * Math.sign(ui || 1) : ui;
@@ -121,8 +124,8 @@ export function mouthGeometry(p: FaceParams, lm: FaceLandmarks): MouthGeo {
   const open = gapMax > 0.004 * H;
   const cavity: Poly = open ? [...upperBottom, ...[...lowerTop].reverse()] : [];
   // Dents : visibilité réglée par `teeth.*` et par l'expression (dents découvertes) ; bornées à 55 % / 45 % de la fente. Dents inférieures = skinning poids 0,94.
-  const vis = clamp(0.35 + 0.65 * e.teethBare, 0, 1);
-  const gum = (x: number): number => m.gums * e.upperLipRaise * 1.5 * bell(x / hm, 0.5);
+  const vis = clamp(0.35 + 0.65 * Math.max(e.teethBare, M.raiseL, M.raiseR, M.depressL, M.depressR), 0, 1);
+  const gum = (x: number): number => m.gums * (e.upperLipRaise * 1.5 * bell(x / hm, 0.5) + 0.022 * H * sideRaise(x));
   const inner = (i: number): boolean => Math.abs(u[i] as number) < 0.8;
   const upperTeethTop = upperBottom.map((q) => ({ x: q.x, y: q.y + gum(q.x) }));
   const upperTeethBot = upperBottom.map((q, i) => ({ x: q.x, y: (upperTeethTop[i] as Vec).y + Math.min(gap(i) * 0.55, 0.02 * H) * m.teeth.upper * vis * bell(u[i] as number, 0.5) }));
@@ -138,7 +141,7 @@ export function mouthGeometry(p: FaceParams, lm: FaceLandmarks): MouthGeo {
   const upperTeeth = poly(upperTeethBot.map((q, i) => ({ x: q.x, y: (upperTeethTop[i] as Vec).y })), upperTeethBot);
   const lowerTeeth = poly(lowerTeethTop, lowerTeethBot);
   // Gencive : bande entre le bord de la lèvre relevée et le haut des dents (visible seulement si la lèvre est retroussée et `gums` > 0).
-  const gums: Poly = open && m.gums * e.upperLipRaise > 0.2 ? [...idx.map((i) => upperBottom[i] as Vec), ...[...idx].reverse().map((i) => upperTeethTop[i] as Vec)] : [];
+  const gums: Poly = open && m.gums * Math.max(e.upperLipRaise, 0.03 * H * Math.max(M.raiseL, M.raiseR)) > 0.2 ? [...idx.map((i) => upperBottom[i] as Vec), ...[...idx].reverse().map((i) => upperTeethTop[i] as Vec)] : [];
   // Langue : ellipse posée sur le plancher de la cavité, visible à partir d'une ouverture franche ; liée à la mandibule (poids 0,6).
   const tv = m.tongue * clamp(gapMax / (0.05 * H) - 0.3, 0, 1);
   const tongue: Poly = tv > 0.05 ? ellipse(0 + mandibleDisplace(pose, 0.6).x, (lowerTop[(N - 1) / 2] as Vec).y - 0.3 * gapMax, hm * 0.32 * tv, gapMax * 0.26 * tv) : [];

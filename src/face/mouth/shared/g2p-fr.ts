@@ -1,8 +1,8 @@
-import type { Phone } from './speech';
+import type { Phone } from './anatomy';
 
 /**
  * TEXTE FRANÇAIS → PHONÈMES HORODATÉS, par règles orthographiques ordonnées (le français se lit assez régulièrement). Ce n'est pas un aligneur :
- * les durées sont des moyennes (allongement de la syllabe finale de groupe), sans liaison ni nombres en chiffres. Clés = `PHONEMES` (speech.ts).
+ * les durées sont des moyennes (allongement de la syllabe finale de groupe), sans liaison ni nombres en chiffres. Clés = `PHONEMES` (3D) et `VISEME_2D` (2D).
  */
 /** `_` = « e » final muet : il ne s'entend pas, mais adoucit c/g, dénasalise « une » et voise « rose ». */
 const V = 'aàâeéèêëiîïoôöuûùüy_';

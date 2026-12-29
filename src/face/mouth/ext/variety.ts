@@ -1,6 +1,7 @@
 import { mulberry32 } from '../../../core/prng';
 import { LIP_FINISHES, LIP_REPRESENTATIONS, TOOTH_FAMILIES } from '../../../schema/face-mouth-ext';
 import { deepMergeMouth, mouthPlusDraw } from './variety-plus';
+import { mouthRichDraw } from './variety-rich';
 import { mouthSculptDraw } from './variety-sculpt';
 
 /**
@@ -44,8 +45,8 @@ export function mouthExtDraw(seed: number, level: VarietyLevel): MouthDraw {
     repr: { mode: pick(reprs), lineWeight: v(0, 1), coverage: v(0.2, 1), accent: v(0, 1), seed: Math.floor(r() * 1e6) },
   };
   const expression = { smile: v(-0.3, 1, 1.2), grimace: v(0, c ? 0.5 : 1, 0.6), anger: v(0, c ? 0.3 : 1, 0.4), surprise: v(0, c ? 0.3 : 1, 0.4), disgust: v(0, c ? 0.2 : 0.8, 0.4), caricature: v(0, c ? 0.2 : 1, 0.4) };
-  // 2e passe : axes tirés dans un flux distinct (les tirages ci-dessus ne bougent pas).
-  return { mouth: deepMergeMouth(deepMergeMouth(mouth, mouthPlusDraw(seed, level)), mouthSculptDraw(seed, level)), deform: { expression } };
+  // Passes suivantes et axes de parité 3D : flux distincts (les tirages ci-dessus ne bougent pas).
+  return { mouth: deepMergeMouth(deepMergeMouth(deepMergeMouth(mouth, mouthPlusDraw(seed, level)), mouthSculptDraw(seed, level)), mouthRichDraw(seed, level)), deform: { expression } };
 }
 
 /** Couleur de lèvre fantaisiste ou naturelle (teinte, saturation, clarté tirées dans le flux). */
