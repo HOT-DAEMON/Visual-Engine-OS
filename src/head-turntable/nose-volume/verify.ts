@@ -18,6 +18,7 @@ import { noseVolumeViews } from './verify-views';
 import { noseCelCheck, noseCelIslands } from './verify-cel';
 import { noseVolumeTransition } from './verify-transition';
 import { noseVolumeFrame } from './verify-anatomy';
+import { noseRelationChecks } from './verify-relations';
 
 /**
  * VÉRIFICATION DU NEZ VOLUMÉTRIQUE en trois couches (`docs/NOSE-VOLUME-VERIFY.md`). Les bornes sont des CHOIX de canon et de style calibrés sur les rendus de ce moteur,
@@ -37,6 +38,7 @@ export function noseVolumeGeometry(s: HeadTurnSpec): Check[] {
     ...noseVolumeCast(s),
     ...noseVolumeTransition(s),
     ...noseVolumeFrame(s),
+    ...noseRelationChecks(s, 'geometry'),
   ];
 }
 
@@ -51,6 +53,7 @@ export function noseVolumeAnatomy(s: HeadTurnSpec): Check[] {
     check(A, 'vol.nose.columella-between', 'Columelle entre les deux narines (1 = oui)', between, 1, 1),
     check(A, 'vol.nose.tip-inside-alae', 'Demi-largeur du lobule ÷ crête de l\'aile la plus étroite (la pointe reste entre les ailes)', F.anchors.tipHalf / Math.min(D.alae[0].crest, D.alae[1].crest), 0, 0.95),
     check(A, 'vol.nose.front-width', 'Emprise de face du volume ÷ silhouette 2D (unification 2D / 3D)', m.halfWidth / d2, 0.88, 1.15),
+    ...noseRelationChecks(s, 'anatomy'),
   ];
 }
 
@@ -111,6 +114,7 @@ export function noseVolumeStyle(s: HeadTurnSpec, at: RenderAt): Check[] {
     check(S, 'vol.nose.render-holes', 'Trous du rendu : îlots non-nez enfermés dans le nez (la tête ou le fond vus à travers) à 0°, 30° et 45°', front.holes + noseVisibility(s, 30, 0).holes + quarter.holes, 0, 0),
     ...noseVolumeTones(s),
     ...shadingChecks(s),
+    ...noseRelationChecks(s, 'style'),
   ];
 }
 

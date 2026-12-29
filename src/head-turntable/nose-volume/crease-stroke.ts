@@ -4,6 +4,8 @@ import { PART } from '../mesh';
 import type { GBuf } from '../raster';
 import type { HeadTurnSpec, V3, View } from '../types';
 import { noseVolume } from './mesh';
+import { clamp } from './prims';
+import { skinZ } from './relations';
 import { sulcusEnd, sulcusPath } from './sulcus';
 
 /**
@@ -57,6 +59,63 @@ export function creaseDots(spec: HeadTurnSpec): readonly (readonly CreaseDot[])[
   return out;
 }
 
+/**
+ * PLI LOBULE-AILE (`docs/NOSE-P2-RELATIONS-2.md`) : la facette qui sépare la boule de la pointe de l'aile. Un arc posé sur la peau, au bord du lobule,
+ * dont la longueur et le plein suivent `tip.alarBlend` : 0 = pli franc, 0,5 = simple amorce, 1 = pointe et aile fondues (aucun trait).
+ * Points de passage (avancée du bord du lobule vers le bord externe de l'aile 0 → 1, hauteur en demi-hauteurs de lobule) : choix de dessin, non mesurés sur des sujets.
+ * L'écart se compte entre le lobule et l'aile RÉELS : compté en largeurs de lobule seul, le trait d'une grosse pointe doublait le contour de l'aile.
+ */
+const FACET: readonly (readonly [number, number])[] = [[0.06, -0.44], [0.19, -0.18], [0.24, 0.12], [0.18, 0.44]];
+/** Force sous laquelle aucun trait n'est posé ; part de l'arc tracée à force presque nulle. */
+export const FACET_MIN = 0.12, FACET_SHORT = 0.4;
+/** Pointe bulbeuse (bord externe de l'aile sous `BULB_FROM` demi-largeurs de lobule, pleine sous `BULB_FROM - BULB_SPAN`) : le bord de la boule est rasant, le relevé y sautait jusqu'à la joue ; l'arc rentre de `BULB_IN`. */
+const BULB_FROM = 2.4, BULB_SPAN = 0.8, BULB_IN = 0.16;
+export const facetStrength = (spec: HeadTurnSpec): number => clamp((1 - spec.nose.regions!.volume!.links.blend) / 2, 0, 1);
+
+/** Saut de profondeur (U) entre deux points voisins au-delà duquel le relevé a quitté la boule. */
+const CLIFF = 0.002;
+/** Le plus long tronçon dont les voisins restent liés. */
+export function longestStretch<T>(items: readonly T[], linked: (a: T, b: T) => boolean): readonly T[] {
+  let from = 0, best: readonly [number, number] = [0, 0];
+  for (let i = 1; i <= items.length; i++) if (i === items.length || !linked(items[i - 1]!, items[i]!)) { if (i - from > best[1] - best[0]) best = [from, i]; from = i; }
+  return items.slice(best[0], best[1]);
+}
+/** Valeurs ajustées par la parabole des moindres carrés (abscisse = rang). */
+export function parabola(v: readonly number[]): number[] {
+  const n = v.length;
+  if (n < 4) return [...v];
+  const t = v.map((_, i) => (2 * i) / (n - 1) - 1), sum = (f: (i: number) => number): number => t.reduce((a, _, i) => a + f(i), 0);
+  // abscisses symétriques : les moments impairs sont nuls, le système se résout directement
+  const s2 = sum((i) => t[i]! ** 2), s4 = sum((i) => t[i]! ** 4), y0 = sum((i) => v[i]!), y1 = sum((i) => t[i]! * v[i]!), y2 = sum((i) => t[i]! ** 2 * v[i]!);
+  const c = (n * y2 - s2 * y0) / (n * s4 - s2 * s2), a = (y0 - c * s2) / n, b = y1 / s2;
+  return t.map((x) => a + b * x + c * x * x);
+}
+
+const FACETS = new WeakMap<object, { sig: number; out: readonly (readonly CreaseDot[])[] }>();
+export function facetDots(spec: HeadTurnSpec): readonly (readonly CreaseDot[])[] {
+  const built = noseVolume(spec), k = facetStrength(spec), seen = FACETS.get(built);
+  if (seen && seen.sig === k) return seen.out;
+  const { sdf: S, anchors: A, face } = built.field, T = A.tip, span = FACET_SHORT + (1 - FACET_SHORT) * k, w = (0.0011 + 0.0014 * k);
+  const out = k < FACET_MIN ? [] : ([-1, 1] as const).map((side) => {
+    const dots: CreaseDot[] = [], n = (FACET.length - 1) * SUB * 2, ala = A.wings[side < 0 ? 0 : 1]!, outer = Math.abs(ala.c.x - T.x) + ala.ex, reach = Math.max(0, outer - A.tipHalf), base = A.tipHalf * (1 - BULB_IN * clamp((BULB_FROM - outer / A.tipHalf) / BULB_SPAN, 0, 1));
+    for (let i = 0; i <= n; i++) {
+      const u = i / n, v = 0.5 + (u - 0.5) * span, f = v * (FACET.length - 1), j = Math.min(FACET.length - 2, Math.floor(f)), t = f - j;
+      const at = (q: number): readonly [number, number] => FACET[clamp(q, 0, FACET.length - 1)]!;
+      const cr = (c: 0 | 1): number => { const p0 = at(j - 1)[c], p1 = at(j)[c], p2 = at(j + 1)[c], p3 = at(j + 2)[c]; return 0.5 * (2 * p1 + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (3 * p1 - p0 - 3 * p2 + p3) * t * t * t); };
+      const x = T.x + side * (base + reach * cr(0)), y = T.y + A.tipRy * cr(1), z = skinZ(S, x, y, face(x, y), T.z + 0.02);
+      if (z === null) continue;
+      const h = 0.003, gx = S(x + h, y, z) - S(x - h, y, z), gy = S(x, y + h, z) - S(x, y - h, z), gz = S(x, y, z + h) - S(x, y, z - h), m = Math.hypot(gx, gy, gz) || 1;
+      dots.push({ p: v3(x, y, z), n: v3(gx / m, gy / m, gz / m), half: 0 });
+    }
+    // un trait d'animateur est UN arc : la profondeur relevée ondule avec chaque relief (le trait sortait en « S » de trois quarts), on lui ajuste une parabole
+    // il s'arrête d'abord au bord d'un creux : sous la boule, le relevé tombait de 0,08 U et la courbe ajustée passait dans le vide (`vol.nose.facet-on-skin`)
+    const firm = longestStretch(dots, (a, b) => Math.abs(a.p.z - b.p.z) <= CLIFF), z = parabola(firm.map((d) => d.p.z));
+    return firm.map((d, i) => ({ ...d, p: v3(d.p.x, d.p.y, z[i]!), half: w * (0.25 + 0.85 * Math.sin((Math.PI * (i + 0.5)) / firm.length) ** 0.8) }));
+  });
+  FACETS.set(built, { sig: k, out });
+  return out;
+}
+
 /** Au-delà de cet écart (U) entre deux points, ce n'est plus la même ligne (le relevé a sauté au pied de l'aile). */
 const JUMP = 0.006;
 const near = (a: CreaseDot, b: CreaseDot): boolean => Math.hypot(a.p.x - b.p.x, a.p.y - b.p.y, a.p.z - b.p.z) <= JUMP;
@@ -83,8 +142,13 @@ function originOf(view: View, g: GBuf, ppu: number): { ox: number; oy: number } 
   return { ox: (k % g.w) + 0.5 - c.x * ppu, oy: Math.floor(k / g.w) + 0.5 - c.y * ppu };
 }
 
+/** Longueur minimale À L'ÉCRAN (U) d'un trait : un pli vu de bout tassait des dizaines de points sur quelques pixels, une miette d'encre près de l'aile (`vol.nose.ink-blot`). */
+export const STROKE_MIN = 0.01;
+/** Diagonale (px) du rectangle qui contient les points. */
+export const extent = (run: readonly { readonly x: number; readonly y: number }[]): number => (run.length ? Math.hypot(Math.max(...run.map((d) => d.x)) - Math.min(...run.map((d) => d.x)), Math.max(...run.map((d) => d.y)) - Math.min(...run.map((d) => d.y))) : 0);
+
 /** Le trait tel qu'il sera tracé sous cette vue : par aile, le tronçon retenu et la position image de chaque point. `buried` = tolérance de profondeur. */
-export function creaseRuns(spec: HeadTurnSpec, view: View, g: GBuf, ppu: number, buried = CREASE_BURIED): { readonly total: number; readonly run: readonly { readonly x: number; readonly y: number; readonly r: number }[] }[] {
+export function creaseRuns(spec: HeadTurnSpec, view: View, g: GBuf, ppu: number, buried = CREASE_BURIED, lines = creaseDots(spec), least = STROKE_MIN): { readonly total: number; readonly run: readonly { readonly x: number; readonly y: number; readonly r: number }[] }[] {
   const o = originOf(view, g, ppu);
   if (!o) return [];
   const screen = (d: CreaseDot) => { const c = project(toCam(d.p, view, 'head'), view); return { x: o.ox + c.x * ppu, y: o.oy + c.y * ppu, z: c.z }; };
@@ -95,13 +159,18 @@ export function creaseRuns(spec: HeadTurnSpec, view: View, g: GBuf, ppu: number,
     const k = y * g.w + x;
     return (g.id[k] === PART.nose || g.id[k] === PART.head) && g.depth[k]! - c.z <= buried;
   };
-  return creaseDots(spec).map((dots) => ({ total: dots.length, run: mainRun(dots, dots.map(seen), near).map((d) => ({ ...screen(d), r: d.half * ppu })) }));
+  return lines.map((dots) => {
+    const run = mainRun(dots, dots.map(seen), near).map((d) => ({ ...screen(d), r: d.half * ppu }));
+    return { total: dots.length, run: extent(run) >= least * ppu ? run : [] };
+  });
 }
 
-/** Encre le pli dans l'image sur-échantillonnée. */
+/** Profondeur (U) tolérée pour le pli lobule-aile : posé sur la peau même, il n'a presque pas à être enfoui (l'aile lointaine reste cachée). */
+export const FACET_BURIED = 0.006;
+/** Encre le pli aile-joue et le pli lobule-aile dans l'image sur-échantillonnée. */
 export function strokeCrease(spec: HeadTurnSpec, view: View, g: GBuf, rgba: Float32Array, ppu: number, ink: RGB, weight: number): void {
   const touched = new Uint8Array(g.w * g.h);
-  for (const { run } of creaseRuns(spec, view, g, ppu)) for (const { x: px, y: py, r } of run) {
+  for (const { run } of [...creaseRuns(spec, view, g, ppu), ...creaseRuns(spec, view, g, ppu, FACET_BURIED, facetDots(spec))]) for (const { x: px, y: py, r } of run) {
     for (let y = Math.max(0, Math.floor(py - r)); y <= Math.min(g.h - 1, Math.ceil(py + r)); y++) for (let x = Math.max(0, Math.floor(px - r)); x <= Math.min(g.w - 1, Math.ceil(px + r)); x++) {
       const k = y * g.w + x;
       if (touched[k] || !g.id[k] || Math.hypot(x + 0.5 - px, y + 0.5 - py) > r) continue;

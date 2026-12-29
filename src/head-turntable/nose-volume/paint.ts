@@ -5,6 +5,7 @@ import { dirToCam } from '../math';
 import { noseVolume } from './mesh';
 import { sulcusDistance, sulcusGate, sulcusPath, sulcusTaper, type SulcusWing } from './sulcus';
 import { noseHighlights, shadowMatter, type LitNose } from './matter';
+import { columellaBand, REFLECTED } from './transitions';
 
 /** DESSIN du nez volumétrique : intérieur des narines, occlusion de contact, traits. Rebond, translucidité et reflets : `matter.ts`. */
 const smooth = (a: number, b: number, v: number): number => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -72,6 +73,6 @@ export function shadeNose(spec: HeadTurnSpec, col: RGB, p: V3, view: View, cav: 
     return c;
   }
   if (!lit) return c;
-  if (drawn && lit.sh < 0.5) return c;   // aplat : aucun rebond dans l'ombre dessinée
+  if (drawn && lit.sh < 0.5) { const band = columellaBand(spec, p, n); return band > 0 ? mix(c, pal.skin, REFLECTED * band) : c; }   // aplat : un seul rebond, DESSINÉ, sur la columelle (`transitions.ts`)
   return lit.sh < 0.5 ? shadowMatter(spec, c, p, n, view, lit) : noseHighlights(spec, c, p, n, view, lit);
 }
