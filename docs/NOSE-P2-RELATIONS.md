@@ -35,9 +35,13 @@ Ces trois règles sont appelées par les tests, pas encore par le vérificateur 
 ## Défauts connus
 
 - Épaté de face : une petite miette d'encre près d'une aile.
+- Épaté en contre-plongée : petite aiguille d'ombre au sommet du coin.
+- Charnu à −35° : décroché d'ombre près de l'aile.
 - Tombant : la part du pli tracée descend à 0,53 ; à contrôler à l'œil.
 - Les règles ont été balayées sur les 14 familles ; 13 mesures précèdent la correction du flanc externe et le plein variable du trait.
 
 ## Restant à faire
 
 Voir `NOSE-P2-RELATIONS-REMAINING.md`.
+
+Preuves : `artefacts/nez-p2-relations/`.

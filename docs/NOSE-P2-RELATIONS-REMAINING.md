@@ -4,7 +4,6 @@
 
 - Transitions pointe-ailes, pointe-columelle, columelle-septum : non revues dans ce lot.
 - Coutures, recouvrements, contacts, occultations : seuls le pli et l'arc flottant ont été traités.
-- Artefacts : planches avant/après et tête entière à produire (`scripts/nose-volume/artefacts-p2.ts`).
 - Brancher les règles de dessin dans le vérificateur de tête.
 
 ## Priorité 5 (génération et validation)
