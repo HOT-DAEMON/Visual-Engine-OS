@@ -16,7 +16,8 @@ import { renderFacialHair } from './facial-hair';
 import { renderHair } from './hair';
 import { renderChin } from './jaw';
 import { renderMouth } from './mouth';
-import { renderNeck } from '../neck';
+import { neckPath, renderNeck } from '../neck';
+import { complexionLayers } from '../../skin/chroma/raster';
 import { renderNose } from './nose';
 import { softKit } from './soft';
 import { renderStructure, type StructureLayers } from './structure';
@@ -121,7 +122,11 @@ export function faceParts(h: HostSpec, L: LightVector, rot: number, orbits?: Pub
     for (const sg of [-1, 1] as const) front.push(...feat(sg < 0 ? 'cheekL' : 'cheekR', [el('ellipse', { cx: sg * lm.W * 0.2, cy: lm.eyeY + 0.12 * lm.H, rx: lm.W * 0.1, ry: lm.H * 0.05, fill: urlRef(gid) })]));
   }
   const hair = renderHair(h.id, params, lm, L, rot, mix(skin, skinRa.shadow, 0.9), skin, posed, orbits);
-  const neck = renderNeck(h.id, params, lm, skin, skinRa, L, regions, sex);
+  // Complexion (grammaire chromatique) : calques de fusion par-dessus la peau éclairée ; absente = aucun calque.
+  const complexion = params.skinMaterial.complexion;
+  const cx = complexion ? complexionLayers(h.id, { p: params, lm, nose: g, complexion, skin: skinRa.ramp(0.5), L }, silhouette, params.neck.visible ? neckPath(params, lm) : '') : null;
+  if (cx) defs.push(...cx.defs);
+  const neck = renderNeck(h.id, params, lm, skin, skinRa, L, regions, sex, cx?.neck);
   const chin = renderChin(h.id, params, lm, skinRa, L, silhouette, skin);
   const fh = renderFacialHair(h.id, params, lm, L, rot);
   defs.push(...hair.defs, ...neck.defs, ...chin.defs, ...fh.defs);
@@ -138,8 +143,9 @@ export function faceParts(h: HostSpec, L: LightVector, rot: number, orbits?: Pub
     // Fini `sculpted` : le nez peint lui-même ses bords et ses reflets ; les liserés fermés de pointe et d'ailes (effet « plaques ») sont omis.
     ...feat('nose', params.nose.finish === 'sculpted' ? [shadow('nose'), ...nose.markup] : [shadow('nose'), shadow('alaL'), shadow('alaR'), ...nose.markup, ...(st ? st.noseRegions : []), rim('nose'), rim('tip'), rim('alaL'), rim('alaR')]),
     ...(chin.clip ? [el('g', { 'clip-path': urlRef(chin.clip) }, [...feat('chin', chin.markup), ...chin.contour])] : feat('chin', chin.markup)), ...chin.jaw,
+    ...(cx ? [cx.face] : []),
     ...feat('mouth', [shadow('mouth'), tilt === 0 ? mouthGroup.join('') : el('g', { transform: `rotate(${tilt} 0 ${lm.mouthY})` }, mouthGroup), rim('mouth')]),
-    ...(st ? st.after : []), ...fh.beard, shadow('hair'), rim('chin'), rim('head'), ...hair.front,
+    ...(cx ? [cx.lips] : []), ...(st ? st.after : []), ...fh.beard, shadow('hair'), rim('chin'), rim('head'), ...hair.front,
   );
   // Derrière la tête : ombre portée de la mâchoire sur le cou (dessinée juste après le cou), oreilles creusées contre la tête.
   // Oreilles : à 0° l'ordre historique (les deux oreilles, puis leurs liserés) est conservé à l'octet près ; posées, chacune est déplacée avec son liseré et omise quand elle est derrière le crâne.

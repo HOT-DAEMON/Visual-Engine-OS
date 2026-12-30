@@ -12,6 +12,7 @@ import { lightVector } from './lighting/light';
 import { SceneSpec, type HostSpec } from './schema';
 import { el } from './core/svg';
 import { dedupeDefs } from './core/defs';
+import { applyComplexionIdentity } from './skin/chroma/scene';
 
 /** Compile une scène DÉJÀ validée en SVG. Pure et déterministe : même scène => même chaîne. */
 export function renderScene(scene: SceneSpec, opts: { readonly bodySex?: ReadonlyMap<string, number>; readonly pixelRatio?: number } = {}): string {
@@ -19,7 +20,9 @@ export function renderScene(scene: SceneSpec, opts: { readonly bodySex?: Readonl
   return clock.time('svg', () => renderSceneUntimed(scene, opts.bodySex, opts.pixelRatio ?? 1));
 }
 
-function renderSceneUntimed(scene: SceneSpec, sexOverride: ReadonlyMap<string, number> | undefined, pixelRatio: number): string {
+function renderSceneUntimed(input: SceneSpec, sexOverride: ReadonlyMap<string, number> | undefined, pixelRatio: number): string {
+  // Sous-ton global de la complexion : appliqué à la source de la couleur de peau (objet inchangé sans complexion).
+  const scene = applyComplexionIdentity(input);
   const light = lightVector(scene.light);
   const hosts = new Map<string, HostSpec>();
   for (const o of scene.objects) if (o.kind === 'host') hosts.set(o.id, o);

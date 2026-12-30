@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { Hex, Unit } from './primitives';
+import { SkinComplexion } from './skin-complexion';
 
 /**
  * CONTRAT DU MATÉRIAU DE PEAU (`src/skin/`).
@@ -81,6 +82,8 @@ export const SkinMaterial = z
     pores: Unit.default(0.25),
     /** Matériau propre au nez : reflet de pointe, rougeur des ailes (tous à 0 par défaut). */
     noseDetail: SkinNoseDetail.default({}),
+    /** Grammaire chromatique (identité, pigmentation, vascularisation, surface, états, traduction). Absent = rendu inchangé. */
+    complexion: SkinComplexion.optional(),
   })
   .strict();
 

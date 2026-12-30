@@ -37,3 +37,5 @@ export { Appearance, AppearanceLight, AppearanceShading, AppearanceStop, Appeara
 export { FLOW_MODES, FRINGE_ENGINES, EAR_BEHAVIORS, CHEEK_LOCKS, HairFlow, HairSilhouette, HairFringeEngine, HairRootLift, HairSide, HairSides, HairOcclusion, HairTiers, HairTips, HairStrands, HairTextureMix, HairLook } from './hair-v2';
 
 export { HairSim, HAIR_ARCHETYPES } from './hair-sim';
+export * from './skin-complexion';
+export * from './skin-complexion-surface';

@@ -24,7 +24,7 @@ import { renderSurface } from './surface';
 export { neckEdges };
 export const neckPath = (p: FaceParams, lm: FaceLandmarks): string => silhouettePath(neckModelFor(p, lm));
 
-export function renderNeck(id: string, p: FaceParams, lm: FaceLandmarks, skin: string, ra: ResolvedAppearance, L: LightVector, regions: SkinRegions, sex = 0): { defs: string[]; markup: string[] } {
+export function renderNeck(id: string, p: FaceParams, lm: FaceLandmarks, skin: string, ra: ResolvedAppearance, L: LightVector, regions: SkinRegions, sex = 0, complexion = ''): { defs: string[]; markup: string[] } {
   if (!p.neck.visible) return { defs: [], markup: [] };
   const model = neckModelFor(p, lm, 0, sex);
   const path = silhouettePath(model);
@@ -40,6 +40,6 @@ export function renderNeck(id: string, p: FaceParams, lm: FaceLandmarks, skin: s
   const skinDetail = model.composition.surface.pattern === 'smooth' ? [...renderMuscles(c), ...renderReliefs(c)] : [];
   const detail = [...skinDetail, ...renderSurface(c)];
   // Le fanon et les accessoires dépassent du contour du cou : ils ne sont pas rognés par lui.
-  const markup = [...att.behind, el('g', {}, [body.markup, ...renderDewlap(c, base), el('g', { 'clip-path': urlRef(`${id}-neck-skin-clip`) }, detail), ...att.front])];
+  const markup = [...att.behind, el('g', {}, [body.markup, ...renderDewlap(c, base), el('g', { 'clip-path': urlRef(`${id}-neck-skin-clip`) }, detail), complexion, ...att.front])];
   return { defs: [...body.defs, ...c.kit.defs], markup };
 }
