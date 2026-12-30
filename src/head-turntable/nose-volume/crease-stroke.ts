@@ -68,11 +68,16 @@ export function creaseDots(spec: HeadTurnSpec): readonly (readonly CreaseDot[])[
 const FACET: readonly (readonly [number, number])[] = [[0.06, -0.44], [0.19, -0.18], [0.24, 0.12], [0.18, 0.44]];
 /** Force sous laquelle aucun trait n'est posé ; part de l'arc tracée à force presque nulle. */
 export const FACET_MIN = 0.12, FACET_SHORT = 0.4;
-/** Pointe bulbeuse (bord externe de l'aile sous `BULB_FROM` demi-largeurs de lobule, pleine sous `BULB_FROM - BULB_SPAN`) : le bord de la boule est rasant, le relevé y sautait jusqu'à la joue ; l'arc rentre de `BULB_IN`. */
-const BULB_FROM = 2.4, BULB_SPAN = 0.8, BULB_IN = 0.16;
-/** Demi-largeur de lobule (U) sous laquelle le pli n'a pas la place d'exister : le reflet occupe la boule et le trait la rongeait (tache jugée sur image). */
-export const FACET_TIP_MIN = 0.019;
-export const facetStrength = (spec: HeadTurnSpec): number => (noseVolume(spec).field.anchors.tipHalf < FACET_TIP_MIN ? 0 : clamp((1 - spec.nose.regions!.volume!.links.blend) / 2, 0, 1));
+/**
+ * Le pli n'est dessiné que sur une pointe qui lui laisse la place, jugé sur image : sous `FACET_TIP_MIN` (demi-largeur de lobule, U) le reflet occupe la boule et le trait la rongeait ;
+ * sous `FACET_OUTER_MIN` (bord externe de l'aile ÷ demi-largeur de lobule : pointe bulbeuse) le pli franc disparaissait là où le pli doux se voyait.
+ */
+export const FACET_TIP_MIN = 0.019, FACET_OUTER_MIN = 2.4;
+export function facetStrength(spec: HeadTurnSpec): number {
+  const A = noseVolume(spec).field.anchors, wing = A.wings[0]!, outer = Math.abs(wing.c.x - A.tip.x) + wing.ex;
+  if (A.tipHalf < FACET_TIP_MIN || outer < FACET_OUTER_MIN * A.tipHalf) return 0;
+  return clamp((1 - spec.nose.regions!.volume!.links.blend) / 2, 0, 1);
+}
 
 /** Saut de profondeur (U) entre deux points voisins au-delà duquel le relevé a quitté la boule. */
 const CLIFF = 0.002;
@@ -101,12 +106,12 @@ export function facetDots(spec: HeadTurnSpec): readonly (readonly CreaseDot[])[]
   if (seen && seen.sig === k) return seen.out;
   const { sdf: S, anchors: A, face } = built.field, T = A.tip, span = FACET_SHORT + (1 - FACET_SHORT) * k, w = (0.0011 + 0.0014 * k);
   const out = k < FACET_MIN ? [] : ([-1, 1] as const).map((side) => {
-    const dots: CreaseDot[] = [], n = (FACET.length - 1) * SUB * 2, ala = A.wings[side < 0 ? 0 : 1]!, outer = Math.abs(ala.c.x - T.x) + ala.ex, reach = Math.max(0, outer - A.tipHalf), base = A.tipHalf * (1 - BULB_IN * clamp((BULB_FROM - outer / A.tipHalf) / BULB_SPAN, 0, 1));
+    const dots: CreaseDot[] = [], n = (FACET.length - 1) * SUB * 2, ala = A.wings[side < 0 ? 0 : 1]!, reach = Math.max(0, Math.abs(ala.c.x - T.x) + ala.ex - A.tipHalf);
     for (let i = 0; i <= n; i++) {
       const u = i / n, v = 0.5 + (u - 0.5) * span, f = v * (FACET.length - 1), j = Math.min(FACET.length - 2, Math.floor(f)), t = f - j;
       const at = (q: number): readonly [number, number] => FACET[clamp(q, 0, FACET.length - 1)]!;
       const cr = (c: 0 | 1): number => { const p0 = at(j - 1)[c], p1 = at(j)[c], p2 = at(j + 1)[c], p3 = at(j + 2)[c]; return 0.5 * (2 * p1 + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (3 * p1 - p0 - 3 * p2 + p3) * t * t * t); };
-      const x = T.x + side * (base + reach * cr(0)), y = T.y + A.tipRy * cr(1), z = skinZ(S, x, y, face(x, y), T.z + 0.02);
+      const x = T.x + side * (A.tipHalf + reach * cr(0)), y = T.y + A.tipRy * cr(1), z = skinZ(S, x, y, face(x, y), T.z + 0.02);
       if (z === null) continue;
       const h = 0.003, gx = S(x + h, y, z) - S(x - h, y, z), gy = S(x, y + h, z) - S(x, y - h, z), gz = S(x, y, z + h) - S(x, y, z - h), m = Math.hypot(gx, gy, gz) || 1;
       dots.push({ p: v3(x, y, z), n: v3(gx / m, gy / m, gz / m), half: 0 });

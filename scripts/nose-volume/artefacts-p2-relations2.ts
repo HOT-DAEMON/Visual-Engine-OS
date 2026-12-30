@@ -6,6 +6,8 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { encodePngRgba } from '../../src/core/png';
+import { caseSpec } from '../nose-3d/kit';
+import { settingNose } from './settings';
 import { headShot, noseShot, sheet, specOf, volumeCase, type Img, type Shot } from './kit';
 
 const RES = 1000, W = 300, H = 320;
@@ -21,9 +23,12 @@ const BOARDS: Record<string, () => Img[][]> = {
   // lignes : droit, charnu, épaté — colonnes : contre-plongée, trois quarts en contre-plongée, face
   columelle: () => ['droit', 'charnu', 'epate'].map((f) => nose(f, UNDER)),
   // lignes : `tip.alarBlend` 0, 0,5, 1 — colonnes : face, +30°, −30°
-  'pli-droit': () => [0, 0.5, 1].map((b) => nose('droit', PLY, b)),
   'pli-epate': () => [0, 0.5, 1].map((b) => nose('epate', PLY, b)),
-  'pli-charnu': () => [0, 0.5, 1].map((b) => nose('charnu', PLY, b)),
+  // grand nez de la campagne extrême (graine 19, aquilin) : lignes `tip.alarBlend` 0, 0,5, 1
+  'pli-grand': () => [0, 0.5, 1].map((alarBlend) => {
+    const base = settingNose('base', 19) as { tip?: object }, spec = caseSpec({ seed: 19, family: 'aquilin', variety: 'extreme', nose: { ...base, tip: { ...base.tip, alarBlend } } as never }).spec;
+    return PLY.map((v) => noseShot(spec, { ...v, res: 900, zoom: 2.2 }, W, H));
+  }),
   // lignes : droit, charnu — colonnes : face, +35°, −35°, profil, contre-plongée
   tete: () => ['droit', 'charnu'].map((f) => { const spec = specOf(volumeCase(f)); return HEAD.map((v) => headShot(spec, v, 520)); }),
 };

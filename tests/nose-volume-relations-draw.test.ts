@@ -24,8 +24,8 @@ describe('relations dessinées du nez (docs/NOSE-P2-RELATIONS-2.md)', () => {
     expect(facetLines(s, { yaw: 0, pitch: 0, roll: 0 }).length).toBe(2);
   }, 60_000);
 
-  it('petite pointe : aucun pli, même franc (limite documentée)', () => {
-    expect(facetDots(spec('droit', 0))).toEqual([]);
+  it('petite pointe et pointe bulbeuse : aucun pli, même franc (limite documentée)', () => {
+    for (const family of ['droit', 'charnu']) expect(facetDots(spec(family, 0)), family).toEqual([]);
   }, 60_000);
 
   it('témoin : sans la bande, la columelle ne se lit plus', () => {
