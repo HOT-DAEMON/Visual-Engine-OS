@@ -59,9 +59,47 @@ Ces cinq dimensions ne sont pas interchangeables.Par exemple, une peau peut avoi
 ### B.2 Grammaire de sous-tons 
 Il faut pouvoir composer :
 - Une dominante globale;- Des sous-tons régionaux;- Des transitions progressives;- Des variations asymétriques;- Des variations dépendantes de l'âge;- Des variations liées à l'exposition solaire;- Des variations physiologiques temporaires;- Des différences entre peau exposée et peau protégée.
+Il faut également éviter une erreur fréquente : utiliser une couleur d'ombre froide pour simuler un sous-ton froid.Un sous-ton est une propriété intrinsèque de la peau. Une ombre bleue est une conséquence possible de l'éclairage et de la direction artistique.
+Les deux peuvent coexister, mais ne doivent jamais être confondus.
+### B.3 3.4 Critique de l'utilisation d'OKLCH
+Le choix d'OKLCH est intéressant, mais la prescription est trop rapide.
+OKLCH peut être utile pour manipuler la couleur de manière perceptuelle. Toutefois :
+- Il ne représente pas directement la composition biologique de la peau.
+- Une variation de luminosité perceptuelle ne correspond pas nécessairement à une variation physique de pigmentation.
+- Le gamut disponible dépend de l'espace RGB de destination.
+- Les teintes peuvent devenir instables lorsque le chroma est très faible.
+- Les interpolations doivent gérer correctement les passages circulaires de teinte.
+- Une opération naïve sur les canaux peut produire des couleurs hors gamut ou des transitions artificielles.
+Il faut donc distinguer trois espaces :
+Espace de description:Identité chromatique et paramètres artistiques
+Espace de calcul:	Composition physique ou perceptuelle des phénomènes
+Espace de sortie:	Conversion vers RGB, SVG, raster et autres formats
+Ma recommandation : ne pas faire d'OKLCH le modèle universel de la peau. En faire un outil de transformation et de contrôle perceptuel au sein d'une architecture colorimétrique plus rigoureuse.
+Le document devrait également imposer une gestion explicite de la lumière linéaire, des conversions, des gamuts et des erreurs de quantification.
 ## C. La vascularisation et les colorations physiologiques
 Il faut une grammaire propre aux phénomènes vasculaires :- Rougeur des joues;- Rougeur du nez;- Rougeur des ailes du nez;- Rougeur des oreilles;- Coloration des lèvres et de leur périphérie;- Rougeurs diffuses;- Flush émotionnel;- Coloration liée à la température;- Variations vasculaires selon les zones du visage;- Apparence des vaisseaux superficiels;- Translucidité des tissus fins.
 La différence entre ces phénomènes et la diffusion sous-cutanée actuelle est fondamentale.Le subsurface actuel est essentiellement un réglage global de transition lumière/ombre. Il ne représente pas une carte anatomique de vascularisation.Il faut pouvoir avoir une peau naturellement peu rouge, une peau avec des joues fortement vascularisées, une peau présentant une rougeur localisée au nez, etc., sans modifier la couleur de base de tout le visage.
+Phénomène : Pigmentation sanguine - Fonction :Absorption spectrale liée au sang et à son état
+Phénomène : Distribution vasculaire - Fonction :Répartition spatiale des vaisseaux
+Phénomène : Coloration tissulaire - Fonction :Couleur apparente des tissus sous-jacents
+Phénomène : Transmission - Fonction :Passage de lumière à travers les tissus
+Phénomène : Diffusion multiple - Fonction :Redistribution de la lumière dans les tissus
+Phénomène : Réflexion de surface - Fonction :Réflexion à l'interface peau-environnement
+Il faut également prévoir la profondeur des vaisseaux, leur diamètre apparent, leur orientation, leur densité et leur visibilité.
+### C.1 Les phénomènes vasculaires oubliés
+Le document parle de rougeurs, mais ne couvre pas suffisamment :
+- Érythème localisé;- Érythème diffus;- Flush;- Télangiectasies;- Capillaires superficiels visibles;- Marbrures cutanées;- Cyanose;- Pâleur physiologique;- Coloration liée à la congestion;- Colorations périoculaires;- Colorations des lèvres et des extrémités;- Variations liées à la température.
+Il faut aussi différencier les vaisseaux réellement visibles des simples variations de coloration.
+### C.2 Le sang ne doit pas être représenté par une simple couleur rouge
+C'est une erreur de modélisation à éviter.Le résultat visuel dépend de plusieurs variables :
+- Profondeur du vaisseau;- Diamètre;- Densité;- Épaisseur des tissus qui le recouvrent;- Pigmentation de la peau;- État d'oxygénation;- Éclairage;- Angle d'observation.
+Un même réseau vasculaire ne doit donc pas avoir le même contraste sur toutes les carnations.
+La visibilité d'un phénomène vasculaire doit émerger de sa composition avec les propriétés des tissus environnants.
+### C.3 La diffusion sous-cutanée doit être beaucoup mieux définie
+Il faut notamment différencier :
+- Diffusion de courte distance;- Diffusion de longue distance;- Transmission à travers les tissus fins;- Transmission dans les zones épaisses;- Diffusion chromatique dépendante de la longueur d'onde;- Atténuation selon la profondeur;- Diffusion sous différents angles;- Interaction avec les structures anatomiques internes.
+Il doit aussi définir les limites de simulation.
+Il n'est pas nécessaire de développer un simulateur biomédical complet. Il faut en revanche une abstraction optique suffisamment expressive pour produire des résultats crédibles dans les différents styles.
 ## D. La distribution des couleurs sur l'anatomie
 Un moteur universel doit comprendre que la peau ne possède pas la même apparence partout.
 Il faut couvrir :
