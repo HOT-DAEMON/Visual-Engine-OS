@@ -185,3 +185,17 @@ Cela implique de préparer dès maintenant :
 - Des champs 3D attachés à la surface anatomique;- Des coordonnées stables dans l'espace local de la peau;- Des masques et champs pigmentaires indépendants;- Des relations entre les régions anatomiques;- Des normales et profondeurs permettant les interactions lumineuses;- Des états évolutifs pour l'animation.- Une composition indépendante du moteur de rendu final.
 C'est particulièrement important pour éviter qu'une rotation de tête, une déformation de joue ou une animation faciale fasse glisser les taches et les variations de pigmentation comme si elles étaient simplement peintes sur une image 2D.
 La pigmentation doit suivre la surface anatomique, se déformer avec elle et conserver sa cohérence.
+# Exemple de composition chromatique de peau
+Composition chromatique de la peau
+## Couche 1 : Identité chromatique intrinsèque
+Teinte de base, luminosité, saturation, sous-tons et variations régionales.
+## Couche 2 : Pigmentation et coloration locale
+Rougeurs, blush, coloration des oreilles, taches, variations pigmentaires.
+## Couche 3:Réponse vasculaire et sous-cutanée
+Rougeurs physiologiques, transparence, diffusion sous-cutanée et coloration des tissus.
+## Couche 4: Éclairage et volume
+Ombres de forme, ombres portées, occlusions, lumière directe et indirecte.
+## Couche 5: Réponse de surface
+Reflets, brillance, douceur des transitions, rugosité et microtexture.
+## Couche 6: Traduction artistique
+Simplification des couleurs, contours des ombres, accentuation des rougeurs, aplats et dégradés propres au style.
