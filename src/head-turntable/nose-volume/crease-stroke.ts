@@ -74,6 +74,8 @@ export const facetStrength = (spec: HeadTurnSpec): number => clamp((1 - spec.nos
 
 /** Saut de profondeur (U) entre deux points voisins au-delà duquel le relevé a quitté la boule. */
 const CLIFF = 0.002;
+/** Écart à la peau (U) au-delà duquel le trait lissé s'arrête (sous la borne de la règle `vol.nose.facet-on-skin`). */
+const SKIN_HOLD = 0.0022;
 /** Le plus long tronçon dont les voisins restent liés. */
 export function longestStretch<T>(items: readonly T[], linked: (a: T, b: T) => boolean): readonly T[] {
   let from = 0, best: readonly [number, number] = [0, 0];
@@ -110,7 +112,10 @@ export function facetDots(spec: HeadTurnSpec): readonly (readonly CreaseDot[])[]
     // un trait d'animateur est UN arc : la profondeur relevée ondule avec chaque relief (le trait sortait en « S » de trois quarts), on lui ajuste une parabole
     // il s'arrête d'abord au bord d'un creux : sous la boule, le relevé tombait de 0,08 U et la courbe ajustée passait dans le vide (`vol.nose.facet-on-skin`)
     const firm = longestStretch(dots, (a, b) => Math.abs(a.p.z - b.p.z) <= CLIFF), z = parabola(firm.map((d) => d.p.z));
-    return firm.map((d, i) => ({ ...d, p: v3(d.p.x, d.p.y, z[i]!), half: w * (0.25 + 0.85 * Math.sin((Math.PI * (i + 0.5)) / firm.length) ** 0.8) }));
+    // puis là où la courbe lissée quitte la peau : sur un grand nez la peau ondule en S, qu'une parabole ne suit pas jusqu'au bout
+    const fitted = firm.map((d, i) => ({ ...d, p: v3(d.p.x, d.p.y, z[i]!) })), lies = (d: CreaseDot): boolean => Math.abs(S(d.p.x, d.p.y, d.p.z)) <= SKIN_HOLD;
+    const kept = longestStretch(fitted, (a, b) => lies(a) && lies(b)).filter(lies);
+    return kept.map((d, i) => ({ ...d, half: w * (0.25 + 0.85 * Math.sin((Math.PI * (i + 0.5)) / kept.length) ** 0.8) }));
   });
   FACETS.set(built, { sig: k, out });
   return out;
