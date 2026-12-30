@@ -17,6 +17,10 @@
 - `nose-volume-rim-cap` : levier sur `tombant` sous 1 %.
 - `nose-volume-light` : sens de l'ombre portée ; `fin` (`tip-ala`) ; `aquilin` (`profile`) ; `extreme/16 ensellure` (`parts`).
 
+- `nose-volume` (constaté sur `7b212ba9`) : `fin/31`, `wide/12` et `wide/11` (règles bloquantes) ; `volume.depthSkew` illisible (0,23 % des pixels).
+
+Non lancés sur le code final : transition, rebord alaire, vues, lumières, lumière et matière hors campagne ; tests de la tête et tests hors volume du nez.
+
 ## Empreintes
 
 `tests/fixtures/nose-fingerprints.json` n'est PAS réécrit : les 38 entrées diffèrent déjà sans ce lot.
