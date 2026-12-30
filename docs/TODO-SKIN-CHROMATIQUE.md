@@ -375,6 +375,24 @@ Combinaison: Style × profondeur - Risque examiné :	Perte de hiérarchie visuel
 Attention : les relations ne doivent pas toutes être des dépendances obligatoires.
 Il faut pouvoir activer une hyperpigmentation sans activer une vascularisation particulière, par exemple.
 Le graphe doit distinguer :- Les dépendances nécessaires;- Les influences facultatives;- Les compensations;- Les incompatibilités;- Les interactions temporelles.
+# 3.2 Il faut distinguer cinq types de relations
+Le document en cite cinq, mais ne les définit pas assez.
+Je recommande les contrats suivants :
+1. Dépendance obligatoire : un phénomène nécessite une information ou une structure particulière;2. Influence facultative : deux phénomènes peuvent interagir sans dépendance;3. Compensation : une transformation peut neutraliser partiellement un effet;4. Incompatibilité : deux configurations ne peuvent pas coexister dans certaines conditions;5. Interaction temporelle : un phénomène modifie l'évolution d'un autre.
+Il faut ajouter deux catégories :
+6. Corrélation anatomique : deux phénomènes peuvent partager une distribution anatomique sans être causalement dépendants;7. Contrainte de conservation : certaines propriétés doivent rester cohérentes pendant une transformation.
+Exemple : la pigmentation doit suivre une joue qui se déforme, mais sa quantité intrinsèque ne doit pas être arbitrairement modifiée par cette déformation.
+9.3 Les relations doivent être testées dans les deux sens
+C'est un angle souvent négligé.Si augmenter la rugosité modifie les reflets, c'est normal.
+Mais si modifier les reflets modifie la rugosité, ce n'est pas nécessairement normal.
+Il faut donc tester :
+- A influence B.
+- B influence A.
+- A et B indépendants.
+- A et B combinés avec C.
+- A et B sous transformation temporelle.
+- A et B sous transformation artistique.
+Cela permet de détecter les dépendances accidentelles et les paramètres qui se contaminent mutuellement.
 # 7. Comment démontrer que le moteur est véritablement complet ?
 Je recommande de reprendre exactement la discipline de couverture que nous avons retenue pour les yeux, le nez et la bouche.
 Pas de programmation supplémentaire avant d'avoir terminé la spécification.
