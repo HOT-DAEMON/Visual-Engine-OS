@@ -2,6 +2,8 @@
 
 ## Priorité 2 (critique)
 
+Suite : `docs/NOSE-P2-RELATIONS-2.md` (lot 2) et ses restes, `docs/NOSE-P2-RELATIONS-2-REMAINING.md`, qui remplacent les points ci-dessous.
+
 - Transitions pointe-ailes, pointe-columelle, columelle-septum : non revues dans ce lot.
 - Coutures, recouvrements, contacts, occultations : seuls le pli et l'arc flottant ont été traités.
 - Brancher les règles de dessin dans le vérificateur de tête.
