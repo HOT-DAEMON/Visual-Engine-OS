@@ -135,7 +135,7 @@ describe('passe 53 — pipeline de visage', () => {
     expect(l!.iris.chroma).toEqual(r!.iris.chroma);
     expect(eyesOf(seed, { eyeIris: null }).every((e) => !e.iris.chroma)).toBe(true);
     expect(eyesOf(seed, { eyeIris: 'wheel' }).every((e) => e.iris.detail.motifs.length > 0)).toBe(true);
-  });
+  }, 240_000);   // passe 54 : ~100 s sur un cœur depuis la diversité par défaut (délai de 30 s dépassé)
 
   it('un œil en aplats ou `cel` garde son iris', () => {
     expect(eyesOf(3, { eyeIris: 'camellia', eyeFinish: 'cel' }).every((e) => !e.iris.chroma)).toBe(true);

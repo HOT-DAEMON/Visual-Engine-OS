@@ -113,3 +113,14 @@ describe('passe 54 — branchement dans verifyEye', () => {
     for (const id of ['iris-cover-ceiling', 'glints-leave-iris-readable', 'catchlight-above-centre']) expect(ids).toContain(id);
   });
 });
+
+describe('passe 54 — une famille nommée ou retirée n’est jamais remplacée par l’échange du mode rich', () => {
+  it('eyeIris: null garde l’iris de l’identité ; eyeIris nommé garde sa famille, sur 40 graines en preset full', () => {
+    for (let s = 1; s <= 40; s++) {
+      const eyes = (o: Obj) => (generateRandomFace(s, { id: 'f', eyePreset: 'full', ...o } as never).objects as Obj[]).filter((x) => x.kind === 'eye');
+      // Avec `null`, l'iris reste celui de l'identité : le même qu'en variation `auto`, qui n'échange jamais.
+      expect(eyes({ eyeIris: null }).map((e) => e.iris.chroma ?? null), `graine ${s}`).toEqual(eyes({ eyeIris: null, eyeFeatureVariation: 'auto' }).map((e) => e.iris.chroma ?? null));
+      expect(eyes({ eyeIris: 'astrolabe-moon', eyeIrisVariation: 0 }).every((e) => e.finish === 'cel' || e.finish === 'flat' || (e.iris.detail.ornaments as Obj[] | undefined)?.some((q) => q.shape === 'moon')), `graine ${s}`).toBe(true);
+    }
+  }, 240_000);
+});

@@ -49,8 +49,9 @@ export const moistWetDryBoundRich = (): number => { let m = 0; for (let i = 0; i
  * Passe 49 — point d'entrée : une part des yeux reçoit un iris COMPLET d'une famille de référence à la place du sien (`irisFamilySwap`, aucune fusion) ; toute la variation (usure, pupille, cils, reflets, atomes d'iris de la famille)
  * est alors tirée sur l'œil échangé. Les autres yeux : chemin historique.
  */
-export function richFeaturePatch(seed: number, finish: 'shaded' | 'flat' | 'cel', eye: Pick<EyeInput, 'kind'> & Obj, eyePx: number, lat: EyeLatents, base: Obj): Obj {
-  const patch = richIris(seed, finish, eye, eyePx, lat, base, irisFamilySwap(seed, finish, eye));
+export function richFeaturePatch(seed: number, finish: 'shaded' | 'flat' | 'cel', eye: Pick<EyeInput, 'kind'> & Obj, eyePx: number, lat: EyeLatents, base: Obj, familySwap = true): Obj {
+  // `familySwap: false` : l'appelant a nommé sa famille d'iris (ou `eyeIris: null`) — rien ne la remplace.
+  const patch = richIris(seed, finish, eye, eyePx, lat, base, familySwap ? irisFamilySwap(seed, finish, eye) : null);
   if (!inkMixOf((eye as { shape?: { style: string; ink?: InkMix | null } }).shape ?? { style: 'almond' })) return patch;
   // Enveloppe encrée : la référence dessine déjà ses traits du bas — aucun pli inférieur procédural par-dessus (le volume de peau, lui, reste).
   const lids = { ...(eye as { lids?: Obj }).lids, ...(patch.lids as Obj | undefined) } as { lower?: Obj | null };
