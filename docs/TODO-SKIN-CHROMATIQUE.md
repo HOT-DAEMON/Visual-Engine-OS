@@ -1,1 +1,152 @@
+## TRES IMPORTANT
+Ce document sert de renfort au moteur de peau qui existe déja dans le projet pas pour développer un moteur séparé de ce qui existe deja!Cette partie du projet doit être traité avec la plus grande rigeur et la plus grande richesse de composition chromatique de peau tres universel et assez complet..Aucun bricolage ne sera toléré..Tous les instructions présentes dans ce document doivent être disséqué et traiter avec la plus grande rigeur possible
+# Les véritables manquements artistiques
+Je vais maintenant dépasser les paramètres existants pour examiner ce qui manque à une grammaire universelle de la peau.
+## A. La pigmentation : le manque le plus fondamental
+Le moteur doit pouvoir représenter plusieurs phénomènes indépendants :
+Phénomène : Mélanine - Ce qu'il faut pouvoir représenter :Distribution, concentration, variations spatiales
+Phénomène : Pigmentation épidermique - Ce qu'il faut pouvoir représenter :	Couleur et profondeur apparente
+Phénomène : Pigmentation dermique - Ce qu'il faut pouvoir représenter :	Colorations plus profondes et diffuses
+Phénomène : Hétérogénéité naturelle - Ce qu'il faut pouvoir représenter :	Variations locales sans uniformité artificielle
+Phénomène : Hyperpigmentation - Ce qu'il faut pouvoir représenter :	Zones plus foncées localisées ou diffuses
+Phénomène : Hypopigmentation - Ce qu'il faut pouvoir représenter :	Zones moins pigmentées
+Phénomène : Taches de rousseur - Ce qu'il faut pouvoir représenter :	Formes, densités, distributions, tailles
+Phénomène : Lentigos - Ce qu'il faut pouvoir représenter :	Taches pigmentaires liées notamment à l'âge et au soleil
+Phénomène : Taches de naissance - Ce qu'il faut pouvoir représenter :	Variations pigmentaires congénitales
 
+Il faut éviter de confondre ces phénomènes.
+Par exemple (c'est un exemple parmi tant d'autres que le moteur doit absolument parfaitement maitrisé), les taches de rousseur ne sont pas simplement des petits points marron dessinés sur un visage. Leur densité, leur contraste, leur distribution, leur taille et leur relation avec les régions anatomiques déterminent leur apparence.Le moteur doit aussi pouvoir générer des peaux très homogènes, légèrement hétérogènes ou fortement marquées.Et surtout, il doit couvrir tout le continuum des carnations, sans enfermer les morphologies ou les origines humaines dans des palettes prédéfinies.
+## B. Les sous-tons et la complexité chromatique
+Il ne suffit pas de proposer une échelle allant du clair au foncé.
+Deux personnes ayant une luminosité cutanée comparable peuvent présenter des compositions chromatiques très différentes.
+Le moteur doit distinguer :
+- Sous-tons chauds;- Sous-tons froids;- Sous-tons neutres;- Sous-tons olive;- Dominantes jaunes;- Dominantes rouges;- Dominantes rosées;- Dominantes dorées.
+- Dominantes cuivrées;- Dominantes brunes;- Dominantes grisâtres ou violacées dans certaines conditions.
+Ces propriétés doivent être indépendantes de la luminosité.
+Il faut également permettre les variations locales : une personne peut avoir une dominante globale chaude, mais des zones périoculaires plus froides et des joues plus rouges.Le moteur actuel sait dériver une ombre bleutée et une lumière chaude. C'est utile pour l'éclairage artistique, mais ce n'est pas un système de sous-tons cutanés.
+## C. La vascularisation et les colorations physiologiques
+Il faut une grammaire propre aux phénomènes vasculaires :
+- Rougeur des joues;- Rougeur du nez;- Rougeur des ailes du nez;- Rougeur des oreilles;- Coloration des lèvres et de leur périphérie;- Rougeurs diffuses.
+- Flush émotionnel;- Coloration liée à la température;- Variations vasculaires selon les zones du visage;- Apparence des vaisseaux superficiels;- Translucidité des tissus fins.
+La différence entre ces phénomènes et la diffusion sous-cutanée actuelle est fondamentale.Le subsurface actuel est essentiellement un réglage global de transition lumière/ombre. Il ne représente pas une carte anatomique de vascularisation.Il faut pouvoir avoir une peau naturellement peu rouge, une peau avec des joues fortement vascularisées, une peau présentant une rougeur localisée au nez, etc., sans modifier la couleur de base de tout le visage.
+## D. La distribution des couleurs sur l'anatomie
+Un moteur universel doit comprendre que la peau ne possède pas la même apparence partout.
+Il faut couvrir :
+Région	Variations chromatiques à prendre en charge
+Région: Front - Variations chromatiques à prendre en charge:Pigmentation, brillance, rougeurs, zones de soleil
+Région: Tempes - Variations chromatiques à prendre en charge:	Transitions de pigmentation et ombres
+Région: Joues - Variations chromatiques à prendre en charge:	Rougeurs, taches, variations de sous-ton
+Région: Nez - Variations chromatiques à prendre en charge:	Rougeurs, pigmentation, brillance
+Région: Paupières - Variations chromatiques à prendre en charge:	Transparence, coloration vasculaire
+Région: Contour des yeux - Variations chromatiques à prendre en charge:	Cernes, pigmentation, vascularisation
+Région: Menton - Variations chromatiques à prendre en charge:	Rougeurs, pigmentation, ombres
+Région: Oreilles - Variations chromatiques à prendre en charge:	Translucidité, rougeurs, différences de pigmentation
+Région: Cou - Variations chromatiques à prendre en charge:	Transitions, plis, ombres portées
+Région: Décolleté - Variations chromatiques à prendre en charge:	Variations pigmentaires et exposition solaire
+Région: Mains - Variations chromatiques à prendre en charge:	Pigmentation, articulations, vascularisation
+Région: Coudes et genoux - Variations chromatiques à prendre en charge:	Épaississement, rugosité, hyperpigmentation
+Région: Pieds - Variations chromatiques à prendre en charge:	Variations régionales, callosités
+Région: Articulations - Variations chromatiques à prendre en charge:	Plis, zones de pression, pigmentation
+
+Le moteur possède déjà des régions nommées pour le visage. Mais sa grammaire chromatique n'exploite pas encore l'ensemble de ces possibilités.
+Il faut étendre la représentation des régions à l'ensemble du corps, avec des relations spatiales et anatomiques.
+## E. La texture chromatique et la microstructure de surface
+Le paramètre pores existe, mais la richesse de la surface cutanée dépasse largement les pores.
+Il faut pouvoir composer :
+- Pores fins, moyens et dilatés;- Densité variable selon les régions;- Microrelief irrégulier;- Plis superficiels;- Ridules;- Rides profondes;- Zones sèches;- Zones grasses;- Zones mixtes;- Peau satinée;- Peau mate;- Peau humide;- Peau mouillée;- Peau transpirante;- Peau écailleuse;- Peau rugueuse;- Peau cicatricielle.
+- Cicatrices hypertrophiques et atrophiques.
+Il faut aussi différencier la couleur du relief et la couleur du matériau.
+Une ride peut produire une ombre géométrique, une variation de pigmentation, une variation de rugosité ou plusieurs de ces phénomènes simultanément.
+Le moteur ne doit pas transformer systématiquement chaque irrégularité en trait sombre.
+## F. Les états temporaires de la peau
+C'est une dimension particulièrement importante pour ton objectif d'animation.
+Il faut une véritable grammaire d'états complet:
+État : Normal - Transformations:État cutané de référence
+État : Fatigué - Transformations:	Variations périoculaires et de fraîcheur
+État : Échauffé - Transformations:	Rougeurs et vascularisation
+État : Transpirant - Transformations:	Film humide, reflets, gouttelettes
+État : Mouillé - Transformations:	Film d'eau, transparence et réflexion
+État : Déshydraté - Transformations:	Aspect plus sec, texture et rugosité
+État : Refroidi - Transformations:	Modifications de coloration et de vascularisation
+État : Blessé - Transformations:	Ecchymoses, plaies, rougeurs
+État : Cicatrisé - Transformations:	Texture et pigmentation cicatricielles
+État : Vieillissant - Transformations:Pigmentation, rides, texture, relâchement
+Chaque état doit être indépendant et composable.
+Une personne peut être simultanément fatiguée, transpirante, blessée et éclairée par une lumière froide.
+Le moteur doit pouvoir combiner ces états sans que les paramètres se détruisent mutuellement.
+# 3. La véritable architecture chromatique à construire
+Je ne recommande pas d'ajouter cinquante paramètres directement à SkinMaterial.
+Cela reproduirait un problème que nous avons précisément cherché à éviter dans les autres composants : un catalogue de propriétés sans véritable grammaire de composition.
+Je recommande une architecture à plusieurs couches indépendantes.
+Architecture cible de la peau
+## 01 — Chromatic Identity
+Identité chromatique fondamentale
+- Couleur de base;- Luminosité;- Chroma;- Teinte;- Sous-tons;- Variabilité naturelle
+## 02 — Pigmentation Field
+Distribution spatiale de la pigmentation
+- Mélanine;- Taches;- Zones hyperpigmentées;- Zones hypopigmentées;- Freckles;- Marques congénitales
+## 03 — Vascular & Subsurface Field
+Coloration physiologique profonde
+- Vascularisation;- Rougeurs;- Translucidité;- Diffusion sous-cutanée;- Variations de température
+## 04 — Surface Appearance
+Apparence de la surface
+- Rugosité;- Pores;- Sébum;- Humidité;- Cicatrices;- Relief et microtexture
+## 05 — Lighting & Environment
+Interaction avec le monde extérieur
+- Lumières directes;- Lumières indirectes;- Rebonds colorés;- Ombres;- Réflexions;- Lumières de contour;- Atmosphère
+## 06 — Artistic Translation
+Traduction visuelle selon le style
+- Réalisme;- Semi-réalisme;- Anime;- Manga;- Illustration peinte;- Cel shading;- Styles graphiques expérimentaux.
+# 4. Ce que chaque couche doit réellement savoir faire
+## 01 — Chromatic Identity
+Je recommande de représenter la couleur de base dans un espace perceptuel tel que OKLCH, avec des paramètres distincts pour :
+- L : luminosité;- C : chroma;- H : teinte.
+Cela permettra de faire varier indépendamment la profondeur du teint, sa saturation et son sous-ton.Le projet possède déjà des fonctions OKLab dans src/relief/oklab.ts. Il faut étudier leur généralisation au moteur cutané, plutôt que créer un deuxième système de calcul colorimétrique.
+## 02 — Pigmentation Field
+La pigmentation doit être une distribution spatiale, et non une simple liste de couleurs.
+Chaque zone pigmentaire doit posséder :
+- Une position anatomique;- Une étendue;- Une forme;- Une intensité;- Une couleur ou une transformation chromatique;- Une profondeur apparente;- Une transition périphérique;- Une irrégularité contrôlée;- Une asymétrie;- Une relation avec les régions voisines.
+Les formes ne doivent pas être codées séparément comme des générateurs de taches. Elles doivent émerger de primitives réutilisables : champs, masques, gradients, formes organiques et relations.
+## 03 — Vascular & Subsurface Field
+Il faut séparer trois choses :
+1. La coloration vasculaire intrinsèque.
+2. La diffusion optique sous-cutanée.
+3. La réponse à la lumière.
+Ce sont des phénomènes différents, même lorsqu'ils produisent des couleurs rouges ou rosées proches.Le moteur doit pouvoir les calculer indépendamment et les composer.
+## 04 — Surface Appearance
+Le matériau doit pouvoir évoluer sans changer l'identité chromatique de la personne.
+Par exemple, rendre une peau humide ne doit pas modifier artificiellement sa pigmentation.
+L'humidité agit principalement sur le comportement optique de la surface : réflexion, rugosité apparente, gouttelettes et film liquide.
+## 05 — Lighting & Environment
+Il faut unifier les deux systèmes de rendu existants.
+La tête, le cou et le corps doivent partager le même modèle de matériau et la même logique de composition, tout en conservant leurs propres géométries, normales, occlusions et méthodes de rasterisation.
+Il ne faut surtout pas imposer le même algorithme de rendu à toutes les surfaces. Il faut imposer un contrat commun et garantir des résultats cohérents.
+## 06 — Artistic Translation
+C'est une dimension trop souvent oubliée.
+Un moteur universel ne doit pas produire une peau réaliste puis simplement appliquer un filtre anime.
+Il doit pouvoir traduire la même identité chromatique dans différentes grammaires artistiques :
+- Réalisme : transitions fines, variations locales et subtilité;- Semi-réalisme : volumes lisibles et richesse chromatique contrôlée;- Anime : aplats, ombres colorées, reflets graphiques;- Manga : valeurs, trames et contrastes;- Peinture : mélanges chromatiques, coups de pinceau et transitions expressives.
+L'identité du personnage doit rester reconnaissable à travers ces traductions.
+# 5. Les relations et interactions qui manquent
+Une architecture universelle ne se juge pas uniquement à ses paramètres individuels. Elle se juge à sa capacité à combiner ces paramètres.
+Voici des exemples de combinaisons que le moteur devra maîtriser :
+Combinaison: Peau foncée + lumière chaude - Résultat attendu :Éclairement riche sans décoloration artificielle
+Combinaison: Peau foncée + lumière froide - Résultat attendu :Ombres et reflets froids sans disparition du sous-ton
+Combinaison: Peau claire + rougeurs localisées - Résultat attendu :	Rougeurs visibles sans changer tout le teint
+Combinaison: Peau olive + vascularisation - Résultat attendu :Conservation du sous-ton olive
+Combinaison: Peau humide + peau grasse - Résultat attendu :	Deux comportements de surface distincts
+Combinaison: Vieillissement + hyperpigmentation - Résultat attendu :Rides et taches indépendantes mais coordonnées
+Combinaison: Peau mouillée + cicatrices - Résultat attendu :Réflexions adaptées aux différentes surfaces
+Combinaison: Transpiration + animation - Résultat attendu :Évolution temporelle des reflets et gouttelettes
+Combinaison: Trois-quarts + pigmentation asymétrique - Résultat attendu :	Conservation de la distribution spatiale
+Combinaison: Rotation complète + lumière mobile - Résultat attendu :Réponse cohérente des couleurs et des reliefs
+Attention : les relations ne doivent pas toutes être des dépendances obligatoires.
+
+Il faut pouvoir activer une hyperpigmentation sans activer une vascularisation particulière, par exemple.
+
+Le graphe doit distinguer :
+- Les dépendances nécessaires.
+- Les influences facultatives.
+- Les compensations.
+- Les incompatibilités.
+- Les interactions temporelles.
