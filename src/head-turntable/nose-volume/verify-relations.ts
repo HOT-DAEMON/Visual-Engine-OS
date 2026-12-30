@@ -5,7 +5,7 @@ import { defaultFrame } from '../render';
 import { withRig } from '../roll';
 import type { HeadTurnSpec, V3, View } from '../types';
 import { check, type Check, type Layer } from '../verify-types';
-import { creaseRuns, extent, FACET_BURIED, FACET_MIN, facetDots, facetStrength, type CreaseDot } from './crease-stroke';
+import { creaseRuns, extent, FACET_BURIED, FACET_MIN, facetDots, facetLines, facetStrength, type CreaseDot } from './crease-stroke';
 import { noseVolume } from './mesh';
 import { columellaBand } from './transitions';
 import { celSmoothCheck, creaseReadCheck, inkFloatCheck } from './verify-draw';
@@ -50,7 +50,7 @@ export function facetLength(s: HeadTurnSpec): number {
   let best = 0;
   for (const yaw of FACET_YAWS) {
     const { view, g, ppu } = frameOf(s, { yaw, pitch: 0, roll: 0 });
-    for (const r of creaseRuns(s, view, g, ppu, FACET_BURIED, facetDots(s))) best = Math.max(best, extent(r.run) / ppu);
+    for (const r of creaseRuns(s, view, g, ppu, FACET_BURIED, facetLines(s, view))) best = Math.max(best, extent(r.run) / ppu);
   }
   return best;
 }
@@ -64,7 +64,7 @@ export function inkBlots(s: HeadTurnSpec, floor = 0.01, least?: number): number 
   let count = 0;
   for (const yaw of [0, 30, -30, 65, -65]) {
     const { view, g, ppu } = frameOf(s, { yaw, pitch: 0, roll: 0 });
-    for (const r of [...creaseRuns(s, view, g, ppu, undefined, undefined, least), ...creaseRuns(s, view, g, ppu, FACET_BURIED, facetDots(s), least)]) if (r.run.length && extent(r.run) < floor * ppu) count++;
+    for (const r of [...creaseRuns(s, view, g, ppu, undefined, undefined, least), ...creaseRuns(s, view, g, ppu, FACET_BURIED, facetLines(s, view), least)]) if (r.run.length && extent(r.run) < floor * ppu) count++;
   }
   return count;
 }

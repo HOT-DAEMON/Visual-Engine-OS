@@ -70,9 +70,9 @@ const FACET: readonly (readonly [number, number])[] = [[0.06, -0.44], [0.19, -0.
 export const FACET_MIN = 0.12, FACET_SHORT = 0.4;
 /** Pointe bulbeuse (bord externe de l'aile sous `BULB_FROM` demi-largeurs de lobule, pleine sous `BULB_FROM - BULB_SPAN`) : le bord de la boule est rasant, le relevé y sautait jusqu'à la joue ; l'arc rentre de `BULB_IN`. */
 const BULB_FROM = 2.4, BULB_SPAN = 0.8, BULB_IN = 0.16;
-/** Écart maximal à la pointe (demi-largeurs de lobule) : plus loin, une petite pointe posait le trait dans le creux de l'aile et le pli franc sortait plus court que le pli doux. */
-const OFF_BALL = 1.08;
-export const facetStrength = (spec: HeadTurnSpec): number => clamp((1 - spec.nose.regions!.volume!.links.blend) / 2, 0, 1);
+/** Demi-largeur de lobule (U) sous laquelle le pli n'a pas la place d'exister : le reflet occupe la boule et le trait la rongeait (tache jugée sur image). */
+export const FACET_TIP_MIN = 0.019;
+export const facetStrength = (spec: HeadTurnSpec): number => (noseVolume(spec).field.anchors.tipHalf < FACET_TIP_MIN ? 0 : clamp((1 - spec.nose.regions!.volume!.links.blend) / 2, 0, 1));
 
 /** Saut de profondeur (U) entre deux points voisins au-delà duquel le relevé a quitté la boule. */
 const CLIFF = 0.002;
@@ -106,7 +106,7 @@ export function facetDots(spec: HeadTurnSpec): readonly (readonly CreaseDot[])[]
       const u = i / n, v = 0.5 + (u - 0.5) * span, f = v * (FACET.length - 1), j = Math.min(FACET.length - 2, Math.floor(f)), t = f - j;
       const at = (q: number): readonly [number, number] => FACET[clamp(q, 0, FACET.length - 1)]!;
       const cr = (c: 0 | 1): number => { const p0 = at(j - 1)[c], p1 = at(j)[c], p2 = at(j + 1)[c], p3 = at(j + 2)[c]; return 0.5 * (2 * p1 + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (3 * p1 - p0 - 3 * p2 + p3) * t * t * t); };
-      const x = T.x + side * Math.min(base + reach * cr(0), A.tipHalf * OFF_BALL), y = T.y + A.tipRy * cr(1), z = skinZ(S, x, y, face(x, y), T.z + 0.02);
+      const x = T.x + side * (base + reach * cr(0)), y = T.y + A.tipRy * cr(1), z = skinZ(S, x, y, face(x, y), T.z + 0.02);
       if (z === null) continue;
       const h = 0.003, gx = S(x + h, y, z) - S(x - h, y, z), gy = S(x, y + h, z) - S(x, y - h, z), gz = S(x, y, z + h) - S(x, y, z - h), m = Math.hypot(gx, gy, gz) || 1;
       dots.push({ p: v3(x, y, z), n: v3(gx / m, gy / m, gz / m), half: 0 });
@@ -124,6 +124,11 @@ export function facetDots(spec: HeadTurnSpec): readonly (readonly CreaseDot[])[]
   FACETS.set(built, { sig: k, out });
   return out;
 }
+
+/** Tangage (°, positif = vu d'en dessous) au-delà duquel le pli lobule-aile n'est plus dessiné : vu de dessous il se tassait en un tiret en travers du reflet. */
+export const FACET_PITCH_MAX = 18;
+/** Les plis lobule-aile que CETTE vue dessine. */
+export const facetLines = (spec: HeadTurnSpec, view: View): readonly (readonly CreaseDot[])[] => (view.pitch > FACET_PITCH_MAX ? [] : facetDots(spec));
 
 /** Au-delà de cet écart (U) entre deux points, ce n'est plus la même ligne (le relevé a sauté au pied de l'aile). */
 const JUMP = 0.006;
@@ -179,7 +184,7 @@ export const FACET_BURIED = 0.006;
 /** Encre le pli aile-joue et le pli lobule-aile dans l'image sur-échantillonnée. */
 export function strokeCrease(spec: HeadTurnSpec, view: View, g: GBuf, rgba: Float32Array, ppu: number, ink: RGB, weight: number): void {
   const touched = new Uint8Array(g.w * g.h);
-  for (const { run } of [...creaseRuns(spec, view, g, ppu), ...creaseRuns(spec, view, g, ppu, FACET_BURIED, facetDots(spec))]) for (const { x: px, y: py, r } of run) {
+  for (const { run } of [...creaseRuns(spec, view, g, ppu), ...creaseRuns(spec, view, g, ppu, FACET_BURIED, facetLines(spec, view))]) for (const { x: px, y: py, r } of run) {
     for (let y = Math.max(0, Math.floor(py - r)); y <= Math.min(g.h - 1, Math.ceil(py + r)); y++) for (let x = Math.max(0, Math.floor(px - r)); x <= Math.min(g.w - 1, Math.ceil(px + r)); x++) {
       const k = y * g.w + x;
       if (touched[k] || !g.id[k] || Math.hypot(x + 0.5 - px, y + 0.5 - py) > r) continue;
