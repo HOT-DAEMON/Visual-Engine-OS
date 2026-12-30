@@ -143,10 +143,41 @@ Combinaison: Rotation complète + lumière mobile - Résultat attendu :Réponse 
 Attention : les relations ne doivent pas toutes être des dépendances obligatoires.
 
 Il faut pouvoir activer une hyperpigmentation sans activer une vascularisation particulière, par exemple.
-
 Le graphe doit distinguer :
-- Les dépendances nécessaires.
-- Les influences facultatives.
-- Les compensations.
-- Les incompatibilités.
-- Les interactions temporelles.
+- Les dépendances nécessaires;- Les influences facultatives;- Les compensations;- Les incompatibilités;- Les interactions temporelles.
+# 7. Comment démontrer que le moteur est véritablement complet ?
+Je recommande de reprendre exactement la discipline de couverture que nous avons retenue pour les yeux, le nez et la bouche.
+Pas de programmation supplémentaire avant d'avoir terminé la spécification.
+## Phase 1 — Inventaire chromatique exhaustif
+Inventorier les phénomènes qui influencent réellement l'apparence de la peau :
+- Pigmentation;- Sous-tons;- Vascularisation;- Diffusion sous-cutanée;- Translucidité;- Réflexion;- Microtexture;- Vieillissement;- États physiologiques;- Marques cutanées;- Influence environnementale.
+## Phase 2 — Inventaire des paramètres atomiques
+Pour chaque paramètre :
+1. Définition;2. Domaine de valeurs;3. Bornes minimales et maximales;4. Unité ou convention;5. Consommateur réel;6. Influence géométrique;7. Influence chromatique.
+8. Influence matérielle;9. Influence temporelle;10. Interactions avec les autres paramètres.
+Un paramètre sans consommateur réel doit être identifié comme incomplet.
+## Phase 3 — Traçabilité du rendu
+Il faut suivre chaque paramètre depuis son contrat jusqu'aux pixels.
+Par exemple :
+pigmentation.intensity
+→ champ pigmentaire
+→ masque anatomique
+→ composition avec l'albédo
+→ transformation artistique
+→ rendu de la tête, du cou et du corps.
+Il faut démontrer que le paramètre change effectivement le résultat visuel.
+## Phase 4 — Matrice combinatoire
+Tester les combinaisons significatives, notamment :
+- Carnations × sous-tons;- Carnations × éclairages;- Pigmentation × âge;- Vascularisation × température;- Rugosité × humidité;- Pigmentation × style;- Asymétrie × rotation;- États cutanés × animation.
+Il ne faut pas simplement tester quelques presets.
+Il faut vérifier que les paramètres restent indépendants lorsqu'ils doivent l'être et interagissent correctement lorsqu'ils le doivent.
+## Phase 5 — Validation par les rendus
+Je voudrais notamment des planches de validation qui montrent :
+1. Une même personne dans 20 variations d'éclairage.
+2. Une même identité chromatique dans plusieurs styles artistiques.
+3. Une collection de carnations avec différentes compositions de sous-tons.
+4. Une même peau avec différents états physiologiques.
+5. Des variations anatomiques sur le visage et le corps.
+6. Des rotations de tête et de corps avec conservation des champs pigmentaires.
+7. Des animations de transpiration, rougeurs et humidité.
+Les rendus doivent être accompagnés de mesures : différences perceptuelles, conservation des sous-tons, continuité des régions, stabilité temporelle et absence d'artefacts.
