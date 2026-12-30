@@ -2,7 +2,7 @@ import { lerp } from '../curve';
 import type { Vec } from '../../geometry/eye/primitives';
 import type { FaceParams } from '../../schema';
 import type { NoseFrame } from './frame';
-import { humpWeight, irregularWave } from './morph';
+import { dorsumRelief, irregularWave } from './morph';
 
 /**
  * Profil du nez VU DE CÔTÉ (x = avancée devant le plan du visage, y = hauteur) : racine enfoncée, arête (droite, concave, convexe),
@@ -32,7 +32,7 @@ export function noseProfile(p: FaceParams, F: NoseFrame, samples: number, depthP
     const t = i / (samples - 1);
     // Droite racine → supra-pointe, plus l'écart en demi-sinusoïde (nul aux deux bouts : le profil se raccorde à la racine et à la pointe).
     const m = n.morph.bridge;
-    const z = lerp(-depthPx, zTip * 0.9, t) + bow * Math.sin(Math.PI * t) + L * (0.16 * m.hump * humpWeight(t, m.humpAt) + 0.04 * m.irregular * irregularWave(t));
+    const z = lerp(-depthPx, zTip * 0.9, t) + bow * Math.sin(Math.PI * t) + L * (0.16 * dorsumRelief(t, m) + 0.04 * m.irregular * irregularWave(t));
     ridge.push(z);
     if (i > 0) pts.push({ x: z, y: lerp(F.rootY, supratipY, t) });
   }

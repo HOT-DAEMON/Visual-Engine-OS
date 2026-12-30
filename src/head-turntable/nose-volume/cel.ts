@@ -4,6 +4,7 @@ import { noseVolume } from './mesh';
 import { lightInHead } from './light';
 import { lobuleInside } from './sulcus';
 import { monotoneCurve, smoothClosed, type Pt } from './curves';
+import { dorsumRead } from './dorsum-read';
 
 /**
  * OMBRE DESSINÉE du nez (`docs/NOSE-CEL-SHADOW.md`), styles à aplats : le ton n'est pas calculé pixel par pixel (ombre propre, cœur, rebond, plis : des petites
@@ -31,6 +32,17 @@ const LIT_WING = 0.68, SHADE_WING = 0.44, LIT_TAIL = 0.3;   // côté lumière l
 export const HUMP_READ = 0.34;
 /** Points de passage du bord interne (parts du trajet haut → bas) et demi-fenêtre de moyenne du relief : trois points = deux courbes, pas une ligne qui tremble. */
 const HUMP_FLOOR = -0.004, HUMP_AT = [0.3, 0.58, 0.84] as const, HUMP_WINDOW = 0.14;
+/**
+ * Avec une BOSSE lue (`dorsum-read.ts`), le coin naît au-dessus d'elle (`ABOVE` en part du trajet racine → pointe, jamais plus haut que `TOP_MIN`, au-delà le nez
+ * affleure le front et la pointe du coin se coupait), un point de passage est posé à son sommet, la moyenne est plus courte et elle peut franchir l'arête plus loin
+ * (`FLOOR_BUMP`, U) : née à mi-nez, l'ombre commençait SOUS la bosse. Avec un CREUX, le coin naît sous lui (le creux prend la lumière) : ombre courte.
+ */
+const ABOVE = 0.25, TOP_MIN = 0.2, APEX_WINDOW = 0.08, APEX_GAP = 0.13, FLOOR_BUMP = 0.009;
+/** Part de la hauteur du relief reportée sur le bord EXTERNE à son sommet : une bosse élargit l'ombre des deux côtés (os plus large), un creux la pince. */
+const DIP_BELOW = 0.14, DIP_MAX = 0.66;
+const OUTER_READ = 0.17, OUTER_MARGIN = 0.0075, OUTER_GAP = 0.003;
+/** Arête continue (grec) : remontée de la naissance, en part du trajet racine → pointe. */
+const STRAIGHT_RISE = 0.2;
 /** Vu d'en dessous, la queue du coin se réduit à une aiguille : sa naissance descend entre ces tangages (degrés), de cette part du segment racine → pointe. */
 const LOW_FROM = 8, LOW_TO = 32, LOW_DROP = 0.24;
 /** Écart minimal (U) entre le flanc du lobule et le point d'aile de la limite de base. */
@@ -61,28 +73,43 @@ export function noseCel(spec: HeadTurnSpec, view: View, L: LightModel): NoseCel 
   const rootY = spec.nose.rootY, shade = -side, w = shade > 0 ? b : a;
   // l'aile du contour reste HORS du lobule : sur une grosse pointe (charnu) le contour se croisait et l'ombre se cassait en tache détachée
   const wingOut = Math.max(Math.abs(w.c.x - T.x) + w.ex, 1.16 * A.tipHalf + WING_CLEAR);
-  const top = rootY + (SIDE_START + LOW_DROP * smooth(LOW_FROM, LOW_TO, view.pitch)) * (T.y - rootY), half = (y: number): number => A.ridgeHalf(y) * 0.62;
-  const mid = T.y - 1.7 * A.tipRy;
+  const D = dorsumRead(spec), mid = T.y - 1.7 * A.tipRy;
+  const plain = SIDE_START - STRAIGHT_RISE * D.straight, part = (D.y - rootY) / (T.y - rootY);
+  const above = D.height > 0 ? Math.max(TOP_MIN, Math.min(plain, part - ABOVE)) : Math.min(DIP_MAX, Math.max(plain, part + DIP_BELOW));
+  const top = rootY + (plain + (above - plain) * D.weight + LOW_DROP * smooth(LOW_FROM, LOW_TO, view.pitch)) * (T.y - rootY), half = (y: number): number => A.ridgeHalf(y) * 0.62;
   // LECTURE DU PROFIL DE FACE : le bord interne du plan latéral suit le relief de l'arête (écart à la corde racine → supra-pointe). Une bosse le fait saillir vers
   // le milieu, une ensellure le fait fuir : sans cela aquilin, busqué, ensellé et droit donnaient la même ombre de face.
   const z0 = A.ridgeZ(rootY), z1 = A.ridgeZ(mid), relief = (y: number): number => A.ridgeZ(y) - (z0 + (z1 - z0) * (y - rootY) / (mid - rootY));
-  const inner: [number, number][] = HUMP_AT.map((t) => {
-    const y = top + (mid - top) * t, mean = [-2, -1, 0, 1, 2].reduce((sum, i) => sum + relief(y + (i / 2) * HUMP_WINDOW * (mid - top)), 0) / 5;
-    return [Math.max(HUMP_FLOOR * t, half(y) - HUMP_READ * mean * smooth(0, 0.6, t)), y];   // fondu au sommet : le coin naît en pointe
+  const apex = (D.y - top) / (mid - top), marked = D.weight > 0 && apex > 0.12 && apex < 0.9;
+  const stops = marked ? [...HUMP_AT.filter((t) => Math.abs(t - apex) > APEX_GAP), apex].sort((u, v) => u - v) : [...HUMP_AT];
+  const span = HUMP_WINDOW + (APEX_WINDOW - HUMP_WINDOW) * D.weight, floor = HUMP_FLOOR - (D.height > 0 ? FLOOR_BUMP * D.weight : 0);
+  const inner: [number, number][] = stops.map((t) => {
+    const y = top + (mid - top) * t, mean = [-2, -1, 0, 1, 2].reduce((sum, i) => sum + relief(y + (i / 2) * span * (mid - top)), 0) / 5;
+    return [Math.max(floor * t, half(y) - HUMP_READ * mean * smooth(0, 0.6 - 0.35 * D.weight, t)), y];   // fondu au sommet : le coin naît en pointe
   });
   // flanc externe du coin : il se RESSERRE en montant ; sur un nez large le point haut dépassait le point bas et posait une encoche en S
   const sideHigh = Math.max(half(mid) + 0.012, 1.16 * A.tipHalf + 1.5 * WING_CLEAR);
+  // flanc externe, de bas en haut : le point d'origine, plus le sommet du relief lu quand il est distinct
+  const low45 = top + 0.45 * (mid - top), outerAt = (y: number): number => half(y) + OUTER_MARGIN - Math.min(0, HUMP_READ * relief(y));
+  const upper: [number, number][] = [[half(top) + OUTER_MARGIN - Math.min(0, HUMP_READ * relief(low45)), low45]];
+  if (marked) {
+    // jamais en deçà du bord interne : les deux bords croisés laissaient une miette détachée au-dessus d'une ensellure
+    const edgeIn = Math.max(floor, half(D.y) - HUMP_READ * relief(D.y)), bulge: [number, number] = [Math.max(edgeIn + OUTER_GAP, outerAt(D.y) + OUTER_READ * D.height * D.weight), D.y];
+    if (Math.abs(D.y - low45) < APEX_GAP * (mid - top)) upper[0] = bulge; else upper.push(bulge);
+    upper.sort((u, v) => v[1] - u[1]);
+  }
   const ring: [number, number][] = [
     [half(top) + 0.001, top], ...inner, [half(mid), mid], [Math.max(half(mid), 0.5 * A.tipHalf), T.y - 0.95 * A.tipRy], [1.06 * A.tipHalf, T.y - 0.12 * A.tipRy], [0.96 * A.tipHalf, T.y + 0.5 * A.tipRy],
     [0.9 * A.tipHalf, spec.nose.baseY + 0.05], [wingOut + 0.08, spec.nose.baseY + 0.05], [wingOut + 0.08, w.c.y - 0.7 * w.ey], [wingOut, w.c.y - 0.66 * w.ey], [Math.max(0.68 * wingOut, 1.16 * A.tipHalf + 0.5 * WING_CLEAR, sideHigh + 0.004), Math.min(w.c.y - 1.08 * w.ey, T.y - 0.45 * A.tipRy)],
-    [sideHigh, mid - 0.2 * A.tipRy], [half(top) + 0.0075 - Math.min(0, HUMP_READ * relief(top + 0.45 * (mid - top))), top + 0.45 * (mid - top)],
+    [sideHigh, mid - 0.2 * A.tipRy], ...upper,
   ];
   // angles voulus : la naissance du coin (0) et les trois points de fermeture hors du nez
-  const cornerAt = new Set([0, inner.length + 5, inner.length + 6, inner.length + 7]), curve = smoothClosed(ring, cornerAt);
+  const cornerAt = new Set([0, inner.length + 5, inner.length + 6, inner.length + 7]),   // indices AVANT le flanc externe : inchangés par `upper`
+   curve = smoothClosed(ring, cornerAt);
   const flank = (p: V3): number => {
     if (p.y < top - 0.004) return 0;
     const u = (p.x - A.ridgeX(Math.min(p.y, T.y))) * shade;
-    if (u <= 0) return 0;
+    if (u <= Math.min(0, floor)) return 0;   // une bosse fait mordre l'ombre au-delà de l'arête, côté éclairé (`floor` < 0)
     return smooth(-EDGE, EDGE, lobuleInside(curve, u, p.y));
   };
   // croissant porté sur la lèvre : largeur des ailes, profondeur de `volume.shadow`, pointe de la courbe du côté opposé à la lumière

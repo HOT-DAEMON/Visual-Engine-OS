@@ -11,15 +11,32 @@ export const bipolar = (v: number, lo: number, hi: number): number => (v < 0 ? 1
 /** Position du relief dorsal le long de l'arête (0 = racine, 1 = supra-pointe). */
 export const humpCentre = (humpAt: number): number => 0.525 + 0.225 * humpAt;
 
+/** Demi-longueur (en part de l'arête) du relief osseux : `humpSpan` −1 = bosse courte et anguleuse, 0 = 0,17, +1 = longue convexité (dos « romain »). */
+export const humpWidth = (span: number): number => 0.17 * bipolar(span, 0.72, 1.75);
+
 /**
- * Poids du relief dorsal à la position `t` : cloche étroite autour de son centre, nulle aux deux extrémités (raccords garantis), et FERMÉE avant
+ * Poids du relief dorsal à la position `t` : cloche autour de son centre, nulle aux deux extrémités (raccords garantis), et FERMÉE avant
  * t = 0,48 : le repère osseux `rhinion` du crâne est ancré sur la peau à t = 0,22 ; une bosse qui commence là le fait sortir de la peau
  * (`verifyProfile`, règle `bone-inside-skin`, constaté sur la famille busquée avant cette fermeture).
  */
-export const humpWeight = (t: number, humpAt: number): number => {
+export const humpWeight = (t: number, humpAt: number, span = 0): number => {
   const open = Math.min(1, Math.max(0, (t - 0.3) / 0.18));
-  return Math.exp(-(((t - humpCentre(humpAt)) / 0.17) ** 2)) * Math.min(1, 6 * t * (1 - t)) * open * open * (3 - 2 * open);
+  return Math.exp(-(((t - humpCentre(humpAt)) / humpWidth(span)) ** 2)) * Math.min(1, 6 * t * (1 - t)) * open * open * (3 - 2 * open);
 };
+
+/** Centre du tiers CARTILAGINEUX de l'arête (cartilages latéraux supérieurs et septum dorsal), sous la bosse osseuse. */
+export const CARTILAGE_AT = 0.78;
+/** Poids du relief cartilagineux : indépendant de la bosse, fermé avant t = 0,5 et nul à la supra-pointe. Ensemble ils donnent les profils en S, en « bec » ou en tremplin. */
+export const cartilageWeight = (t: number): number => {
+  const open = Math.min(1, Math.max(0, (t - 0.5) / 0.14));
+  return Math.exp(-(((t - CARTILAGE_AT) / 0.13) ** 2)) * Math.min(1, 6 * t * (1 - t)) * open * open * (3 - 2 * open);
+};
+
+/** Relief commandé de l'arête à la position `t`, en unités de bosse : os (`hump`, à `humpAt`, long de `humpSpan`) + cartilage (`cartilage`). Loi UNIQUE de la face, du profil et de la 3D. */
+export const dorsumRelief = (t: number, b: Pick<NoseMorph['bridge'], 'hump' | 'humpAt' | 'humpSpan' | 'cartilage'>): number =>
+  b.hump * humpWeight(t, b.humpAt, b.humpSpan) + CARTILAGE_GAIN * b.cartilage * cartilageWeight(t);
+/** Amplitude du relief cartilagineux rapportée à la bosse osseuse (le cartilage se creuse ou se bombe moins que l'os). */
+export const CARTILAGE_GAIN = 0.45;
 
 /** Ondulation d'une arête irrégulière (−1…1), déterministe, nulle aux deux extrémités. */
 export const irregularWave = (t: number): number => Math.sin(5.5 * Math.PI * t) * Math.sin(Math.PI * t);

@@ -113,6 +113,8 @@ export function composeNose(seed: number, options: NoseComposeOptions = {}): Com
   // ── Relations de cohérence : combinaisons contradictoires ramenées à une forme possible.
   // Une pointe relevée ne peut pas en même temps tomber.
   if (v['tip.rotation'] > 0.2 && v['morph.tip.droop'] > 0) v['morph.tip.droop'] *= Math.max(0, 1 - (v['tip.rotation'] - 0.2) * 2);
+  // Une pointe relevée ne porte pas non plus un dos « en bec » au-dessus d'elle.
+  if (v['tip.rotation'] > 0.2 && v['morph.bridge.cartilage'] > 0) v['morph.bridge.cartilage'] *= Math.max(0, 1 - (v['tip.rotation'] - 0.2) * 2);
   // Des narines très grandes demandent une base qui les porte.
   v['morph.nostril.size'] = Math.min(v['morph.nostril.size'], 0.45 + 0.8 * v['morph.alae.spread']);
   // Des ailes fines ne sont pas en même temps hautes et charnues.

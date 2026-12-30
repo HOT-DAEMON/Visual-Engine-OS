@@ -1,5 +1,5 @@
 import { el, urlRef } from '../../../../core/svg';
-import { humpCentre, humpWeight } from '../../../../face/nose/morph';
+import { CARTILAGE_AT, CARTILAGE_GAIN, cartilageWeight, humpCentre, humpWeight, humpWidth } from '../../../../face/nose/morph';
 import { gradientStop as stop } from '../../../../materials';
 import type { Vec } from '../../../../geometry/eye/primitives';
 import { closedD, inkStroke, ribbonD, spot, type SculptCtx } from './kit';
@@ -35,7 +35,7 @@ export function sculptBridge(c: SculptCtx): string[] {
     // Flanc du relief dorsal : ombre FONDUE sur le côté opposé à la lumière (un trait se lirait comme un glyphe posé sur le nez).
     if (m.hump > 0 || m.irregular > 0) {
       const k = Math.max(m.hump, m.irregular);
-      const flank = axis.map((_, i) => at(i, s * half[i]! * 0.92)).filter((_, i) => { const t = i / (n - 1); return m.irregular > 0.3 ? t > 0.1 && t < 0.85 : Math.abs(t - humpCentre(m.humpAt)) < 0.22; });
+      const flank = axis.map((_, i) => at(i, s * half[i]! * 0.92)).filter((_, i) => { const t = i / (n - 1); return m.irregular > 0.3 ? t > 0.1 && t < 0.85 : Math.abs(t - humpCentre(m.humpAt)) < 1.3 * humpWidth(m.humpSpan); });
       if (flank.length > 2) out.push(c.plane(ribbonD(flank, (2.5 + 3 * k) * u), c.shade, (0.12 + 0.42 * k) * away, 1.6));
     }
   }
@@ -53,14 +53,24 @@ export function sculptBridge(c: SculptCtx): string[] {
   if (m.hump !== 0) {
     const i = Math.round(humpCentre(m.humpAt) * (n - 1));
     const q = axis[i]!, w = half[i]!;
-    const k = Math.abs(m.hump) * humpWeight(humpCentre(m.humpAt), m.humpAt);
-    const h = (g.baseY - g.root.y) * 0.1;
+    const k = Math.abs(m.hump) * humpWeight(humpCentre(m.humpAt), m.humpAt, m.humpSpan);
+    const h = (g.baseY - g.root.y) * 0.1 * (humpWidth(m.humpSpan) / 0.17);
     if (m.hump > 0) {
       out.push(spot(c, 'hump-l', { x: q.x + dir.x * w * 0.35, y: q.y - h * 0.4 }, w * 0.8, h * 1.3, c.glow, 0.7 * k * I));
       out.push(spot(c, 'hump-u', { x: q.x - dir.x * w * 0.2, y: q.y + h * 1.15 }, w * 1.15, h * 0.75, c.shade, 0.75 * k));
     } else {
       out.push(spot(c, 'hump-s', q, w * 2.1, h * 1.2, c.shade, 0.85 * k));
       out.push(spot(c, 'hump-b', { x: q.x, y: q.y + h * 1.9 }, w * 0.9, h * 0.9, c.glow, 0.5 * k * I));
+    }
+  }
+  // Tiers cartilagineux, indépendant de la bosse : creux = bande d'ombre basse ; bombé = reflet allongé et ombre dessous.
+  if (m.cartilage !== 0) {
+    const i = Math.round(CARTILAGE_AT * (n - 1)), q = axis[i]!, w = half[i]!, h = (g.baseY - g.root.y) * 0.08;
+    const k = Math.abs(m.cartilage) * CARTILAGE_GAIN * cartilageWeight(CARTILAGE_AT);
+    if (m.cartilage < 0) out.push(spot(c, 'cart-s', q, w * 1.6, h, c.shade, 0.8 * k));
+    else {
+      out.push(spot(c, 'cart-l', { x: q.x + dir.x * w * 0.3, y: q.y }, w * 0.7, h * 1.4, c.glow, 0.75 * k * I));
+      out.push(spot(c, 'cart-u', { x: q.x - dir.x * w * 0.2, y: q.y + h * 1.4 }, w, h * 0.6, c.shade, 0.7 * k));
     }
   }
   return out;

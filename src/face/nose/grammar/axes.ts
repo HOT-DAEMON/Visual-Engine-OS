@@ -78,5 +78,8 @@ export const NOSE_AXES = {
   'morph.nostril.size': signed(0, { B: 0.26, P: -0.04 }),
   'morph.nostril.splay': signed(0, { B: -0.2, P: 0.1 }),
   'morph.columella.drop': signed(0, { L: 0.1 }),
+  // Ajoutés EN FIN de table : chaque axe consomme le flux d'écarts dans l'ordre, les précédents gardent exactement leurs tirages.
+  'morph.bridge.humpSpan': signed(0, undefined, 0.22),
+  'morph.bridge.cartilage': signed(0, undefined, 0.13),
 } satisfies Record<string, AxisLaw>;
 export type NoseAxis = keyof typeof NOSE_AXES;

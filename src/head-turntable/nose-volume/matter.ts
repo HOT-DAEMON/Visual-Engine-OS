@@ -5,6 +5,7 @@ import type { HeadTurnSpec, V3, View } from '../types';
 import { parseHex } from '../../core/color';
 import { noseVolume } from './mesh';
 import { lightInHead } from './light';
+import { dorsumRead } from './dorsum-read';
 
 /**
  * MATIÈRE du nez volumétrique (`docs/NOSE-VOLUME-LIGHT.md`) : ce que la peau fait de la lumière, région par région.
@@ -40,6 +41,22 @@ export function shadowMatter(spec: HeadTurnSpec, c: RGB, p: V3, n: V3, view: Vie
   return k > 0 ? mix(c, hex(lit.tones.lit), k * 0.62 * bounce) : c;
 }
 
+/** Demi-longueur maximale du reflet de crête (U), demi-largeur minimale, et relief de bosse sous lequel il n'est pas posé. */
+const GLINT_LONG = 0.024, GLINT_WIDE = 0.0026, GLINT_FROM = 0.35;
+/** Reflet de crête (0 … 1), bord net : amande effilée aux deux bouts, décalée vers la lumière. Sa longueur suit celle de la bosse, sa largeur celle de l'arête. */
+export function ridgeGlint(spec: HeadTurnSpec, p: V3, n: V3, side: -1 | 1, gloss: number): number {
+  const D = dorsumRead(spec), A = noseVolume(spec).field.anchors;
+  const bump = D.height > 0 ? D.weight : 0, straight = bump > 0 ? 0 : D.straight;
+  if (Math.max(bump, straight) < GLINT_FROM || n.z <= 0) return 0;
+  const rootY = spec.nose.rootY, span = A.tip.y - rootY;
+  const y = bump > 0 ? D.y : rootY + 0.42 * span, long = bump > 0 ? Math.min(GLINT_LONG, D.half) : 0.3 * span;
+  const v = (p.y - y) / long;
+  if (Math.abs(v) >= 1) return 0;
+  const wide = Math.max(GLINT_WIDE, (bump > 0 ? 0.36 : 0.14) * A.ridgeHalf(y)) * (1 - v * v);
+  const u = (p.x - A.ridgeX(p.y)) * side - 0.3 * A.ridgeHalf(y);
+  return (1 - smooth(wide - 0.0006, wide + 0.0006, Math.abs(u))) * (0.45 + 0.5 * gloss) * Math.max(bump, straight);
+}
+
 /** Reflets par région : un seul par région, sur des normales de substitution (les petits reliefs ne le morcellent pas). Jamais dans l'ombre. */
 export function noseHighlights(spec: HeadTurnSpec, c: RGB, p: V3, n: V3, view: View, lit: LitNose): RGB {
   const D = spec.nose.regions!.volume!, gloss = D.v.gloss;
@@ -65,6 +82,8 @@ export function noseHighlights(spec: HeadTurnSpec, c: RGB, p: V3, n: V3, view: V
     // `tip.highlight` : force du reflet de pointe, 0 = éteint, 0,5 = neutre, 1 = double (plafonné).
     k = Math.max(k, near * (1 - smooth(1 - edge, 1 + edge, shape)) * Math.min(1, (0.25 + 0.5 * gloss) * Math.max(0, 1.35 - R.tip) * D.links.shine));
   }
+  // CRÊTE : UN reflet en amande sur le relief du dos (bosse) ou une longue ligne sur une arête continue (grecque). De face, c'est lui qui dit le profil.
+  k = Math.max(k, ridgeGlint(spec, p, n, L.x >= 0 ? 1 : -1, gloss));
   // AILES : une tache large et faible sur le bombé externe.
   for (const g of A.wings) {
     const x = (p.x - g.c.x) / g.ex, y = (p.y - g.c.y) / g.ey, z = (p.z - g.c.z) / g.ez, q = Math.hypot(x, y, z);

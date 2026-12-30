@@ -1,7 +1,7 @@
 import { lerp, smooth } from '../curve';
 import type { FaceParams } from '../../schema';
 import type { NoseFrame } from './frame';
-import { bipolar, humpWeight, irregularWave } from './morph';
+import { bipolar, dorsumRelief, irregularWave } from './morph';
 import type { NoseDorsumGeo, NoseRootGeo } from './types';
 
 /** Nombre d'échantillons le long de l'arête (racine → supra-pointe). */
@@ -26,7 +26,7 @@ export function dorsumGeometry(p: FaceParams, F: NoseFrame): { root: NoseRootGeo
     const t = i / (DORSUM_SAMPLES - 1);
     // Déviation en C (`morph.bridge.deviation`, nulle aux deux bouts) et ondulation d'une arête irrégulière ; le relief dorsal élargit (bosse) ou pince (creux) l'arête de face.
     const wave = irregularWave(t) * b.irregular;
-    const relief = (1 + 0.55 * b.hump * humpWeight(t, b.humpAt)) * (1 + 0.2 * wave);
+    const relief = (1 + 0.55 * dorsumRelief(t, b)) * (1 + 0.2 * wave);
     axis.push({ x: dev * Math.sin(2 * Math.PI * t) + F.W * (0.05 * b.deviation * Math.sin(Math.PI * t) + 0.009 * wave), y: lerp(F.rootY, supratipY, t) });
     // Arête : la racine (large) se resserre vers le pont (`dorsumHalf`) sur la première moitié, puis s'évase jusqu'à la largeur de la pointe.
     half.push(lerp(lerp(F.rootHalf, F.dorsumHalf, smooth(t / 0.55)), F.tipHalf * 1.05, smooth((t - 0.55) / 0.45)) * relief);

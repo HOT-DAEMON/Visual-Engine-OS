@@ -18,6 +18,10 @@ export const NoseMorph = z
         hump: Signed,
         /** Position de ce relief entre la racine (−1) et la supra-pointe (+1) : haut = busqué, médian = aquilin. */
         humpAt: Signed,
+        /** Longueur de ce relief : −1 = bosse courte et anguleuse, +1 = longue convexité (dos « romain »). Sans effet si `hump` = 0. */
+        humpSpan: Signed,
+        /** Relief du tiers CARTILAGINEUX, indépendant de la bosse osseuse : −1 = creux (tremplin ; avec une bosse : profil en S), +1 = bombé (dos « en bec »). */
+        cartilage: Signed,
         /** Arête irrégulière (bosselures successives). */
         irregular: Part,
         /** Déviation latérale en C, vers la gauche (−1) ou la droite (+1) de l'image. La déviation en S reste `dorsum.shape = 'asymmetric'`. */

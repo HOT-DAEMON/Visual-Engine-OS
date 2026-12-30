@@ -1,6 +1,6 @@
 import { foldDepth } from '../face/jaw/chin-forms';
 import { chinShape } from '../face/jaw/structure';
-import { bipolar, humpWeight, irregularWave } from '../face/nose/morph';
+import { bipolar, dorsumRelief, irregularWave } from '../face/nose/morph';
 import type { FaceParams } from '../schema';
 import type { Frame } from './frame';
 import type { CPoint, SkullParams } from './types';
@@ -27,10 +27,12 @@ export function facePoints(face: FaceParams, sk: SkullParams, fr: Frame): CPoint
   // Écart du dorsum à la corde nasion → supra-pointe (px) : concave = creux, convexe = bosse ; sin(πt) s'annule aux deux bouts (raccord garanti).
   const off = (t: number): number => (shape === 'concave' ? -0.014 * H * c : shape === 'convex' ? 0.018 * H * c * (1 + 0.4 * Math.sin(Math.PI * t * 0.8)) : 0) * Math.sin(Math.PI * t);
   // Relief et irrégularités de `nose.morph.bridge` : mêmes lois que la vue de face (`face/nose/morph.ts`).
-  const bump = (t: number): number => H * (0.04 * m.bridge.hump * humpWeight(t, m.bridge.humpAt) + 0.007 * m.bridge.irregular * irregularWave(t));
+  const bump = (t: number): number => H * (0.04 * dorsumRelief(t, m.bridge) + 0.007 * m.bridge.irregular * irregularWave(t));
   const dorsum = (t: number, id?: string): CPoint => { const o = off(t) + bump(t); return { x: N.x + dx * t + nrm.x * o, y: N.y + dy * t + nrm.y * o, ...(id ? { id } : {}) }; };
   // Trois points suffisent à une courbe en demi-sinusoïde ; un relief localisé demande un échantillonnage plus serré.
-  const mid = m.bridge.hump !== 0 || m.bridge.irregular !== 0 ? [0.34, 0.46, 0.58, 0.7, 0.82] : [0.5, 0.78];
+  // Le relief cartilagineux culmine à 0,78 et un relief court (`humpSpan` < 0) passe entre des points espacés de 0,12 : échantillons ajoutés dans ces seuls cas.
+  const mid = m.bridge.cartilage !== 0 || (m.bridge.hump !== 0 && m.bridge.humpSpan < 0) ? [0.34, 0.42, 0.5, 0.58, 0.66, 0.74, 0.82, 0.9]
+    : m.bridge.hump !== 0 || m.bridge.irregular !== 0 ? [0.34, 0.46, 0.58, 0.7, 0.82] : [0.5, 0.78];
   const rot = face.nose.tip.rotation;
   const tipFront: CPoint = { x: x.tip - 0.004 * H, y: tipY + (0.012 + 0.006 * rt) * H * lobule };
   const tipUnder: CPoint = { x: x.tip - (0.02 + 0.012 * rt) * H * lobule, y: tipY + (0.026 + 0.01 * rt - 0.012 * rot) * H * lobule + 0.01 * H * m.tip.droop };
