@@ -121,6 +121,43 @@ Région: Articulations - Variations chromatiques à prendre en charge:	Plis, zon
 
 Le moteur possède déjà des régions nommées pour le visage. Mais sa grammaire chromatique n'exploite pas encore l'ensemble de ces possibilités.
 Il faut étendre la représentation des régions à l'ensemble du corps, avec des relations spatiales et anatomiques.
+### D.1 Le problème des régions anatomiques prédéfinies
+Supposons que le moteur possède :- Front;- Joues,- Nez;- Menton;- Cou;- Mains;- Genoux.
+Que se passe-t-il lorsqu'on veut représenter une pigmentation qui traverse la joue, passe près de l'oreille et descend vers le cou ? Que se passe-t-il lorsqu'une rougeur suit une articulation dont la position change ? Une collection de régions indépendantes ne suffit pas.
+Il faut des régions anatomiques capables de se chevaucher, de communiquer, de partager des frontières et d'être subdivisées.
+### D.2 Il manque une véritable topologie anatomique
+Je recommande de prévoir :
+- Régions principales;- Sous-régions;- Régions de transition;- Régions de chevauchement;- Frontières anatomiques;- Zones de jonction;- Zones de plis;- Zones de compression;- Zones de tension;- Zones de contact;- Zones de frottement.
+Chaque région doit disposer d'un identifiant stable et de relations spatiales avec les autres.
+### D.3 L'inventaire corporel est très incomplet
+Il faut notamment examiner :
+Région : Front et cuir chevelu - Phénomènes à couvrir:Pigmentation, sébum, exposition, vascularisation
+Région : Oreilles - Phénomènes à couvrir:	Translucidité, rougeurs, reliefs, pigmentation
+Région : Nuque - Phénomènes à couvrir:	Transitions, plis, frottements
+Région : Aisselles - Phénomènes à couvrir:Pigmentation, humidité, friction
+Région : Épaules - Phénomènes à couvrir:Exposition solaire, marques, cicatrices
+Région : Poitrine - Phénomènes à couvrir:	Variations pigmentaires, vascularisation
+Région : Dos - Phénomènes à couvrir:Marques, cicatrices, pigmentation diffuse
+Région : Abdomen - Phénomènes à couvrir:Plis, étirement, cicatrices
+Région : Coudes - Phénomènes à couvrir:Épaississement, sécheresse, hyperpigmentation
+Région : Avant-bras - Phénomènes à couvrir:Taches, vaisseaux, exposition
+Région : Poignets - Phénomènes à couvrir:	Plis, compression, vascularisation
+Région : Mains - Phénomènes à couvrir:	Articulations, ongles, plis, callosités
+Région : Hanches - Phénomènes à couvrir:Pression, plis, variations pigmentaires
+Région : Cuisses - Phénomènes à couvrir:Frottement, pigmentation, cicatrices
+Région : Genoux - Phénomènes à couvrir:Épaississement, plis, rugosité
+Région : Jambes - Phénomènes à couvrir:Vascularisation, marques, coloration
+Région : Chevilles - Phénomènes à couvrir:Pression, pigmentation, reliefs
+Région : Pieds	Callosités, plis, sécheresse, variations pigmentaires
+Il faut aussi considérer les zones de transition entre les muqueuses et la peau externe, les lèvres, les paupières et les jonctions anatomiques.
+### 5.4 La géométrie déformable est un angle critique
+La peau n'est pas un objet rigide.
+Quand le personnage :
+- Plie le coude;- Ferme le poing;- Sourit;- Gonfle les joues;- Plisse les yeux;- Tourne la tête;- Contracte le cou;- S'accroupit.
+Les régions cutanées changent de forme.
+Les champs pigmentaires doivent suivre ces transformations.
+Il faut donc distinguer les coordonnées UV, les coordonnées anatomiques locales, les coordonnées de surface et les coordonnées de déformation.
+Une simple position 3D initiale ne suffit pas.
 ## E. La texture chromatique et la microstructure de surface
 Le paramètre pores existe, mais la richesse de la surface cutanée dépasse largement les pores.
 Il faut pouvoir composer :
@@ -129,6 +166,32 @@ Il faut pouvoir composer :
 Il faut aussi différencier la couleur du relief et la couleur du matériau.
 Une ride peut produire une ombre géométrique, une variation de pigmentation, une variation de rugosité ou plusieurs de ces phénomènes simultanément.
 Le moteur ne doit pas transformer systématiquement chaque irrégularité en trait sombre.
+### E.1 La microstructure cutanée doit être décomposée
+Il manque notamment :
+Structure des pores
+- Diamètre;- Profondeur;- Densité;- Forme;- Orientation;- Distribution régionale;- Variabilité;- Visibilité selon la distance de caméra;
+Relief cutané
+- Microrelief;- Sillons;- Crêtes;- Plis fins;- Plis profonds;- Relief irrégulier;- Zones épaissies;- Zones amincies.
+Texture superficielle
+- Granularité;- Rugosité;- Desquamation;- Fissures;- Surface poudreuse;- Surface satinée;- Surface collante;- Surface humide.
+### E.2 Les rides ne sont pas uniquement des lignes
+Une ride doit être représentée comme une combinaison potentielle de :
+1. Déformation géométrique;2. Variation de normales;3. Variation de rugosité;4. Modification de pigmentation;5. Ombre propre;6. Ombre portée;7. Modification de réflexion.
+Et toutes ces composantes ne sont pas obligatoires.
+Il faut également différencier :
+- Ridules;- Rides d'expression;- Rides permanentes;- Plis de compression;- Plis gravitationnels;- Rides de déshydratation;- Plis anatomiques;- Rides liées à la cicatrisation.
+### E.3 Les cicatrices méritent une véritable grammaire
+Le document mentionne les cicatrices hypertrophiques et atrophiques, mais il manque :
+- Cicatrices planes;- Cicatrices rétractiles;- Cicatrices linéaires;- Cicatrices étendues;- Cicatrices irrégulières;- Cicatrices anciennes et récentes.
+- Cicatrices pigmentées;- Cicatrices dépigmentées;- Cicatrices avec vascularisation visible;- Cicatrices avec relief et changement de rugosité.
+Une cicatrice doit pouvoir être construite avec plusieurs champs indépendants : couleur, relief, texture, vascularisation et évolution.
+### E.4 L'angle très sous-estimé : le niveau de détail dépend de la distance
+La peau doit rester crédible en :
+- Très gros plan;- Portrait;- Plan taille;- Plan américain;- Plein pied;- Plan très éloigné.
+Un pore qui paraît naturel à 20 cm peut devenir un bruit visuel désastreux à 10 mètres.
+Il faut une véritable grammaire multi-échelle :
+- Microdétail;- Détail local;- Structure régionale;- Variation globale.
+Avec filtrage, transition entre niveaux de détail, stabilité temporelle et prévention du scintillement.
 ## F. Les états temporaires de la peau
 C'est une dimension particulièrement importante pour ton objectif d'animation.
 Il faut une véritable grammaire d'états complet:
@@ -145,6 +208,34 @@ Il faut une véritable grammaire d'états complet:
 Chaque état doit être indépendant et composable.
 Une personne peut être simultanément fatiguée, transpirante, blessée et éclairée par une lumière froide.
 Le moteur doit pouvoir combiner ces états sans que les paramètres se détruisent mutuellement.
+### F.1 Il faut une architecture causale
+Exemple :
+Événement : effort physique
+Augmentation de l'activité physiologique
+Réponse thermique : Échauffement des tissus
+Réponse sudorale : Production de sueur
+Réponse vasculaire : Modification des rougeurs
+Réponse de surface : Film humide et gouttelettes
+Composition visuelle finale : Interaction avec la pigmentation, la géométrie, le matériau, l'éclairage et le style.
+Cette architecture permet de produire des états visuellement proches à partir de causes différentes, sans confondre leur origine.
+### F.2 États supplémentaires oubliés
+- Frissons;- Pâleur temporaire;- Flush émotionnel;- Stress;- Peur;- Effort intense;- Fièvre;- Refroidissement extrême;- Déshydratation;- Transpiration localisée.
+- Transpiration abondante;- Peau collante;- Peau couverte de poussière;- Peau couverte de boue;- Contact avec de l'eau;- Contact avec des substances colorantes.
+- Irritation;- Inflammation;- Ecchymose en formation;- Ecchymose en évolution;- Plaie ouverte;- Croûte;- Cicatrisation progressive.
+### F.3 La temporalité doit être atomique
+Pour chaque phénomène animé, il faut définir :
+- État initial;- Déclencheur;- Intensité;- Durée;- Latence;- Temps de montée;- Temps de décroissance;- Persistance;- Seuil d'activation;- Seuil de disparition.
+- Réversibilité;- Historique;- Interaction avec les autres phénomènes.
+Exemple : une rougeur qui apparaît rapidement après un effort ne doit pas nécessairement disparaître aussi rapidement.
+La génération d'animation doit pouvoir représenter cette différence.
+### F.4 Il manque la notion de continuité entre les images
+Un système qui recalcule indépendamment la peau à chaque frame risque de produire :
+- Des taches qui scintillent.
+- Des pores qui changent de position.
+- Des gouttelettes qui apparaissent et disparaissent.
+- Des rougeurs qui varient arbitrairement.
+- Des textures qui glissent sur le visage.
+Il faut des identifiants persistants pour les phénomènes, une simulation déterministe, une mémoire d'état et des trajectoires temporelles cohérentes.
 # 3. La véritable architecture chromatique à construire
 Je ne recommande pas d'ajouter cinquante paramètres directement à SkinMaterial.
 Cela reproduirait un problème que nous avons précisément cherché à éviter dans les autres composants : un catalogue de propriétés sans véritable grammaire de composition.
@@ -152,7 +243,10 @@ Je recommande une architecture à plusieurs couches indépendantes.
 Architecture cible de la peau
 ## 01 — Chromatic Identity
 Nature réelle : Identité chromatique fondamentale et propriétés intrinsèques
-- Couleur de base;- Luminosité;- Chroma;- Teinte;- Sous-tons;- Variabilité naturelle
+- Couleur de base;- Luminosité;- Chroma;- Teinte;- Sous-tons;- Variabilité naturelle;- Identité chromatique permanente;- Variation régionale permanente;- Variation liée à l'âge;- Variation liée à l'environnement;- Variation physiologique temporaire;- Variation artistique.
+Une identité doit pouvoir rester stable pendant que les autres propriétés évoluent.
+Je recommande également un mécanisme de référence permettant de comparer l'apparence du personnage avant et après une transformation.
+Exemple : un personnage peut être fatigué, transpirant, blessé et éclairé par une lumière violette. Le moteur doit pouvoir retrouver son identité chromatique initiale en retirant ces transformations.
 ## 02 — Pigmentation Field
 Nature réelle : Distribution spatiale de la pigmentation et de phénomènes
 - Mélanine;- Taches;- Zones hyperpigmentées;- Zones hypopigmentées;- Freckles;- Marques congénitales
