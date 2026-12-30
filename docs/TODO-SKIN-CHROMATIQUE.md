@@ -108,22 +108,14 @@ Chaque zone pigmentaire doit posséder :
 - Une position anatomique;- Une étendue;- Une forme;- Une intensité;- Une couleur ou une transformation chromatique;- Une profondeur apparente;- Une transition périphérique;- Une irrégularité contrôlée;- Une asymétrie;- Une relation avec les régions voisines.
 Les formes ne doivent pas être codées séparément comme des générateurs de taches. Elles doivent émerger de primitives réutilisables : champs, masques, gradients, formes organiques et relations.
 ## 03 — Vascular & Subsurface Field
-Il faut séparer trois choses :
-1. La coloration vasculaire intrinsèque.
-2. La diffusion optique sous-cutanée.
-3. La réponse à la lumière.
+Il faut séparer trois choses :1. La coloration vasculaire intrinsèque;2. La diffusion optique sous-cutanée;3. La réponse à la lumière.
 Ce sont des phénomènes différents, même lorsqu'ils produisent des couleurs rouges ou rosées proches.Le moteur doit pouvoir les calculer indépendamment et les composer.
 ## 04 — Surface Appearance
-Le matériau doit pouvoir évoluer sans changer l'identité chromatique de la personne.
-Par exemple, rendre une peau humide ne doit pas modifier artificiellement sa pigmentation.
-L'humidité agit principalement sur le comportement optique de la surface : réflexion, rugosité apparente, gouttelettes et film liquide.
+Le matériau doit pouvoir évoluer sans changer l'identité chromatique de la personne.Par exemple, rendre une peau humide ne doit pas modifier artificiellement sa pigmentation.L'humidité agit principalement sur le comportement optique de la surface : réflexion, rugosité apparente, gouttelettes et film liquide.
 ## 05 — Lighting & Environment
-Il faut unifier les deux systèmes de rendu existants.
-La tête, le cou et le corps doivent partager le même modèle de matériau et la même logique de composition, tout en conservant leurs propres géométries, normales, occlusions et méthodes de rasterisation.
-Il ne faut surtout pas imposer le même algorithme de rendu à toutes les surfaces. Il faut imposer un contrat commun et garantir des résultats cohérents.
+Il faut unifier les deux systèmes de rendu existants.La tête, le cou et le corps doivent partager le même modèle de matériau et la même logique de composition, tout en conservant leurs propres géométries, normales, occlusions et méthodes de rasterisation.Il ne faut surtout pas imposer le même algorithme de rendu à toutes les surfaces. Il faut imposer un contrat commun et garantir des résultats cohérents.
 ## 06 — Artistic Translation
-C'est une dimension trop souvent oubliée.
-Un moteur universel ne doit pas produire une peau réaliste puis simplement appliquer un filtre anime.
+C'est une dimension trop souvent oubliée.Un moteur universel ne doit pas produire une peau réaliste puis simplement appliquer un filtre anime.
 Il doit pouvoir traduire la même identité chromatique dans différentes grammaires artistiques :
 - Réalisme : transitions fines, variations locales et subtilité;- Semi-réalisme : volumes lisibles et richesse chromatique contrôlée;- Anime : aplats, ombres colorées, reflets graphiques;- Manga : valeurs, trames et contrastes;- Peinture : mélanges chromatiques, coups de pinceau et transitions expressives.
 L'identité du personnage doit rester reconnaissable à travers ces traductions.
@@ -141,10 +133,8 @@ Combinaison: Transpiration + animation - Résultat attendu :Évolution temporell
 Combinaison: Trois-quarts + pigmentation asymétrique - Résultat attendu :	Conservation de la distribution spatiale
 Combinaison: Rotation complète + lumière mobile - Résultat attendu :Réponse cohérente des couleurs et des reliefs
 Attention : les relations ne doivent pas toutes être des dépendances obligatoires.
-
 Il faut pouvoir activer une hyperpigmentation sans activer une vascularisation particulière, par exemple.
-Le graphe doit distinguer :
-- Les dépendances nécessaires;- Les influences facultatives;- Les compensations;- Les incompatibilités;- Les interactions temporelles.
+Le graphe doit distinguer :- Les dépendances nécessaires;- Les influences facultatives;- Les compensations;- Les incompatibilités;- Les interactions temporelles.
 # 7. Comment démontrer que le moteur est véritablement complet ?
 Je recommande de reprendre exactement la discipline de couverture que nous avons retenue pour les yeux, le nez et la bouche.
 Pas de programmation supplémentaire avant d'avoir terminé la spécification.
@@ -160,11 +150,7 @@ Un paramètre sans consommateur réel doit être identifié comme incomplet.
 Il faut suivre chaque paramètre depuis son contrat jusqu'aux pixels.
 Par exemple :
 pigmentation.intensity
-→ champ pigmentaire
-→ masque anatomique
-→ composition avec l'albédo
-→ transformation artistique
-→ rendu de la tête, du cou et du corps.
+→ champ pigmentaire;→ masque anatomique;→ composition avec l'albédo;→ transformation artistique;→ rendu de la tête, du cou et du corps.
 Il faut démontrer que le paramètre change effectivement le résultat visuel.
 ## Phase 4 — Matrice combinatoire
 Tester les combinaisons significatives, notamment :
@@ -173,11 +159,29 @@ Il ne faut pas simplement tester quelques presets.
 Il faut vérifier que les paramètres restent indépendants lorsqu'ils doivent l'être et interagissent correctement lorsqu'ils le doivent.
 ## Phase 5 — Validation par les rendus
 Je voudrais notamment des planches de validation qui montrent :
-1. Une même personne dans 20 variations d'éclairage.
-2. Une même identité chromatique dans plusieurs styles artistiques.
-3. Une collection de carnations avec différentes compositions de sous-tons.
-4. Une même peau avec différents états physiologiques.
-5. Des variations anatomiques sur le visage et le corps.
-6. Des rotations de tête et de corps avec conservation des champs pigmentaires.
-7. Des animations de transpiration, rougeurs et humidité.
+1. Une même personne dans 20 variations d'éclairage;2. Une même identité chromatique dans plusieurs styles artistiques;3. Une collection de carnations avec différentes compositions de sous-tons;4. Une même peau avec différents états physiologiques;5. Des variations anatomiques sur le visage et le corps;6. Des rotations de tête et de corps avec conservation des champs pigmentaires;7. Des animations de transpiration, rougeurs et humidité.
 Les rendus doivent être accompagnés de mesures : différences perceptuelles, conservation des sous-tons, continuité des régions, stabilité temporelle et absence d'artefacts.
+# 8. Mon ordre de priorité pour Visual-Engine-OS
+Je ne commencerais pas par les rides, les taches de rousseur ou les cicatrices.Je commencerais par l'architecture fondamentale qui permettra de les représenter correctement.
+## 1. P0 — Universal Skin Chromatic Model
+   Définir l'identité chromatique, les sous-tons, la pigmentation et les champs spatiaux.
+## 2. P1 — Skin Pigmentation Grammar 
+   Construire les primitives et relations de pigmentation, d'hétérogénéité et de marques cutanées.
+## 3. P2 — Vascular & Subsurface Grammar  
+   Séparer vascularisation, diffusion, translucence et coloration physiologique.
+## 4. P3 — Skin Surface & Microtexture 
+   Développer rugosité, pores, sébum, humidité, rides et cicatrices.
+## 5. P4 — Unified Skin Composition Pipeline 
+   Unifier tête, cou et corps sur un contrat commun de matériau et de composition.
+## 6. P5 — Artistic Translation
+   Assurer la traduction dans les styles réaliste, semi-réaliste, anime, manga et peinture.
+## 7. P6 — Temporal Skin Engine
+   Préparer les transformations temporelles, les états physiologiques et l'animation.
+
+# 9. Une décision architecturale importante pour l'avenir
+Je voudrais insister sur un point.Le moteur ne doit pas considérer la peau comme une simple couleur appliquée sur une géométrie.
+Il doit considérer la peau comme un système vivant de propriétés chromatiques, optiques, anatomiques et temporelles.
+Cela implique de préparer dès maintenant :
+- Des champs 3D attachés à la surface anatomique;- Des coordonnées stables dans l'espace local de la peau;- Des masques et champs pigmentaires indépendants;- Des relations entre les régions anatomiques;- Des normales et profondeurs permettant les interactions lumineuses;- Des états évolutifs pour l'animation.- Une composition indépendante du moteur de rendu final.
+C'est particulièrement important pour éviter qu'une rotation de tête, une déformation de joue ou une animation faciale fasse glisser les taches et les variations de pigmentation comme si elles étaient simplement peintes sur une image 2D.
+La pigmentation doit suivre la surface anatomique, se déformer avec elle et conserver sa cohérence.
