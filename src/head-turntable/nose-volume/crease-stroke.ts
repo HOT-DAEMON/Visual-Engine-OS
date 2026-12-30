@@ -70,11 +70,13 @@ const FACET: readonly (readonly [number, number])[] = [[0.06, -0.44], [0.19, -0.
 export const FACET_MIN = 0.12, FACET_SHORT = 0.4;
 /** Pointe bulbeuse (bord externe de l'aile sous `BULB_FROM` demi-largeurs de lobule, pleine sous `BULB_FROM - BULB_SPAN`) : le bord de la boule est rasant, le relevé y sautait jusqu'à la joue ; l'arc rentre de `BULB_IN`. */
 const BULB_FROM = 2.4, BULB_SPAN = 0.8, BULB_IN = 0.16;
+/** Écart maximal à la pointe (demi-largeurs de lobule) : plus loin, une petite pointe posait le trait dans le creux de l'aile et le pli franc sortait plus court que le pli doux. */
+const OFF_BALL = 1.08;
 export const facetStrength = (spec: HeadTurnSpec): number => clamp((1 - spec.nose.regions!.volume!.links.blend) / 2, 0, 1);
 
 /** Saut de profondeur (U) entre deux points voisins au-delà duquel le relevé a quitté la boule. */
 const CLIFF = 0.002;
-/** Écart à la peau (U) au-delà duquel le trait lissé s'arrête (sous la borne de la règle `vol.nose.facet-on-skin`). */
+/** Écart à la peau (U) toléré pour le trait lissé (sous la borne de la règle `vol.nose.facet-on-skin`). */
 const SKIN_HOLD = 0.0022;
 /** Le plus long tronçon dont les voisins restent liés. */
 export function longestStretch<T>(items: readonly T[], linked: (a: T, b: T) => boolean): readonly T[] {
@@ -104,7 +106,7 @@ export function facetDots(spec: HeadTurnSpec): readonly (readonly CreaseDot[])[]
       const u = i / n, v = 0.5 + (u - 0.5) * span, f = v * (FACET.length - 1), j = Math.min(FACET.length - 2, Math.floor(f)), t = f - j;
       const at = (q: number): readonly [number, number] => FACET[clamp(q, 0, FACET.length - 1)]!;
       const cr = (c: 0 | 1): number => { const p0 = at(j - 1)[c], p1 = at(j)[c], p2 = at(j + 1)[c], p3 = at(j + 2)[c]; return 0.5 * (2 * p1 + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (3 * p1 - p0 - 3 * p2 + p3) * t * t * t); };
-      const x = T.x + side * (base + reach * cr(0)), y = T.y + A.tipRy * cr(1), z = skinZ(S, x, y, face(x, y), T.z + 0.02);
+      const x = T.x + side * Math.min(base + reach * cr(0), A.tipHalf * OFF_BALL), y = T.y + A.tipRy * cr(1), z = skinZ(S, x, y, face(x, y), T.z + 0.02);
       if (z === null) continue;
       const h = 0.003, gx = S(x + h, y, z) - S(x - h, y, z), gy = S(x, y + h, z) - S(x, y - h, z), gz = S(x, y, z + h) - S(x, y, z - h), m = Math.hypot(gx, gy, gz) || 1;
       dots.push({ p: v3(x, y, z), n: v3(gx / m, gy / m, gz / m), half: 0 });
@@ -112,10 +114,12 @@ export function facetDots(spec: HeadTurnSpec): readonly (readonly CreaseDot[])[]
     // un trait d'animateur est UN arc : la profondeur relevée ondule avec chaque relief (le trait sortait en « S » de trois quarts), on lui ajuste une parabole
     // il s'arrête d'abord au bord d'un creux : sous la boule, le relevé tombait de 0,08 U et la courbe ajustée passait dans le vide (`vol.nose.facet-on-skin`)
     const firm = longestStretch(dots, (a, b) => Math.abs(a.p.z - b.p.z) <= CLIFF), z = parabola(firm.map((d) => d.p.z));
-    // puis là où la courbe lissée quitte la peau : sur un grand nez la peau ondule en S, qu'une parabole ne suit pas jusqu'au bout
-    const fitted = firm.map((d, i) => ({ ...d, p: v3(d.p.x, d.p.y, z[i]!) })), lies = (d: CreaseDot): boolean => Math.abs(S(d.p.x, d.p.y, d.p.z)) <= SKIN_HOLD;
-    const kept = longestStretch(fitted, (a, b) => lies(a) && lies(b)).filter(lies);
-    return kept.map((d, i) => ({ ...d, half: w * (0.25 + 0.85 * Math.sin((Math.PI * (i + 0.5)) / kept.length) ** 0.8) }));
+    // sur un grand nez la peau ondule en S, qu'une parabole ne suit pas : les seuls points qui s'en écartent reviennent vers le relevé (couper là raccourcissait le trait de moitié)
+    return firm.map((d, i) => {
+      let at = z[i]!;
+      for (let pass = 0; pass < 4 && Math.abs(S(d.p.x, d.p.y, at)) > SKIN_HOLD; pass++) at = (at + d.p.z) / 2;
+      return { ...d, p: v3(d.p.x, d.p.y, at), half: w * (0.25 + 0.85 * Math.sin((Math.PI * (i + 0.5)) / firm.length) ** 0.8) };
+    });
   });
   FACETS.set(built, { sig: k, out });
   return out;
