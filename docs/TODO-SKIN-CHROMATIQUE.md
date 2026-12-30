@@ -276,24 +276,71 @@ Cette distinction est fondamentale pour empêcher qu'une fonctionnalité soit te
 ## 01 — Chromatic Identity
 Je recommande de représenter la couleur de base dans un espace perceptuel tel que OKLCH, avec des paramètres distincts pour :
 - L : luminosité;- C : chroma;- H : teinte.
-Cela permettra de faire varier indépendamment la profondeur du teint, sa saturation et son sous-ton.Le projet possède déjà des fonctions OKLab dans src/relief/oklab.ts. Il faut étudier leur généralisation au moteur cutané, plutôt que créer un deuxième système de calcul colorimétrique.
+Cela permettra de faire varier indépendamment la profondeur du teint, sa saturation et son sous-ton.Le projet possède déjà des fonctions OKLab dans src/relief/oklab.ts. Il faut étudier leur généralisation au moteur cutané, plutôt que créer un deuxième système de calcul colorimétrique.Mais il manque une distinction entre :
+- Identité chromatique permanente;- Variation régionale permanente;- Variation liée à l'âge;- Variation liée à l'environnement;- Variation physiologique temporaire;- Variation artistique.
+Une identité doit pouvoir rester stable pendant que les autres propriétés évoluent.
+Je recommande également un mécanisme de référence permettant de comparer l'apparence du personnage avant et après une transformation.
+Exemple : un personnage peut être fatigué, transpirant, blessé et éclairé par une lumière violette. Le moteur doit pouvoir retrouver son identité chromatique initiale en retirant ces transformations.
 ## 02 — Pigmentation Field
 La pigmentation doit être une distribution spatiale, et non une simple liste de couleurs.
 Chaque zone pigmentaire doit posséder :
 - Une position anatomique;- Une étendue;- Une forme;- Une intensité;- Une couleur ou une transformation chromatique;- Une profondeur apparente;- Une transition périphérique;- Une irrégularité contrôlée;- Une asymétrie;- Une relation avec les régions voisines.
 Les formes ne doivent pas être codées séparément comme des générateurs de taches. Elles doivent émerger de primitives réutilisables : champs, masques, gradients, formes organiques et relations.
+Il faut notamment distinguer :
+Primitive: Scalar field - Responsabilité :Intensité d'un phénomène
+Primitive: Vector field - Responsabilité :Direction et orientation
+Primitive: Mask - Responsabilité :Délimitation spatiale
+Primitive: Distance field - Responsabilité :	Distance à une frontière ou une structure
+Primitive: Gradient field - Responsabilité :	Transition progressive
+Primitive: Shape - Responsabilité : primitive	Contour et topologie
+Primitive: Noise field - Responsabilité :	Irrégularité contrôlée
+Primitive: Density field - Responsabilité :	Concentration locale
+Primitive: Depth field - Responsabilité :	Distribution selon la profondeur
+Primitive: Temporal field - Responsabilité :	Évolution dans le temps
+Il faut également définir comment ces primitives se composent.
+Par exemple, une tache de pigmentation peut être produite par un masque organique, modulé par un champ de densité, déformé par l'anatomie et affecté par une variation d'intensité.
+Ce système est beaucoup plus puissant qu'un catalogue de générateurs de taches.
 ## 03 — Vascular & Subsurface Field
 Il faut séparer trois choses :1. La coloration vasculaire intrinsèque;2. La diffusion optique sous-cutanée;3. La réponse à la lumière.
 Ce sont des phénomènes différents, même lorsqu'ils produisent des couleurs rouges ou rosées proches.Le moteur doit pouvoir les calculer indépendamment et les composer.
+Elle devrait contenir des sous-domaines indépendants :
+- Vascular distribution;- Blood-related absorption;- Tissue coloration;- Subsurface scattering;- Transmission;- Anatomical translucency.
+Ces sous-domaines doivent partager des informations anatomiques sans nécessairement dépendre les uns des autres.
 ## 04 — Surface Appearance
 Le matériau doit pouvoir évoluer sans changer l'identité chromatique de la personne.Par exemple, rendre une peau humide ne doit pas modifier artificiellement sa pigmentation.L'humidité agit principalement sur le comportement optique de la surface : réflexion, rugosité apparente, gouttelettes et film liquide.
+Mais il faut étendre ce principe à toutes les transformations.
+Exemples :
+- Une augmentation de rugosité ne doit pas automatiquement assombrir la peau.
+- Une cicatrice ne doit pas nécessairement être plus claire.
+- Une ride ne doit pas nécessairement être noire.
+- Une transpiration ne doit pas nécessairement produire des gouttelettes partout.
+- Une peau mouillée ne doit pas automatiquement devenir entièrement brillante.
+- Une peau grasse ne doit pas être confondue avec une peau mouillée.
+Il faut donc définir des contrats d'indépendance entre couleur, géométrie et réponse matérielle.
 ## 05 — Lighting & Environment
 Il faut unifier les deux systèmes de rendu existants.La tête, le cou et le corps doivent partager le même modèle de matériau et la même logique de composition, tout en conservant leurs propres géométries, normales, occlusions et méthodes de rasterisation.Il ne faut surtout pas imposer le même algorithme de rendu à toutes les surfaces. Il faut imposer un contrat commun et garantir des résultats cohérents.
+Il manque notamment :
+- Lumières multiples;- Lumières de différentes températures;- Lumières colorées;- Éclairage indirect;- Occlusion ambiante;- Ombres douces et dures;- Rebonds chromatiques;- Réflexions d'environnement;- Intensité et distance;- Atténuation;- Contre-jour;- Translucidité sous contre-jour;- Adaptation à l'exposition;- Gestion des hautes lumières;- Adaptation au gamut;- Exposition et tone mapping.
+Il faut également séparer la lumière de la caméra.
+La peau peut avoir une réponse physiquement correcte dans la scène, puis être déformée par l'exposition, le contraste ou le traitement final de l'image.
+Le moteur doit pouvoir diagnostiquer cette différence.
 ## 06 — Artistic Translation
 C'est une dimension trop souvent oubliée.Un moteur universel ne doit pas produire une peau réaliste puis simplement appliquer un filtre anime.
 Il doit pouvoir traduire la même identité chromatique dans différentes grammaires artistiques :
 - Réalisme : transitions fines, variations locales et subtilité;- Semi-réalisme : volumes lisibles et richesse chromatique contrôlée;- Anime : aplats, ombres colorées, reflets graphiques;- Manga : valeurs, trames et contrastes;- Peinture : mélanges chromatiques, coups de pinceau et transitions expressives.
-L'identité du personnage doit rester reconnaissable à travers ces traductions.
+L'identité du personnage doit rester reconnaissable à travers ces traductions.Il faut que chaque style dispose de sa propre grammaire de traduction :
+Réalisme	Anime	Peinture	Manga
+Dimension : Pigmentation - Réalisme	:Diffuse et détaillée - Anime:Aplats et variations contrôlées-Peinture:	Mélanges picturaux-Manga:Trames et contrastes
+Dimension : Rougeurs- Réalisme	:	Progressives - Anime:Accentuées localement-Peinture:	Brossées-Manga:Valeurs et hachures
+Dimension : Microtexture- Réalisme	:	Détaillée - Anime:Sélective-Peinture:Gestuelle-Manga:Trames
+Dimension : Ombres- Réalisme	: Continues - Anime:	Formes graphiques-Peinture:Mélanges-Manga:Zones de valeurs
+Dimension : Reflets- Réalisme	:	Physiques - Anime:	Stylisés-Peinture:Coups de lumière-Manga:	Blancs et réserves
+Dimension : Cicatrices- Réalisme	:	Relief et matière - Anime:	Simplification expressive-Peinture:	Texture picturale-Manga:Trait et contraste
+Mais surtout, il faut ajouter une dimension : la traduction doit être sélective et hiérarchisée.
+
+Un style anime sophistiqué ne représente pas nécessairement tous les pores. Il choisit les informations qui contribuent à la beauté, à la lisibilité et à l'expression du personnage.Le moteur doit donc pouvoir simplifier un phénomène sans le supprimer arbitrairement.
+Par exemple, une peau avec des pores, des rougeurs, des taches et des cicatrices doit pouvoir être traduite en anime avec seulement certaines de ces caractéristiques visibles, mais sans perdre l'identité du personnage.
+Il faut aussi prévoir les styles hybrides : anime réaliste, anime pictural, semi-réalisme cinématographique, cel-shading sophistiqué, illustration éditoriale et styles graphiques expérimentaux.
 # 5. Les relations et interactions qui manquent
 Une architecture universelle ne se juge pas uniquement à ses paramètres individuels. Elle se juge à sa capacité à combiner ces paramètres.
 Voici des exemples de combinaisons que le moteur devra maîtriser :
@@ -307,6 +354,24 @@ Combinaison: Peau mouillée + cicatrices - Résultat attendu :Réflexions adapt�
 Combinaison: Transpiration + animation - Résultat attendu :Évolution temporelle des reflets et gouttelettes
 Combinaison: Trois-quarts + pigmentation asymétrique - Résultat attendu :	Conservation de la distribution spatiale
 Combinaison: Rotation complète + lumière mobile - Résultat attendu :Réponse cohérente des couleurs et des reliefs
+Combinaison: Pigmentation × vascularisation - Risque examiné :Confusion entre coloration intrinsèque et physiologique
+Combinaison: Pigmentation × cicatrice - Risque examiné :	Superposition et déformation incorrectes
+Combinaison: Sous-ton × lumière colorée - Risque examiné :Perte de l'identité chromatique
+Combinaison: Sous-ton × vieillissement - Risque examiné :Modification non maîtrisée de la couleur
+Combinaison: Mélanine × translucence - Risque examiné :Transmission visuelle incohérente
+Combinaison: Épaisseur × vascularisation - Risque examiné :	Contraste vasculaire incorrect
+Combinaison: Pores × rugosité - Risque examiné :Double représentation du relief
+Combinaison: Pores × résolution - Risque examiné :	Aliasing et scintillement
+Combinaison: Sébum × humidité - Risque examiné :Confusion entre deux matériaux
+Combinaison: Humidité × lumière - Risque examiné :	Reflets incohérents
+Combinaison: Eau × cicatrice - Risque examiné :	Réflexion incorrecte sur les reliefs
+Combinaison: Rides × animation - Risque examiné :Déformation et déplacement des textures
+Combinaison: Expression × vascularisation - Risque examiné :Mauvaise localisation des changements
+Combinaison: Déformation × pigmentation - Risque examiné :Glissement des champs
+Combinaison: Cheveux × peau - Risque examiné :Ombres et occlusions
+Combinaison: Vêtements × peau - Risque examiné :Contacts, pressions et zones masquées
+Combinaison: Caméra × microtexture - Risque examiné :	Disparition ou scintillement des détails
+Combinaison: Style × profondeur - Risque examiné :	Perte de hiérarchie visuelle
 Attention : les relations ne doivent pas toutes être des dépendances obligatoires.
 Il faut pouvoir activer une hyperpigmentation sans activer une vascularisation particulière, par exemple.
 Le graphe doit distinguer :- Les dépendances nécessaires;- Les influences facultatives;- Les compensations;- Les incompatibilités;- Les interactions temporelles.
