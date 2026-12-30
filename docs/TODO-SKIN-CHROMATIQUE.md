@@ -13,21 +13,54 @@ Phénomène : Hypopigmentation - Ce qu'il faut pouvoir représenter :	Zones moin
 Phénomène : Taches de rousseur - Ce qu'il faut pouvoir représenter :	Formes, densités, distributions, tailles
 Phénomène : Lentigos - Ce qu'il faut pouvoir représenter :	Taches pigmentaires liées notamment à l'âge et au soleil
 Phénomène : Taches de naissance - Ce qu'il faut pouvoir représenter :	Variations pigmentaires congénitales
-
 Il faut éviter de confondre ces phénomènes.
 Par exemple (c'est un exemple parmi tant d'autres que le moteur doit absolument parfaitement maitrisé), les taches de rousseur ne sont pas simplement des petits points marron dessinés sur un visage. Leur densité, leur contraste, leur distribution, leur taille et leur relation avec les régions anatomiques déterminent leur apparence.Le moteur doit aussi pouvoir générer des peaux très homogènes, légèrement hétérogènes ou fortement marquées.Et surtout, il doit couvrir tout le continuum des carnations, sans enfermer les morphologies ou les origines humaines dans des palettes prédéfinies.
+###1 La mélanine ne doit pas être un simple paramètre d'intensité
+Il faut distinguer au minimum :
+- La quantité de mélanine;- Sa distribution spatiale;- Sa distribution entre les couches cutanées;- Sa variation locale;- Sa concentration relative;- Son influence sur l'absorption spectrale;- Sa relation avec la profondeur apparente;- Son hétérogénéité à plusieurs échelles.
+Le point sous-estimé est la différence entre une variation de couleur et une variation de pigmentation.Deux zones peuvent avoir une couleur similaire à l'écran sans avoir la même composition pigmentaire.Une zone rougeâtre causée par la vascularisation ne doit pas être assimilée à une zone présentant une pigmentation rougeâtre.Le moteur doit conserver cette distinction même si les deux phénomènes produisent parfois des couleurs proches.
+### 2 Les familles de marques pigmentaires sont insuffisamment couvertes
+Il manque notamment :
+#### Éphélides et lentigines 
+Distinguer les taches de rousseur, leur variation saisonnière et les lentigos persistants. Leur distribution, leur contraste et leur évolution ne sont pas identiques.
+#### Mélasma et hyperpigmentations diffuses
+Motifs irréguliers, nappes pigmentaires, bords progressifs, distribution anatomique et variations de profondeur.
+#### Dépigmentation et hypopigmentation
+Vitiligo, hypopigmentation post-inflammatoire et autres pertes localisées de pigmentation. Elles ne doivent pas être modélisées comme de simples taches blanches.
+#### Nævus et marques congénitales
+Différencier les marques pigmentaires planes, les lésions en relief et les variations de coloration congénitales.
+#### Macules café-au-lait et autres macules
+Forme, étendue, homogénéité, bordure, contraste et relation avec la carnation environnante.
+Il faut également prévoir les pigmentations post-inflammatoires, les marques de pression, les zones de friction, les marques solaires, les pigmentations liées aux cicatrices et les variations pigmentaires autour des articulations.
+Il ne faut surtout pas créer un générateur indépendant pour chaque famille. Il faut des primitives communes capables de représenter leurs différences.
+### 2.3 Les paramètres atomiques des marques sont insuffisants
+Dimension manquante	Pourquoi elle est importante
+Dimension manquante : Topologie - Pourquoi elle est importante :Une marque peut être continue, fragmentée, annulaire, ramifiée ou constituée d'îlots.
+Dimension manquante : Orientation - Pourquoi elle est importante :	Certaines distributions suivent les plis, les axes anatomiques ou les directions de tension.
+Dimension manquante : Échelle fractale - Pourquoi elle est importante :	Les variations peuvent exister simultanément à plusieurs tailles.
+Dimension manquante : Densité locale - Pourquoi elle est importante :	Une distribution peut être concentrée dans une région et clairsemée ailleurs.
+Dimension manquante : Corrélation spatiale - Pourquoi elle est importante :	Les marques peuvent former des groupes ou des motifs non indépendants.
+Dimension manquante : Transparence optique - Pourquoi elle est importante :	Une marque peut avoir des bords diffus sans devenir translucide au sens physique.
+Dimension manquante : Variation d'épaisseur - Pourquoi elle est importante :	Certaines marques possèdent un relief associé.
+Dimension manquante : Persistance temporelle - Pourquoi elle est importante :	Une marque peut être permanente, fluctuante ou évolutive.
+Dimension manquante : Occlusion - Pourquoi elle est importante :	Elle doit être masquée par les éléments qui passent devant elle.
+Dimension manquante : Déformation - Pourquoi elle est importante :	Elle doit suivre la surface anatomique sans se détacher.
+Autre point important : la génération aléatoire doit être déterministe par identité et par région. Sinon, les taches risquent de changer entre deux images d'une même animation.
 ## B. Les sous-tons et la complexité chromatique
 Il ne suffit pas de proposer une échelle allant du clair au foncé.
 Deux personnes ayant une luminosité cutanée comparable peuvent présenter des compositions chromatiques très différentes.
-Le moteur doit distinguer :
-- Sous-tons chauds;- Sous-tons froids;- Sous-tons neutres;- Sous-tons olive;- Dominantes jaunes;- Dominantes rouges;- Dominantes rosées;- Dominantes dorées.
-- Dominantes cuivrées;- Dominantes brunes;- Dominantes grisâtres ou violacées dans certaines conditions.
-Ces propriétés doivent être indépendantes de la luminosité.
-Il faut également permettre les variations locales : une personne peut avoir une dominante globale chaude, mais des zones périoculaires plus froides et des joues plus rouges.Le moteur actuel sait dériver une ombre bleutée et une lumière chaude. C'est utile pour l'éclairage artistique, mais ce n'est pas un système de sous-tons cutanés.
+Le moteur doit distinguer :- Sous-tons chauds;- Sous-tons froids;- Sous-tons neutres;- Sous-tons olive;- Dominantes jaunes;- Dominantes rouges;- Dominantes rosées;- Dominantes dorées;- Dominantes cuivrées;- Dominantes brunes;- Dominantes grisâtres ou violacées dans certaines conditions; Dominantes pêche;- Dominantes abricot;- Dominantes beige rosé;- Dominantes caramel;- Dominantes acajou;- Dominantes bronze;- Dominantes ambrées;- Dominantes cendrées;- Dominantes terreuses.
+- Dominantes jaunâtres désaturées;- Dominantes rouge-brun;- Dominantes violacées;- Dominantes gris-olive..
+Ces propriétés doivent être indépendantes de la luminosité.Il faut également permettre les variations locales : une personne peut avoir une dominante globale chaude, mais des zones périoculaires plus froides et des joues plus rouges.Le moteur actuel sait dériver une ombre bleutée et une lumière chaude. C'est utile pour l'éclairage artistique, mais ce n'est pas un système de sous-tons cutanés.Attention : ce catalogue n'est pas destiné à devenir une collection de presets.
+Ces termes doivent servir à décrire des régions de l'espace chromatique, pas à enfermer les personnages dans des catégories.
+### B.1 Il faut séparer cinq dimensions
+Je recommande de distinguer :1. Teinte intrinsèque dominante : orientation chromatique générale;2. Sous-ton perceptuel : impression chaude, froide, neutre, olive, etc.;3. Composition pigmentaire : contribution des différents pigments;4. Coloration physiologique : contribution du sang, de l'oxygénation et des tissus sous-jacents;5. Réponse spectrale : manière dont les différentes longueurs d'onde sont absorbées, réfléchies et diffusées.
+Ces cinq dimensions ne sont pas interchangeables.Par exemple, une peau peut avoir une dominante olive, une légère coloration vasculaire rougeâtre au niveau des joues et une zone périoculaire plus violacée.Un système qui traduit tout cela par une seule teinte globale ne pourra pas reproduire cette complexité.
+### B.2 Grammaire de sous-tons 
+Il faut pouvoir composer :
+- Une dominante globale;- Des sous-tons régionaux;- Des transitions progressives;- Des variations asymétriques;- Des variations dépendantes de l'âge;- Des variations liées à l'exposition solaire;- Des variations physiologiques temporaires;- Des différences entre peau exposée et peau protégée.
 ## C. La vascularisation et les colorations physiologiques
-Il faut une grammaire propre aux phénomènes vasculaires :
-- Rougeur des joues;- Rougeur du nez;- Rougeur des ailes du nez;- Rougeur des oreilles;- Coloration des lèvres et de leur périphérie;- Rougeurs diffuses.
-- Flush émotionnel;- Coloration liée à la température;- Variations vasculaires selon les zones du visage;- Apparence des vaisseaux superficiels;- Translucidité des tissus fins.
+Il faut une grammaire propre aux phénomènes vasculaires :- Rougeur des joues;- Rougeur du nez;- Rougeur des ailes du nez;- Rougeur des oreilles;- Coloration des lèvres et de leur périphérie;- Rougeurs diffuses;- Flush émotionnel;- Coloration liée à la température;- Variations vasculaires selon les zones du visage;- Apparence des vaisseaux superficiels;- Translucidité des tissus fins.
 La différence entre ces phénomènes et la diffusion sous-cutanée actuelle est fondamentale.Le subsurface actuel est essentiellement un réglage global de transition lumière/ombre. Il ne représente pas une carte anatomique de vascularisation.Il faut pouvoir avoir une peau naturellement peu rouge, une peau avec des joues fortement vascularisées, une peau présentant une rougeur localisée au nez, etc., sans modifier la couleur de base de tout le visage.
 ## D. La distribution des couleurs sur l'anatomie
 Un moteur universel doit comprendre que la peau ne possède pas la même apparence partout.
@@ -80,23 +113,33 @@ Cela reproduirait un problème que nous avons précisément cherché à éviter 
 Je recommande une architecture à plusieurs couches indépendantes.
 Architecture cible de la peau
 ## 01 — Chromatic Identity
-Identité chromatique fondamentale
+Nature réelle : Identité chromatique fondamentale et propriétés intrinsèques
 - Couleur de base;- Luminosité;- Chroma;- Teinte;- Sous-tons;- Variabilité naturelle
 ## 02 — Pigmentation Field
-Distribution spatiale de la pigmentation
+Nature réelle : Distribution spatiale de la pigmentation et de phénomènes
 - Mélanine;- Taches;- Zones hyperpigmentées;- Zones hypopigmentées;- Freckles;- Marques congénitales
 ## 03 — Vascular & Subsurface Field
-Coloration physiologique profonde
+Nature réelle : Coloration physiologique profonde et Propriétés tissulaires et phénomènes optiques
 - Vascularisation;- Rougeurs;- Translucidité;- Diffusion sous-cutanée;- Variations de température
 ## 04 — Surface Appearance
-Apparence de la surface
+Nature réelle : Apparence de la surface et Propriétés physiques et microgéométriques
 - Rugosité;- Pores;- Sébum;- Humidité;- Cicatrices;- Relief et microtexture
 ## 05 — Lighting & Environment
-Interaction avec le monde extérieur
+Nature réelle : Interaction avec le monde extérieur et Conditions externes de calcul
 - Lumières directes;- Lumières indirectes;- Rebonds colorés;- Ombres;- Réflexions;- Lumières de contour;- Atmosphère
 ## 06 — Artistic Translation
-Traduction visuelle selon le style
+Nature réelle : Traduction visuelle selon le style et Transformation de représentation
 - Réalisme;- Semi-réalisme;- Anime;- Manga;- Illustration peinte;- Cel shading;- Styles graphiques expérimentaux.
+Ce sont des catégories différentes. Les traiter comme six couches successives risque d'induire une architecture de rendu artificiellement linéaire.
+
+### 1.1 Ce qui manque : une architecture de composition multidimensionnelle
+Prenons une joue avec :
+- une pigmentation naturellement plus foncée ;- une légère rougeur vasculaire ;- des pores visibles ;- une cicatrice ancienne ;- une humidité superficielle ;- une lumière bleue venant de la gauche ;- une lumière chaude indirecte venant du bas.
+Ces phénomènes ne doivent pas simplement être dessinés les uns après les autres.Ils doivent interagir selon leur nature.La lumière affecte la réponse optique de la peau, mais ne doit pas réécrire sa pigmentation intrinsèque. La cicatrice peut modifier le relief, la rugosité, la pigmentation et la diffusion sous-cutanée. L'humidité modifie les réflexions de surface sans transformer la couleur intrinsèque des tissus.
+Recommandation : conserver les six domaines comme classification fonctionnelle, mais remplacer l'idée implicite de six couches successives par un graphe de composition typé.
+Chaque phénomène doit préciser :
+- Sa source : intrinsèque, anatomique, physiologique, environnementale ou artistique;- Son domaine spatial;- Sa profondeur;- Sa nature : chromatique, géométrique, optique, matérielle ou temporelle;- Son espace de calcul;- Ses producteurs et consommateurs;- Son ordre de composition;- Ses interactions autorisées;- Ses interactions interdites;- Sa règle de transformation selon le style.
+Cette distinction est fondamentale pour empêcher qu'une fonctionnalité soit techniquement présente mais mal composée.
 # 4. Ce que chaque couche doit réellement savoir faire
 ## 01 — Chromatic Identity
 Je recommande de représenter la couleur de base dans un espace perceptuel tel que OKLCH, avec des paramètres distincts pour :
