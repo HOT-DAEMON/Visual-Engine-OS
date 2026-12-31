@@ -42,7 +42,7 @@ export const FAMILIES: Readonly<Record<MarkGroup['family'], Family>> = {
   nevus: { zones: [['cheek', 1], ['jaw', 0.6], ['forehead', 0.5], ['upperLip', 0.4], ['neckFront', 0.3], ['chin', 0.3], ['temple', 0.3]], count: 8, radius: [0.9, 2], edge: 0.1, irregularity: 0.18, topology: 'solid', mel: 0.36, derm: 0.006, salience: 1, elongation: 0.2 },
   raisedNevus: { zones: [['cheek', 1], ['chin', 0.5], ['forehead', 0.4], ['neckSide', 0.3]], count: 4, radius: [1.3, 2.8], edge: 0.12, irregularity: 0.2, topology: 'solid', mel: 0.26, relief: 0.45, salience: 1, elongation: 0.15 },
   cafeAuLait: { zones: [['jaw', 1], ['cheek', 0.7], ['neckSide', 0.8]], count: 1, patch: true, radius: [13, 24], edge: 0.06, irregularity: 0.5, topology: 'solid', mel: 0.045, salience: 1, elongation: 0.6 },
-  portWine: { zones: [['cheek', 1], ['temple', 0.4]], count: 4, patch: true, radius: [14, 30], edge: 0.1, irregularity: 0.75, topology: 'solid', blood: 0.05, oxy: 0.55, oneSide: true, salience: 1, elongation: 0.3 },
+  portWine: { zones: [['cheek', 1], ['temple', 0.4]], count: 4, patch: true, radius: [17, 32], edge: 0.1, irregularity: 0.75, topology: 'solid', blood: 0.11, oxy: 0.6, oneSide: true, salience: 1, elongation: 0.3 },
   friction: { zones: [['jaw', 1], ['neckSide', 1], ['nape', 1]], count: 8, patch: true, radius: [9, 18], edge: 0.8, irregularity: 0.4, topology: 'solid', mel: 0.028, salience: 0.3, elongation: 0.5 },
 };
 

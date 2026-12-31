@@ -9,7 +9,7 @@ import { lin } from '../../relief/oklab';
 import type { FaceParams, SkinComplexion } from '../../schema';
 import { faceChart, zoneWeight } from './chart';
 import { createSampler, type SamplerOptions, type SkinSampler } from './compose';
-import { shade, surfaceLights, type Vec3 } from './shade';
+import { norm, shade, surfaceLights, type Vec3 } from './shade';
 
 /**
  * RENDU sur le visage SVG : le champ est évalué par pixel sur le relief de la tête, puis appliqué PAR-DESSUS l'ombrage existant sous forme de
@@ -44,7 +44,8 @@ export function rasterizeComplexion(o: RasterInput): SkinImages {
     const gx = x > 0 && x < w - 1 && mask[k - 1] && mask[k + 1] ? (height[k + 1]! - height[k - 1]!) / (2 * mmPerPx) : 0;
     const gy = y > 0 && y < h - 1 && mask[k - w] && mask[k + w] ? (height[k + w]! - height[k - w]!) / (2 * mmPerPx) : 0;
     const thin = field.region[k] === REGION.ear ? 1 : 0.8 * zoneWeight(pt, 'ala');
-    const out = shade({ sample: s, base, n, grad: [gx, gy], ao: ao[k]!, L, lights, thin, exposure: cx.surface.exposure });
+    const nb = gx === 0 && gy === 0 ? n : norm(n[0] - gx * n[2], n[1] - gy * n[2], n[2]);
+    const out = shade({ sample: s, base, n, nb, ao: ao[k]!, L, lights, thin, exposure: cx.surface.exposure });
     const j = k * 4;
     for (let c = 0; c < 3; c++) {
       const ratio = out.ratio[c]!;

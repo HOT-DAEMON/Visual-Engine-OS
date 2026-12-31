@@ -4,6 +4,8 @@ import { el, num } from '../core/svg';
 import { memoPure } from '../perf';
 import { defaultFrame, renderHead } from '../head-turntable';
 import { headSpecFromHost } from '../head-turntable/engines/from-host';
+import { headSkinPainter } from '../skin/chroma/turntable';
+import { parseHex } from '../core/color';
 import { withHostEyes } from '../head-turntable/engines/host-eyes';
 import { hostEyesU } from './head-3d-eyes';
 import { resolveEye } from './eye/eye';
@@ -38,7 +40,8 @@ export const irisOf = (eyes: readonly PlacedEye[]): string | undefined => { cons
 
 const build = (host: HostSpec, o: Head3dSpec, iris: string | undefined, eyes: HostEyes | undefined, light: LightModel | null, shadowTint: string | null): { svg: string; box: { x: number; y: number; w: number; h: number } } => {
   const { spec } = head3dSubject(host, o, iris, eyes), frame = defaultFrame(420 * o.resolution);
-  const r = renderHead({ yaw: o.yaw, pitch: o.pitch, roll: o.roll, ...(o.perspective ? { persp: o.perspective } : {}) }, spec, { frame, ss: 2, background: null, ...(o.neck === false ? { neck: false } : {}), ...(light ? { light, shadowTint } : {}) });
+  const { params, lm } = hostFace(host), complexion = headSkinPainter(spec, params, lm, parseHex(spec.palette.skin), 420 * o.resolution * 2 / 1.75);
+  const r = renderHead({ yaw: o.yaw, pitch: o.pitch, roll: o.roll, ...(o.perspective ? { persp: o.perspective } : {}) }, spec, { frame, ss: 2, background: null, ...(o.neck === false ? { neck: false } : {}), ...(light ? { light, shadowTint } : {}), ...(complexion ? { complexion } : {}) });
   return { svg: r.svg, box: { x: -r.originX / o.resolution, y: -r.originY / o.resolution, w: r.w / o.resolution, h: r.h / o.resolution } };
 };
 const memo = memoPure('head-3d-svg', 'svg', build, 32);

@@ -19,18 +19,19 @@ export function surfaceLights(ls: readonly { kind: SurfaceLight['kind']; v: Ligh
   });
 }
 export interface ShadeInput {
-  readonly sample: SkinSample; readonly base: Vec3; readonly n: Vec3; readonly grad: readonly [number, number]; readonly ao: number;
+  readonly sample: SkinSample; readonly base: Vec3;
+  /** Normale lisse et normale perturbée par le microrelief (repère écran : x droite, y bas, z vers l'observateur). */
+  readonly n: Vec3; readonly nb: Vec3; readonly ao: number;
   readonly L: LightVector; readonly lights: readonly SurfaceLight[]; readonly thin: number; readonly exposure: number;
 }
-const norm = (x: number, y: number, z: number): Vec3 => { const d = Math.hypot(x, y, z) || 1; return [x / d, y / d, z / d]; };
+export const norm = (x: number, y: number, z: number): Vec3 => { const d = Math.hypot(x, y, z) || 1; return [x / d, y / d, z / d]; };
 const dot = (a: Vec3, b: Vec3): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
 /** Ajoute une lumière en mode `screen` (jamais d'écrêtage). */
 function put(add: [number, number, number], rgb: Vec3, v: number): void { for (let c = 0; c < 3; c++) add[c] = 1 - (1 - add[c]!) * (1 - Math.min(0.92, rgb[c]! * v)); }
 
 export function shade(i: ShadeInput): { ratio: [number, number, number]; add: [number, number, number] } {
-  const { sample: s, n, L } = i, l: Vec3 = [L.x, L.y, L.z];
-  const nb = i.grad[0] === 0 && i.grad[1] === 0 ? n : norm(n[0] - i.grad[0] * n[2], n[1] - i.grad[1] * n[2], n[2]);
+  const { sample: s, n, nb, L } = i, l: Vec3 = [L.x, L.y, L.z];
   const relief = Math.max(0.55, Math.min(1.45, 1 + 1.15 * (dot(nb, l) - dot(n, l)) * L.intensity - 0.55 * i.ao));
   const ev = 2 ** (i.exposure * 0.9), k = relief * (ev < 1 ? ev : 1) * (1 - 0.6 * s.ink);
   const ratio: [number, number, number] = [0, 0, 0], add: [number, number, number] = [0, 0, 0];

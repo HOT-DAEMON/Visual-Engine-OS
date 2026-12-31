@@ -21,6 +21,7 @@ import { noseProxy, noseOccluderless, noseReliefWeight, noseSelfShadow, noseSmoo
 import { noseCel } from './nose-volume/cel';
 import { noseCore, noseCreaseShade } from './nose-volume/core';
 import { parseHex } from '../core/color';
+import type { HeadSkinPainter } from '../skin/chroma/turntable';
 
 /** Lumière de la PLANCHE DE RÉFÉRENCE (mode sans `light`), en repère CAMÉRA (haut-gauche, de face) : elle ne tourne pas avec la tête. Avec `PaintOpts.light`, c'est le `LightModel` de `src/relief` qui la remplace. */
 const LIGHT = norm(v3(-0.25, -0.55, 0.8));
@@ -40,7 +41,7 @@ function hairTol(spec: HeadTurnSpec, view: View, az: number, hl: number, kw: num
 
 export interface Painted { readonly rgba: Float32Array; readonly region: Uint8Array }
 /** `light` : modèle d'éclairage UNIQUE du projet (`src/relief/model.ts`, celui de la tête de face et du corps). Absent = ombrage à deux tons de la planche de référence. */
-export interface PaintOpts { readonly lineU: number; readonly ppuHi: number; readonly light?: LightModel; /** Teinte d'ombre IMPOSÉE par l'apparence de la peau de l'hôte (`skin.light.shadow`), lue comme sur la tête de face ; `null` = dérivée du modèle. */ readonly shadowTint?: string | null }
+export interface PaintOpts { readonly lineU: number; readonly ppuHi: number; readonly light?: LightModel; /** Teinte d'ombre IMPOSÉE par l'apparence de la peau de l'hôte (`skin.light.shadow`), lue comme sur la tête de face ; `null` = dérivée du modèle. */ readonly shadowTint?: string | null; /** Grammaire chromatique de la peau (`skin/chroma/turntable.ts`) ; absente = peinture inchangée. */ readonly complexion?: HeadSkinPainter }
 
 /** Éclairage par relief du tampon : ombres portées + occlusion par marche de rayon sur la PROFONDEUR du G-buffer (nez sur la joue, menton sur le cou, oreille), mêmes fonctions que la tête de face. */
 export function reliefLight(spec: HeadTurnSpec, g: GBuf, o: PaintOpts, model: LightModel, view?: View): { cast: Float32Array; ao: Float32Array; aoBounce: Float32Array; tones: Tones; hair: Tones; /** Proximité du contact de l'ombre portée du nez (0 … 1, `nose-volume/core.ts`) ; `null` sans nez volumétrique. */ contact: Float32Array | null } {
@@ -129,6 +130,8 @@ export function paint(spec: HeadTurnSpec, g: GBuf, view: View, o: PaintOpts): Pa
     }
     if (id === PART.nose && !ink) col = shadeNose(spec, col, p, view, g.uv[2 * k]!, g.uv[2 * k + 1]!, pal, L && rl && sh ? { L, tones: rl.tones, sh: sh.lit, drawn } : null, round ? round(p, nh) : nh);
     if (sh && L && !ink && id !== PART.nose) col = rimScreen(col, sh, L);   // le nez volumétrique pose ses propres reflets (`shadeNose`)   // contour de lumière et reflet : jamais sur un trait d'encre, ni sur le cou (coupe)
+    // Complexion : uniquement sur la PEAU (jamais un trait d'encre, les yeux, la bouche, les cheveux).
+    if (o.complexion && !ink && (reg === REGION.skin || reg === REGION.neck || reg === REGION.ear)) col = o.complexion(col, p, nh, id, view, L);
     rgba[4 * k] = col[0]; rgba[4 * k + 1] = col[1]; rgba[4 * k + 2] = col[2]; rgba[4 * k + 3] = 1; region[k] = reg;
   }
   if (cel && rl) strokeCrease(spec, view, g, rgba, o.ppuHi, creaseColor(hex(rl.tones.shadow), pal), creaseWeight(spec));   // pli aile-joue DESSINÉ (trait projeté, sous les contours)
