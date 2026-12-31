@@ -27,7 +27,7 @@ export function facePoints(face: FaceParams, sk: SkullParams, fr: Frame): CPoint
   // Écart du dorsum à la corde nasion → supra-pointe (px) : concave = creux, convexe = bosse ; sin(πt) s'annule aux deux bouts (raccord garanti).
   const off = (t: number): number => (shape === 'concave' ? -0.014 * H * c : shape === 'convex' ? 0.018 * H * c * (1 + 0.4 * Math.sin(Math.PI * t * 0.8)) : 0) * Math.sin(Math.PI * t);
   // Relief et irrégularités de `nose.morph.bridge` : mêmes lois que la vue de face (`face/nose/morph.ts`).
-  const bump = (t: number): number => H * (0.04 * dorsumRelief(t, m.bridge) + 0.007 * m.bridge.irregular * irregularWave(t));
+  const bump = (t: number): number => H * (0.027 * dorsumRelief(t, m.bridge) + 0.007 * m.bridge.irregular * irregularWave(t));
   const dorsum = (t: number, id?: string): CPoint => { const o = off(t) + bump(t); return { x: N.x + dx * t + nrm.x * o, y: N.y + dy * t + nrm.y * o, ...(id ? { id } : {}) }; };
   // Trois points suffisent à une courbe en demi-sinusoïde ; un relief localisé demande un échantillonnage plus serré.
   // Le relief cartilagineux culmine à 0,78 et un relief court (`humpSpan` < 0) passe entre des points espacés de 0,12 : échantillons ajoutés dans ces seuls cas.

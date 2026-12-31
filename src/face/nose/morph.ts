@@ -15,12 +15,12 @@ export const humpCentre = (humpAt: number): number => 0.525 + 0.225 * humpAt;
 export const humpWidth = (span: number): number => 0.17 * bipolar(span, 0.72, 1.75);
 
 /**
- * Poids du relief dorsal à la position `t` : cloche autour de son centre, nulle aux deux extrémités (raccords garantis), et FERMÉE avant
- * t = 0,48 : le repère osseux `rhinion` du crâne est ancré sur la peau à t = 0,22 ; une bosse qui commence là le fait sortir de la peau
+ * Poids du relief dorsal à la position `t` : cloche autour de son centre, nulle aux deux extrémités (raccords garantis), et FERMÉE au
+ * repère osseux, puis ouverte progressivement jusqu'à t = 0,58 : le repère osseux `rhinion` du crâne est ancré sur la peau à t = 0,22 ; une bosse qui commence là le fait sortir de la peau
  * (`verifyProfile`, règle `bone-inside-skin`, constaté sur la famille busquée avant cette fermeture).
  */
 export const humpWeight = (t: number, humpAt: number, span = 0): number => {
-  const open = Math.min(1, Math.max(0, (t - 0.3) / 0.18));
+  const open = Math.min(1, Math.max(0, (t - 0.22) / 0.36));   // ouverte sur 0,18, la montée dessinait une marche à angle droit de profil
   return Math.exp(-(((t - humpCentre(humpAt)) / humpWidth(span)) ** 2)) * Math.min(1, 6 * t * (1 - t)) * open * open * (3 - 2 * open);
 };
 

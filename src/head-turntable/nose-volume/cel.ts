@@ -5,6 +5,7 @@ import { lightInHead } from './light';
 import { lobuleInside } from './sulcus';
 import { monotoneCurve, smoothClosed, type Pt } from './curves';
 import { DIP_MAX, DRAWN_FROM, dorsumRead } from './dorsum-read';
+import { PINCH_DRAWN } from './crease-stroke';
 
 /**
  * OMBRE DESSINÉE du nez (`docs/NOSE-CEL-SHADOW.md`), styles à aplats : le ton n'est pas calculé pixel par pixel (ombre propre, cœur, rebond, plis : des petites
@@ -100,30 +101,31 @@ export function noseCel(spec: HeadTurnSpec, view: View, L: LightModel): NoseCel 
   // flanc externe, de bas en haut : le point d'origine, plus le sommet du relief lu quand il est distinct
   const low45 = top + 0.45 * (mid - top), outerAt = (y: number): number => half(y) + OUTER_MARGIN * wallK - Math.min(0, HUMP_READ * relief(y));
   const upper: [number, number][] = [[half(top) + OUTER_MARGIN * wallK - Math.min(0, HUMP_READ * relief(low45)), low45]];
-  if (marked) {
+  // jamais collé au point bas du flanc (`mid − 0,2 ry`) : à quelques millièmes de hauteur, l'écart de largeur dessinait un coude
+  if (marked && mid - 0.2 * A.tipRy - D.y >= APEX_GAP * (mid - top)) {
     // jamais en deçà du bord interne : les deux bords croisés laissaient une miette détachée au-dessus d'une ensellure
     const edgeIn = Math.max(floor, half(D.y) - HUMP_READ * relief(D.y)), bulge: [number, number] = [Math.max(edgeIn + OUTER_GAP, outerAt(D.y) + OUTER_READ * D.height * D.weight), D.y];
     if (Math.abs(D.y - low45) < APEX_GAP * (mid - top)) upper[0] = bulge; else upper.push(bulge);
     upper.sort((u, v) => v[1] - u[1]);
   }
   // ATTACHE PINCÉE (`domes.pinch`) : l'ombre mord la boule entre le dôme et le crus latéral, la boule ressort en dessous.
-  const bite: [number, number][] = data.pinch > 0 ? [[A.tipHalf * (0.95 - BITE * data.pinch), T.y - (0.5 + 0.25 * data.domeHeight) * A.tipRy]] : [];
-  // LES DEUX BORDS NE SE CROISENT JAMAIS : là où le bord interne (qui suit un creux) rattrape le flanc externe, celui-ci recule d'au moins `OUTER_GAP`.
-  const sides: readonly [number, number][] = [[half(top) + 0.001, top], ...inner, [half(mid), mid]];
-  const along = (line: readonly [number, number][], y: number): number => {
-    for (let i = 1; i < line.length; i++) { const [u0, y0] = line[i - 1]!, [u1, y1] = line[i]!; if ((y - y0) * (y - y1) <= 0 && y0 !== y1) return u0 + ((u1 - u0) * (y - y0)) / (y1 - y0); }
-    return NaN;
-  };
-  for (let i = 0; i < upper.length; i++) { const [u, y] = upper[i]!, inU = along(sides, y); if (u < inU + OUTER_GAP) upper[i] = [inU + OUTER_GAP, y]; }
-  for (const [u, y] of inner) if (along([[sideHigh, mid - 0.2 * A.tipRy], ...upper, sides[0]!], y) < u + OUTER_GAP) upper.push([u + OUTER_GAP, y]);
-  upper.sort((a, b) => b[1] - a[1]);
+  const bite: [number, number][] = data.pinch > PINCH_DRAWN ? [[A.tipHalf * (0.95 - BITE * data.pinch), T.y - (0.5 + 0.25 * data.domeHeight) * A.tipRy]] : [];
+  // LES DEUX BORDS NE SE CROISENT JAMAIS : là où le bord interne (qui suit un creux) rattrape le flanc externe, il s'arrête à `OUTER_GAP` de lui. Aucun point
+  // n'est ajouté : en insérer sur le flanc externe y dessinait un coude.
+  const flankEdge: readonly [number, number][] = [[sideHigh, mid - 0.2 * A.tipRy], ...upper, [half(top) + 0.001, top]];
+  for (const point of inner) for (let i = 1; i < flankEdge.length; i++) {
+    const [u0, y0] = flankEdge[i - 1]!, [u1, y1] = flankEdge[i]!, y = point[1];
+    if (y0 === y1 || (y - y0) * (y - y1) > 0) continue;
+    point[0] = Math.min(point[0], u0 + ((u1 - u0) * (y - y0)) / (y1 - y0) - OUTER_GAP);
+    break;
+  }
   const ring: [number, number][] = [
     [half(top) + 0.001, top], ...inner, [half(mid), mid], [Math.max(half(mid), 0.5 * A.tipHalf), T.y - 0.95 * A.tipRy], ...bite, [1.06 * A.tipHalf, T.y - 0.12 * A.tipRy], [0.96 * A.tipHalf, T.y + 0.5 * A.tipRy],
     [0.9 * A.tipHalf, spec.nose.baseY + 0.05], [wingOut + 0.08, spec.nose.baseY + 0.05], [wingOut + 0.08, w.c.y - 0.7 * w.ey], [wingOut, w.c.y - 0.66 * w.ey], [Math.max(0.68 * wingOut, 1.16 * A.tipHalf + 0.5 * WING_CLEAR, sideHigh + 0.004), Math.min(w.c.y - 1.08 * w.ey, T.y - 0.45 * A.tipRy)],
     [sideHigh, mid - 0.2 * A.tipRy], ...upper,
   ];
   // angles voulus : la naissance du coin (0) et les trois points de fermeture hors du nez
-  const cornerAt = new Set([0, inner.length + 5, inner.length + 6, inner.length + 7].map((i) => (i ? i + bite.length : 0))),   // indices AVANT le flanc externe : inchangés par `upper`
+  const cornerAt = new Set([0, inner.length + 5, inner.length + 6, inner.length + 7].map((i) => (i ? i + bite.length : 0)).concat(bite.length ? [inner.length + 3] : [])),   // l'encoche est un angle voulu   // indices AVANT le flanc externe : inchangés par `upper`
    curve = smoothClosed(ring, cornerAt);
   const flank = (p: V3): number => {
     if (p.y < top - 0.004) return 0;
