@@ -35,7 +35,11 @@ export function shade(i: ShadeInput): { ratio: [number, number, number]; add: [n
   const relief = Math.max(0.55, Math.min(1.45, 1 + 1.15 * (dot(nb, l) - dot(n, l)) * L.intensity - 0.55 * i.ao));
   const ev = 2 ** (i.exposure * 0.9), k = relief * (ev < 1 ? ev : 1) * (1 - 0.6 * s.ink);
   const ratio: [number, number, number] = [0, 0, 0], add: [number, number, number] = [0, 0, 0];
-  for (let c = 0; c < 3; c++) ratio[c] = (gam(Math.max(0, s.albedo[c]!)) / Math.max(5, gam(i.base[c]!))) * k;
+  for (let c = 0; c < 3; c++) {
+    const b = Math.max(5, gam(i.base[c]!)), r = (gam(Math.max(0, s.albedo[c]!)) / b) * k, room = Math.max(0.01, 248 / b - 1);
+    // Épaule douce : un éclaircissement (relief, dépigmentation) approche le blanc sans jamais l'atteindre.
+    ratio[c] = r <= 1 ? r : 1 + room * (1 - Math.exp(-(r - 1) / room));
+  }
   // Surexposition : ajoutée en `screen` (compression douce, les hautes lumières ne s'écrêtent jamais).
   if (ev > 1) for (let c = 0; c < 3; c++) add[c] = (1 - 1 / ev) * 0.55;
   if (s.gloss > 0 || s.glint > 0) {

@@ -1,6 +1,6 @@
 import type { SkinComplexion } from '../../schema';
 import { labOfLinear, type Lab } from '../../relief/oklab';
-import { applyTint, addTint, compositionOf, globalTint, regionalTints, shiftedRgb } from './identity';
+import { applyTint, addTint, compositionOf, regionalTints, shiftedRgb, NO_TINT } from './identity';
 import { skinLab, type SkinComposition } from './optics';
 import { evaluateStates, type StateField } from './states';
 import { styleProfile, type StyleProfile } from './style';
@@ -47,14 +47,15 @@ export function createSampler(cx: SkinComplexion, baseLinear: readonly [number, 
   const ctx = { cx, style, states, relief, mmPerPx, season: 0.5 + 0.5 * cx.pigmentation.sunExposure };
   const drops = droplets(ctx), built = buildNodes(ctx), off = new Set(o.disable ?? []);
   const nodes = [...built.nodes, ...filmNodes(ctx, drops)].filter((n) => !off.has(n.id));
-  const gt = globalTint(cx.identity), regional = regionalTints(cx.identity);
+  // Le sous-ton GLOBAL est déjà dans la couleur de base (`scene.ts`) : l'appliquer ici le compterait deux fois.
+  const regional = regionalTints(cx.identity);
   const comp0 = compositionOf(baseLinear, cx.identity.eumelanin), ref = skinLab(comp0);
   const relMarks = built.marks.filter((m) => m.relief !== 0), findRel = indexMarks(relMarks);
 
   const identityAt = (p: SkinPoint): Lab => {
-    let t = gt;
+    let t = NO_TINT;
     for (const r of regional) { const w = zoneWeight(p, r.zone, r.side); if (w > 0) t = addTint(t, r.tint, w); }
-    return labOfLinear(...applyTint(baseLinear, t, cx.identity.lightness));
+    return labOfLinear(...applyTint(baseLinear, t));
   };
   const hatchAmt = (p: SkinPoint): number => {
     const f = states.zones.get('flush');
@@ -67,8 +68,8 @@ export function createSampler(cx: SkinComplexion, baseLinear: readonly [number, 
     const q: Pt = { p, s: sOf(p.theta), t: tOf(p.v) };
     const a: Accum = { comp: { ...comp0 }, coat: [0, 0, 0, 0], gloss: 0, glint: 0, ink: 0, depig: 0 };
     for (const n of nodes) n.apply(a, q);
-    const id = identityAt(p), idRgb = applyTint(baseLinear, gt, cx.identity.lightness);
-    let rgb = shiftedRgb(id, ref, skinLab(a.comp));
+    const id = identityAt(p), idRgb = applyTint(baseLinear, NO_TINT);
+    let rgb = shiftedRgb(id, ref, skinLab(a.comp), smooth(0.755, 0.86, a.comp.oxy));
     if (style.brush > 0) {
       // Touches de pinceau orientées le long de la surface : variation de valeur ET de teinte, identiques d'une vue à l'autre.
       const c = cells((q.s + 4 * fbm(q.s / 18, q.t / 18, 0, seed + 95)) / 15, (q.t + q.s * 0.35) / 6.5, seed + 96), L = labOfLinear(...rgb);

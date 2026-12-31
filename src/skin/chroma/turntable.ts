@@ -21,7 +21,8 @@ export type HeadSkinPainter = (rgb: [number, number, number], p: { x: number; y:
 /** Point de la tête (unités U) → point anatomique ; même convention que la face : θ = asin(x / demi-largeur), prolongée vers l'arrière. */
 export function headSkinPoint(spec: HeadTurnSpec, lm: FaceLandmarks, p: { x: number; y: number; z: number }, part: number): SkinPoint {
   const v = faceChart(lm).toSkin(0, (py(p.y) * lm.H) / 1000).v;
-  if (part === PART.ear || part === PART.earBack) return { theta: p.x >= 0 ? 90 : -90, v };
+  // Pavillon : sa profondeur sert d'azimut (avant → arrière), pour que les champs ne s'y étirent pas en rayures.
+  if (part === PART.ear || part === PART.earBack) return { theta: (p.x >= 0 ? 1 : -1) * (98 - Math.max(-0.2, Math.min(0.2, p.z)) * 140), v };
   const s = sectionAt(spec, p.y), a = Math.max(1e-4, s.a), q = (Math.asin(Math.max(-1, Math.min(1, p.x / a))) * 180) / Math.PI;
   const back = part === PART.neck ? p.z < spec.neck.zc : p.z < s.zc;
   return { theta: back ? (p.x >= 0 ? 180 - q : -180 - q) : q, v };

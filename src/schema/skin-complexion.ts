@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { Hex, Unit } from './primitives';
+import { Unit } from './primitives';
 import { SkinSurfaceDetail, SkinStates, SkinTranslation } from './skin-complexion-surface';
 
 /**
@@ -24,7 +24,6 @@ export const Dominant = z.object({ name: z.enum(DOMINANT_NAMES), weight: Unit.de
 
 export const SKIN_ZONES = [
   'scalp', 'forehead', 'glabella', 'temple', 'brow', 'lidUpper', 'underEye', 'noseBridge', 'noseTip', 'ala', 'cheek', 'cheekbone', 'upperLip', 'perioral', 'lips', 'chin', 'jaw', 'ear', 'neckFront', 'neckSide', 'nape',
-  'shoulder', 'chest', 'back', 'abdomen', 'upperArm', 'elbow', 'forearm', 'wrist', 'hand', 'knuckle', 'axilla', 'hip', 'thigh', 'knee', 'shin', 'ankle', 'foot',
 ] as const;
 export const SkinZone = z.enum(SKIN_ZONES);
 export type SkinZoneId = z.infer<typeof SkinZone>;
@@ -91,8 +90,6 @@ export const SkinComplexion = z.object({
   surface: SkinSurfaceDetail.default({}),
   states: SkinStates.default({}),
   translation: SkinTranslation.default({}),
-  /** Couleur de base imposée au modèle optique ; absent = couleur de peau de l'hôte (cas normal). */
-  referenceColor: Hex.optional(),
 }).strict();
 
 export type SkinComplexion = z.infer<typeof SkinComplexion>;

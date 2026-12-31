@@ -1,7 +1,7 @@
 import { encodePngRgba } from '../../core/png';
 import { parseHex } from '../../core/color';
 import { el, urlRef } from '../../core/svg';
-import { earGeometry, outlinePath, type FaceLandmarks, type NoseGeometry, type Outline } from '../../face';
+import { outlinePath, type FaceLandmarks, type NoseGeometry, type Outline } from '../../face';
 import { lightVector, type LightVector } from '../../lighting/light';
 import { headGrid, headRelief } from '../../relief/head';
 import { REGION } from '../../relief/field';
@@ -43,7 +43,7 @@ export function rasterizeComplexion(o: RasterInput): SkinImages {
     const x = k % w, y = (k - x) / w;
     const gx = x > 0 && x < w - 1 && mask[k - 1] && mask[k + 1] ? (height[k + 1]! - height[k - 1]!) / (2 * mmPerPx) : 0;
     const gy = y > 0 && y < h - 1 && mask[k - w] && mask[k + w] ? (height[k + w]! - height[k - w]!) / (2 * mmPerPx) : 0;
-    const thin = field.region[k] === REGION.ear ? 1 : 0.8 * zoneWeight(pt, 'ala');
+    const thin = field.region[k] === REGION.ear ? 1 : 0.38 * zoneWeight(pt, 'ala');
     const nb = gx === 0 && gy === 0 ? n : norm(n[0] - gx * n[2], n[1] - gy * n[2], n[2]);
     const out = shade({ sample: s, base, n, nb, ao: ao[k]!, L, lights, thin, exposure: cx.surface.exposure });
     const j = k * 4;
@@ -74,8 +74,8 @@ function imageOf(im: SkinImages, key: keyof typeof BLEND, b: Box): string {
   return `<image x="${(im.x0 + i0 / im.ppu).toFixed(3)}" y="${(im.y0 + j0 / im.ppu).toFixed(3)}" width="${(w / im.ppu).toFixed(3)}" height="${(h / im.ppu).toFixed(3)}" preserveAspectRatio="none" href="data:image/png;base64,${encodePngRgba(w, h, rgba).toString('base64')}"/>`;
 }
 
-export function complexionLayers(id: string, o: RasterInput, silhouette: Outline, neckD: string): ComplexionLayers {
-  const im = rasterizeComplexion(o), { lm, p } = o, defs: string[] = [];
+export function complexionLayers(id: string, o: RasterInput, silhouette: Outline, neckD: string, clips: { readonly lips: readonly string[]; readonly ears: readonly string[] }): ComplexionLayers {
+  const im = rasterizeComplexion(o), { lm } = o, defs: string[] = [];
   const keys = (['mul', 'dodge', 'coat', 'screen'] as const).filter((k) => im.used[k]), mono = im.sampler.style.mono;
   // Le mode de fusion porte sur le groupe détouré LUI-MÊME : un groupe détouré est isolé, un mode posé à l'intérieur ne verrait pas la peau.
   const paint = (name: string, shapes: string[], b: Box): string => {
@@ -86,13 +86,11 @@ export function complexionLayers(id: string, o: RasterInput, silhouette: Outline
   };
   // Valeurs seules : la désaturation de la peau.
   const greyed = (cid: string, b: Box): string => (mono ? `<g clip-path="${urlRef(cid)}" style="mix-blend-mode:saturation">${el('rect', { x: b.x0, y: b.y0, width: b.x1 - b.x0, height: b.y1 - b.y0, fill: '#808080' })}</g>` : '');
-  const ears = earGeometry(p, lm).map((e) => el('path', { d: `M${e.poly.map((q) => `${q.x.toFixed(1)} ${q.y.toFixed(1)}`).join('L')}Z` }));
-  const lipY = (lm.lips.topY + lm.lips.bottomY) / 2, lipH = (lm.lips.bottomY - lm.lips.topY) * 0.52;
   const all = im.w / im.ppu;
   const faceBox = { x0: im.x0, y0: im.y0, x1: im.x0 + all, y1: lm.outline.bottomY + 2 }, neckBox = { x0: im.x0, y0: lm.neck.topY, x1: im.x0 + all, y1: im.y0 + im.h / im.ppu };
-  const face = paint('face', [el('path', { d: outlinePath(silhouette) }), ...ears], faceBox);
+  const face = paint('face', [el('path', { d: outlinePath(silhouette) }), ...clips.ears], faceBox);
   // Après la bouche (les lèvres la recouvrent) : le calque des lèvres, puis le gris « manga » de tout le visage, lèvres comprises.
-  const lips = paint('lips', [el('ellipse', { cx: 0, cy: lipY, rx: lm.lips.half * 0.96, ry: lipH })], { x0: -lm.lips.half, y0: lipY - lipH, x1: lm.lips.half, y1: lipY + lipH }) + greyed(`${id}-cx-clip-face`, faceBox);
+  const lips = paint('lips', [...clips.lips], { x0: -0.45 * lm.W, y0: lm.mouthY - 0.16 * lm.H, x1: 0.45 * lm.W, y1: lm.mouthY + 0.18 * lm.H }) + greyed(`${id}-cx-clip-face`, faceBox);
   const neck = neckD ? paint('neck', [el('path', { d: neckD })], neckBox) + greyed(`${id}-cx-clip-neck`, neckBox) : '';
   return { defs, face, lips, neck };
 }

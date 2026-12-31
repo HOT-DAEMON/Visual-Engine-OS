@@ -86,7 +86,9 @@ export function buildNodes(c: NodeContext): { nodes: SkinNode[]; marks: Mark[] }
     for (const [z, k] of regional) if (k > 0) w = Math.max(w, k * zoneSoft(p, z));
     // Grain capillaire : une rougeur n'est pas un aplat.
     const grain = style.hard ? 1 : 1 + 0.8 * fbm(s / 4.5, t / 4.5, 3, seed + 21);
-    a.comp.blood += 0.024 * lvl(w) * grain + 0.01 * va.diffuse;
+    a.comp.blood += 0.045 * lvl(w) * grain + 0.014 * va.diffuse;
+    // Afflux superficiel : artériel, donc chaud (sans quoi il tire sur le mauve).
+    if (va.depth < 0.5) a.comp.oxy += (0.93 - a.comp.oxy) * Math.min(1, w);
     const lip = zoneWeight(p, 'lips');
     if (lip > 0 && va.lips !== 0) a.comp.blood = Math.max(0.001, a.comp.blood + 0.022 * va.lips * lip);
     if (w > 0) a.comp.depth += (va.depth - a.comp.depth) * w;
@@ -94,7 +96,7 @@ export function buildNodes(c: NodeContext): { nodes: SkinNode[]; marks: Mark[] }
   if (va.periorbital > 0) add('vascular.periorbital', 'physiology', 'dermis', 'chromatic', (a, { p }) => {
     const w = lvl(Math.max(zoneWeight(p, 'underEye'), 0.6 * zoneWeight(p, 'lidUpper'))) * va.periorbital;
     if (w <= 0) return;
-    a.comp.blood += 0.016 * w; a.comp.oxy += (0.3 - a.comp.oxy) * w; a.comp.depth += (1 - a.comp.depth) * w; a.comp.derm += 0.004 * w; a.comp.mel += 0.02 * w;
+    a.comp.blood += 0.024 * w; a.comp.oxy += (0.3 - a.comp.oxy) * w; a.comp.depth += (1 - a.comp.depth) * w; a.comp.derm += 0.007 * w; a.comp.mel += 0.04 * w;
   });
   if (va.telangiectasia > 0 && style.micro > 0) {
     const trees = vesselTrees(va.telangiectasia, seed + 40);
@@ -105,9 +107,10 @@ export function buildNodes(c: NodeContext): { nodes: SkinNode[]; marks: Mark[] }
     });
   }
   if (va.marbling > 0) add('vascular.marbling', 'physiology', 'dermis', 'chromatic', (a, { p, s, t }) => {
-    const w = va.marbling * clamp01(zoneWeight(p, 'cheek') + zoneWeight(p, 'jaw') + zoneWeight(p, 'neckSide') + zoneWeight(p, 'neckFront') + 0.35);
-    const cl = cells((s + 4 * fbm(s / 9, t / 9, 0, seed + 30)) / 11, (t + 4 * fbm(s / 9, t / 9, 5, seed + 31)) / 11, seed + 32);
-    const net = 1 - smooth(0.04, 0.34, cl.d2 - cl.d1);
+    const w = va.marbling * clamp01(zoneSoft(p, 'cheek') + zoneSoft(p, 'jaw') + zoneSoft(p, 'neckSide') + zoneSoft(p, 'neckFront'));
+    const cl = cells((s + 4 * fbm(s / 9, t / 9, 0, seed + 30)) / 17, (t + 4 * fbm(s / 9, t / 9, 5, seed + 31)) / 17, seed + 32);
+    // Réseau livédoïde : mailles larges, floues et interrompues (ce n'est pas un pavage).
+    const net = (1 - smooth(0.02, 0.55, cl.d2 - cl.d1)) * smooth(-0.35, 0.3, fbm(s / 21, t / 21, 7, seed + 33));
     a.comp.blood += 0.022 * net * w; a.comp.oxy += (0.4 - a.comp.oxy) * net * w; a.comp.depth += (1 - a.comp.depth) * net * w;
   });
   if (va.oxygenation !== 0.75) add('vascular.oxygenation', 'physiology', 'dermis', 'chromatic', (a) => { a.comp.oxy = clamp01(a.comp.oxy + va.oxygenation - 0.75); });
@@ -118,15 +121,22 @@ export function buildNodes(c: NodeContext): { nodes: SkinNode[]; marks: Mark[] }
     a.comp.blood += 0.026 * lvl(f) * grain;
     // Vasodilatation : l'afflux est ARTÉRIEL (mieux oxygéné), la rougeur reste chaude et ne vire pas au mauve.
     if (f > 0) a.comp.oxy += (0.95 - a.comp.oxy) * Math.min(1, f);
-    if (pl > 0) { a.comp.blood *= 1 - 0.8 * pl; a.comp.carotene += 0.04 * pl; }
+    if (pl > 0) { a.comp.blood *= 1 - 0.8 * pl; a.comp.carotene += 0.012 * pl; }
     if (cy > 0) { a.comp.oxy += (0.1 - a.comp.oxy) * cy; a.comp.blood += 0.008 * cy; a.comp.depth = Math.max(a.comp.depth, 0.8 * cy); }
     if (po > 0) { a.comp.blood += 0.014 * po; a.comp.oxy += (0.35 - a.comp.oxy) * po; a.comp.depth = Math.max(a.comp.depth, po); a.comp.mel += 0.012 * po; }
   });
 
   if (st.lesions.length > 0) add('lesion.timeline', 'environment', 'dermis', 'chromatic', (a, { s, t }) => {
     for (const l of st.lesions) {
-      const base: Mark = { family: l.kind, theta: l.theta, v: l.v, s: (l.theta * Math.PI * 78) / 180, t: l.v * 220, rs: l.kind === 'wound' ? 9 : 13, rt: l.kind === 'wound' ? 3 : 10, angle: 0.5, edge: l.kind === 'wound' ? 0.12 : 0.6, irregularity: 0.8, topology: l.kind === 'slap' ? 'branched' : 'solid', seed: l.seed * 911, mel: 0, derm: 0, blood: 0, oxy: 0.75, depig: 0, relief: 0, salience: 1 };
-      const v = markCoverage(base, s, t) * l.amount;
+      const base: Mark = { family: l.kind, theta: l.theta, v: l.v, s: (l.theta * Math.PI * 78) / 180, t: l.v * 220, rs: l.kind === 'wound' ? 9 : 13, rt: l.kind === 'wound' ? 3 : 10, angle: 0.5, edge: l.kind === 'wound' ? 0.12 : 0.6, irregularity: 0.8, topology: 'solid', seed: l.seed * 911, mel: 0, derm: 0, blood: 0, oxy: 0.75, depig: 0, relief: 0, salience: 1 };
+      // Gifle : l'empreinte d'une main (paume et quatre doigts) ; les autres lésions sont une nappe unique.
+      let v = markCoverage(base, s, t);
+      if (l.kind === 'slap') {
+        const side = l.theta < 0 ? -1 : 1;
+        v = markCoverage({ ...base, s: base.s + side * 8, t: base.t + 5, rs: 13, rt: 14, irregularity: 0.35 }, s, t);
+        for (let i = 0; i < 4; i++) v = Math.max(v, 0.9 * markCoverage({ ...base, s: base.s - side * (10 - Math.abs(i - 1.5) * 2), t: base.t - 13 + i * 8.6, rs: 15, rt: 3.6, angle: side * (0.12 - 0.05 * i), edge: 0.35, irregularity: 0.2 }, s, t));
+      }
+      v *= l.amount;
       if (v <= 0) continue;
       const d = l.ageDays, bump = (m: number, w: number): number => Math.exp(-(((d - m) / w) ** 2));
       if (l.kind === 'bruise') {
@@ -139,7 +149,7 @@ export function buildNodes(c: NodeContext): { nodes: SkinNode[]; marks: Mark[] }
         a.comp.blood += v * (0.14 * open + 0.035 * pink); a.glint = Math.max(a.glint, 0.8 * v * open);
         coat(a, [122, 22, 20], 0.85 * v * open);
         coat(a, [88, 40, 24], 0.92 * smooth(0.25, 0.7, v + 0.25 * fbm(s, t, 1, l.seed)) * crust);
-      } else { a.comp.blood += 0.04 * v; }
+      } else { a.comp.blood += 0.055 * v; a.comp.oxy += (0.93 - a.comp.oxy) * v; }
     }
   });
 
@@ -167,7 +177,7 @@ export function buildNodes(c: NodeContext): { nodes: SkinNode[]; marks: Mark[] }
   add('pigment.depigmentation', 'intrinsic', 'epidermis', 'chromatic', (a, { p }) => {
     if (a.depig <= 0) return;
     // La muqueuse des lèvres a sa propre teinte : le rapport calculé sur la peau l'y ferait virer au rose saturé.
-    const k = a.depig * (1 - 0.85 * zoneWeight(p, 'lips'));
+    const k = a.depig * (1 - zoneWeight(p, 'lips'));
     a.comp.mel = a.comp.mel * (1 - k) + 0.004 * k; a.comp.derm *= 1 - k;
   });
   return { nodes, marks };

@@ -34,16 +34,16 @@ interface Family {
 export const FAMILIES: Readonly<Record<MarkGroup['family'], Family>> = {
   freckles: { zones: [['cheek', 1], ['noseBridge', 1.6], ['cheekbone', 0.8], ['noseTip', 0.7], ['underEye', 0.6], ['forehead', 0.25], ['chin', 0.08]], count: 520, radius: [0.65, 1.9], edge: 0.35, irregularity: 0.45, topology: 'solid', mel: 0.15, seasonal: 0.8, salience: 0.45, elongation: 0.35 },
   lentigines: { zones: [['forehead', 0.8], ['temple', 1], ['cheekbone', 1], ['noseBridge', 0.5], ['cheek', 0.4]], count: 46, radius: [1.4, 4], edge: 0.14, irregularity: 0.35, topology: 'solid', mel: 0.11, salience: 0.6, elongation: 0.3 },
-  sunSpots: { zones: [['forehead', 1], ['cheekbone', 1], ['noseBridge', 1]], count: 120, radius: [0.8, 2.6], edge: 0.6, irregularity: 0.7, topology: 'islands', mel: 0.05, seasonal: 0.5, salience: 0.35, elongation: 0.4 },
+  sunSpots: { zones: [['forehead', 1], ['cheekbone', 1], ['noseBridge', 1]], count: 150, radius: [1.1, 3.4], edge: 0.5, irregularity: 0.7, topology: 'islands', mel: 0.1, seasonal: 0.5, salience: 0.35, elongation: 0.4 },
   melasma: { zones: [['cheekbone', 1], ['forehead', 1], ['upperLip', 0.6]], count: 8, patch: true, radius: [11, 21], edge: 0.55, irregularity: 0.9, topology: 'islands', mel: 0.055, derm: 0.004, symmetric: true, seasonal: 0.4, salience: 0.75, elongation: 0.45 },
   vitiligo: { zones: [['perioral', 1], ['underEye', 1], ['forehead', 0.7], ['neckSide', 0.6], ['chin', 0.5]], count: 9, patch: true, radius: [7, 19], edge: 0.07, irregularity: 0.85, topology: 'solid', depig: 1, symmetric: true, salience: 1, elongation: 0.35 },
-  postInflammatory: { zones: [['cheek', 1], ['jaw', 0.8], ['chin', 0.8], ['forehead', 0.3]], count: 34, radius: [1, 3.2], edge: 0.55, irregularity: 0.55, topology: 'solid', mel: 0.06, blood: 0.004, salience: 0.4, elongation: 0.4 },
+  postInflammatory: { zones: [['cheek', 1], ['jaw', 0.8], ['chin', 0.8], ['forehead', 0.3]], count: 46, radius: [1.4, 4], edge: 0.45, irregularity: 0.55, topology: 'solid', mel: 0.11, blood: 0.008, salience: 0.4, elongation: 0.4 },
   hypopigmented: { zones: [['cheek', 1], ['jaw', 0.5], ['forehead', 0.4]], count: 9, radius: [3.5, 8], edge: 0.45, irregularity: 0.5, topology: 'solid', depig: 0.45, salience: 0.6, elongation: 0.3 },
-  nevus: { zones: [['cheek', 1], ['jaw', 0.6], ['forehead', 0.5], ['upperLip', 0.4], ['neckFront', 0.3], ['chin', 0.3], ['temple', 0.3]], count: 8, radius: [0.9, 2], edge: 0.1, irregularity: 0.18, topology: 'solid', mel: 0.36, derm: 0.006, salience: 1, elongation: 0.2 },
-  raisedNevus: { zones: [['cheek', 1], ['chin', 0.5], ['forehead', 0.4], ['neckSide', 0.3]], count: 4, radius: [1.3, 2.8], edge: 0.12, irregularity: 0.2, topology: 'solid', mel: 0.26, relief: 0.45, salience: 1, elongation: 0.15 },
-  cafeAuLait: { zones: [['jaw', 1], ['cheek', 0.7], ['neckSide', 0.8]], count: 1, patch: true, radius: [13, 24], edge: 0.06, irregularity: 0.5, topology: 'solid', mel: 0.045, salience: 1, elongation: 0.6 },
+  nevus: { zones: [['cheek', 1], ['jaw', 0.6], ['forehead', 0.5], ['upperLip', 0.4], ['neckFront', 0.3], ['chin', 0.3], ['temple', 0.3]], count: 10, radius: [1.3, 2.6], edge: 0.1, irregularity: 0.18, topology: 'solid', mel: 0.36, derm: 0.006, salience: 1, elongation: 0.2 },
+  raisedNevus: { zones: [['cheek', 1], ['chin', 0.5], ['forehead', 0.4], ['neckSide', 0.3]], count: 6, radius: [1.6, 2.7], edge: 0.16, irregularity: 0.3, topology: 'solid', mel: 0.34, relief: 0.3, salience: 1, elongation: 0.15 },
+  cafeAuLait: { zones: [['jaw', 1], ['cheek', 0.7], ['neckSide', 0.8]], count: 1, patch: true, radius: [13, 24], edge: 0.06, irregularity: 0.5, topology: 'solid', mel: 0.075, salience: 1, elongation: 0.6 },
   portWine: { zones: [['cheek', 1], ['temple', 0.4]], count: 4, patch: true, radius: [17, 32], edge: 0.1, irregularity: 0.75, topology: 'solid', blood: 0.11, oxy: 0.6, oneSide: true, salience: 1, elongation: 0.3 },
-  friction: { zones: [['jaw', 1], ['neckSide', 1], ['nape', 1]], count: 8, patch: true, radius: [9, 18], edge: 0.8, irregularity: 0.4, topology: 'solid', mel: 0.028, salience: 0.3, elongation: 0.5 },
+  friction: { zones: [['jaw', 1], ['neckSide', 1], ['nape', 1]], count: 8, patch: true, radius: [10, 20], edge: 0.8, irregularity: 0.4, topology: 'solid', mel: 0.07, salience: 0.3, elongation: 0.5 },
 };
 
 /** Point tiré uniformément dans une région (mm), côté imposé. */

@@ -72,8 +72,8 @@ export function filmNodes(c: NodeContext, drops: readonly Drop[]): SkinNode[] {
         const n = near(l, s, t);
         if (!n || n.u > reach) continue;
         const k = Math.exp(-((n.d / Math.max(1.1, mmPerPx)) ** 2)) * amt, head = Math.exp(-(((n.u - reach) / 0.04) ** 2));
-        a.glint = Math.max(a.glint, k); a.gloss = Math.max(a.gloss, k);
-        coat(a, [255, 255, 255], k * (0.22 + 0.45 * head));
+        a.glint = Math.max(a.glint, k); a.gloss = Math.max(a.gloss, 0.5 * k);
+        coat(a, [255, 255, 255], k * (0.08 + 0.4 * head));
       }
     }, 'physiology');
   }
@@ -87,15 +87,19 @@ export function filmNodes(c: NodeContext, drops: readonly Drop[]): SkinNode[] {
   });
   if (st.zones.has('dust')) add('material.dust', (a, { p, s, t }) => {
     const k = zone('dust', p);
-    coat(a, [156, 134, 108], 0.62 * k * smooth(-0.35, 0.55, fbm(s / 26, t / 26, 0, seed + 80, 4)) * (0.7 + 0.6 * hash(Math.floor(s * 1.4), Math.floor(t * 1.4), seed)));
+    // Voile fin et granuleux, à peine inégal (la poussière ne forme pas de taches).
+    const grain = hash(Math.floor(s * 1.6), Math.floor(t * 1.6), seed), veil = 0.3 + 0.18 * fbm(s / 34, t / 34, 0, seed + 80, 3);
+    coat(a, [176, 148, 112], k * (veil + (grain > 0.82 ? 0.4 : 0)));
   });
   if (st.zones.has('mud')) {
     const age = c.cx.states.time - Math.min(...c.cx.states.events.filter((e) => e.kind === 'mud').map((e) => e.at)), dry = clamp01(age / 3600);
     add('material.mud', (a, { p, s, t }) => {
       const k = zone('mud', p);
       if (k <= 0) return;
-      const n = fbm(s / 17, t / 17, 0, seed + 90, 4) + 0.5 * fbm(s / 3.5, t / 3.5, 3, seed + 91, 2) + (p.v > 0.55 ? 0.12 : -0.08);
-      const m = k * smooth(0.02, 0.2, n);
+      // Plaques franches surtout sur le bas du visage, et éclaboussures rondes autour.
+      const n = fbm(s / 34 , t / 30, 0, seed + 90, 3) + 0.22 * fbm(s / 8, t / 8, 3, seed + 91, 2) + 0.75 * (Math.min(p.v, 0.95) - 0.72);
+      const drop = cells(s / 11, t / 11, seed + 93), splash = drop.id > 0.8 ? 1 - smooth(0.1, 0.2 + 0.12 * ((drop.id * 7) % 1), drop.d1) : 0;
+      const m = k * Math.max(smooth(0.13, 0.19, n), splash);
       // La boue sèche s'éclaircit, devient mate et se craquelle.
       const crack = dry > 0.5 ? 1 - smooth(0.02, 0.09, cells(s / 6, t / 6, seed + 92).d2 - cells(s / 6, t / 6, seed + 92).d1) : 0;
       coat(a, [74 + 68 * dry, 52 + 56 * dry, 34 + 44 * dry], 0.96 * m * (1 - 0.85 * crack));

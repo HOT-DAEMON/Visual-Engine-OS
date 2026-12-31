@@ -2,7 +2,7 @@ import { mix } from '../../core/color';
 import { el, urlRef } from '../../core/svg';
 import { resolveAppearance, type ResolvedAppearance } from '../../appearance';
 import { compileContact, renderRim, resolveRims, type ContactMetric } from '../../contact';
-import { faceLandmarks, noseGeometry, outlinePath, skinRegions, type FaceLandmarks, type NoseGeometry, type Outline } from '../../face';
+import { faceLandmarks, noseGeometry, outlinePath, skinRegions, type FaceLandmarks, type NoseGeometry, type Outline, earGeometry } from '../../face';
 import { featureTransform, featureVisible, poseFaceFeatures, poseRegions, posedOutline, type PosedFeatures } from '../../face/pose';
 import { applyStylization } from '../../face/stylize';
 import { dominantColor, spotGradient, type Surface } from '../../materials';
@@ -15,7 +15,8 @@ import { faceComponents } from './components';
 import { renderFacialHair } from './facial-hair';
 import { renderHair } from './hair';
 import { renderChin } from './jaw';
-import { renderMouth } from './mouth';
+import { lipShape, renderMouth } from './mouth';
+import { mouthGeometry } from '../../face/mouth/geometry';
 import { neckPath, renderNeck } from '../neck';
 import { complexionLayers } from '../../skin/chroma/raster';
 import { renderNose } from './nose';
@@ -124,7 +125,21 @@ export function faceParts(h: HostSpec, L: LightVector, rot: number, orbits?: Pub
   const hair = renderHair(h.id, params, lm, L, rot, mix(skin, skinRa.shadow, 0.9), skin, posed, orbits);
   // Complexion (grammaire chromatique) : calques de fusion par-dessus la peau éclairée ; absente = aucun calque.
   const complexion = params.skinMaterial.complexion;
-  const cx = complexion ? complexionLayers(h.id, { p: params, lm, nose: g, complexion, skin: skinRa.ramp(0.5), L }, silhouette, params.neck.visible ? neckPath(params, lm) : '') : null;
+  // Détourage des lèvres et des oreilles : leurs contours EXACTS, avec la transformation (tête posée, inclinaison) que le moteur leur applique.
+  const clipShape = (id: string, d: string, extra = ''): string => {
+    const tr = [posed ? featureTransform(posed, id) : null, extra].filter(Boolean).join(' ');
+    return el('path', { d, ...(tr ? { transform: tr } : {}) });
+  };
+  const polyD = (poly: readonly { readonly x: number; readonly y: number }[]): string => `M${poly.map((q) => `${q.x.toFixed(2)} ${q.y.toFixed(2)}`).join('L')}Z`;
+  const clips = complexion ? {
+    lips: ((): string[] => {
+      const tilt = params.asymmetry.mouthTiltDeg, rot = tilt === 0 ? '' : `rotate(${tilt} 0 ${lm.mouthY})`;
+      const geo = params.anatomyEngine === 'structured' ? mouthGeometry(params, lm) : null, classic = geo ? null : lipShape(params, lm);
+      return (geo ? [polyD(geo.upperLip), polyD(geo.lowerLip)] : [classic!.upperD, classic!.lowerD]).map((d) => clipShape('mouth', d, rot));
+    })(),
+    ears: earGeometry(params, lm).flatMap((e, i) => { const id = i === 0 ? 'earL' : 'earR'; return !posed || featureVisible(posed, id) ? [clipShape(id, polyD(e.poly))] : []; }),
+  } : null;
+  const cx = complexion && clips ? complexionLayers(h.id, { p: params, lm, nose: g, complexion, skin: skinRa.ramp(0.5), L }, silhouette, params.neck.visible ? neckPath(params, lm) : '', clips) : null;
   if (cx) defs.push(...cx.defs);
   const neck = renderNeck(h.id, params, lm, skin, skinRa, L, regions, sex, cx?.neck);
   const chin = renderChin(h.id, params, lm, skinRa, L, silhouette, skin);

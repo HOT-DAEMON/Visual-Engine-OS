@@ -80,14 +80,24 @@ export function spectrumRgb(R: readonly number[]): [number, number, number] {
   return [3.2406 * X - 1.5372 * Y - 0.4986 * Z, -0.9689 * X + 1.8758 * Y + 0.0415 * Z, 0.0557 * X - 0.204 * Y + 1.057 * Z];
 }
 
+/** Grille de quantification (pas par unité) : mel, eu, derm, sang, oxy, carotène, bilirubine, biliverdine, profondeur. */
+const GRID = { mel: 1000, eu: 50, derm: 2000, blood: 5000, oxy: 50, carotene: 100, bilirubin: 100, biliverdin: 100, depth: 10 } as const;
+const KEYS = Object.keys(GRID) as (keyof SkinComposition)[];
+/** Composition ramenée sur la grille : la couleur est une fonction PURE de cette valeur (jamais de l'ordre des appels). */
+export function snapComposition(c: SkinComposition): SkinComposition {
+  const out = { ...c };
+  for (const k of KEYS) out[k] = Math.round(c[k] * GRID[k]) / GRID[k];
+  return out;
+}
 const cache = new Map<string, readonly [number, number, number]>();
-/** RGB linéaire d'une composition, mémoïsé sur des valeurs quantifiées (le champ par pixel n'a que quelques milliers d'états distincts). */
+/** RGB linéaire d'une composition, mémoïsé (le champ par pixel n'a que quelques milliers d'états distincts). */
 export function skinRgb(c: SkinComposition): readonly [number, number, number] {
-  const q = (v: number, k: number): number => Math.round(v * k);
-  const key = `${q(c.mel, 500)},${q(c.eu, 40)},${q(c.derm, 500)},${q(c.blood, 1000)},${q(c.oxy, 40)},${q(c.carotene, 100)},${q(c.bilirubin, 100)},${q(c.biliverdin, 100)},${q(c.depth, 10)}`;
+  const q = snapComposition(c);
+  let key = '';
+  for (const k of KEYS) key += `${q[k]},`;
   let v = cache.get(key);
   if (!v) {
-    const r = spectrumRgb(reflectance(c));
+    const r = spectrumRgb(reflectance(q));
     v = [Math.max(1e-4, r[0]), Math.max(1e-4, r[1]), Math.max(1e-4, r[2])];
     if (cache.size > 200_000) cache.clear();
     cache.set(key, v);

@@ -61,6 +61,9 @@ export function compositionOf(rgb: readonly [number, number, number], eu: number
  * Couleur d'une composition LOCALE rapportée à l'identité : identité (OKLab) + (modèle(locale) − modèle(intrinsèque)).
  * La différence est ajoutée dans l'espace perceptuel : un rapport par canal sur-amplifiait le bleu (dépigmentation violette).
  */
-export function shiftedRgb(identity: Lab, ref: Lab, local: Lab): [number, number, number] {
-  return gamutLinear({ L: identity.L + local.L - ref.L, a: identity.a + local.a - ref.a, b: identity.b + local.b - ref.b });
+export function shiftedRgb(identity: Lab, ref: Lab, local: Lab, arterial = 0): [number, number, number] {
+  let db = local.b - ref.b;
+  // Étalonnage ARTISTIQUE : un afflux artériel (rougeur) ne doit pas virer au mauve sur un teint chaud ; la perte de jaune est limitée.
+  if (db < 0 && local.a > ref.a) db *= 1 - 0.7 * arterial;
+  return gamutLinear({ L: identity.L + local.L - ref.L, a: identity.a + local.a - ref.a, b: identity.b + db });
 }

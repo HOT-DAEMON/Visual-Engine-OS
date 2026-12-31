@@ -3,7 +3,7 @@ import { compileScene } from '../src';
 import { FaceParams, SkinComplexion, SkinMaterial } from '../src/schema';
 import { parseHex } from '../src/core/color';
 import { lin, toLab, labOfLinear } from '../src/relief/oklab';
-import { BASE_COMPOSITION, skinLab } from '../src/skin/chroma/optics';
+import { BASE_COMPOSITION, reflectance, skinLab, skinRgb, snapComposition, spectrumRgb } from '../src/skin/chroma/optics';
 import { applyTint, tintOfAxes } from '../src/skin/chroma/identity';
 import { generateMarks } from '../src/skin/chroma/marks';
 import { evaluateStates, envelope, RESPONSES } from '../src/skin/chroma/states';
@@ -34,6 +34,15 @@ describe('complexion : contrat et non-régression', () => {
     expect(SkinComplexion.safeParse({ identity: { colour: 'red' } }).success).toBe(false);
     expect(SkinComplexion.safeParse({ vascular: { cheeks: 2 } }).success).toBe(false);
   });
+  it('détoure lèvres et oreilles par leurs contours, avec la transformation de la tête posée', () => {
+    const h = { ...host({ surface: { exposure: -0.5 }, translation: { resolution: 0.6 } }), face: { headPose: { yawDeg: -28 }, skinMaterial: { model: 'skin', complexion: { surface: { exposure: -0.5 }, translation: { resolution: 0.6 } } } } };
+    const r = compileScene({ width: 400, height: 520, objects: [h] });
+    expect(r.ok).toBe(true);
+    const lips = /<clipPath id="[^"]*-cx-clip-lips">([\s\S]*?)<\/clipPath>/.exec(r.ok ? r.svg : '')![1]!;
+    expect(lips).not.toContain('<ellipse');
+    expect(lips.match(/<path /g)).toHaveLength(2);
+    expect(lips).toContain('transform=');
+  });
   it('est déterministe et insère des calques de fusion', () => {
     const c = { pigmentation: { marks: [{ family: 'freckles' }] }, translation: { resolution: 0.8 } };
     const a = svg(c);
@@ -47,6 +56,12 @@ describe('complexion : optique et identité', () => {
     const L = [0.02, 0.05, 0.1, 0.2, 0.4].map((mel) => skinLab({ ...BASE_COMPOSITION, mel }).L);
     for (let i = 1; i < L.length; i++) expect(L[i]!).toBeLessThan(L[i - 1]!);
   });
+  it('donne une couleur indépendante de l’ordre des calculs (cache pur)', () => {
+    for (const blood of [0.00601, 0.00633, 0.00588, 0.0123]) {
+      const c = { ...BASE_COMPOSITION, mel: 0.1234, blood };
+      expect(skinRgb(c)).toEqual(spectrumRgb(reflectance(snapComposition(c))));
+    }
+  });
   it('le sous-ton change la teinte sans changer la luminosité (≤ 0,03 après gamut)', () => {
     for (const axis of ['warmth', 'olive', 'rosy', 'golden', 'violet'] as const) {
       const t = tintOfAxes(cx({ identity: { undertone: { [axis]: 1 } } }).identity.undertone);
@@ -57,6 +72,10 @@ describe('complexion : optique et identité', () => {
   });
   it('le sous-ton global recolore la peau à la source', () => {
     expect(svg({ identity: { undertone: { olive: 1 } }, translation: { resolution: 0.5 } })).not.toContain('#c99a76');
+  });
+  it('n’applique le sous-ton global qu’UNE fois (à la source, pas dans l’échantillonneur)', () => {
+    const q = sampler({ identity: { undertone: { golden: 1 }, lightness: 0.1, unevenness: 0 } }).sample({ theta: 30, v: 0.58 });
+    for (let i = 0; i < 3; i++) expect(q.albedo[i]!).toBeCloseTo(base[i]!, 2);
   });
   it('un vitiligo contraste beaucoup plus sur une peau foncée', () => {
     const dL = (hex: string): number => {
@@ -91,12 +110,12 @@ describe('complexion : marques, états, temporalité', () => {
     expect(at(0.2).has('flush')).toBe(true);
   });
   it('fait évoluer un hématome : bleu puis vert-jaune puis disparu', () => {
-    const at = (days: number) => sampler({ states: { time: days * 86400, events: [{ kind: 'bruise', at: 0, theta: 30, v: 0.58 }] } }).sample({ theta: 30, v: 0.58 });
+    const at = (days: number) => sampler({ identity: { unevenness: 0 }, states: { time: days * 86400, events: [{ kind: 'bruise', at: 0, theta: 30, v: 0.58 }] } }).sample({ theta: 30, v: 0.58 });
     const hue = (days: number) => { const q = at(days), a = labOfLinear(...q.albedo), b = labOfLinear(...q.identity); return { da: a.a - b.a, db: a.b - b.b, dL: a.L - b.L }; };
     expect(hue(0.2).dL).toBeLessThan(-0.05);
     expect(hue(5).da).toBeLessThan(hue(0.2).da + 0.001);
     expect(hue(8).db).toBeGreaterThan(hue(0.2).db);
-    expect(Math.abs(hue(30).dL)).toBeLessThan(0.005);
+    expect(Math.abs(hue(30).dL)).toBeLessThan(0.001);
   });
   it('est une fonction pure de l’histoire : même instant, même état', () => {
     const st = cx({ states: { time: 123, events: [{ kind: 'heat', at: 0 }, { kind: 'fear', at: 100 }] } }).states;
