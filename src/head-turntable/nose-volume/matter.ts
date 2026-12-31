@@ -41,6 +41,10 @@ export function shadowMatter(spec: HeadTurnSpec, c: RGB, p: V3, n: V3, view: Vie
   return k > 0 ? mix(c, hex(lit.tones.lit), k * 0.62 * bounce) : c;
 }
 
+/** Écart de dômes au-delà duquel la pointe porte deux reflets (le courant est 0,32 ; la famille bifide 0,85) ; montée du reflet par unité de `domes.height`, en demi-hauteurs. */
+const SPLIT_FROM = 0.62, GLINT_RISE = 0.38;
+/** Demi-largeur de boule du nez courant (U) et bornes du facteur de taille du reflet de pointe. */
+const TIP_REF = 0.016, GLINT_MIN = 0.65, GLINT_MAX = 1.55;
 /** Demi-longueur maximale du reflet de crête (U), demi-largeur minimale, et relief de bosse sous lequel il n'est pas posé. */
 const GLINT_LONG = 0.024, GLINT_WIDE = 0.0026, GLINT_FROM = 0.35;
 /** Reflet de crête (0 … 1), bord net : amande effilée aux deux bouts, décalée vers la lumière. Sa longueur suit celle de la bosse, sa largeur celle de l'arête. */
@@ -69,15 +73,21 @@ export function noseHighlights(spec: HeadTurnSpec, c: RGB, p: V3, n: V3, view: V
     return smooth(0, e, d - (1 - w)) * (0.25 + 0.5 * gloss) * Math.max(0, 1.35 - rough);
   };
   // POINTE : tache centrée sur la direction miroir, FORME réglée par `morph.tip.point` (exposant du lobule) : pointue = losange étroit et haut, carrée = rectangle large ; fendue = un reflet par dôme.
-  const r = 0.026, e = A.tipExp, sharp = Math.min(1, Math.max(0, 2 - e) / 0.5), square = Math.min(1, Math.max(0, e - 2) / 1.5), domes = A.cleft > 0.15 ? [-1, 1] : [0];
+  const r = 0.026, e = A.tipExp, sharp = Math.min(1, Math.max(0, 2 - e) / 0.5), square = Math.min(1, Math.max(0, e - 2) / 1.5);
+  // Deux reflets dès que les dômes sont fendus OU nettement écartés ; leur hauteur suit `domes.height` et le dôme inégal (`domeSkew`).
+  const apart = D.separation > SPLIT_FROM, domes = A.cleft > 0.15 || apart ? [-1, 1] : [0];
+  const reach = A.cleft > 0.15 ? 0.5 : 0.28 + 0.55 * D.separation;
   const inv = lightInHead(view, H), q = 2 - 0.95 * sharp + 3 * square;
+  // La TAILLE du reflet suit celle de la boule : à taille fixe, petite et grande pointes se lisaient pareil de face.
+  const size = Math.min(GLINT_MAX, Math.max(GLINT_MIN, (A.tipHalf / TIP_REF) ** 0.75));
   let k = 0;
   for (const s of domes) {
-    const dx = p.x - A.tip.x - s * 0.5 * A.tipHalf, dy = p.y - A.tip.y, dz = p.z - (A.tip.z - r), rr = s === 0 ? r : 0.6 * r;
-    const near = 1 - smooth(0.9, 1.15, Math.hypot(dx / rr, dy / r, (p.z - A.tip.z) / r));
+    const rise = -A.tipRy * (GLINT_RISE * D.domeHeight + 0.11 * D.v.domeSkew * s);
+    const dx = p.x - A.tip.x - s * reach * A.tipHalf, dy = p.y - A.tip.y - rise, dz = p.z - (A.tip.z - r), rr = s === 0 ? r : 0.6 * r;
+    const near = 1 - smooth(0.9, 1.15, Math.hypot(dx / (rr * size), dy / (r * size), (p.z - A.tip.z) / (r * size * (1 + 0.6 * Math.abs(D.domeHeight)))));
     if (near <= 0) continue;
     const m = Math.hypot(dx, dy, dz) || 1, o = dirToCam(v3(dx / m - inv.x, dy / m - inv.y, dz / m - inv.z), view);
-    const w = (s === 0 ? 0.075 : 0.05) * gloss * (0.3 + 2 * R.tip), rad = Math.sqrt(2 * w), a = rad * (1 - 0.3 * sharp + 0.55 * square), b = rad * (1 + 0.45 * sharp - 0.3 * square);
+    const w = (s === 0 ? 0.075 : 0.05) * gloss * (0.3 + 2 * R.tip), rad = Math.sqrt(2 * w) * size, a = rad * (1 - 0.3 * sharp + 0.55 * square), b = rad * (1 + 0.45 * sharp - 0.3 * square);
     const shape = (Math.abs(o.x / a) ** q + Math.abs(o.y / b) ** q) ** (1 / q), edge = (soft ? 0.5 : 0.09) * (0.4 + 1.7 * R.tip);
     // `tip.highlight` : force du reflet de pointe, 0 = éteint, 0,5 = neutre, 1 = double (plafonné).
     k = Math.max(k, near * (1 - smooth(1 - edge, 1 + edge, shape)) * Math.min(1, (0.25 + 0.5 * gloss) * Math.max(0, 1.35 - R.tip) * D.links.shine));

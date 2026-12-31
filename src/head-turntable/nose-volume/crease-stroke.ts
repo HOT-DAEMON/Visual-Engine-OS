@@ -75,10 +75,14 @@ export const FACET_MIN = 0.12, FACET_SHORT = 0.4;
  * sous `FACET_OUTER_MIN` (bord externe de l'aile ÷ demi-largeur de lobule : pointe bulbeuse) le pli franc disparaissait là où le pli doux se voyait.
  */
 export const FACET_TIP_MIN = 0.019, FACET_OUTER_MIN = 2.4;
+/** Pincement à partir duquel l'attache est dessinée : en dessous, le relief seul (un trait sur chaque nez à peine pincé les uniformisait). */
+export const PINCH_DRAWN = 0.25;
 export function facetStrength(spec: HeadTurnSpec): number {
-  const A = noseVolume(spec).field.anchors, wing = A.wings[0]!, outer = Math.abs(wing.c.x - A.tip.x) + wing.ex;
+  const A = noseVolume(spec).field.anchors, wing = A.wings[0]!, outer = Math.abs(wing.c.x - A.tip.x) + wing.ex, D = spec.nose.regions!.volume!;
   if (A.tipHalf < FACET_TIP_MIN || outer < FACET_OUTER_MIN * A.tipHalf) return 0;
-  return clamp((1 - spec.nose.regions!.volume!.links.blend) / 2, 0, 1);
+  // une attache pincée (`domes.pinch`) renforce ce trait, sur les seules pointes qui peuvent le porter ; ailleurs la morsure d'ombre (`cel.ts`) la dit
+  const asked = D.pinch > PINCH_DRAWN ? 0.3 + 0.7 * D.pinch : 0;
+  return Math.max(asked, clamp((1 - D.links.blend) / 2, 0, 1));
 }
 
 /** Saut de profondeur (U) entre deux points voisins au-delà duquel le relevé a quitté la boule. */
@@ -134,8 +138,13 @@ export function facetDots(spec: HeadTurnSpec): readonly (readonly CreaseDot[])[]
 
 /** Tangage (°, positif = vu d'en dessous) au-delà duquel le pli lobule-aile n'est plus dessiné : vu de dessous il se tassait en un tiret en travers du reflet. */
 export const FACET_PITCH_MAX = 18;
+/** Lacet au-delà duquel le trait d'une attache pincée n'est plus dessiné : de trois quarts et de profil il se réduisait à un tiret parasite. */
+export const PINCH_YAW_MAX = 20;
 /** Les plis lobule-aile que CETTE vue dessine. */
-export const facetLines = (spec: HeadTurnSpec, view: View): readonly (readonly CreaseDot[])[] => (view.pitch > FACET_PITCH_MAX ? [] : facetDots(spec));
+export const facetLines = (spec: HeadTurnSpec, view: View): readonly (readonly CreaseDot[])[] => {
+  const pinched = spec.nose.regions!.volume!.pinch > PINCH_DRAWN, turned = Math.abs(((view.yaw + 540) % 360) - 180) > PINCH_YAW_MAX;
+  return view.pitch > FACET_PITCH_MAX || (pinched && turned) ? [] : facetDots(spec);
+};
 
 /** Au-delà de cet écart (U) entre deux points, ce n'est plus la même ligne (le relevé a sauté au pied de l'aile). */
 const JUMP = 0.006;

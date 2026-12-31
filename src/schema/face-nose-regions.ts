@@ -28,6 +28,10 @@ export const NoseDomes = z
     prominence: Unit.default(0.5),
     /** Écart entre les deux dômes : 0 = fondus en une seule pointe, 1 = pointe bifide (double dôme visible). */
     separation: Unit.default(0.35),
+    /** Hauteur des dômes sur la pointe : −1 = bas (pointe lourde), +1 = hauts (près de la supra-pointe). */
+    height: z.number().min(-1).max(1).default(0),
+    /** Attache dôme ↔ crus latéral : 0 = fondue, 1 = franche encoche de chaque côté (pointe pincée). */
+    pinch: Unit.default(0),
   })
   .strict();
 

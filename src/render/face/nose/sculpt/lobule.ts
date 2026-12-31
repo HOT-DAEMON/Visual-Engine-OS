@@ -52,7 +52,7 @@ export function sculptLobule(c: SculptCtx): string[] {
   // Dômes : un reflet unique si les dômes sont fondus, deux reflets distincts quand ils se séparent ou que la pointe est bifide.
   const split = Math.max(m.cleft, clip01((dom.separation - 0.36) / 0.64));
   const hl = tp.highlight * I * (0.45 + 0.9 * dom.prominence) * 1.3 * c.shine;
-  const light: Vec = { x: t.c.x + dir.x * t.rx * 0.24, y: t.c.y + dir.y * t.ry * 0.22 - t.ry * 0.12 };
+  const light: Vec = { x: t.c.x + dir.x * t.rx * 0.24, y: t.c.y + dir.y * t.ry * 0.22 - t.ry * (0.12 + 0.3 * dom.height) };
   // Reflet : large et doux + point spéculaire net dont la taille et la force suivent `tip.highlight` (peau brillante ↔ mate).
   if (split < 0.12) {
     out.push(spot(c, 'hl', light, t.rx * (0.3 + 0.3 * tp.roundness + 0.3 * tp.highlight), t.ry * (0.24 + 0.26 * tp.roundness + 0.28 * tp.highlight), c.glow, hl));
@@ -63,6 +63,8 @@ export function sculptLobule(c: SculptCtx): string[] {
     out.push(spot(c, `dome${s < 0 ? 'l' : 'r'}`, { x: light.x + s * t.rx * (0.22 + 0.3 * split), y: light.y }, t.rx * 0.36, t.ry * 0.38, c.glow, hl));
     out.push(spot(c, `domes${s < 0 ? 'l' : 'r'}`, { x: t.c.x + s * t.rx * (0.32 + 0.26 * split), y: t.c.y + t.ry * 0.45 }, t.rx * 0.46, t.ry * 0.4, c.shade, 0.35 * dom.prominence));
   }
+  // Attache pincée : une encoche d'ombre de chaque côté, entre le dôme et l'aile.
+  if (dom.pinch > 0) for (const s of [-1, 1] as const) out.push(spot(c, `pinch${s < 0 ? 'l' : 'r'}`, { x: t.c.x + s * t.rx * 0.92, y: t.c.y - t.ry * (0.2 + 0.3 * dom.height) }, t.rx * 0.22, t.ry * 0.5, c.shade, 0.75 * dom.pinch));
   // Sillon médian : pointe bifide (axe de forme) ou dômes très écartés.
   const groove = Math.max(m.cleft, clip01((dom.separation - 0.55) * 1.6));
   if (groove > 0) {

@@ -39,6 +39,7 @@ const HUMP_FLOOR = -0.004, HUMP_AT = [0.3, 0.58, 0.84] as const, HUMP_WINDOW = 0
  */
 const ABOVE = 0.25, TOP_MIN = 0.2, APEX_WINDOW = 0.08, APEX_GAP = 0.13, FLOOR_BUMP = 0.009;
 /** Part de la hauteur du relief reportée sur le bord EXTERNE à son sommet : une bosse élargit l'ombre des deux côtés (os plus large), un creux la pince. */
+const BITE = 0.75;
 const DIP_BELOW = 0.14, DIP_MAX = 0.66, DIP_AFTER_BUMP = 0.006;
 const OUTER_READ = 0.17, OUTER_MARGIN = 0.0075, OUTER_GAP = 0.003;
 /** Paroi propre au côté à l'ombre (`sides.wall`) : étalée (−) elle élargit le plan d'ombre, raide (+) elle le resserre. Côté éclairé : aucune marque, par convention. */
@@ -103,13 +104,15 @@ export function noseCel(spec: HeadTurnSpec, view: View, L: LightModel): NoseCel 
     if (Math.abs(D.y - low45) < APEX_GAP * (mid - top)) upper[0] = bulge; else upper.push(bulge);
     upper.sort((u, v) => v[1] - u[1]);
   }
+  // ATTACHE PINCÉE (`domes.pinch`) : l'ombre mord la boule entre le dôme et le crus latéral, la boule ressort en dessous.
+  const bite: [number, number][] = data.pinch > 0 ? [[A.tipHalf * (0.95 - BITE * data.pinch), T.y - (0.5 + 0.25 * data.domeHeight) * A.tipRy]] : [];
   const ring: [number, number][] = [
-    [half(top) + 0.001, top], ...inner, [half(mid), mid], [Math.max(half(mid), 0.5 * A.tipHalf), T.y - 0.95 * A.tipRy], [1.06 * A.tipHalf, T.y - 0.12 * A.tipRy], [0.96 * A.tipHalf, T.y + 0.5 * A.tipRy],
+    [half(top) + 0.001, top], ...inner, [half(mid), mid], [Math.max(half(mid), 0.5 * A.tipHalf), T.y - 0.95 * A.tipRy], ...bite, [1.06 * A.tipHalf, T.y - 0.12 * A.tipRy], [0.96 * A.tipHalf, T.y + 0.5 * A.tipRy],
     [0.9 * A.tipHalf, spec.nose.baseY + 0.05], [wingOut + 0.08, spec.nose.baseY + 0.05], [wingOut + 0.08, w.c.y - 0.7 * w.ey], [wingOut, w.c.y - 0.66 * w.ey], [Math.max(0.68 * wingOut, 1.16 * A.tipHalf + 0.5 * WING_CLEAR, sideHigh + 0.004), Math.min(w.c.y - 1.08 * w.ey, T.y - 0.45 * A.tipRy)],
     [sideHigh, mid - 0.2 * A.tipRy], ...upper,
   ];
   // angles voulus : la naissance du coin (0) et les trois points de fermeture hors du nez
-  const cornerAt = new Set([0, inner.length + 5, inner.length + 6, inner.length + 7]),   // indices AVANT le flanc externe : inchangés par `upper`
+  const cornerAt = new Set([0, inner.length + 5, inner.length + 6, inner.length + 7].map((i) => (i ? i + bite.length : 0))),   // indices AVANT le flanc externe : inchangés par `upper`
    curve = smoothClosed(ring, cornerAt);
   const flank = (p: V3): number => {
     if (p.y < top - 0.004) return 0;

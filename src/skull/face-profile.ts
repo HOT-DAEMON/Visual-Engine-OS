@@ -17,7 +17,7 @@ export function facePoints(face: FaceParams, sk: SkullParams, fr: Frame): CPoint
   const tipY = y('tip');
   const rt = face.nose.tip.roundness;
   const m = face.nose.morph;
-  const lobule = bipolar(m.tip.size, 0.7, 1.5);
+  const lobule = bipolar(m.tip.size, 0.55, 1.9);   // à 0,7 … 1,5, petite et grande pointes donnaient presque la même silhouette de profil
   const S = { x: x.tip - (0.022 + 0.008 * rt) * H * lobule - 0.012 * H * m.tip.supratip, y: tipY - 0.02 * H * lobule };
   const dx = S.x - N.x, dy = S.y - N.y;
   const len = Math.hypot(dx, dy) || 1;

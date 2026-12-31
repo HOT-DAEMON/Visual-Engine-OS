@@ -81,5 +81,7 @@ export const NOSE_AXES = {
   // Ajoutés EN FIN de table : chaque axe consomme le flux d'écarts dans l'ordre, les précédents gardent exactement leurs tirages.
   'morph.bridge.humpSpan': signed(0, undefined, 0.22),
   'morph.bridge.cartilage': signed(0, undefined, 0.13),
+  'domes.height': signed(0, undefined, 0.3),
+  'domes.pinch': unit(0.05, undefined, 0.12),
 } satisfies Record<string, AxisLaw>;
 export type NoseAxis = keyof typeof NOSE_AXES;

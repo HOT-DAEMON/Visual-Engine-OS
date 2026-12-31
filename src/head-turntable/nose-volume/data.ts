@@ -26,6 +26,8 @@ export interface NoseVolumeData {
   /** `root.depth` : une racine peu creusée donne une arête continue avec le front (`dorsum-read.ts`). */
   readonly rootDepth: number;
   readonly arch: number; readonly rim: number; readonly prominence: number; readonly separation: number;
+  /** `domes.height` (−1 … 1) et `domes.pinch` (0 … 1). */
+  readonly domeHeight: number; readonly pinch: number;
   /** `alae.thickness` : épaisseur du bord de l'aile (rebord narinaire et lobule alaire). `alae.attachment` : douceur du raccord aile-joue (0 = sillon net, 1 = fondu). `asym` : asymétrie des ailes (−1 … 1). */
   readonly alarThickness: number; readonly attachment: number; readonly asym: number;
   /** Force du sillon de chaque côté (gauche, droit) : `groove` commun + écart `sides`. Pente de paroi de chaque côté. */
@@ -76,7 +78,7 @@ export function noseVolumeData(e: EngineHead, v: NoseVolume, scale: { left: { kx
     visibility: o.visibility ?? clamp(0.5 + 0.5 * p.tip.rotation, 0, 1),
     alarThickness: p.alae.thickness, attachment: p.alae.attachment, asym,
     rootDepth: p.root.depth,
-    arch: m.alae.arch, rim: o.rim, prominence: p.domes.prominence, separation: p.domes.separation,
+    arch: m.alae.arch, rim: o.rim, prominence: p.domes.prominence, separation: p.domes.separation, domeHeight: p.domes.height, pinch: p.domes.pinch,
     grooves: [clamp01(p.groove.depth + SIDE_GAIN.groove * sideOf(p, -1).groove), clamp01(p.groove.depth + SIDE_GAIN.groove * sideOf(p, 1).groove)],
     slopes: [clamp01(p.sidewall.slope + SIDE_GAIN.wall * sideOf(p, -1).wall), clamp01(p.sidewall.slope + SIDE_GAIN.wall * sideOf(p, 1).wall)],
     groove: p.groove.depth, grooveLength: p.groove.length, fillet: p.junction.cheek, slope: p.sidewall.slope, concavity: p.sidewall.concavity, ridge: p.dorsum.width, alarVolume: p.alae.volume,

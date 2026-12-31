@@ -33,6 +33,7 @@ export interface NoseField {
 }
 
 /** Débord admis (U) d'un dôme au-delà de la pronasale, du lobule au-delà du profil au-dessus de la pointe, et d'une aile hors du contour de la joue à 30°. Sous les tolérances de `verify.ts`. */
+const DOME_SHIFT = 0.3, PINCH_WIDE = 0.45;
 const DOME_PROUD = 0.0065, SUPRA_PROUD = 0.005, CONTOUR_SLACK = 0.0192;
 /** Demi-écart maximal (U) entre le bord interne d'une narine et le plan médian (cloison crédible, `vol.nose.septum` ≤ 0,08). */
 const SEPTUM_HALF = 0.037;
@@ -290,7 +291,9 @@ export function noseField(spec: HeadTurnSpec, r: NoseRegions3d, D: NoseVolumeDat
     if (dome > 0) {
       t = smin(sdSuper(x - l.x + dome, y - l.y, leaned(y, z), rx * 0.72, ry, rz, e), sdSuper(x - l.x - dome, y - l.y, leaned(y, z), rx * 0.72, ry, rz, e), kSkin * 0.35);
     } else t = sdSuper(x - l.x, y - l.y, leaned(y, z), rx, ry, rz, e);
-    for (const s of [-1, 1] as const) { const k = domeSkewOf(v.domeSkew, s, ry), R = domeR * k.scale; t = smin(t, sdEllipsoid(x - l.x - s * (domeX + dome * 0.5), y - (l.y - ry * 0.22 + k.dy), z - domeZ + lean * ry * 0.22, R, R * 1.1, R), 0.005 + 0.009 * skinT); }
+    for (const s of [-1, 1] as const) { const k = domeSkewOf(v.domeSkew, s, ry), R = domeR * k.scale; t = smin(t, sdEllipsoid(x - l.x - s * (domeX + dome * 0.5), y - (l.y - ry * (0.22 + DOME_SHIFT * D.domeHeight) + k.dy), z - domeZ + lean * ry * 0.22, R, R * 1.1, R), 0.005 + 0.009 * skinT); }
+    // ATTACHE DÔME ↔ CRUS LATÉRAL (`domes.pinch`) : une encoche de chaque côté de la boule, entre le dôme et l'aile.
+    if (D.pinch > 0) for (const s of [-1, 1] as const) t = smax(t, -sdEllipsoid(x - l.x - s * rx, y - (l.y - ry * 0.45), z - (zc + rz * 0.6), rx * PINCH_WIDE * D.pinch, ry * 0.6, rz * 0.7), 0.004);
     d = smin(d, t, kSkin);
     const above = crown(x, y, z);
     for (const k of crura) d = smin(d, smax(sdCrus(x, y, z, k), above, 0.007), (0.011 + 0.006 * skinT + CRUS_POINT_BLEND * Math.max(0, 1.5 - e)) * (1 + (D.links.blend > 0 ? 0.3 : 0.15) * D.links.blend));
