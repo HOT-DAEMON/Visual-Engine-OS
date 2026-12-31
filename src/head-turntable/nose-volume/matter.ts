@@ -79,7 +79,8 @@ export function noseHighlights(spec: HeadTurnSpec, c: RGB, p: V3, n: V3, view: V
   const reach = A.cleft > 0.15 ? 0.5 : 0.28 + 0.55 * D.separation;
   const inv = lightInHead(view, H), q = 2 - 0.95 * sharp + 3 * square;
   // La TAILLE du reflet suit celle de la boule : à taille fixe, petite et grande pointes se lisaient pareil de face.
-  const size = Math.min(GLINT_MAX, Math.max(GLINT_MIN, (A.tipHalf / TIP_REF) ** 0.75));
+  // Deux dômes : deux reflets VOISINS, qui ne grossissent pas (agrandis, ils fusionnaient en un rectangle sur une grande pointe bifide).
+  const size = Math.min(domes.length > 1 ? 1 : GLINT_MAX, Math.max(GLINT_MIN, (A.tipHalf / TIP_REF) ** 0.75));
   let k = 0;
   for (const s of domes) {
     const rise = -A.tipRy * (GLINT_RISE * D.domeHeight + 0.11 * D.v.domeSkew * s);
