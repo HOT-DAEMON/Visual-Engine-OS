@@ -11,6 +11,7 @@ import { deloop } from './deloop';
 import { alaeWithinCrest, dorsumWithinAlae, tipWithinAlae } from './within-alae';
 import { junctionGeometry } from './junctions';
 import { isLopsided } from './morph';
+import { hasSides } from './sides';
 import { nostrilGeometry } from './nostrils';
 import { noseProfile } from './profile';
 import { tipGeometry } from './tip';
@@ -50,7 +51,7 @@ function noseGeometryRaw(p: FaceParams, lm: FaceLandmarks): NoseGeometry {
   const sill: Vec = { x: F.colHalf, y: alae.right.base.y + 0.002 * F.H };
   const right = [...wallR, ...alae.right.outerEdge, sill];
   // Nez dissymétrique (axes de forme) : le côté gauche a sa propre paroi et sa propre aile ; sinon il est le miroir exact du droit.
-  const left = isLopsided(p.nose.morph)
+  const left = isLopsided(p.nose.morph) || hasSides(p.nose)
     ? [...dorsum.axis.map((q, i) => ({ x: q.x - (dorsum.wallHalf[i] as number), y: q.y })), ...alae.left.outerEdge, { x: -F.colHalf, y: alae.left.base.y + 0.002 * F.H }]
     : right.map((q) => ({ x: -q.x, y: q.y }));
   // La construction historique redescend sous la jonction haute de l'aile et se croise (997 nez sur 1 000). Le fini `sculpted` la déboucle ;

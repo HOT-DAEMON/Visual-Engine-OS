@@ -3,6 +3,7 @@ import { Resolver, type Correction } from '../../core/resolve';
 import type { FaceParams } from '../../schema';
 import type { FaceLandmarks } from '../landmarks';
 import { requestedTipHalf, tipCeiling, type NoseFrame } from './frame';
+import { narrowestFlare } from './sides';
 
 /**
  * CONTRAINTES ANATOMIQUES DU NEZ (T2). Les axes du nez sont indépendants dans le schéma ; ce fichier est l'ARBITRE qui empêche les combinaisons
@@ -48,7 +49,7 @@ export function resolveNoseConstraints(p: FaceParams, F: NoseFrame, lm: FaceLand
   // C5 — la gouttière du philtrum reste plus étroite que 60 % de la bouche (au-delà, ce serait la bouche).
   const philtrumWidth = limit('philtrum-narrower-than-mouth', 'nose.philtrum.width', n.philtrum.width, 0, 1, 'largeur du philtrum bornée par la bouche');
   // C6 — le lobule reste plus étroit que les ailes (le cadre applique la borne ; elle est NOTÉE ici).
-  limit('tip-inside-alae', 'nose.morph.tip.size (demi-largeur en px)', requestedTipHalf(p, F.nw), 0, tipCeiling(F.alarX, n.morph.alae.asymmetry), 'le lobule doit rester plus étroit que les ailes');
+  limit('tip-inside-alae', 'nose.morph.tip.size (demi-largeur en px)', requestedTipHalf(p, F.nw), 0, tipCeiling(F.alarX, n.morph.alae.asymmetry, narrowestFlare(n)), 'le lobule doit rester plus étroit que les ailes');
   // C7 — la descente cumulée (`hang` + `morph.columella.drop`) respecte la même limite que C3 : jamais sur la lèvre.
   const dropRoom = (room - columellaHang) * 0.012 / 0.018;
   const columellaDrop = limit('columella-drop-above-lip', 'nose.morph.columella.drop', n.morph.columella.drop, -1, Math.max(-1, Math.min(1, dropRoom)), 'la columelle pendante ne doit pas descendre sur la lèvre supérieure');

@@ -39,8 +39,10 @@ const HUMP_FLOOR = -0.004, HUMP_AT = [0.3, 0.58, 0.84] as const, HUMP_WINDOW = 0
  */
 const ABOVE = 0.25, TOP_MIN = 0.2, APEX_WINDOW = 0.08, APEX_GAP = 0.13, FLOOR_BUMP = 0.009;
 /** Part de la hauteur du relief reportée sur le bord EXTERNE à son sommet : une bosse élargit l'ombre des deux côtés (os plus large), un creux la pince. */
-const DIP_BELOW = 0.14, DIP_MAX = 0.66;
+const DIP_BELOW = 0.14, DIP_MAX = 0.66, DIP_AFTER_BUMP = 0.006;
 const OUTER_READ = 0.17, OUTER_MARGIN = 0.0075, OUTER_GAP = 0.003;
+/** Paroi propre au côté à l'ombre (`sides.wall`) : étalée (−) elle élargit le plan d'ombre, raide (+) elle le resserre. Côté éclairé : aucune marque, par convention. */
+const WALL_READ = 0.8;
 /** Arête continue (grec) : remontée de la naissance, en part du trajet racine → pointe. */
 const STRAIGHT_RISE = 0.2;
 /** Vu d'en dessous, la queue du coin se réduit à une aiguille : sa naissance descend entre ces tangages (degrés), de cette part du segment racine → pointe. */
@@ -85,13 +87,16 @@ export function noseCel(spec: HeadTurnSpec, view: View, L: LightModel): NoseCel 
   const span = HUMP_WINDOW + (APEX_WINDOW - HUMP_WINDOW) * D.weight, floor = HUMP_FLOOR - (D.height > 0 ? FLOOR_BUMP * D.weight : 0);
   const inner: [number, number][] = stops.map((t) => {
     const y = top + (mid - top) * t, mean = [-2, -1, 0, 1, 2].reduce((sum, i) => sum + relief(y + (i / 2) * span * (mid - top)), 0) / 5;
-    return [Math.max(floor * t, half(y) - HUMP_READ * mean * smooth(0, 0.6 - 0.35 * D.weight, t)), y];   // fondu au sommet : le coin naît en pointe
+    // bosse dominante : le creux qui la suit ne replie presque pas le bord (lu en entier, le trait ondulait comme un nez cassé)
+    const read = D.height > 0 ? Math.max(mean, -DIP_AFTER_BUMP * D.weight - (1 - D.weight)) : mean;
+    return [Math.max(floor * t, half(y) - HUMP_READ * read * smooth(0, 0.6 - 0.35 * D.weight, t)), y];   // fondu au sommet : le coin naît en pointe
   });
   // flanc externe du coin : il se RESSERRE en montant ; sur un nez large le point haut dépassait le point bas et posait une encoche en S
-  const sideHigh = Math.max(half(mid) + 0.012, 1.16 * A.tipHalf + 1.5 * WING_CLEAR);
+  const data = spec.nose.regions!.volume!, wallK = 1 - WALL_READ * (data.slopes[shade > 0 ? 1 : 0] - data.slope);
+  const sideHigh = Math.max(half(mid) + 0.012 * wallK, 1.16 * A.tipHalf + 1.5 * WING_CLEAR * wallK);
   // flanc externe, de bas en haut : le point d'origine, plus le sommet du relief lu quand il est distinct
-  const low45 = top + 0.45 * (mid - top), outerAt = (y: number): number => half(y) + OUTER_MARGIN - Math.min(0, HUMP_READ * relief(y));
-  const upper: [number, number][] = [[half(top) + OUTER_MARGIN - Math.min(0, HUMP_READ * relief(low45)), low45]];
+  const low45 = top + 0.45 * (mid - top), outerAt = (y: number): number => half(y) + OUTER_MARGIN * wallK - Math.min(0, HUMP_READ * relief(y));
+  const upper: [number, number][] = [[half(top) + OUTER_MARGIN * wallK - Math.min(0, HUMP_READ * relief(low45)), low45]];
   if (marked) {
     // jamais en deçà du bord interne : les deux bords croisés laissaient une miette détachée au-dessus d'une ensellure
     const edgeIn = Math.max(floor, half(D.y) - HUMP_READ * relief(D.y)), bulge: [number, number] = [Math.max(edgeIn + OUTER_GAP, outerAt(D.y) + OUTER_READ * D.height * D.weight), D.y];

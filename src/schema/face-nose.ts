@@ -3,6 +3,7 @@ import { Unit } from './primitives';
 import { NoseBase, NoseColumella, NoseDomes, NoseGroove, NosePhiltrum, NoseSidewall } from './face-nose-regions';
 import { NOSE_FINISHES, NoseMorph } from './face-nose-morph';
 import { NoseVolume } from './face-nose-volume';
+import { NoseSides } from './face-nose-sides';
 
 /**
  * CONTRAT DU MOTEUR DE NEZ (`src/face/nose/`, `src/render/face/nose/`).
@@ -135,6 +136,8 @@ export const FaceNose = z
     morph: NoseMorph.default({}),
     /** Anatomie volumétrique de la tête 3D (opt-in, `face-nose-volume.ts`). Absent : nez 3D par régions. */
     volume: NoseVolume.optional(),
+    /** Asymétrie par côté et par région (opt-in, `face-nose-sides.ts`). Absent : les deux côtés suivent la morphologie commune. */
+    sides: NoseSides.optional(),
     /** Style de dessin du nez. */
     finish: z.enum(NOSE_FINISHES).default('veil'),
   })

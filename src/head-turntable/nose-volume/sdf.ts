@@ -243,9 +243,9 @@ export function noseField(spec: HeadTurnSpec, r: NoseRegions3d, D: NoseVolumeDat
   };
 
   const wingsOf = alae.map((g) => ({ side: g.a.side, c: g.c, ex: g.ex, ey: g.ey, ez: g.ez }));
-  const crown = alarCrown(folds, tip.x, rx, D.groove), footAt = sidewallFoot(folds, tip.x, rx, D.groove, pyrEnd);
+  const crown = alarCrown(folds, tip.x, rx, D.grooves), footAt = sidewallFoot(folds, tip.x, rx, D.grooves, pyrEnd);
   // Pyramide : flancs inclinés de la joue vers l'arête ; `slope` / `concavity` les règlent.
-  const flank = 1 + 0.75 * (1 - D.slope), conc = 0.9 + 1.3 * D.concavity;
+  const flanks = D.slopes.map((s) => 1 + 0.75 * (1 - s)), flankCommon = 1 + 0.75 * (1 - D.slope), conc = 0.9 + 1.3 * D.concavity;
   const crestL = D.alae[0].crest, crestR = D.alae[1].crest;   // anatomie : la base osseuse et cartilagineuse ne déborde, d'aucun côté, le bord externe de l'aile (y compris sur un nez dévié)
   const section = (x: number, y: number, z: number, foot: { gate: number; end: number }): number => {
     // sur les flancs, la section de supra-pointe descend derrière l'aile (`sidewallFoot`) : `yq` est la hauteur où la section est LUE
@@ -255,6 +255,8 @@ export function noseField(spec: HeadTurnSpec, r: NoseRegions3d, D: NoseVolumeDat
     if (H < 0.0012) return Math.max(z - zf + 0.02, y - foot.end);
     const root = clamp((yy - y0) / Math.max(1e-4, supra - y0), 0, 1);
     const limit = x >= cx ? crestR - cx : crestL + cx;   // chaque flanc s'arrête au bord externe de l'aile de SON côté
+    // pente propre à chaque paroi (`sides.wall`), AU-DESSUS de l'aile seulement : étalé jusqu'au pied, le flanc recouvrait le pli aile-joue
+    const above = 1 - smooth01((yy - (supra - 1.6 * ry)) / (1.6 * ry)), flank = flankCommon + (flanks[x >= cx ? 1 : 0]! - flankCommon) * above;
     const ridge = half * (0.3 + 0.35 * D.ridge) * (1 + 0.2 * skinD) * fade, narrow = Math.min(half * (1 + (flank - 1) * (0.35 + 0.65 * root)) * (0.45 + 0.55 * fade), Math.max(ridge * 1.05, limit));
     // PAROI LATÉRALE CONTINUE : sous le tiers moyen, son pied s'ouvre jusqu'à la racine de l'aile (le sillon alaire est sa base). Sans cela il se refermait au-dessus de l'aile et laissait un puits.
     const skirt = smooth01((yy - (supra - 1.6 * ry)) / (1.6 * ry)), wide = narrow + Math.max(0, limit * SKIRT_REACH - narrow) * skirt;
@@ -362,7 +364,7 @@ export function noseField(spec: HeadTurnSpec, r: NoseRegions3d, D: NoseVolumeDat
   }));
   const grooved = grooves ? (x: number, y: number, z: number): number => sdf(x, y, z) + grooves(x, y) : sdf;
   // SILLON ALAIRE et dôme de l'aile (`sulcus.ts`) : déplacement borné sur la peau finie ; la joue, sous l'aile, n'est pas entaillée.
-  const sulcus = sulcusField(folds, tip.x, rx, D.groove, D.grooveLength, D.arch);
+  const sulcus = sulcusField(folds, tip.x, rx, D.grooves, D.grooveLength, D.arch);
   const skin = sulcus ? (x: number, y: number, z: number): number => { let k = sulcus(x, y, z);
     if (k > 0) k *= smooth01((cavity(x, y, z).d - WALL_MIN) / WALL_RAMP);   // le creux s'efface près d'une narine : il en perçait le toit (orifice noir sur le flanc)
     return k === 0 ? grooved(x, y, z) : grooved(x, y, z) + k * smooth01((z - face(x, y)) / 0.012);

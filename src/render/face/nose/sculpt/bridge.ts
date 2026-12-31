@@ -3,6 +3,7 @@ import { CARTILAGE_AT, CARTILAGE_GAIN, cartilageWeight, humpCentre, humpWeight, 
 import { gradientStop as stop } from '../../../../materials';
 import type { Vec } from '../../../../geometry/eye/primitives';
 import { closedD, inkStroke, ribbonD, spot, type SculptCtx } from './kit';
+import { SIDE_GAIN, sideOf } from '../../../../face/nose/sides';
 
 /**
  * ARÊTE ET PAROIS : deux plans latéraux (de l'arête au raccord de la joue), un plan frontal éclairé, et la lecture de face des reliefs :
@@ -20,15 +21,16 @@ export function sculptBridge(c: SculptCtx): string[] {
   for (const s of [-1, 1] as const) {
     // Côté opposé à la lumière : ombre franche ; côté lumière : plan à peine teinté. Parois abruptes = plus sombres et plus nettes.
     const away = clip(0.55 - 0.45 * s * dir.x);
+    const wall = sideOf(p.nose, s).wall, slope = wall === 0 ? side.slope : clip(side.slope + SIDE_GAIN.wall * wall);   // `clip` arrondit : jamais sur un côté non réglé
     const inner = axis.map((_, i) => at(i, s * half[i]! * 0.72));
-    const outer = axis.map((_, i) => at(i, s * Math.max(wallHalf[i]!, half[i]! * 0.95) * (1.12 + 0.2 * (1 - side.slope))));
+    const outer = axis.map((_, i) => at(i, s * Math.max(wallHalf[i]!, half[i]! * 0.95) * (1.12 + 0.2 * (1 - slope))));
     const heel: Vec = { x: s * g.alae[s < 0 ? 'left' : 'right'].outerX * 0.86, y: g.alae[s < 0 ? 'left' : 'right'].crest.y };
     const d = closedD([...inner, heel, ...[...outer].reverse()]);
     const gid = `${c.id}-nose-sp${s}`;
-    const alpha = (0.2 + 0.55 * away) * relief * (0.65 + 0.7 * side.slope);
+    const alpha = (0.2 + 0.55 * away) * relief * (0.65 + 0.7 * slope);
     // Le dégradé n'est déclaré que s'il sert : en cel la paroi est un aplat net.
     if (!c.cel) c.defs.push(el('linearGradient', { id: gid, gradientUnits: 'userSpaceOnUse', x1: 0, y1: g.root.y, x2: 0, y2: heel.y }, [stop(0, c.shade, 0), stop(0.28, c.shade, clip(alpha * 0.8)), stop(0.8, c.shade, clip(alpha)), stop(1, c.shade, clip(alpha * 0.45))]));
-    out.push(c.cel ? el('path', { d, fill: c.shade, 'fill-opacity': clip(away > 0.5 ? alpha * 0.85 : alpha * 0.3) }) : el('g', { filter: c.kit.blur((2.6 - 1.4 * side.slope) * u) }, [el('path', { d, fill: urlRef(gid) })]));
+    out.push(c.cel ? el('path', { d, fill: c.shade, 'fill-opacity': clip(away > 0.5 ? alpha * 0.85 : alpha * 0.3) }) : el('g', { filter: c.kit.blur((2.6 - 1.4 * slope) * u) }, [el('path', { d, fill: urlRef(gid) })]));
     // Gouttière de la paroi (`sidewall.concavity`) : pli d'ombre entre l'arête et le sillon.
     const gutter = axis.slice(Math.floor(n * 0.4), Math.floor(n * 0.92)).map((q, j) => { const i = Math.floor(n * 0.4) + j; return { x: q.x + s * (half[i]! * 0.7 + wallHalf[i]! * 0.55), y: q.y }; });
     out.push(inkStroke(c, gutter, 1.2 + 3.2 * side.concavity, 0.5 * side.concavity, 0.65, c.shade));

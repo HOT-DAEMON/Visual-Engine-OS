@@ -33,8 +33,10 @@ export function creaseDots(spec: HeadTurnSpec): readonly (readonly CreaseDot[])[
   if (seen) return seen;
   const D = spec.nose.regions!.volume!, { sdf: S, anchors: A } = built.field, end = sulcusEnd(D.grooveLength);
   // le PLEIN du trait dit la masse de l'aile (convention d'animateur) : aile charnue = pli gras, aile fine = délié (`alae.thickness`, 0,5 = neutre)
-  const w = (0.0019 + 0.0013 * D.groove) * (0.55 + 0.9 * D.alarThickness);
-  const out = D.groove <= 0 ? [] : A.folds.map((g) => {
+  const thick = 0.55 + 0.9 * D.alarThickness;
+  const out = D.grooves.every((d) => d <= 0) ? [] : A.folds.map((g, side) => {
+    const depth = D.grooves[side]!, w = (0.0019 + 0.0013 * D.groove) * thick * Math.max(0, 1 + 1.5 * (depth - D.groove));   // le trait suit nettement SON sillon
+    if (depth <= 0) return [];
     const path = sulcusPath(g), n = path.length - 1, dots: CreaseDot[] = [];
     for (let i = 0; i <= n * SUB; i++) {
       const u = i / (n * SUB) / end;

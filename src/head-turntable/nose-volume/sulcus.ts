@@ -59,6 +59,8 @@ export function sulcusGate(side: -1 | 1, x: number, tipX: number, tipHalf: numbe
 
 /** Force du sillon : un nez a toujours un pli alaire, `groove.depth` le règle de marqué à profond ; 0 l'efface (rampe courte, sans saut). */
 export const sulcusStrength = (depth: number): number => Math.min(1, Math.max(0, depth) * 8) * (0.55 + 0.65 * Math.max(0, depth));
+/** Force par aile (gauche, droite) : les deux sillons se règlent séparément (`sides.groove`). */
+export type SideDepths = readonly [number, number];
 
 /** Profondeur (U) du sillon à force 1, sa demi-largeur, le bombé (U) du lobule de l'aile et la largeur du bord arrondi de ce bombé. */
 export const SULCUS_DEPTH = 0.0074, SULCUS_W = 0.0098, ALAR_BULGE = 0.0022, BULGE_EDGE = 0.014;
@@ -122,12 +124,12 @@ export function wingBody(i: WingBodyInput): (x: number, y: number, z: number) =>
  * Déplacement de l'isosurface (U, + = creusé, − = bombé) : creux en cloche le long du sillon, et bombé du lobule DANS le contour fermé par ce sillon
  * (bord arrondi, sommet au centre : l'aile devient un volume délimité, pas une ligne posée sur un flanc plat). `null` si le réglage est nul : le champ reste celui d'avant.
  */
-export function sulcusField(wings: readonly SulcusWing[], tipX: number, tipHalf: number, depth: number, length: number, arch: number): ((x: number, y: number, z: number) => number) | null {
-  const k = sulcusStrength(depth);
-  if (k <= 0) return null;
+export function sulcusField(wings: readonly SulcusWing[], tipX: number, tipHalf: number, depths: SideDepths, length: number, arch: number): ((x: number, y: number, z: number) => number) | null {
+  const ks = depths.map(sulcusStrength);
+  if (ks.every((k) => k <= 0)) return null;
   const parts = wings.map((g) => ({ g, path: sulcusPath(g), ring: wingRing(g, arch) }));
   return (x, y, z) => {
-    const { g, path, ring } = parts[x < tipX ? 0 : 1]!;
+    const i = x < tipX ? 0 : 1, { g, path, ring } = parts[i]!, k = ks[i]!;
     if (Math.abs(y - g.c.y) > g.ey * 1.3 + SULCUS_W || Math.abs(z - g.c.z) > g.ez * 1.2 + SULCUS_W) return 0;
     const gate = sulcusGate(g.side, x, tipX, tipHalf);
     if (gate <= 0) return 0;
@@ -143,11 +145,11 @@ export function sulcusField(wings: readonly SulcusWing[], tipX: number, tipHalf:
  * milieu, redescendant vers la joue en arrière et vers la pointe en avant), pas une bande horizontale de la pointe à la joue. Retourne une distance signée
  * positive AU-DESSUS de l'arc, à combiner par maximum avec les volumes de l'aile (lobule, rebord, crus) ; très négative hors des flancs ou si le sillon est nul.
  */
-export function alarCrown(wings: readonly SulcusWing[], tipX: number, tipHalf: number, depth: number): (x: number, y: number, z: number) => number {
-  const k = Math.min(1, Math.max(0, depth) * 8);
+export function alarCrown(wings: readonly SulcusWing[], tipX: number, tipHalf: number, depths: SideDepths): (x: number, y: number, z: number) => number {
+  const ks = depths.map((d) => Math.min(1, Math.max(0, d) * 8));
   const sm = (t: number): number => { const q = clamp(t, 0, 1); return q * q * (3 - 2 * q); };
   return (x, y, z) => {
-    const g = wings[x < tipX ? 0 : 1]!, gate = k * sulcusGate(g.side, x, tipX, tipHalf);
+    const i = x < tipX ? 0 : 1, g = wings[i]!, gate = ks[i]! * sulcusGate(g.side, x, tipX, tipHalf);
     if (gate <= 0) return -1;
     const u = (z - g.c.z) / g.ez;   // avancée en demi-profondeurs d'aile
     // dôme : sommet à u = 0,15 ; il redescend de part et d'autre (plus vite vers la joue)
@@ -164,11 +166,11 @@ export function alarCrown(wings: readonly SulcusWing[], tipX: number, tipHalf: n
  * elle se resserrait et s'arrêtait à la hauteur de la pointe : étagère horizontale de la pointe à la joue. Au plan médian rien ne change (`gate` = 0 :
  * elle se fond dans le lobule). `gate` = part « flanc » du point, `end` = hauteur où la pyramide s'arrête.
  */
-export function sidewallFoot(wings: readonly SulcusWing[], tipX: number, tipHalf: number, depth: number, end: number): (x: number, z: number) => { gate: number; end: number } {
-  const k = Math.min(1, Math.max(0, depth) * 8);
+export function sidewallFoot(wings: readonly SulcusWing[], tipX: number, tipHalf: number, depths: SideDepths, end: number): (x: number, z: number) => { gate: number; end: number } {
+  const ks = depths.map((d) => Math.min(1, Math.max(0, d) * 8));
   return (x, z) => {
-    const g = wings[x < tipX ? 0 : 1]!, t = clamp((z - g.c.z - 0.1 * g.ez) / (0.7 * g.ez), 0, 1);
-    const gate = k * sulcusGate(g.side, x, tipX, tipHalf) * (1 - t * t * (3 - 2 * t));   // derrière l'aile seulement : devant, les narines restent lisibles
+    const i = x < tipX ? 0 : 1, g = wings[i]!, t = clamp((z - g.c.z - 0.1 * g.ez) / (0.7 * g.ez), 0, 1);
+    const gate = ks[i]! * sulcusGate(g.side, x, tipX, tipHalf) * (1 - t * t * (3 - 2 * t));   // derrière l'aile seulement : devant, les narines restent lisibles
     return { gate, end: end + gate * Math.max(0, g.c.y + 0.95 * g.ey - end) };
   };
 }

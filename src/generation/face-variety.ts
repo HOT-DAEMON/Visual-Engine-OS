@@ -1,6 +1,6 @@
 import { mulberry32 } from '../core/prng';
 import { composeEar } from '../face/ear/compose';
-import { alarSpanOf, composeNose, type ComposedNose, type NoseAmplitude, type NoseFamily } from '../face/nose/grammar';
+import { alarSpanOf, composeNose, type ComposedNose, type NoseAmplitude, type NoseFamily, type NoseGraft } from '../face/nose/grammar';
 import { faceLandmarks } from '../face/landmarks';
 import { facePerimeters } from '../face/perimeters';
 import { faceZones } from '../face/zones';
@@ -14,6 +14,7 @@ import { FaceParams, type FaceParamsInput } from '../schema';
 export interface VarietyOptions {
   readonly amplitude: NoseAmplitude;
   readonly noseFamily?: NoseFamily;
+  readonly noseGraft?: NoseGraft;
   /** Dimensions de la tête (px) : les repères du visage composé sont calculés pour le réconcilier avec les zones et les périmètres. */
   readonly width: number;
   readonly height: number;
@@ -35,7 +36,7 @@ export function composeFaceVariety(seed: number, o: VarietyOptions): FaceVariety
   const v = (mean: number, sigma: number, lo: number, hi: number, shared = 0): number => Math.round(Math.max(lo, Math.min(hi, mean + shared + gauss() * sigma * k)) * 10000) / 10000;
   const rare = (p: number, lo: number, hi: number): number => { const hit = r() < p * k; const x = r(); return hit ? Math.round((lo + (hi - lo) * x) * 1000) / 1000 : 0; };
 
-  const nose = composeNose(seed, { amplitude: o.amplitude, ...(o.noseFamily ? { family: o.noseFamily } : {}) });
+  const nose = composeNose(seed, { amplitude: o.amplitude, ...(o.noseFamily ? { family: o.noseFamily } : {}), ...(o.noseGraft ? { graft: o.noseGraft } : {}) });
   const noseLength = nose.nose.length as number;
   // Largeur réelle du nez : les yeux et la bouche restent dans un rapport anatomique avec elle (règles vérifiées par `verify/nose-morphology.ts`).
   const alar = alarSpanOf(nose.nose.width as number, nose.nose.alae!.flare!, nose.nose.morph!.alae!.spread!);

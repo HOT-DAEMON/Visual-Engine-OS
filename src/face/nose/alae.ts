@@ -4,6 +4,7 @@ import type { FaceParams } from '../../schema';
 import type { NoseFrame } from './frame';
 import { baseHalfAt } from './constraints';
 import type { NoseAlaGeo } from './types';
+import { flareK, SIDE_GAIN, sideOf } from './sides';
 
 /**
  * Ailes du nez. Une aile est un VOLUME fermé : elle part de la pointe (jonction aile-lobule), contourne la crête alaire (le point le plus
@@ -35,7 +36,10 @@ export function alaGeometry(p: FaceParams, F: NoseFrame, tipX: number, baseWidth
     ];
     // Asymétrie : l'aile d'un côté grandit et l'autre rétrécit (±22 %), autour du pied de la columelle.
     const k = 1 + 0.22 * m.alae.asymmetry * side;
-    const ctrl = k === 1 ? base : base.map((q) => ({ x: F.colHalf + (q.x - F.colHalf) * k, y: foot + (q.y - foot) * k }));
+    const sym = k === 1 ? base : base.map((q) => ({ x: F.colHalf + (q.x - F.colHalf) * k, y: foot + (q.y - foot) * k }));
+    // Écarts propres à ce côté (`sides.ts`) : évasement, hauteur et hauteur d'insertion, indépendants les uns des autres.
+    const s = sideOf(p.nose, side), kx = flareK(s.flare), ky = 1 + SIDE_GAIN.height * s.height, dy = -SIDE_GAIN.lift * s.lift * H;
+    const ctrl = kx === 1 && ky === 1 && dy === 0 ? sym : sym.map((q) => ({ x: F.colHalf + (q.x - F.colHalf) * kx, y: foot + (q.y - foot) * ky + dy }));
     const raw = catmullRom(ctrl, true, 6);
     // Le polygone commence à la jonction avec la pointe (ctrl[0]) : les 3 premiers segments (3 × 6 sous-points + 1) forment le bord extérieur.
     const edge = raw.slice(0, 3 * 6 + 1);

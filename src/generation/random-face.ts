@@ -23,7 +23,7 @@ import { noseArchetype, NOSE_ARCHETYPE_NAMES, type NoseArchetypeName } from '../
 import { applyStylization } from '../face/stylize';
 import { composeFaceVariety, NECK_VARIETY, type FaceVariety } from './face-variety';
 import { beardClearOfChin, drawFeatures, faceAspect, featurePatch, visibleUnder, type DiversityOption, type FaceFeatures } from './face-diversity';
-import { composeNose, NOSE_FAMILY_NAMES, type ComposedNose, type NoseAmplitude, type NoseFamily } from '../face/nose/grammar';
+import { composeNose, NOSE_FAMILY_NAMES, type ComposedNose, type NoseAmplitude, type NoseFamily, type NoseGraft } from '../face/nose/grammar';
 import { faceIsCel } from '../face/head-style';
 import { skinAppearance } from '../render/face/face';
 import { fromHsl, pullHue, toHsl } from '../appearance/hsl';
@@ -61,6 +61,8 @@ export interface RandomFaceOptions extends ExtrasOverride {
   readonly variety?: NoseAmplitude;
   /** Famille de nez de la grammaire (`docs/NOSE-GRAMMAR.md`) ; `'random'` laisse la graine choisir. Seul (sans `variety`), il ne change que le nez. */
   readonly noseFamily?: NoseFamily | 'random';
+  /** Dos, pointe ou base de nez pris à une autre famille (`docs/NOSE-P3-SIDES.md`). Compose le nez comme `noseFamily`. */
+  readonly noseGraft?: NoseGraft;
   /** Moteur de cheveux : 'v2' (défaut) ou 'classic' (reproduit exactement les visages d'avant la v2). */
   readonly hairEngine?: 'v2' | 'classic';
   /** Autorise des occlusions du visage par les cheveux tirées au hasard (v2) ; défaut : non. */
@@ -210,7 +212,7 @@ export function generateRandomFace(seed: number, options0: RandomFaceOptions = {
   const anatomy = drawAnatomy(seed, skin, anatomyOver);
   const family = options.noseFamily && options.noseFamily !== 'random' ? options.noseFamily : undefined;
   if (family && !NOSE_FAMILY_NAMES.includes(family)) throw new Error(`noseFamily inconnue : ${family}`);
-  const variety: FaceVariety | null = options.variety ? composeFaceVariety(seed, { amplitude: options.variety, width, height, ...(family ? { noseFamily: family } : {}) }) : null;
+  const variety: FaceVariety | null = options.variety ? composeFaceVariety(seed, { amplitude: options.variety, width, height, ...(family ? { noseFamily: family } : {}), ...(options.noseGraft ? { noseGraft: options.noseGraft } : {}) }) : null;
   // Sous `variety`, le cou varie aussi (sauf réglage explicite de l'appelant).
   const neckVariety = options.neckVariety ?? (options.variety ? NECK_VARIETY[options.variety] : 0);
   const merged = { ...base, ...anatomy, nose: { ...(base.nose ?? {}), ...(anatomy.nose ?? {}) }, neck: randomNeck(seed, extras.neck as Record<string, unknown>, options.neck as Record<string, unknown> | undefined, { variety: neckVariety, preset: options.neckPreset }), hair: extras.hair, facialHair, asymmetry: extras.asymmetry };
@@ -218,7 +220,7 @@ export function generateRandomFace(seed: number, options0: RandomFaceOptions = {
   // (ajustement des yeux) lisent déjà la géométrie stylisée.
   const withStructure = options.structure ? deepMerge(merged, drawStructure(seed, options.structure === true ? {} : options.structure)) : merged;
   // Grammaire (opt-in) : composée APRÈS tous les tirages historiques. Priorité croissante : grammaire < persona < surcharges de l'appelant.
-  const composed: ComposedNose | null = variety ? variety.nose : options.noseFamily ? composeNose(seed, { amplitude: 'wide', eyeGap: withStructure.eyeGap ?? 0.2, ...(family ? { family } : {}) }) : null;
+  const composed: ComposedNose | null = variety ? variety.nose : options.noseFamily || options.noseGraft ? composeNose(seed, { amplitude: 'wide', eyeGap: withStructure.eyeGap ?? 0.2, ...(family ? { family } : {}), ...(options.noseGraft ? { graft: options.noseGraft } : {}) }) : null;
   const over = JSON.parse(JSON.stringify({ nose: anatomyOver?.nose, chin: anatomyOver?.chin, jaw: anatomyOver?.jaw })) as Record<string, unknown>;
   const layer = variety ? personaBase(variety.params, options.persona) : composed ? { nose: composed.nose } : null;
   const composedFace = layer ? deepMerge(deepMerge(withStructure, layer as Record<string, unknown>), over) : withStructure;

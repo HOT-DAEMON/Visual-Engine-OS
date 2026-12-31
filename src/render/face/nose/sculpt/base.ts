@@ -2,6 +2,7 @@ import { el } from '../../../../core/svg';
 import type { Vec } from '../../../../geometry/eye/primitives';
 import type { NoseAlaGeo } from '../../../../face';
 import { clip01, closedD, inkStroke, mix, nostrilInk, ribbonD, spot, type SculptCtx } from './kit';
+import { SIDE_GAIN, sideOf } from '../../../../face/nose/sides';
 
 /**
  * BASE DU NEZ : plan du dessous, ailes (volume sans liseré fermé : sillon alaire à pleins et déliés + bord libre), narines à ouverture réelle,
@@ -22,7 +23,7 @@ export function sculptUnderside(c: SculptCtx): string[] {
 function ala(c: SculptCtx, a: NoseAlaGeo, tag: 'left' | 'right'): string[] {
   const { p, dir, I } = c;
   const al = p.nose.alae;
-  const gr = p.nose.groove;
+  const gr = { ...p.nose.groove, depth: clip01(p.nose.groove.depth + SIDE_GAIN.groove * sideOf(p.nose, a.side).groove) };   // sillon propre à ce côté
   const out: string[] = [];
   // Le polygone gauche est le miroir parcouru à l'envers : on le remet dans l'ordre anatomique (jonction → crête → attache → seuil → columelle).
   const ordered = a.side === 1 ? [...a.poly] : [...a.poly].reverse();

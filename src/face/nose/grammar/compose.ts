@@ -4,6 +4,8 @@ import { bipolar } from '../morph';
 import type { FaceNoseInput } from '../../../schema';
 import { FACTORS, NOSE_AXES, type AxisLaw, type Factor, type NoseAxis } from './axes';
 import { NOSE_FAMILIES, NOSE_FAMILY_NAMES, type NoseFamily, type NoseFamilyLaw } from './families';
+import { checkGraft, familyOfAxis, type NoseGraft } from './graft';
+import { drawSides } from './side-draw';
 
 /**
  * COMPOSITEUR DE NEZ (niveau 3 de `docs/TODO-RENFORCEMENT.md` : génération morphologique conditionnelle). Ordre : famille → facteurs globaux →
@@ -16,6 +18,8 @@ export interface NoseComposeOptions {
   readonly family?: NoseFamily;
   readonly amplitude?: NoseAmplitude;
   readonly asymmetry?: NoseAsymmetry;
+  /** Dos, pointe ou base pris à une AUTRE famille (`graft.ts`). */
+  readonly graft?: NoseGraft;
   /** Écart des yeux du visage hôte (fraction de la largeur de tête) : la largeur réelle des ailes est alors bornée entre 0,62 et 1,8 fois cet écart. */
   readonly eyeGap?: number;
 }
@@ -76,13 +80,17 @@ export function composeNose(seed: number, options: NoseComposeOptions = {}): Com
   const amplitude = options.amplitude ?? 'wide';
   const k = NOSE_AMPLITUDES[amplitude];
   const family = options.family ?? pickFamily(stream(seed, 1), amplitude);
-  const law: NoseFamilyLaw = NOSE_FAMILIES[family];
+  const graft = options.graft;
+  if (graft) checkGraft(graft);
+  // Le dos décide de la forme et de la déviation en C ou S : greffé, il les apporte avec lui.
+  const dorsumFamily = graft?.dorsum ?? family, law: NoseFamilyLaw = NOSE_FAMILIES[dorsumFamily];
   const rf = stream(seed, 2);
   const factors = Object.fromEntries(FACTORS.map((f) => [f, round(clamp(gauss(rf) * 0.8 * k.factor, -2.4, 2.4))])) as Record<Factor, number>;
   const rn = stream(seed, 3);
   const v = {} as Record<NoseAxis, number>;
   for (const [name, a] of Object.entries(NOSE_AXES) as [NoseAxis, AxisLaw][]) {
-    const centre = a.mean + k.family * ((law.set[name] ?? a.mean) - a.mean);
+    const own: NoseFamilyLaw = NOSE_FAMILIES[familyOfAxis(name, family, graft)];
+    const centre = a.mean + k.family * ((own.set[name] ?? a.mean) - a.mean);
     const shared = FACTORS.reduce((s, f) => s + (a.load?.[f] ?? 0) * factors[f], 0);
     v[name] = centre + shared + gauss(rn) * a.sigma * k.noise;
   }
@@ -99,7 +107,7 @@ export function composeNose(seed: number, options: NoseComposeOptions = {}): Com
   // ── Famille déviée : C ou S, côté tiré.
   let shape: 'straight' | 'concave' | 'convex' | 'asymmetric' = law.shape;
   let sDeviation = 0.5;
-  if (family === 'devie') {
+  if (dorsumFamily === 'devie') {
     const dir = ra() < 0.5 ? -1 : 1;
     if (ra() < 0.5) v['morph.bridge.deviation'] = dir * (0.6 + 0.4 * ra());
     else { shape = 'asymmetric'; sDeviation = round(dir * (0.65 + 0.35 * ra())); v['morph.bridge.deviation'] = 0; v['morph.bridge.irregular'] = 0.12; }
@@ -133,5 +141,8 @@ export function composeNose(seed: number, options: NoseComposeOptions = {}): Com
   nose.dorsum = { ...nose.dorsum, shape, deviation: sDeviation };
   nose.nostrils = { ...nose.nostrils, asymmetry: round(clamp(nostrilAsym, -1, 1)), visibility: null, opening: null };
   nose.finish = 'sculpted';
+  // Écarts indépendants par région et par côté (flux propre) : un nez « none » reste rigoureusement symétrique.
+  const sides = asymmetry === 'none' ? undefined : drawSides(stream(seed, 6), asymmetry);
+  if (sides) nose.sides = sides;
   return { family, factors, asymmetry, nose: nose as FaceNoseInput };
 }

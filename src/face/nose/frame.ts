@@ -2,6 +2,7 @@ import { clamp } from '../../core/math';
 import type { FaceParams } from '../../schema';
 import type { FaceLandmarks } from '../landmarks';
 import { bipolar } from './morph';
+import { flareK, narrowestFlare } from './sides';
 
 /**
  * Cadre du nez : les quelques grandeurs (px) dont dépendent TOUS les sous-composants, calculées une seule fois depuis `FaceParams`
@@ -39,7 +40,7 @@ export const tipLift = (rotation: number, droop = 0): number => {
 const TIP_IN_ALAE = 1.45;
 
 /** Plafond du lobule : l'aile la PLUS PETITE (asymétrie, ±22 %) doit encore le dépasser. */
-export const tipCeiling = (alarX: number, asymmetry: number): number => (alarX * (1 - 0.2 * Math.abs(asymmetry))) / TIP_IN_ALAE;
+export const tipCeiling = (alarX: number, asymmetry: number, flare = 0): number => (alarX * (1 - 0.2 * Math.abs(asymmetry)) * flareK(flare)) / TIP_IN_ALAE;
 
 /** Demi-largeur DEMANDÉE du lobule (avant l'arbitrage `tip-inside-alae`). */
 export const requestedTipHalf = (p: FaceParams, nw: number): number => nw * (0.12 + 0.1 * p.nose.tip.width) * bipolar(p.nose.morph.tip.size, 0.55, 1.85);
@@ -53,7 +54,7 @@ export function noseFrame(p: FaceParams, lm: FaceLandmarks): NoseFrame {
   const rootY = Math.max(lm.browLimitY + 0.01 * H, lm.eyeY - (0.015 + 0.075 * n.root.height) * H);
   const m = n.morph;
   const alarX = (nw / 2) * (0.86 + 0.28 * n.alae.flare) * bipolar(m.alae.spread, 0.74, 1.3);
-  const tipHalf = Math.min(requestedTipHalf(p, nw), tipCeiling(alarX, m.alae.asymmetry));
+  const tipHalf = Math.min(requestedTipHalf(p, nw), tipCeiling(alarX, m.alae.asymmetry, narrowestFlare(p.nose)));
   return {
     W,
     H,
