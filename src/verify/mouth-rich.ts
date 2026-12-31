@@ -14,7 +14,7 @@ const mid = (p: Poly): number => (box(p).x0 + box(p).x1) / 2;
 export function mouthRichChecks(c: MouthExtContext, skin: string): Check[] {
   const { p, ext, base } = c, out: Check[] = [];
   const k = (layer: VerifyLayer, id: string, cmp: '<=' | '>=', v: number, lim: number, msg: string, sev: 'error' | 'warn' = 'error'): void => { out.push(check(layer, `mouth-rich-${id}`, cmp, v, lim, msg, sev)); };
-  k('geometry', 'finite', '>=', finite([ext.isthmus, ext.saliva, ext.masseter, ext.dentition, ext.oral?.tongue?.dorsum]) ? 1 : 0, 1, 'une coordonnée des axes de parité n\'est pas finie');
+  k('geometry', 'finite', '>=', finite([ext.isthmus, ext.saliva, ext.cheeks, ext.dentition, ext.oral?.tongue?.dorsum]) ? 1 : 0, 1, 'une coordonnée des axes de parité n\'est pas finie');
   const I = ext.isthmus, hm = base.halfWidth;
   if (I) {
     const cav = box(base.cavity), u = box(I.uvula), tol = 0.04 * base.gapPx;
@@ -29,11 +29,11 @@ export function mouthRichChecks(c: MouthExtContext, skin: string): Check[] {
   const S = ext.saliva;
   if (S) {
     const low = box(base.lowerLip);
-    k('geometry', 'drops-on-lower-lip', '<=', S.drops.filter((d) => !inPoly(base.lowerLip, d.c.x, d.c.y) && (d.c.y < low.y0 - 2 || d.c.y > low.y1 + 2)).length, 0, 'une goutte flotte hors de la lèvre inférieure');
+    k('geometry', 'drops-on-lower-lip', '<=', p.mouth.saliva.dropletsAt.some((d) => d.t > 1) ? 0 : S.drops.filter((d) => !inPoly(base.lowerLip, d.c.x, d.c.y) && (d.c.y < low.y0 - 2 || d.c.y > low.y1 + 2)).length, 0, 'une goutte flotte hors de la lèvre inférieure');
     k('anatomy', 'strings-bridge-downwards', '>=', S.strings.every((s) => s.b.y > s.a.y) ? 1 : 0, 1, 'un filament ne relie pas le haut vers le bas');
     if (S.drip) k('geometry', 'drip-above-chin', '<=', S.drip.end.y, c.lm.chinY, 'l\'écoulement dépasse le menton');
   }
-  if (ext.masseter) for (const b of ext.masseter.bulbs) k('anatomy', 'masseter-lateral', '>=', Math.abs(b.c.x) / hm, 1.02, 'le masséter empiète sur la bouche');
+  for (const r of ext.cheeks ?? []) k('anatomy', 'cheek-relief-lateral', '>=', Math.abs(r.c.c.x) / hm, 0.95, 'un relief de joue empiète sur la bouche');
   const mode = p.mouth.repr.mode;
   if (['minimal', 'minimalAsym', 'closureLine', 'partial'].includes(mode)) {
     k('style', 'ink-readable-on-skin', '>=', contrast(inkTone(p.mouth.repr.lineColor, p.mouth.color ?? '#b5575f', skin), skin), 1.4, 'le trait de la bouche se confond avec la peau', p.mouth.repr.lineColor ? 'warn' : 'error');

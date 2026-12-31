@@ -6,19 +6,24 @@ Retour : [MOUTH2D-PARITY.md](MOUTH2D-PARITY.md). La parité couvre la **version 
 
 | Écart | Cause | Piste |
 |---|---|---|
-| Expressions 2D moins amples (surprise, cri, rire) | la grammaire 2D ouvre moins que les actions 3D | recaler les amplitudes, à juger planche à l'appui |
+| Expressions 2D encore plus sages que la 3D | surprise, cri et rire recalés ; les autres non | recaler au cas par cas, planche à l'appui |
 | Lèvres plates et pâles face à la 3D | aplats 2D ; le modelé `finish.sculpt` et une teinte doivent être demandés | activer le modelé dans les modes enrichis |
 | Lèvre inférieure très haute à grande ouverture | géométrie 2D historique (`jaw`) | revoir la loi d'ouverture, avec migration des graines |
 | Détails internes peu lisibles sur une tête entière | bouche petite à cette échelle | gros plan, ou taille minimale |
 | Masséter : ombre et lumière seulement | la silhouette de la mâchoire est hors du moteur de bouche | déformer le contour du visage |
 
-## Capacités 3D sans équivalent 2D (antérieures à la version 3)
+## Capacités 3D sans équivalent 2D
 
-- **Salive** : humidité par zone (`local`), taille et placement des gouttes (`dropletsAt`), rayon et longueur de rupture des fils, quantité d'accumulation, chute animée.
-- **Gencives** : récession, inflammation, piqueté, sillon, irrégularité, largeur de la gencive attachée, asymétrie des papilles.
-- **Dents** : cuspides, inclinaison, torque, rotation, avancée et égression par dent ; récession propre.
-- **Muscles et joues** : buccinateur, gonflement et creusement pilotés, coussinet de la pommette, sillon nasogénien réglable.
-- **Temps et espace** : rotation de la tête en volume, animation vidéo à partir d'un son, tremblement.
+- **Dents** : cuspides (`point`), courbure, torque, avancée vers la joue : ce sont des profondeurs, sans lecture de face.
+- **Gencives** : largeur de la gencive attachée distincte de la hauteur (`gumline.height` les réunit).
+- **Muscles** : moue, serrage, étirement et mentonnier passent par la grammaire et `shape`, sans réglage musculaire du même nom.
+- **Temps et espace** : rotation de la tête en volume, chute animée des gouttes, animation à partir d'un son, tremblement.
+
+## Rendu 2D à surveiller
+
+- Joues et masséters sont du modelé : la silhouette du visage ne bouge pas.
+- L'asymétrie des papilles à pleine valeur recouvre une grande part de la couronne.
+- La récession se lit surtout sur l'arcade supérieure.
 
 ## Sens unique
 

@@ -67,7 +67,7 @@ describe('mouth3d : comportements', () => {
   });
   it('pont FaceMouth : les profils existants deviennent des bouches 3D valides', () => {
     for (let seed = 1; seed <= 30; seed++) expect(() => Mouth3D.parse(fromFaceMouth(generateRandomProfile(seed).face.params))).not.toThrow();
-  });
+  }, 240_000);   // 30 visages aléatoires : la génération seule dépasse le délai par défaut
 });
 
 describe('mouth3d : variété corrélée (1000 graines)', () => {

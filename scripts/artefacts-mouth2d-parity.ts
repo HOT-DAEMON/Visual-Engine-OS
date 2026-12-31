@@ -1,6 +1,6 @@
 /**
  * Preuves de la PARITÉ 2D ↔ volumétrique. `npx tsx scripts/artefacts-mouth2d-parity.ts <section…>` (sans argument : tout).
- * Sections : tetes, parite, oral, dents, parole, expressions, variete.
+ * Sections : tetes, parite, oral, dents, parole, expressions, reglages, variete.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -71,8 +71,16 @@ const SECTIONS: Record<string, () => void> = {
     ], 8, 280, 220);
   },
   expressions() {
-    const base = { anatomyEngine: 'structured', mouth: { lips: { mode: 'detailed' }, dentition: { mode: 'individual' }, oral: { mode: 'anatomical', isthmus: { fauces: 1 } } } } as FaceParamsInput;
+    const base = { anatomyEngine: 'structured', mouth: { ...LOOK, lips: { mode: 'detailed' }, dentition: { mode: 'individual' }, oral: { mode: 'anatomical', isthmus: { fauces: 1 } } } } as FaceParamsInput;
     save('06-expressions-21.png', 'Les 21 expressions nommées, en 2D (haut de chaque paire) et en 3D', Object.keys(NAMED_2D).flatMap((name) => [draw(`2D ${name}`, express2D(base, name) as object, { w: 240, h: 190 }), { label: `3D ${name}`, png: renderMouth(express({}, [{ name: name as never }]), { width: 240, height: 190, span: 80, focusY: 5 }).png }]), 6, 240, 190);
+  },
+  reglages() {
+    const g = (label: string, gumline: object): Cell => s(label, { muscles: { raiseL: 1, raiseR: 1 }, gums: 1, dentition: { crownHeight: 0.6, gumline: { height: 1, ...gumline } } });
+    save('08-gencives-salive.png', 'Réglages portés de la 3D : gencives et salive', [
+      g('gencive neutre', {}), g('récession', { recession: 1 }), g('inflammation', { inflammation: 1 }), g('piqueté et liseré', { stipple: 1, margin: 1 }), g('sillon', { sulcus: 1 }), g('irrégulière, papilles', { irregularity: 1, papillaAsym: 1 }),
+      m('gouttes placées jusqu’au menton', { saliva: { state: 'wet', dropletsAt: [{ s: 0.3, t: 1.8, size: 2.2 }, { s: -0.4, t: 1.3, size: 1.6 }] } }), m('fils ancrés à la langue, teintés', { saliva: { state: 'strings', stringAnchor: 'tongue', tint: '#d6ecb0', stringRadius: 0.9, breakLength: 45 } }), m('fils rompus', { saliva: { state: 'strings', breakLength: 4 } }),
+    ], 3, 420, 320);
+    save('09-joues.png', 'Joues : neutres, gonflées, creusées, buccinateur, masséters', ([['neutre', {}], ['gonflées', { puff: 1 }], ['creusées', { hollow: 1 }], ['buccinateur', { buccinator: 1 }], ['masséters', { masseter: 1 }]] as [string, object][]).map(([label, muscles]) => draw(label, { mouth: { muscles } }, { focus: 'face', w: 320, h: 380 })), 5, 320, 380);
   },
   variete() {
     save('07-variete-tetes.png', '24 graines du générateur de bouches (axes de parité compris), têtes entières', Array.from({ length: 24 }, (_, i) => {

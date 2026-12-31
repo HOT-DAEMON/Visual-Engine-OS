@@ -26,7 +26,7 @@ function teethOf(D: FaceParams['mouth']['dentition']): Record<string, Record<str
   const out: Record<string, Record<string, unknown>> = {};
   const add = (key: string, o: Record<string, unknown>): void => { out[key] = { ...out[key], ...o }; };
   for (const s of D.missing) if (Math.abs(s) <= 7) add(fdi(s, false), { missing: true });
-  for (const t of D.teeth) if (Math.abs(t.slot) <= 7) for (const lower of t.arch === 'both' ? [false, true] : [t.arch === 'lower']) add(fdi(t.slot, lower), { width: t.width, height: t.height, shift: t.shift, form: t.form, chipKind: t.chipKind, crack: t.crack, wear: t.wear, ...(t.stain > 0 ? { stain: t.stain } : {}), ...(t.relief > 0 ? { relief: t.relief } : {}), ...(t.translucency === null ? {} : { translucency: t.translucency }), ...(t.color ? { color: t.color } : {}) });
+  for (const t of D.teeth) if (Math.abs(t.slot) <= 7) for (const lower of t.arch === 'both' ? [false, true] : [t.arch === 'lower']) add(fdi(t.slot, lower), { width: t.width, height: t.height, shift: t.shift, form: t.form, chipKind: t.chipKind, crack: t.crack, wear: t.wear, ...(t.stain > 0 ? { stain: t.stain } : {}), ...(t.relief > 0 ? { relief: t.relief } : {}), ...(t.translucency === null ? {} : { translucency: t.translucency }), ...(t.color ? { color: t.color } : {}), ...(t.recession > 0 ? { recession: t.recession } : {}) });
   for (const k of D.broken) if (Math.abs(k.slot) <= 7) add(fdi(k.slot, false), { chip: k.amount, chipKind: k.kind, chipSide: k.slot > 0 ? 1 : -1 });
   return out;
 }
@@ -54,15 +54,16 @@ export function fromFaceMouth(p: FaceParams, skin?: string): Mouth3DInput {
     jaw: { open: clamp(m.open * 0.85, 0, 1) },
     muscles: {
       smile: clamp(m.curve * 0.8, 0, 1), frown: clamp(-m.curve * 0.8, 0, 1), pucker: m.shape.pucker, lowerTuck: D.tuck, part: clamp(m.curve * m.open * 2, 0, 1), sneerL: clamp(p.deform.expression.grimace * 0.6, 0, 1),
-      upperRaiseL: m.muscles.raiseL, upperRaiseR: m.muscles.raiseR, lowerDepressL: m.muscles.depressL, lowerDepressR: m.muscles.depressR,
+      upperRaiseL: m.muscles.raiseL, upperRaiseR: m.muscles.raiseR, lowerDepressL: m.muscles.depressL, lowerDepressR: m.muscles.depressR, buccinator: m.muscles.buccinator,
     },
     teeth: { family: D.family, seed: D.seed, diastema: D.medianGap * 3, wisdom: D.count >= 16, arch: { ...D.arch }, stain: D.stain, each: teethOf(D) },
-    gums: { melanin: D.gumline.melanin, thickness: D.gumline.thickness },
+    // Un réglage 2D au neutre (0) laisse la valeur anatomique 3D par défaut.
+    gums: { melanin: D.gumline.melanin, thickness: D.gumline.thickness, ...Object.fromEntries((['recession', 'inflammation', 'stipple', 'sulcus', 'margin', 'irregularity', 'papillaAsym'] as const).filter((k) => D.gumline[k] !== 0).map((k) => [k, D.gumline[k]])), ...(D.gumline.color ? { color: D.gumline.color } : {}) },
     // La pointe 2D `tip` est une FORME ; l'élévation vient de la position de repos (« teeth » / « palate »).
     tongue: { out: T.out, lift: T.position === 'palate' ? 0.75 : T.lift, curl: T.curl, width: T.bodyWidth, thickness: T.thickness, groove: T.groove, twist: T.twist, back: T.back, ...(T.position === 'palate' ? { tip: 1 } : {}), ...(T.position === 'teeth' ? { advance: 0.9 } : {}) },
     palate: { velum: m.oral.isthmus.velum, uvula: m.oral.isthmus.uvula, ...(m.oral.isthmus.fauces > 0 ? { tonsils: m.oral.isthmus.tonsils } : {}), rugae: m.oral.palate.rugae },
-    ...(m.muscles.masseter > 0 ? { cheeks: { masseter: 0.3 + 0.7 * m.muscles.masseter } } : {}),
-    ...(m.saliva.state === 'none' ? {} : { saliva: { state: m.saliva.state, droplets: m.saliva.droplets, strings: m.saliva.strings, thickness: m.saliva.thickness, continuity: m.saliva.continuity, seed: m.saliva.seed } }),
+    cheeks: { ...(m.muscles.masseter > 0 ? { masseter: 0.3 + 0.7 * m.muscles.masseter } : {}), ...(m.muscles.puff > 0 ? { puff: m.muscles.puff } : {}), ...(m.muscles.hollow > 0 ? { hollow: m.muscles.hollow } : {}) },
+    ...(m.saliva.state === 'none' ? {} : { saliva: { ...m.saliva, state: m.saliva.state, local: { ...m.saliva.local }, glint: { ...m.saliva.glint }, dropletsAt: m.saliva.dropletsAt.map((d) => ({ ...d })) } }),
     ...(skin ? { look: { skin } } : {}),
   };
 }

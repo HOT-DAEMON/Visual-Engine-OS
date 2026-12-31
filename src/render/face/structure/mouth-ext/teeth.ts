@@ -11,8 +11,9 @@ const ENAMEL = '#f6f1e7';
 
 /** Teinte de gencive selon le biotype (`gumline.thickness`) : fin = plus rouge (racines devinées), épais = rose pâle ; 0,5 = teinte d'origine. */
 export function gumTone(c: StructureCtx): string {
-  const k = c.p.mouth.dentition.gumline.thickness - 0.5, base = mix(GUM, c.ra.shadow, 0.15);
-  return k > 0 ? mix(base, '#f0b4b0', 1.4 * k) : k < 0 ? mix(base, '#a23c58', -1.4 * k) : base;
+  const G = c.p.mouth.dentition.gumline, k = G.thickness - 0.5, base = mix(G.color ?? GUM, c.ra.shadow, 0.15);
+  const tone = k > 0 ? mix(base, '#f0b4b0', 1.4 * k) : k < 0 ? mix(base, '#a23c58', -1.4 * k) : base;
+  return G.inflammation > 0 ? mix(tone, '#b0202e', 0.75 * G.inflammation) : tone;
 }
 /** Mélanine physiologique : NUAGES bruns diffus sur la gencive attachée (au-dessus des festons), jamais sur le bord libre — des disques nets liraient comme des caries. */
 function melaninClouds(c: StructureCtx, pts: readonly { x: number; y: number; r: number }[]): string[] {
@@ -58,6 +59,8 @@ export function renderTeeth(c: StructureCtx, d: Dentition): { defs: string[]; gu
         teeth.push(el('ellipse', { cx: t.c.x + dir.x * 0.16 * t.widthPx, cy: top, rx: Math.max(0.5, 0.16 * t.widthPx), ry: Math.max(0.4, 0.1 * t.heightPx), fill: '#ffffff', 'fill-opacity': Math.min(0.5, 0.26 * I * detail * V.light) }));
       }
       if (t.crack) teeth.push(el('path', { d: lineD([...t.crack]), fill: 'none', stroke: mix(dark, '#8a6a50', 0.5), 'stroke-width': 0.5 * u, 'stroke-opacity': 0.9, 'stroke-linejoin': 'bevel' }));
+      // Collet découvert : la dentine prolonge la couronne, à peine plus chaude ; seule la jonction émail-racine se dessine.
+      if (t.root) teeth.push(el('path', { d: polyD(t.root), fill: mix(enamel, '#bb9868', 0.42) }), el('path', { d: lineD(t.root.slice(0, 5)), fill: 'none', stroke: mix(enamel, dark, 0.42), 'stroke-width': 0.5 * u, 'stroke-opacity': 0.8, 'stroke-linecap': 'round' }));
       // Teinte propre, translucidité propre du bord, sillons de développement.
       if (t.color) teeth.push(el('path', { d: polyD(t.poly), fill: t.color, 'fill-opacity': 0.85 }));
       if (t.translucency !== null) mark(0, 0.34, 0.36, 0.12, '#9fb8d8', 0.8 * t.translucency);
@@ -73,6 +76,19 @@ export function renderTeeth(c: StructureCtx, d: Dentition): { defs: string[]; gu
       const mx = (a.c.x + a.widthPx / 2 + b.c.x - b.widthPx / 2) / 2;
       const h = Math.min(a.heightPx, b.heightPx), y0 = (a.neck[0]!.y + b.neck[0]!.y) / 2;
       if (sepK > 0.02 && h > 1.2 * u) teeth.push(el('path', { d: lineD([{ x: mx, y: y0 }, { x: mx, y: y0 + (lower ? -1 : 1) * h * 0.92 }]), stroke: dark, 'stroke-width': (0.4 + 0.5 * sepK) * u, 'stroke-opacity': Math.min(0.85, 0.7 * sepK), 'stroke-linecap': 'round', fill: 'none' }));
+    }
+  }
+  // La gencive est peinte SOUS les dents : ce qui doit se lire au collet (festons déformés, sillon, liseré, piqueté) repasse par-dessus.
+  const L = D.gumline, swollen = L.irregularity > 0 || L.papillaAsym !== 0 || L.inflammation > 0;
+  if (G.present) for (const t of [...d.upper, ...d.lower]) {
+    const edge = t.gum.slice(0, 5), far = t.gum.slice(5), away = Math.sign(far[0]!.y - edge[0]!.y) || -1;
+    const along = (off: number): string => lineD(edge.map((q) => ({ x: q.x, y: q.y + away * off })));
+    if (swollen) teeth.push(el('path', { d: polyD(t.gum), fill: gum, 'fill-opacity': Math.min(1, 0.55 + 0.45 * G.geo) }));
+    if (L.sulcus > 0) teeth.push(el('path', { d: along(-0.5 * u), fill: 'none', stroke: mix(gum, dark, 0.65), 'stroke-width': 1.2 * u, 'stroke-opacity': 0.95 * L.sulcus, 'stroke-linecap': 'round' }));
+    if (L.margin > 0) teeth.push(el('path', { d: along(0.9 * u), fill: 'none', stroke: mix(gum, '#ffffff', 0.45), 'stroke-width': 1 * u, 'stroke-opacity': 0.8 * L.margin, 'stroke-linecap': 'round' }));
+    if (L.stipple > 0) for (let i = 0; i < 5; i++) {
+      const q = edge[i]!, k = 0.45 + 0.3 * Math.abs(Math.sin(i * 3.7 + t.slot));
+      teeth.push(el('circle', { cx: q.x, cy: q.y + away * Math.abs(far[0]!.y - edge[0]!.y) * k, r: 0.4 * u, fill: mix(gum, '#ffffff', 0.32), 'fill-opacity': 0.75 * L.stipple }));
     }
   }
   // Nuages de mélanine APRÈS tous les festons : sinon ceux-ci les recouvrent.

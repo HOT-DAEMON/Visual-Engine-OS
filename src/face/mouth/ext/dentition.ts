@@ -144,13 +144,17 @@ export function dentition(p: FaceParams, base: MouthGeo): Dentition | null {
       // Confinement : chaque sommet reste dans l'intervalle vertical de la cavité à son abscisse (marge 0,25 px) — ni sur la lèvre, ni à travers l'arcade opposée.
       const fit = (q: Vec): Vec => { const a = yAt(upperEdge, q.x) + 0.25, b = yAt(lowerEdge, q.x) - 0.25; return { x: q.x, y: b > a ? clamp(q.y, a, b) : (a + b) / 2 }; };
       // Gencive de la dent : arc au-dessus du collet (festoon) dont les extrémités (papilles) descendent entre les dents.
-      const sd = (0.04 + 0.26 * D.gumline.scallop) * h * (0.4 + D.gumline.papilla), gh = (0.1 + 0.5 * D.gumline.height) * h;
-      const gum: Poly = [-1, -0.5, 0, 0.5, 1].map((s) => place({ x: s * w * 0.54, y: dir * (sd * s * s) })).concat([1, 0.4, -0.4, -1].map((s) => place({ x: s * w * 0.54, y: -dir * gh })));
+      // Festons : asymétrie des papilles, irrégularité propre à la dent, gonflement inflammatoire, récession (générale + propre à la dent).
+      const G = D.gumline, jit = Math.sin(t.slot * 7.3 + D.seed % 17);
+      const sd = (0.04 + 0.26 * G.scallop) * h * (0.4 + G.papilla) * (1 + 0.45 * G.papillaAsym * Math.sign(t.slot)) * (1 + 0.45 * G.irregularity * jit) * (1 + 0.45 * G.inflammation), gh = (0.1 + 0.5 * G.height) * h;
+      const back = h * (0.2 * Math.min(1, G.recession + (ov?.recession ?? 0)) - 0.07 * G.irregularity * Math.max(0, jit));
+      const gum: Poly = [-1, -0.5, 0, 0.5, 1].map((s) => place({ x: s * w * 0.54, y: dir * (sd * s * s - back) })).concat([1, 0.4, -0.4, -1].map((s) => place({ x: s * w * 0.54, y: -dir * (gh + Math.max(0, back)) })));
+      const root: Poly | null = back > 0.02 * h ? [...[-1, -0.5, 0, 0.5, 1].map((s) => place({ x: s * w * 0.36, y: dir * (0.09 * h - 0.04 * h * s * s) })), ...[1, 0, -1].map((s) => place({ x: s * w * 0.3, y: -dir * back }))] : null;
       const line2 = (pts: readonly Vec[]): Vec[] => pts.map((q) => fit(place(q)));
       const crack = ov && ov.crack > 0 ? line2(Array.from({ length: 7 }, (_, i) => { const v = 1 - ov.crack * (i / 6); return { x: w * (0.14 * side1 + 0.1 * (v - 0.6) + (i % 2 ? 0.05 : -0.03)), y: dir * h * v * 0.97 }; })) : null;
       const groove = form === 'geminated' ? line2([{ x: 0, y: dir * h * 0.08 }, { x: 0, y: dir * h * 0.86 }]) : null;
       const relief = ov && ov.relief > 0 ? [-0.17, 0.17].map((x) => line2([{ x: x * w, y: dir * hw * 0.3 }, { x: x * w * 1.08, y: dir * hw * (0.55 + 0.32 * ov.relief) }])) : [];
-      out.push({ form, crack, groove, stain, relief, color: ov?.color ?? null, translucency: ov?.translucency ?? null, slot: t.slot, kind: t.kind, poly: c.poly.map((q) => fit(place(q))), neck: c.neck.map((q) => fit(place(q))), edge: c.edge.map((q) => fit(place(q))), c: place({ x: 0, y: dir * h / 2 }), widthPx: w, heightPx: h, tiltDeg: (rot * 180) / Math.PI, broken: brk?.amount ?? 0, yellow: ov?.yellowing ?? null, gum });
+      out.push({ form, crack, groove, stain, relief, color: ov?.color ?? null, translucency: ov?.translucency ?? null, root: root ? (root.map(fit) as Poly) : null, slot: t.slot, kind: t.kind, poly: c.poly.map((q) => fit(place(q))), neck: c.neck.map((q) => fit(place(q))), edge: c.edge.map((q) => fit(place(q))), c: place({ x: 0, y: dir * h / 2 }), widthPx: w, heightPx: h, tiltDeg: (rot * 180) / Math.PI, broken: brk?.amount ?? 0, yellow: ov?.yellowing ?? null, gum });
     }
     // Recouvrement : le bord libre d'une dent supérieure ne descend pas sous celui de l'inférieure voisine, plus l'`overbite`.
     return out;

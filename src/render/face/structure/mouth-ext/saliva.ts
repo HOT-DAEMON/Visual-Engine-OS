@@ -8,14 +8,15 @@ import { blobEl, type StructureCtx } from '../kit';
  * ombre fine dessous. Peinte après les lèvres ; les filaments passent devant les dents.
  */
 export function renderSaliva(c: StructureCtx, S: SalivaGeo, dark: string): string[] {
-  const { u, I, dir, detail } = c, water = '#e6eef6', out: string[] = [];
+  const { u, I, dir, detail } = c, water = c.p.mouth.saliva.tint, sharp = c.p.mouth.saliva.glint.sharpness, out: string[] = [];
   const glint = (x: number, y: number, r: number, o: number): string => el('circle', { cx: x + dir.x * 0.35 * r, cy: y - 0.35 * r, r: Math.max(0.25 * u, 0.3 * r), fill: '#ffffff', 'fill-opacity': Math.min(1, o * I) });
   const drop = (x: number, y: number, r: number, k = 1): void => {
     out.push(el('ellipse', { cx: x, cy: y + 0.35 * r, rx: 0.95 * r, ry: 1.05 * r * k, fill: dark, 'fill-opacity': 0.22 }));
     out.push(el('ellipse', { cx: x, cy: y, rx: 0.9 * r, ry: r * k, fill: water, 'fill-opacity': 0.2, stroke: '#ffffff', 'stroke-width': 0.3 * u, 'stroke-opacity': 0.45 }), glint(x, y, r, 0.8));
   };
   if (S.pool) out.push(el('path', { d: polyD(S.pool), fill: water, 'fill-opacity': 0.3, stroke: '#ffffff', 'stroke-width': 0.45 * u, 'stroke-opacity': 0.6 }));
-  for (const f of S.film) out.push(blobEl(c, f, '#ffffff', Math.min(0.5, 0.3 * S.opacity * I * detail), 0.45 * u));
+  for (const f of S.film) out.push(blobEl(c, f, '#ffffff', Math.min(0.5, 0.3 * S.opacity * I * detail), (0.9 - 0.9 * sharp) * u));
+  for (const g of S.glints) out.push(blobEl(c, g, '#ffffff', Math.min(0.9, 0.75 * S.opacity * I), (1.2 - 1.2 * sharp) * u));
   for (const s of S.strings) {
     const path = (a: { x: number; y: number }, m: { x: number; y: number }, b: { x: number; y: number }): string => `M${a.x.toFixed(2)} ${a.y.toFixed(2)}Q${m.x.toFixed(2)} ${m.y.toFixed(2)} ${b.x.toFixed(2)} ${b.y.toFixed(2)}`;
     const wire = (d: string): void => { out.push(el('path', { d, fill: 'none', stroke: water, 'stroke-width': s.width, 'stroke-opacity': 0.6, 'stroke-linecap': 'round' }), el('path', { d, fill: 'none', stroke: '#ffffff', 'stroke-width': Math.max(0.3 * u, 0.35 * s.width), 'stroke-opacity': 0.9, 'stroke-linecap': 'round' })); };

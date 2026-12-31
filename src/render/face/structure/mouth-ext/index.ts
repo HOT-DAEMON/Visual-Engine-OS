@@ -36,12 +36,8 @@ export function renderMouthExtended(c: StructureCtx, m: MouthGeo, skin: string, 
   const detailed = !!x.lips && p.mouth.lips.mode === 'detailed';
   const upperP = detailed ? x.lips!.shape.upper : m.upperLip, lowerP = detailed ? x.lips!.shape.lower : m.lowerLip;
   const defs: string[] = [], out: string[] = [];
-  // Masséters : creux d'ombre en dedans, volume éclairé sur la saillie.
-  if (x.masseter) for (const b of x.masseter.bulbs) {
-    const s = Math.sign(b.c.x);
-    // Flou proportionnel à la taille : un relief se FOND dans la peau, un flou faible dessinait deux ovales collés.
-    out.push(blobEl(c, { ...b, c: { x: b.c.x - s * 0.9 * b.rx, y: b.c.y + 0.25 * b.ry } }, ra.shadow, 0.34 * x.masseter.strength, 0.55 * b.rx), blobEl(c, b, ra.light, 0.22 * x.masseter.strength, 0.6 * b.rx));
-  }
+  // Joues et masséters : flou proportionnel à la taille, pour que le relief se FONDE dans la peau.
+  for (const r of x.cheeks ?? []) out.push(blobEl(c, r.c, r.tone === 'light' ? ra.light : ra.shadow, r.opacity, (r.tone === 'light' ? 0.75 : 0.5) * Math.min(r.c.rx, r.c.ry) + u));
   // Lumière de la cavité (2e passe) : ombre sur le menton d'abord (les lèvres la recouvrent), profondeur / occlusion / liseré aux étages voulus.
   const cl = renderCavityLight(c, m, x, lip);
   defs.push(...cl.defs);

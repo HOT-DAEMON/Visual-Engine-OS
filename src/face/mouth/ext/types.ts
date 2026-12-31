@@ -68,6 +68,8 @@ export interface Tooth {
   readonly relief: readonly (readonly Vec[])[];
   readonly color: string | null;
   readonly translucency: number | null;
+  /** Collet découvert (racine visible entre la couronne et la gencive retirée). */
+  readonly root: Poly | null;
 }
 export interface IsthmusGeo {
   readonly presence: number; readonly wall: Bulb; readonly velum: Poly; readonly front: Poly; readonly rim: readonly Vec[]; readonly back: Poly; readonly rimBack: readonly Vec[]; readonly uvula: Poly; readonly tonsils: readonly Bulb[];
@@ -76,6 +78,8 @@ export interface SalivaString { readonly a: Vec; readonly b: Vec; readonly mid: 
 export interface SalivaGeo {
   readonly film: readonly Bulb[]; readonly drops: readonly { readonly c: Vec; readonly r: number }[]; readonly strings: readonly SalivaString[];
   readonly pool: Poly | null; readonly drip: { readonly from: Vec; readonly end: Vec; readonly width: number; readonly bead: number } | null; readonly opacity: number;
+  /** Reflets sur les dents, la gencive, la langue et le fond (humidité par zone). */
+  readonly glints: readonly Bulb[];
 }
 export interface Dentition {
   readonly family: ToothFamily;
@@ -103,6 +107,6 @@ export interface MouthExt {
   readonly oral: OralGeo | null;
   readonly isthmus: IsthmusGeo | null;
   readonly saliva: SalivaGeo | null;
-  /** Masséters aux angles de la mâchoire (parité 3D). */
-  readonly masseter: { readonly bulbs: readonly Bulb[]; readonly strength: number } | null;
+  /** Reliefs des joues : masséters, gonflement, creusement, buccinateur (parité 3D). */
+  readonly cheeks: readonly { readonly c: Bulb; readonly tone: 'light' | 'shadow'; readonly opacity: number }[] | null;
 }

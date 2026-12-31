@@ -32,7 +32,11 @@ La version 3 n'avait enrichi que le moteur volumétrique : le 2D avait été gel
 | Mélanine, biotype | `dentition.gumline.{melanin, thickness}` | `gums.{melanin, thickness}` |
 | Salive (états, gouttes, filaments, film) | `saliva.{state, droplets, strings, thickness, continuity}` | `saliva.*` |
 | Élévateurs et abaisseurs par côté | `muscles.{raiseL, raiseR, depressL, depressR}` | `muscles.upperRaiseL…` |
-| Masséter | `muscles.masseter` (modelé) | `cheeks.masseter` (volume) |
+| Masséter, joues gonflées ou creusées | `muscles.{masseter, puff, hollow}` (modelé) | `cheeks.*` (volume) |
+| Buccinateur | `muscles.buccinator` | `muscles.buccinator` |
+| Gencive : récession, inflammation, piqueté, sillon, liseré, irrégularité, papilles, teinte | `dentition.gumline.*` | `gums.*` |
+| Récession d'une dent | `teeth[].recession` | `teeth.each.*.recession` |
+| Salive : humidité par zone, gouttes placées, taille, rayon et rupture des fils, ancrage, accumulation, écoulement, teinte, reflet | `saliva.{local, dropletsAt, dropletSize, stringRadius, breakLength, stringAnchor, pool, flow, tint, glint}` | mêmes noms |
 | Parole d'un texte | `speak2D(base, textToPhones(t), instant)` | `toMouth(base, poseAt(…))` |
 | 21 expressions nommées | `express2D(base, nom)` | `express(base, [{ name }])` |
 | 55 variantes de grammaire | grammaire d'origine | `express(base, [{ family, variant }])` |
@@ -61,6 +65,6 @@ Coordonnées finies ; luette dans la cavité, médiane et courte ; arcs symétri
 ## Ce qui change pour les rendus existants
 
 - Sur 48 empreintes de référence, **44 sont identiques**. Les 4 autres sont en mode trait sur peau foncée : le trait avait la valeur de la peau, il est désormais lisible.
-- **`mouthExtDraw` donne d'autres bouches** pour une même graine : il tire maintenant les axes de parité (flux distinct).
+- **`mouthExtDraw` donne d'autres bouches** pour une même graine : il tire les axes de parité (flux distincts), dont des réglages fins de gencive, salive et joues, rares pour les pathologies.
 - `face-variety.test.ts` écarte `saliva` et `muscles` de `random-face`, comme les autres extensions de bouche ; `mouth-ext-variety.test.ts` exige en contrepartie que tous leurs axes varient.
 - 3D : refonte de la couche commune sans effet (500 graines identiques) ; seul le pont `fromFaceMouth` transmet davantage.

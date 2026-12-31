@@ -8,10 +8,10 @@ import type { FaceParamsInput } from '../../../schema';
  */
 interface Named2D { readonly layers: readonly [family: string, variant: string, intensity: number][]; readonly mouth?: Record<string, unknown> }
 export const NAMED_2D: Readonly<Record<string, Named2D>> = {
-  smile: { layers: [['smile', 'slight', 1]] }, broadSmile: { layers: [['smile', 'wide', 1]] }, laugh: { layers: [['laugh', 'open', 1]] },
+  smile: { layers: [['smile', 'slight', 1]] }, broadSmile: { layers: [['smile', 'wide', 1]] }, laugh: { layers: [['laugh', 'open', 1]], mouth: { open: 0.95, curve: 0.6 } },
   sadness: { layers: [['sadness', 'downturned', 1]] }, crying: { layers: [['sadness', 'crying', 1]] }, anger: { layers: [['anger', 'compressed', 1]] },
-  snarl: { layers: [['anger', 'snarl', 1]], mouth: { muscles: { raiseL: 0.6, raiseR: 0.6 } } }, shout: { layers: [['anger', 'shout', 1]] },
-  contempt: { layers: [['contempt', 'smirk', 1]], mouth: { muscles: { raiseR: 0.35 } } }, surprise: { layers: [['surprise', 'gasp', 1]] }, fear: { layers: [['fear', 'stretched', 1]] },
+  snarl: { layers: [['anger', 'snarl', 1]], mouth: { muscles: { raiseL: 0.6, raiseR: 0.6 } } }, shout: { layers: [['anger', 'shout', 1]], mouth: { open: 1, shape: { preset: 'plumpRound', pucker: 0.2 } } },
+  contempt: { layers: [['contempt', 'smirk', 1]], mouth: { muscles: { raiseR: 0.35 } } }, surprise: { layers: [['surprise', 'gasp', 1]], mouth: { open: 0.95, shape: { preset: 'plumpRound', pucker: 0.45 } } }, fear: { layers: [['fear', 'stretched', 1]] },
   disgust: { layers: [['disgust', 'sneer', 1]], mouth: { muscles: { raiseL: 0.8, raiseR: 0.4 } } }, yuck: { layers: [['disgust', 'gag', 1]], mouth: { open: 0.62, tongue: 1, oral: { tongue: { out: 0.85 } } } },
   pain: { layers: [['pain', 'wince', 1]] }, pout: { layers: [['sadness', 'pout', 1]] }, kiss: { layers: [['speech', 'OO', 1]], mouth: { open: 0, shape: { pucker: 1 } } },
   pursed: { layers: [['defiance', 'pursed', 1]] }, puffed: { layers: [['defiance', 'tight', 0.7]], mouth: { cheek: { mode: 'on', apple: 1 } } },

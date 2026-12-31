@@ -31,7 +31,7 @@ const base3: Mouth3DInput = { jaw: { open: 0.7 }, muscles: { smile: 0.6, upperRa
 const draw3 = (input: Mouth3DInput): string => hash(renderMouth(input, { width: 200, height: 160, ss: 2 }).rgba);
 const tooth = (two: object, three: object): [object, Mouth3DInput] => [{ dentition: { teeth: [{ slot: -1, ...two }] } }, { teeth: { each: { '11': three } } }];
 
-const PARITY: Record<string, [mouth2D: object, mouth3D: Mouth3DInput]> = {
+const PARITY: Record<string, [mouth2D: object, mouth3D: Mouth3DInput, pose3D?: Mouth3DInput]> = {
   isthme: [{ oral: { isthmus: { fauces: 0 } } }, { palate: { velum: 1, uvula: 1 } }],
   amygdales: [{ oral: { isthmus: { tonsils: 1 } } }, { palate: { tonsils: 1 } }],
   voile: [{ oral: { isthmus: { velum: 0 } } }, { palate: { velum: 0 } }],
@@ -63,12 +63,39 @@ const PARITY: Record<string, [mouth2D: object, mouth3D: Mouth3DInput]> = {
   'salive : filaments': [{ saliva: { state: 'strings' } }, { saliva: { state: 'strings' } }],
   'salive : accumulation': [{ saliva: { state: 'pooling' } }, { saliva: { state: 'pooling' } }],
   'salive : écoulement': [{ saliva: { state: 'flowing' } }, { saliva: { state: 'flowing' } }],
+  'récession': [{ dentition: { gumline: { recession: 1 } } }, { gums: { recession: 1 } }],
+  'récession d’une dent': tooth({ recession: 1 }, { recession: 1 }),
+  inflammation: [{ dentition: { gumline: { inflammation: 1 } } }, { gums: { inflammation: 1 } }],
+  // Le piqueté vit sur la gencive ATTACHÉE : en 3D elle ne se découvre qu'avec les deux lèvres écartées (pose donnée en 3ᵉ position).
+  'piqueté': [{ dentition: { gumline: { stipple: 1 } } }, { gums: { stipple: 1 } }, { jaw: { open: 0.5 }, muscles: { lowerDepress: 1, upperRaise: 1 }, lips: { upperFollow: 1.5, upper: 4, lower: 5 }, gums: { stipple: 0 } }],
+  sillon: [{ dentition: { gumline: { sulcus: 1 } } }, { gums: { sulcus: 1 } }],
+  'liseré marginal': [{ dentition: { gumline: { margin: 1 } } }, { gums: { margin: 1 } }],
+  'festons irréguliers': [{ dentition: { gumline: { irregularity: 1 } } }, { gums: { irregularity: 1 } }],
+  'asymétrie des papilles': [{ dentition: { gumline: { papillaAsym: 1 } } }, { gums: { papillaAsym: 1 } }],
+  'teinte de gencive': [{ dentition: { gumline: { color: '#7a3050' } } }, { gums: { color: '#7a3050' } }],
+  'joues gonflées': [{ muscles: { puff: 1 } }, { cheeks: { puff: 1 } }],
+  'joues creusées': [{ muscles: { hollow: 1 } }, { cheeks: { hollow: 1 } }],
+  buccinateur: [{ muscles: { buccinator: 1 } }, { muscles: { buccinator: 1 } }],
+  'humidité par zone': [{ saliva: { state: 'wet', local: { lips: 0, teeth: 0, gums: 0 } } }, { saliva: { state: 'wet', local: { lips: 0, teeth: 0, gums: 0 } } }],
+  'gouttes placées': [{ saliva: { state: 'wet', dropletsAt: [{ s: 0.3, t: 0.5, size: 2.4 }] } }, { saliva: { state: 'wet', dropletsAt: [{ s: 0.3, t: 0.5, size: 2.4 }] } }],
+  'taille des gouttes': [{ saliva: { state: 'drops', dropletSize: 2.4 } }, { saliva: { state: 'drops', dropletSize: 2.4 } }],
+  'fils : rupture': [{ saliva: { state: 'strings', breakLength: 4 } }, { saliva: { state: 'strings', breakLength: 45 } }],   // en 3D les fils de cette pose sont déjà rompus
+  'fils : ancrage langue': [{ saliva: { state: 'strings', stringAnchor: 'tongue' } }, { saliva: { state: 'strings', stringAnchor: 'tongue' } }],
+  'teinte de salive': [{ saliva: { state: 'drops', tint: '#c8e6a0' } }, { saliva: { state: 'drops', tint: '#c8e6a0' } }],
+  accumulation: [{ saliva: { state: 'wet', pool: 1 } }, { saliva: { state: 'wet', pool: 1 } }],
 };
 
 describe('parité 2D ↔ 3D : chaque fonction agit dans les deux moteurs', () => {
   const two = draw2(base2), three = draw3(base3);
-  it.each(Object.entries(PARITY))('%s', (_name, [m2, m3]) => {
+  const wet2 = new Map<string, string>(), wet3 = new Map<string, string>();
+  it.each(Object.entries(PARITY))('%s', (_name, [m2, m3, pose3D]) => {
+    // Un réglage de salive se compare à la bouche DÉJÀ dans le même état : sinon l'état seul suffirait à passer.
+    const s2 = (m2 as { saliva?: Record<string, unknown> }).saliva, s3 = (m3 as { saliva?: Record<string, unknown> }).saliva;
+    const tuned = s2 && s3 && Object.keys(s2).length > 1, state = tuned ? String(s2['state']) : '';
+    if (tuned && !wet2.has(state)) { wet2.set(state, draw2(deep(base2, { saliva: { state } }))); wet3.set(state, draw3(deep(base3, { saliva: { state } }))); }
+    if (tuned) { expect(draw2(deep(base2, m2)), 'réglage 2D sans effet').not.toBe(wet2.get(state)); expect(draw3(deep(base3, m3)), 'réglage 3D sans effet').not.toBe(wet3.get(state)); return; }
     expect(draw2(deep(base2, m2)), '2D inchangé').not.toBe(two);
+    if (pose3D) { expect(draw3(deep(pose3D, m3)), '3D inchangé').not.toBe(draw3(pose3D)); return; }
     expect(draw3(deep(base3, m3)), '3D inchangé').not.toBe(three);
   });
   it('les mêmes 21 expressions nommées existent des deux côtés et agissent en 2D', () => {
