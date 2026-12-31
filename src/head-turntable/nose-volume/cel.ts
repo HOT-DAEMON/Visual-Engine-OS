@@ -4,7 +4,7 @@ import { noseVolume } from './mesh';
 import { lightInHead } from './light';
 import { lobuleInside } from './sulcus';
 import { monotoneCurve, smoothClosed, type Pt } from './curves';
-import { dorsumRead } from './dorsum-read';
+import { DIP_MAX, DRAWN_FROM, dorsumRead } from './dorsum-read';
 
 /**
  * OMBRE DESSINÉE du nez (`docs/NOSE-CEL-SHADOW.md`), styles à aplats : le ton n'est pas calculé pixel par pixel (ombre propre, cœur, rebond, plis : des petites
@@ -40,7 +40,7 @@ const HUMP_FLOOR = -0.004, HUMP_AT = [0.3, 0.58, 0.84] as const, HUMP_WINDOW = 0
 const ABOVE = 0.25, TOP_MIN = 0.2, APEX_WINDOW = 0.08, APEX_GAP = 0.13, FLOOR_BUMP = 0.009;
 /** Part de la hauteur du relief reportée sur le bord EXTERNE à son sommet : une bosse élargit l'ombre des deux côtés (os plus large), un creux la pince. */
 const BITE = 0.75;
-const DIP_BELOW = 0.14, DIP_MAX = 0.66, DIP_AFTER_BUMP = 0.006;
+const DIP_BELOW = 0.14, DIP_AFTER_BUMP = 0.006;
 const OUTER_READ = 0.17, OUTER_MARGIN = 0.0075, OUTER_GAP = 0.003;
 /** Paroi propre au côté à l'ombre (`sides.wall`) : étalée (−) elle élargit le plan d'ombre, raide (+) elle le resserre. Côté éclairé : aucune marque, par convention. */
 const WALL_READ = 0.8;
@@ -79,7 +79,9 @@ export function noseCel(spec: HeadTurnSpec, view: View, L: LightModel): NoseCel 
   const D = dorsumRead(spec), mid = T.y - 1.7 * A.tipRy;
   const plain = SIDE_START - STRAIGHT_RISE * D.straight, part = (D.y - rootY) / (T.y - rootY);
   const above = D.height > 0 ? Math.max(TOP_MIN, Math.min(plain, part - ABOVE)) : Math.min(DIP_MAX, Math.max(plain, part + DIP_BELOW));
-  const top = rootY + (plain + (above - plain) * D.weight + LOW_DROP * smooth(LOW_FROM, LOW_TO, view.pitch)) * (T.y - rootY), half = (y: number): number => A.ridgeHalf(y) * 0.62;
+  // un creux à demi pondéré laissait l'ombre naître AU-DESSUS de lui : la descente est complète dès que le relief doit être dit
+  const blend = D.height > 0 ? D.weight : Math.min(1, D.weight / DRAWN_FROM);
+  const top = rootY + (plain + (above - plain) * blend + LOW_DROP * smooth(LOW_FROM, LOW_TO, view.pitch)) * (T.y - rootY), half = (y: number): number => A.ridgeHalf(y) * 0.62;
   // LECTURE DU PROFIL DE FACE : le bord interne du plan latéral suit le relief de l'arête (écart à la corde racine → supra-pointe). Une bosse le fait saillir vers
   // le milieu, une ensellure le fait fuir : sans cela aquilin, busqué, ensellé et droit donnaient la même ombre de face.
   const z0 = A.ridgeZ(rootY), z1 = A.ridgeZ(mid), relief = (y: number): number => A.ridgeZ(y) - (z0 + (z1 - z0) * (y - rootY) / (mid - rootY));
@@ -106,6 +108,15 @@ export function noseCel(spec: HeadTurnSpec, view: View, L: LightModel): NoseCel 
   }
   // ATTACHE PINCÉE (`domes.pinch`) : l'ombre mord la boule entre le dôme et le crus latéral, la boule ressort en dessous.
   const bite: [number, number][] = data.pinch > 0 ? [[A.tipHalf * (0.95 - BITE * data.pinch), T.y - (0.5 + 0.25 * data.domeHeight) * A.tipRy]] : [];
+  // LES DEUX BORDS NE SE CROISENT JAMAIS : là où le bord interne (qui suit un creux) rattrape le flanc externe, celui-ci recule d'au moins `OUTER_GAP`.
+  const sides: readonly [number, number][] = [[half(top) + 0.001, top], ...inner, [half(mid), mid]];
+  const along = (line: readonly [number, number][], y: number): number => {
+    for (let i = 1; i < line.length; i++) { const [u0, y0] = line[i - 1]!, [u1, y1] = line[i]!; if ((y - y0) * (y - y1) <= 0 && y0 !== y1) return u0 + ((u1 - u0) * (y - y0)) / (y1 - y0); }
+    return NaN;
+  };
+  for (let i = 0; i < upper.length; i++) { const [u, y] = upper[i]!, inU = along(sides, y); if (u < inU + OUTER_GAP) upper[i] = [inU + OUTER_GAP, y]; }
+  for (const [u, y] of inner) if (along([[sideHigh, mid - 0.2 * A.tipRy], ...upper, sides[0]!], y) < u + OUTER_GAP) upper.push([u + OUTER_GAP, y]);
+  upper.sort((a, b) => b[1] - a[1]);
   const ring: [number, number][] = [
     [half(top) + 0.001, top], ...inner, [half(mid), mid], [Math.max(half(mid), 0.5 * A.tipHalf), T.y - 0.95 * A.tipRy], ...bite, [1.06 * A.tipHalf, T.y - 0.12 * A.tipRy], [0.96 * A.tipHalf, T.y + 0.5 * A.tipRy],
     [0.9 * A.tipHalf, spec.nose.baseY + 0.05], [wingOut + 0.08, spec.nose.baseY + 0.05], [wingOut + 0.08, w.c.y - 0.7 * w.ey], [wingOut, w.c.y - 0.66 * w.ey], [Math.max(0.68 * wingOut, 1.16 * A.tipHalf + 0.5 * WING_CLEAR, sideHigh + 0.004), Math.min(w.c.y - 1.08 * w.ey, T.y - 0.45 * A.tipRy)],

@@ -22,6 +22,12 @@ export interface DorsumRead {
 const FROM = 0.2, TO = 0.86, STEPS = 33;
 /** Écart (U) sous lequel l'arête se lit droite, puis au-delà duquel le relief est pleinement dessiné. Le nez droit culmine à 0,007 U. */
 export const RELIEF_LO = 0.011, RELIEF_HI = 0.024;
+/** Poids à partir duquel l'ombre DOIT dire le relief (naissance au-dessus d'une bosse, au-dessous d'un creux). */
+export const DRAWN_FROM = 0.6;
+/** L'ombre ne naît jamais plus bas (part du trajet racine → pointe, elle deviendrait un moignon) : un creux situé au-delà n'est pas dit par sa naissance. */
+export const DIP_MAX = 0.66;
+/** Un creux au-delà de cette part de l'arête interdit la lecture « arête continue » ; plus haut, c'est la racine, propre au nez grec. */
+const HOLLOW_FROM = 0.35;
 /** Profondeur de racine : pleinement continue avec le front sous `SHALLOW_FULL`, plus du tout au-delà de `SHALLOW_NONE` (nez droit : 0,59 ; grec : 0,36). */
 const SHALLOW_FULL = 0.34, SHALLOW_NONE = 0.46;
 
@@ -44,10 +50,12 @@ export function dorsumRead(spec: HeadTurnSpec): DorsumRead {
   while (lo > 0 && rel[lo - 1]! / height > 0.6) lo--;
   while (hi < STEPS - 1 && rel[hi + 1]! / height > 0.6) hi++;
   const rootDepth = spec.nose.regions!.volume!.rootDepth;
+  const weight = smooth(RELIEF_LO, RELIEF_HI, Math.abs(height)), hollow = height < 0 && (ys[at]! - y0) / (y1 - y0) > HOLLOW_FROM ? weight : 0;
   const out: DorsumRead = {
-    weight: smooth(RELIEF_LO, RELIEF_HI, Math.abs(height)), y: ys[at]!, height,
+    weight, y: ys[at]!, height,
     half: Math.max(0.006, (ys[hi]! - ys[lo]!) / 2),
-    straight: 1 - smooth(SHALLOW_FULL, SHALLOW_NONE, rootDepth),
+    // un dos en tremplin à racine peu creusée recevait la ligne continue du nez grec : un creux du dos l'exclut
+    straight: (1 - smooth(SHALLOW_FULL, SHALLOW_NONE, rootDepth)) * (1 - hollow),
   };
   CACHE.set(built, out);
   return out;
