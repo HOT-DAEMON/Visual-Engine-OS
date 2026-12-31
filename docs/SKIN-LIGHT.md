@@ -50,3 +50,8 @@ trouvés et corrigés : voir `docs/ERRORS-4.md`.
 
 Le terminateur en dégradé linéaire (`skin/compile.ts`) reste le rendu « legacy » du visage ; il n'écartait que de 4,6 % la luminance gauche/droite sous une lumière rasante. Une couche d'éclairage par pixel
 (`src/relief/overlay.ts`), calculée sur un relief déduit des repères, s'ajoute PAR-DESSUS : ombres portées du nez, du sourcil, du menton ; terminateur qui suit la forme. Voir `LIGHT-VISIBLE-06.md`.
+
+## Complexion (grammaire chromatique)
+
+Pigmentation, vascularisation, surface, états et styles s'ajoutent par `skinMaterial.complexion`, par-dessus cet ombrage.
+Voir [`SKIN-CHROMA-ARCHITECTURE.md`](SKIN-CHROMA-ARCHITECTURE.md).

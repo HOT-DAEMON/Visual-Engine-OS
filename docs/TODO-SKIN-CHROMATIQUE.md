@@ -1,3 +1,5 @@
+> **État d'avancement** : [traçabilité](SKIN-CHROMA-TRACABILITE.md) · [architecture](SKIN-CHROMA-ARCHITECTURE.md) · [reste à faire](SKIN-CHROMA-RESTE.md).
+
 ## TRES IMPORTANT
 Ce document sert de renfort au moteur de peau qui existe déja dans le projet pas pour développer un moteur séparé de ce qui existe deja!Cette partie du projet doit être traité avec la plus grande rigeur et la plus grande richesse de composition chromatique de peau tres universel et assez complet..Aucun bricolage ne sera toléré..Tous les instructions présentes dans ce document doivent être disséqué et traiter avec la plus grande rigeur possible
 # Les véritables manquements artistiques
