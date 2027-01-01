@@ -90,6 +90,13 @@ enchevêtrement troué. Le passage est franc (pas de fondu, qui doublerait le tr
 
 Tête renversée, les reflets et les grands plans d'ombre s'atténuent (ils s'empilaient en transparence).
 
+**Sous le crâne (tête couchée vue de profil).** La moitié tournée vers le sol restait collée jusqu'à la nuque et
+tous ses fils lâchaient à la même latitude : la tête couchée portait un nœud et une queue pincée. Cette moitié se
+décroche désormais dès la calotte (`UNDER`), sauf aux bords partagés avec l'autre moitié. Réservé aux **têtes
+tournées de côté** : nul de face, et nul quand seule la caméra tourne (la forme ne dépend que de la pose de tête,
+jamais de la caméra). Sans cette limite, menton levé vu de face, le revers de la nappe apparaissait en grande
+langue sombre. Graine 2, jugé à l'œil.
+
 ## Vérification
 `checkPose` poche la chevelure de devant sur une grille et rend : `out` (coordonnées non finies ou hors
 cadre), `scalp` (surface chevelue du crâne tournée vers nous et couverte, cuir chevelu compris), `cover`
@@ -108,7 +115,7 @@ Balayage final (`scripts/hair-grammar/verify-turn-pass53.ts`, 4 527 poses) :
 | `cover` | 30 sous 0,95 ; 7 sous 0,80 ; minimum 0,33 |
 | `area` | 0,58 à 2,22 (les minima : caméra de dessous −70/−80) |
 | plus grand saut d'aire relatif par axe (pas de 10°) | lacet 0,07 ; tangage 0,13 ; roulis 0,41 (−110→−100 et 110→120) |
-| paires de poses voisines (7 776) | saut médian 0,035 ; 141 au-delà de 0,25 ; 9 au-delà de 0,40 |
+| paires de poses voisines (7 776) | saut médian 0,035 ; 157 au-delà de 0,25 ; 9 au-delà de 0,40 |
 
 Les sauts de roulis viennent du changement de régime de retombée (`docs/HAIR-PASS53-REMAINING.md`). Avec
 l'étagement, 9 poses (roulis 110°, lacet ou tangage faible) ont plus de 10 points de visage couvert en plus

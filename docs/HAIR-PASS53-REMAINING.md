@@ -19,6 +19,13 @@
 - Contre-plongée de 55° à 70° : le bas de la coiffure reste brouillé (bouts sombres, traits qui se croisent).
 - Roulis vers 110° (des deux côtés) : la vrille reste pincée, des mèches barrent le visage, et la silhouette
   change vite d'un pas à l'autre (chiffres dans `HAIR-PASS53-ROTATION.md`, Vérification).
+- Tête couchée face contre terre vue de profil : la calotte en boule et une retombée étroite demeurent (les
+  cheveux du dessus ne glissent pas sur les côtés du crâne ; il faudrait une vraie retombée sur la surface).
+- Tangage +70° à +110° vu de face : une bande sombre (revers de la nappe) sous le menton.
+- Caméra tournée autour d'une tête au menton levé (tangage 90°, azimut 90°) : le nœud à la nuque demeure, car la
+  correction de la tête couchée suit la pose de tête et non la caméra.
+- Trois axes à 70–80° : un ovale de peau sans traits au milieu de la chevelure (le mannequin n'a pas de dessous de
+  mâchoire modelé) et des fils épars en bas.
 - Roulis combiné à un lacet ou un tangage marqué (vues de trois quarts, de profil, de dos, tête couchée) : la
   retombée reste un ruban étroit. L'étagement des attaches ne corrige que la tête couchée vue de face ; ses
   réglages sont choisis à l'œil et à l'aire, sur la graine 2.

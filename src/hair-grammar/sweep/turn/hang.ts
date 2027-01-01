@@ -15,6 +15,8 @@ const FOLD = 0.8;
 const COUCHED = 0.36;
 const STAGGER = 0.3;
 const SPLAY = 0.12;
+/** Face ou nuque tournée vers le sol : hauteur où la moitié du dessous se décroche du crâne (unités de tête). */
+const UNDER = 0.3;
 const DOWN: V3 = [0, 1, 0];
 const cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const dot = (a: V3, b: V3): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -74,7 +76,11 @@ export function place(S: Shell, at: P2, side: Side, R: M3, lag: M3, pivot: V3): 
   // (`lying`, éteint vers 37° de lacet ou de tangage) : au-delà, il allongeait la retombée hors cadre et couvrait le visage.
   const g = applyT(R, DOWN); const flip = 2 * smooth((-0.295 - g[1]) / 0.25) - 1; const twist = Math.exp(-(((g[1] + 0.3) / 0.2) ** 2));
   const couched = COUCHED + STAGGER * e * g[0] * flip - SPLAY * twist * (2 * e * e - 1); const lying = g[0] * g[0] * smooth((apply(R, [0, 0, 1])[2] - 0.8) / 0.2);
-  const sup = lerp(lerp(SUPPORT + 0.1 - 0.22 * e * e, 0.2 + 0.1 * e * e, hung), couched, lying);
+  // SOUS LE CRÂNE (visage vers le ciel ou vers le sol) : la moitié tournée vers le bas ne repose sur rien, elle tombe dès la calotte. Avec l'attache commune, tous ses fils lâchaient à la même latitude :
+  // vue de profil, la tête couchée portait un nœud et une queue. Les bords (`e` = ±1), partagés entre les deux moitiés, gardent leur attache (rien ne se déchire) ; nul tant que la face fait moins de 30° avec l'horizontale. Réservé aux têtes tournées de côté (comme un
+  // animateur redessine pour la caméra) : de face, il découvrait sous le menton le revers de la nappe en une grande langue sombre.
+  const under = smooth((side * g[2] - 0.5) / 0.45) * (1 - e * e) * smooth((Math.abs(apply(R, [1, 0, 0])[2]) - 0.5) / 0.45);
+  const sup = lerp(lerp(lerp(SUPPORT + 0.1 - 0.22 * e * e, 0.2 + 0.1 * e * e, hung), couched, lying), UNDER, under);
   const run = at[1] - sup;
   if (run <= 0) return { p: move(R, rest), turn: (n) => apply(R, n) };
   // le fil de CE point : sous la même abscisse à la hauteur d'attache (continu en s : aucune pièce ne s'étire), l'évasement restant en décalage latéral
