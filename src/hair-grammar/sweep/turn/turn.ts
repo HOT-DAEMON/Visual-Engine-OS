@@ -36,13 +36,20 @@ interface Ctx { readonly shell: Shell; readonly R: M3; readonly C: M3; readonly 
   /** 0 debout, 1 renversée (voir `hungOf`). */
   readonly hung: number;
   /** Voir `headClearance` ; `occlude` : la moitié arrière est découpée là où la tête passe devant. */
-  readonly clear: (p: V3) => number; occlude: boolean }
+  readonly clear: (p: V3) => number; occlude: boolean;
+  /** Écart dynamique (monde) d'un point dessiné : `runtime/sweep-source.ts`. Absent = la retombée calculée. */
+  readonly disp: Disp | undefined }
+
+export type Disp = (at: P2, side: Side) => V3;
+const shifted = <T extends { readonly p: V3 }>(P: T, d: V3 | undefined): T => (d ? { ...P, p: [P.p[0] + d[0], P.p[1] + d[1], P.p[2] + d[2]] as V3 } : P);
+/** Plus grand écart dynamique relevé sur le contour (dose le trait de silhouette d'une tête presque de face). */
+const stir = (disp: Disp | undefined, ring: readonly P2[]): number => (disp ? ring.reduce((m, at) => Math.max(m, Math.hypot(...disp(at, 1))), 0) : 0);
 
 /** Sommet : [x écran, y écran, orientation (>0 visible), lumière reçue]. */
 function vert(c: Ctx, at: P2, side: Side): Vert {
   const key = `${side} ${at[0].toFixed(4)} ${at[1].toFixed(4)}`; let v = c.memo.get(key);
   if (!v) {
-    const P = place(c.shell, at, side, c.R, c.lag, c.pivot); const n0 = normalAt(c.shell, at, side); const n = P.turn(n0);
+    const P = shifted(place(c.shell, at, side, c.R, c.lag, c.pivot), c.disp?.(at, side)); const n0 = normalAt(c.shell, at, side); const n = P.turn(n0);
     const s = screenOf(c.pose, P.p); const view = apply(c.C, n);
     const D = c.pose.persp; const facing = D ? (view[0] * -(s.x - c.pivot[0]) + view[1] * -(s.y - c.pivot[1]) + view[2] * (D - s.z)) / D : view[2];
     const d = n[0] * c.L[0] + n[1] * c.L[1] + n[2] * c.L[2];
@@ -124,15 +131,16 @@ function flanks(shell: Shell, end: number): P2[][] {
 /** Écart d'angle (rad → degrés, replié sur 0..180) entre la pose vue et la vue dans laquelle une pièce a été dessinée. */
 const away = (deg: number): number => Math.abs(((((deg + 180) % 360) + 360) % 360) - 180);
 
-export function turnSweep(S: SweepHairSpec, H: SweepShape, pose: HeadPose, lagPose: HeadPose = pose): Turned {
-  const rest = isRest(pose) && isRest(lagPose);
+export function turnSweep(S: SweepHairSpec, H: SweepShape, pose: HeadPose, lagPose: HeadPose = pose, disp?: Disp): Turned {
+  const rest = isRest(pose) && isRest(lagPose) && !disp;
   const shell = shellOf([H.ring, H.backSilhouette]); const rear = rearOf(S, H, shell);
   const R = headMatrix(pose), C = cameraMatrix(pose);
   const hidden = smooth((-apply(C, apply(R, [0, -1, 0]))[2] - 0.5) / 0.35);
-  const c: Ctx = { shell, R, C, lag: headMatrix(lagPose), pivot: pose.pivot ?? HEAD_CENTRE, pose, L: lightOf(S.side), memo: new Map(), cut: hidden > 0 ? -0.2 + 0.36 * hidden : -2, hung: hungOf(R), clear: headClearance(pose), occlude: false };
+  const c: Ctx = { shell, R, C, lag: headMatrix(lagPose), pivot: pose.pivot ?? HEAD_CENTRE, pose, L: lightOf(S.side), memo: new Map(), cut: hidden > 0 ? -0.2 + 0.36 * hidden : -2, hung: hungOf(R), clear: headClearance(pose), occlude: false, disp };
   const base = inset(H.ring, lineWeight(S.side));
   const baseGrad: Grad = { a: [0, -S.crown], b: [0, S.length], stops: BASE_STOPS };
-  const amount = smooth((Math.abs(pose.yaw ?? 0) + Math.abs(pose.pitch ?? 0) + Math.abs(pose.roll ?? 0) + Math.abs(pose.elevation ?? 0) + Math.abs(pose.azimuth ?? 0)) / 14);
+  // `amount` dose ce qui n'existe que tête tournée ; une chevelure agitée de face reçoit un peu de trait de silhouette
+  const amount = Math.max(smooth((Math.abs(pose.yaw ?? 0) + Math.abs(pose.pitch ?? 0) + Math.abs(pose.roll ?? 0) + Math.abs(pose.elevation ?? 0) + Math.abs(pose.azimuth ?? 0)) / 14), 0.35 * smooth(stir(disp, H.ring) / 0.05));
 
   const turned = (pose.yaw ?? 0) - (pose.azimuth ?? 0);
   // les LISERÉS appartiennent au contour de la vue où ils ont été dessinés : dès que ce contour passe au milieu, ils s'éteignent
@@ -223,7 +231,7 @@ export function turnSweep(S: SweepHairSpec, H: SweepShape, pose: HeadPose, lagPo
   const above = smooth((apply(c.C, apply(c.R, [0, -1, 0]))[2] - 0.62) / 0.16);
   // CONTRE-PLONGÉE FORTE : la caméra passe sous le personnage, la retombée se présente par ses pointes — on CHANGE DE DESSIN (vue dessinée à part)
   if (!rest && apply(c.C, [0, 1, 0])[2] > UNDER) {
-    const hang = (at: P2, side: Side) => { const P = place(c.shell, at, side, c.R, c.lag, c.pivot); const s = screenOf(pose, P.p); return { x: s.x, y: s.y, p: P.p }; };
+    const hang = (at: P2, side: Side) => { const P = shifted(place(c.shell, at, side, c.R, c.lag, c.pivot), c.disp?.(at, side)); const s = screenOf(pose, P.p); return { x: s.x, y: s.y, p: P.p }; };
     return underPaints(S, shell, hang);
   }
   const scalp = scalpPaints(see, S.side, amount);

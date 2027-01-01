@@ -9,11 +9,11 @@ import type { FinishInput } from '../finish';
 import { sampleSweepHair } from '../spec';
 import { sweepShape } from '../shape';
 import { MANNEQUIN_LINE, mannequin } from './mannequin';
-import { turnSweep, type Paint } from './turn';
+import { turnSweep, type Disp, type Paint } from './turn';
 import type { HeadPose } from './space';
 
 /** Scène SVG : envers de la chevelure, mannequin, chevelure. Toujours du dessin vectoriel 2D, avec la palette laquée du moteur. */
-export interface TurnOpts { readonly size?: number; readonly color?: string; readonly span?: number; readonly centre?: number; readonly paper?: string; readonly lag?: HeadPose; readonly head?: boolean; readonly tints?: Tints; readonly finish?: FinishInput }
+export interface TurnOpts { readonly size?: number; readonly color?: string; readonly span?: number; readonly centre?: number; readonly paper?: string; readonly lag?: HeadPose; readonly head?: boolean; readonly tints?: Tints; readonly finish?: FinishInput; /** écart dynamique (`runtime`) */ readonly disp?: Disp; /** déplacement de la tête à l'écran, H */ readonly shift?: readonly [number, number] }
 
 const f = (v: number): string => (Math.round(v * 10) / 10).toString();
 
@@ -23,7 +23,7 @@ export function turnSvg(seed: number, pose: HeadPose = {}, o: TurnOpts = {}): st
   const d = (polys: readonly P2[][], open = false): string => polys.map((p) => (p.length ? `M${p.map(([s, t]) => `${f(X(s))} ${f(Y(t))}`).join('L')}${open ? '' : 'Z'}` : '')).join('');
   const pal = lacquerPalette(resolveAppearance(o.color ?? '#ee3b01', Appearance.parse({}), { model: 'hair' }));
   const tinted = o.tints ? tintedPalette(pal, o.tints) : pal;
-  const S = sampleSweepHair(seed); const T = turnSweep(S, sweepShape(S, o.finish), pose, o.lag);
+  const S = sampleSweepHair(seed); const T = turnSweep(S, sweepShape(S, o.finish), pose, o.lag ?? pose, o.disp);
   const defs: string[] = []; let id = 0;
   const paint = (q: Paint): string => {
     const path = d(q.polys); if (!path) return '';
@@ -40,7 +40,7 @@ export function turnSvg(seed: number, pose: HeadPose = {}, o: TurnOpts = {}): st
   };
   const head = o.head === false ? '' : mannequin(pose).map((m) => `<path d="${d([m.ring], m.open)}" fill="${m.fill}"${m.line ? ` stroke="${MANNEQUIN_LINE}" stroke-width="${f(m.line * k)}" stroke-linecap="round" stroke-linejoin="round"` : ''}/>`).join('');
   const back = T.back.map(paint).join(''), front = T.front.map(paint).join('');
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><defs>${defs.join('')}</defs><rect width="100%" height="100%" fill="${o.paper ?? '#efece6'}"/>${back}${head}${front}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><defs>${defs.join('')}</defs><rect width="100%" height="100%" fill="${o.paper ?? '#efece6'}"/><g transform="translate(${f((o.shift?.[0] ?? 0) * k)} ${f((o.shift?.[1] ?? 0) * k)})">${back}${head}${front}</g></svg>`;
 }
 
 export const turnPng = (seed: number, pose: HeadPose = {}, o: TurnOpts = {}): Uint8Array => new Resvg(turnSvg(seed, pose, o)).render().asPng();
