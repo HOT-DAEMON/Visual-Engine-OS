@@ -56,14 +56,15 @@ Un contrôle réussi ne prouve pas la beauté d'un rendu : la relecture des plan
 
 ## Non-régression
 
-Référence : tête de branche `747f1ea3` (cheveux passe 53), sur laquelle la complexion a été rejouée sans conflit.
+Référence : tête de branche `ed003781`, sur laquelle la complexion a été rejouée sans conflit (typage, 15 scènes et 19 tests revérifiés).
+Les échecs ci-dessous et les planches ont été obtenus sur la base précédente, `747f1ea3`.
 
 - Sans `complexion`, le SVG de 15 scènes (visage, bouche ouverte, tête posée, tête 3D, corps) est identique octet pour octet.
 - Typage (`tsc --noEmit`) : aucune erreur nouvelle par rapport à la référence (29 erreurs antérieures).
 
 ## Tests du dépôt en échec AVANT ce travail
 
-Les 24 échecs ci-dessous ont été rejoués sur la référence : mêmes noms de tests en échec avec et sans la complexion.
+Les 24 échecs ci-dessous ont été rejoués sur cette base précédente : mêmes noms de tests en échec avec et sans la complexion.
 
 | fichier | échecs |
 |---|---:|
