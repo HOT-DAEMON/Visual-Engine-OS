@@ -40,7 +40,9 @@ export interface Accessory { readonly kind: string; readonly ring: readonly (rea
   readonly crisp?: boolean;
   // passe 48 — MODELÉ : dégradé linéaire PROPRE à la pièce (axe `a` → `b` en (u, v) du profil, stops [position 0-1, gris, opacité]) : les gris passent par la palette des cheveux, le modelé suit donc toute teinte.
   // `ink` : la pièce prend l'encre de la palette (trait posé PAR-DESSUS les masses : les rubans, eux, sont peints avant les pièces). Absents = aplat d'avant, mêmes octets.
-  readonly grad?: PieceGradient; readonly ink?: boolean }
+  readonly grad?: PieceGradient; readonly ink?: boolean
+  // passe 53 — clé de TEINTE `masse/rôle` (`repr/palette-tint.ts`) ; sans palette à groupes, elle est ignorée (mêmes octets).
+  readonly group?: string }
 export interface PieceGradient { readonly a: readonly [number, number]; readonly b: readonly [number, number]; readonly stops: readonly (readonly [number, number, number?])[] }
 /** Couleur médiane observée par gris d'extraction (croissant) et couleur de l'encre. */
 export interface ObservedPalette { readonly ink: string; readonly lut: readonly (readonly [number, string])[] }

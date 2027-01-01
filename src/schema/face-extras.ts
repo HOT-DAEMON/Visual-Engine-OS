@@ -41,6 +41,10 @@ export const FaceNeck = z
   })
   .strict();
 
+/** Teinte d'un groupe de pièces (`repr/palette-tint.ts`) : teinte en degrés, facteur de chroma, décalage de clarté OKLab. */
+const HairTint = z.object({ hue: z.number().min(-180).max(180).default(0), chroma: z.number().min(0).max(3).default(1), light: z.number().min(-0.5).max(0.5).default(0) }).strict();
+const HairSheen = z.object({ intensity: z.number().min(0).max(1.6).optional(), width: z.number().min(0.3).max(2).optional(), hardness: Unit.optional(), spread: Unit.optional() }).strict();
+
 export const HairReference = z
   .object({
     id: z.string().min(1),
@@ -50,6 +54,10 @@ export const HairReference = z
     /** `rich` (passe 34) : palette « riche » (`hair-grammar/repr/palette-rich.ts`) : ombres ambrées au lieu de rosées, lumière crème, plage de clarté élargie ; recolorable comme `engine`. */
     /** `lacquer` (passe 48) : rampe mesurée sur la réf. 05 (`repr/palette-lacquer.ts`) : ombres cramoisies, reflet crème, encre presque noire. Absent : `defaultColors` de la représentation, sinon `engine`. */
     colors: z.enum(['engine', 'observed', 'rich', 'lacquer']).optional(),
+    /** Passe 53 : teintes INDÉPENDANTES par groupe (`far`, `near`, `back`, `base`, `flick`, `tendril`) et sous-groupe (`far/light`, `*\/sheen`…). Absent : couleurs inchangées. Familles qui étiquettent leurs pièces : balayée. */
+    tints: z.record(z.string(), HairTint).optional(),
+    /** Passe 53 : reflets de la famille balayée (`sweep/finish.ts`) : loi de la NAPPE et loi de la MÈCHE, réglables séparément (intensité, largeur, dureté, distribution). Ignoré par les autres familles. */
+    finish: z.object({ surfaces: z.number().min(0).max(1.5).optional(), sheet: HairSheen.optional(), lock: HairSheen.optional(), curvature: z.number().min(0).max(2).optional(), torsion: z.number().min(0).max(2).optional() }).strict().optional(),
   })
   .strict();
 export type HairReference = z.infer<typeof HairReference>;

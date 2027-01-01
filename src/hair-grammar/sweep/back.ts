@@ -1,7 +1,8 @@
 import { prng } from '../vec';
 import { clamp, lerp, type P2 } from '../puff/kit';
 import { hemClumps, hemPath, type Clump } from '../sheet/hem';
-import { band, guidePoints, stroke, type Sheet } from '../sheet/surface';
+import { band, guidePoints, onSheet, stroke, type Sheet } from '../sheet/surface';
+import { finishOf, lockSheen, type SweepFinish } from './finish';
 import { LQ, PLUM } from '../repr/palette-lacquer';
 import { chain, inset, lens, sample, type Cubic } from './curves';
 import type { Grad, Piece } from './paint';
@@ -87,12 +88,13 @@ function clumpPieces(c: Clump, i: number, n: number, grad: Grad): Piece[] {
  * Elle remplace les cinq fuseaux de la passe 51, qui se lisaient comme des lames posées côte à côte. Peinte derrière la tête et le cou par le moteur (`jawBacking`).
  * `ring` = fond court sous le visage ; `silhouette` = contour entier.
  */
-export function backMass(S: SweepHairSpec, g: () => number): BackShape {
+export function backMass(S: SweepHairSpec, g: () => number, finish: SweepFinish = finishOf()): BackShape {
   const T = S.length + 0.1; const wf = S.wFar; const wn = S.wNear;
   const { sheet, clumps, silhouette } = frameOf(S, g);
   const cb = 1.02; const xr = Math.min(0.43, wf - 0.08); const xl = -Math.min(0.41, wn - 0.05);
   const ring: P2[] = chain([[-0.3, 0.3], [-0.42, 0.45], [xl, 0.7], [xl + 0.05, cb]], [[xl + 0.05, cb], [-0.2, cb + 0.1], [0.2, cb + 0.1], [xr - 0.04, cb]], [[xr - 0.04, cb], [xr, 0.7], [0.43, 0.45], [0.3, 0.3]]);
-  const grad: Grad = { a: [0, 0.4], b: [0, T], stops: BACK_STOPS };
+  const lift = Math.min(1, finish.surfaces);
+  const grad: Grad = { a: [0, 0.4], b: [0, T], stops: BACK_STOPS.map(([at, g]) => [at, g === PLUM ? g : Math.round(g + 5 * lift)] as const) };
   const bands: Piece[] = [
     { kind: 'back-ink', ring: silhouette, ink: true },
     { kind: 'back-body', ring: inset(silhouette, 0.0095), grad },
@@ -107,6 +109,17 @@ export function backMass(S: SweepHairSpec, g: () => number): BackShape {
     { kind: 'back-flow', ring: stroke(guidePoints([[[-0.3, 0.82], [-0.25, 1.1], [-0.33, 1.3], [-0.27, 1.55]]], 24), 0.009, 1), gray: LQ.abyss, opacity: 0.55 },
   ];
   clumps.forEach((c, i) => bands.push(...clumpPieces(c, i, clumps.length, grad)));
+  // reflet de MÈCHE sur les pointes du dos (loi de la mèche : le long de l'axe), plus discret loin de la lumière ; grand plan clair sur le flanc externe du S
+  // grands plans clairs du dos : le dégradé est calé sur la HAUTEUR PROPRE de chaque plan (il naît et meurt en fondu, aucun bord coupé)
+  if (finish.surfaces > 0) for (const [ring, gray, top] of [[band(sheet, 0.8, 1.9, 0.04, 0.5, 0.25, 0.6), LQ.lit - 18, 0.55], [band(sheet, 1.0, 1.95, 0.55, 0.8, 0.5, 0.7), LQ.lit - 24, 0.6]] as const) {
+    const ys = ring.map((p) => p[1]); const o = Math.min(1, top * finish.surfaces);
+    bands.push({ kind: 'back-plane', group: 'back/light', ring, grad: { a: [0, Math.min(...ys)], b: [0, Math.max(...ys)], stops: [[0, gray, 0], [0.35, gray, o], [0.7, gray - 12, o * 0.7], [1, gray - 20, 0]] } });
+  }
+  clumps.forEach((c, i) => {
+    const lit = i / (clumps.length - 1); const Q = clumpSheet(c, { left: i === 0, right: i === clumps.length - 1 });
+    const spine = Array.from({ length: 4 }, (_, j) => onSheet(Q, 0.75 + 0.33 * j, 0.6)) as unknown as Cubic;
+    for (const h of lockSheen(spine, 0.11, 1, finish, 0.35 + 0.5 * lit)) bands.push({ kind: 'back-lock-glint', group: 'back/sheen', ring: h.ring, gray: LQ.lit, opacity: h.opacity });
+  });
   // ombre portée de la nappe AVANT sur l'arrière, le long de l'oreille et de l'épaule : elle détache les deux plans
   bands.push({ kind: 'back-cast', ring: stroke(guidePoints([[[0.39, 0.52], [0.43, 0.74], [0.31, 0.98], [0.38, 1.3]]], 24), 0.06, 0.9), gray: LQ.abyss, opacity: 0.32 });
   // ombre de la tête et du cou contre la nappe : elle ÉPOUSE la mâchoire puis le cou ; plus large, elle noircit les joues et creuse un trou autour du visage
@@ -120,5 +133,7 @@ export function backMass(S: SweepHairSpec, g: () => number): BackShape {
     const path: Cubic = [[x * 0.82 * k, 0.3 + 0.07 * i], [x * 1.12 * k, 0.55], [x * 0.82 * k, 0.84], [x * 1.0 * k, end]];
     bands.push({ kind: 'back-strand', ring: lens(path, i === 1 ? 0.022 : 0.014, 1), gray: i === 1 ? LQ.mid : LQ.deep + 14, opacity: 0.55 });
   }
-  return { ring, bands, points: clumps.map((c) => c.tip), clumps, silhouette };
+  return { ring, bands: bands.map((q) => (q.group || q.ink ? q : { ...q, group: `back/${BACK_ROLE[q.kind] ?? 'body'}` })), points: clumps.map((c) => c.tip), clumps, silhouette };
 }
+/** Sous-groupe (teintes) des pièces du dos ; par défaut : corps. */
+const BACK_ROLE: Readonly<Record<string, string>> = { 'back-turn': 'light', 'back-lock-light': 'light', 'back-lock-shade': 'shade', 'back-pli': 'shade', 'back-flow': 'shade', 'back-cast': 'shade', 'neck-shade': 'shade' };

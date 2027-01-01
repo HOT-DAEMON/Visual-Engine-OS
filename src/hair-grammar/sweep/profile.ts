@@ -5,6 +5,7 @@ import type { BackingBand } from '../repr/types';
 import { LQ } from '../repr/palette-lacquer';
 import { toUV } from '../sleek/outline';
 import { inset } from './curves';
+import { BASE_STOPS } from './paint';
 import { sweepShape, type Piece, type SweepShape } from './shape';
 import type { SweepHairSpec } from './spec';
 
@@ -28,12 +29,12 @@ export function lineWeight(side: 1 | -1): (p: P2) => number {
   return ([s, t]: P2): number => { const w = 0.0062 + 0.0068 * smooth((t + 0.1) / 1.1) - 0.003 * smooth((t - 1.35) / 0.35); const lit = s * side > 0.2 && t < 0.45 ? 0.72 : 1; const face = Math.abs(s) < 0.34 && t > 0.1 && t < 1 ? 0.6 : Math.abs(s) < 0.42 && t > 0.42 && t < 0.78 ? 0.45 /* pourtour de l'oreille : un trait gras y dessine un trou */ : 1; return w * lit * face; };
 }
 
-const painted = (q: Piece): Pick<BackingBand, 'gray' | 'grad' | 'ink' | 'opacity'> => ({ gray: q.gray ?? LQ.lit, ...(q.grad ? { grad: { a: uv1(q.grad.a), b: uv1(q.grad.b), stops: q.grad.stops } } : {}), ...(q.ink ? { ink: true } : {}), ...(q.opacity !== undefined ? { opacity: q.opacity } : {}) });
+const painted = (q: Piece): Pick<BackingBand, 'gray' | 'grad' | 'ink' | 'opacity' | 'group'> => ({ gray: q.gray ?? LQ.lit, ...(q.grad ? { grad: { a: uv1(q.grad.a), b: uv1(q.grad.b), stops: q.grad.stops } } : {}), ...(q.ink ? { ink: true } : {}), ...(q.opacity !== undefined ? { opacity: q.opacity } : {}), ...(q.group ? { group: q.group } : {}) });
 
 export function sweepProfileOf(S: SweepHairSpec, H: SweepShape = sweepShape(S)): RibbonProfile {
   const A = afro as unknown as RibbonProfile; const ring = uv(H.ring); const solid = area(ring) > 0 ? [...ring].reverse() : ring;
-  const base: Accessory = { kind: 'sweep-base', ring: uv(inset(H.ring, lineWeight(S.side))), crisp: true, clip: solid,
-    grad: { a: uv1([0, -S.crown]), b: uv1([0, S.length]), stops: [[0, LQ.lit - 6], [0.16, LQ.lit], [0.5, LQ.lit - 2], [0.72, LQ.lit - 10], [0.9, LQ.lit - 30], [1, LQ.deep + 22]] } };
+  const base: Accessory = { kind: 'sweep-base', group: 'base/body', ring: uv(inset(H.ring, lineWeight(S.side))), crisp: true, clip: solid,
+    grad: { a: uv1([0, -S.crown]), b: uv1([0, S.length]), stops: BASE_STOPS } };
   const orient = (r: (readonly [number, number])[]): (readonly [number, number])[] => (area(r) > 0 ? [...r].reverse() : r);
   const flicks = H.flicks.map((r) => orient(uv(r)));
   // ordre : mèches libres, puis l'ENCRE de la masse (elle recouvre leurs racines), puis la masse et son modelé

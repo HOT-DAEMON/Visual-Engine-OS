@@ -34,7 +34,7 @@ export interface RibbonLink { readonly ribbon: number; readonly lock: number; re
 export interface SolidLink { readonly solid: number; readonly lock: number; readonly relation: LinkRelation; readonly rootKnown: false; readonly depthKnown: false }
 
 /** Pièce du fond sous le visage : mêmes remplissages que les pièces du profil (aplat, dégradé, encre, opacité). */
-export interface BackingBand { readonly ring: readonly (readonly [number, number])[]; /** La pièce est découpée à cet anneau (passe 52 : aucun détail ne sort de la nappe arrière). */ readonly clip?: readonly (readonly [number, number])[]; readonly gray: number; readonly grad?: PieceGradient; readonly ink?: boolean; readonly opacity?: number }
+export interface BackingBand { readonly ring: readonly (readonly [number, number])[]; /** La pièce est découpée à cet anneau (passe 52 : aucun détail ne sort de la nappe arrière). */ readonly clip?: readonly (readonly [number, number])[]; readonly gray: number; readonly grad?: PieceGradient; readonly ink?: boolean; readonly opacity?: number; readonly group?: string }
 export interface HairRepresentation {
   readonly id: string;
   /** Coiffure qui retombe DERRIÈRE la mâchoire (afro, longs) : anneau (u,v ; repère du profil fidèle) du visage de la référence, rempli de la couleur d'encre SOUS le visage du moteur pour combler l'écart entre un menton du moteur plus pointu et la masse extraite. Jamais pour un chignon ou une queue (la nuque doit rester visible). */

@@ -45,14 +45,14 @@ export function stroke(pts: readonly P2[], width: number, skew = 1): P2[] {
   return [...L, ...R.slice(1, -1).reverse()];
 }
 
-export interface TornSpec { readonly v0: number; readonly v1: number; readonly u: (k: number) => number; readonly depth: number; readonly teeth: number; readonly spike: number }
+export interface TornSpec { readonly v0: number; readonly v1: number; readonly u: (k: number) => number; readonly depth: number; readonly teeth: number; readonly spike: number; /** élargit le MILIEU seulement (`sin²` : pente nulle aux bouts, les pointes restent effilées) ; 1 = sans effet */ readonly swell?: number }
 /**
  * REFLET DÉCHIRÉ (réf. 05) : bande posée EN TRAVERS du flux (`u(k)` pour k = travers), dont les dents s'étirent LE LONG du flux, surtout vers la racine (− u), de longueurs inégales.
  * Rend l'anneau et les longueurs de dents (lues par la vérification de style).
  */
 export function tornSheen(S: Sheet, T: TornSpec, g: () => number): { ring: P2[]; depths: number[] } {
   const back: P2[] = []; const front: P2[] = []; const depths: number[] = [];
-  const taper = (k: number): number => fade(k, 0.8);
+  const taper = (k: number): number => fade(k, 0.8) * (1 + ((T.swell ?? 1) - 1) * Math.sin(Math.PI * clamp(k, 0, 1)) ** 2);
   // les dents occupent le milieu du travers : les deux BOUTS restent de longues pointes (un reflet coupé net se lit comme un rectangle collé)
   const span = (x: number): number => 0.09 + 0.78 * x;
   for (let i = 0; i < T.teeth; i++) {

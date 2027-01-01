@@ -22,7 +22,11 @@ export interface RibbonPalette {
   /** Remplissage de l'ENCRE (masses pleines et traits noirs : en une seule balise, c'est la plus grande surface de la plupart des coiffures) : `url(#rg…)`, l'encre de chaque palette de la rampe. */
   readonly inkPaint?: (f: HeadFrame) => string;
   readonly defs?: (f: HeadFrame) => string;
+  /** Passe 53 : palette d'un groupe de pièces (`repr/palette-tint.ts`). Absente : toutes les pièces prennent cette palette. */
+  readonly group?: (name: string) => RibbonPalette;
 }
+/** La palette qui peint cette pièce : celle de son groupe s'il y en a une. */
+export const paletteOf = (a: { readonly group?: string }, pal: RibbonPalette): RibbonPalette => (a.group !== undefined && pal.group ? pal.group(a.group) : pal);
 export const GRAY_PALETTE = (ink: string): RibbonPalette => ({ ink, gray: hex });
 /** Masque appliqué aux BANDES DE TON seulement (jamais à l'encre) : `defs` définit `<mask id="id">`. Absent : aucune différence avec la scène d'avant. */
 export interface ToneMask { readonly id: string; readonly defs: string }
@@ -62,8 +66,9 @@ export function pieceGradient(g: PieceGradient, f: HeadFrame, pal: RibbonPalette
   return { id, def: `<linearGradient id="${id}" ${body}` };
 }
 /** Remplissage d'une pièce : couleur propre, dégradé, encre, ou gris → palette (dans cet ordre de priorité). */
-export function pieceFill(a: Pick<Accessory, 'fill' | 'gray' | 'grad' | 'ink'>, f: HeadFrame, pal: RibbonPalette): string {
+export function pieceFill(a: Pick<Accessory, 'fill' | 'gray' | 'grad' | 'ink' | 'group'>, f: HeadFrame, base: RibbonPalette): string {
   if (a.fill) return a.fill;
+  const pal = paletteOf(a, base);
   if (a.grad) return `url(#${pieceGradient(a.grad, f, pal).id})`;
   if (a.ink) return pal.inkPaint ? pal.inkPaint(f) : pal.ink;
   return pal.paint ? pal.paint(a.gray ?? 128, f) : pal.gray(a.gray ?? 128);
@@ -76,7 +81,7 @@ export const accessoryDefs = (P: RibbonProfile, pal: RibbonPalette = GRAY_PALETT
   const seen = new Set<string>(); let out = '';
   for (const a of P.accessories ?? []) {
     if (a.clip) { const id = clipId(a.clip, P.frame); if (!seen.has(id)) { seen.add(id); out += `<clipPath id="${id}"><path d="${ringPath(a.clip, P.frame)}"/></clipPath>`; } }
-    if (a.grad && !a.fill) { const g = pieceGradient(a.grad, P.frame, pal); if (!seen.has(g.id)) { seen.add(g.id); out += g.def; } }
+    if (a.grad && !a.fill) { const g = pieceGradient(a.grad, P.frame, paletteOf(a, pal)); if (!seen.has(g.id)) { seen.add(g.id); out += g.def; } }
   }
   return out;
 };
