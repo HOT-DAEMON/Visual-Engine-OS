@@ -245,7 +245,7 @@ export function generateRandomFace(seed: number, options0: RandomFaceOptions = {
   const withShape = (e: EyeInput): EyeInput => (shapeFam ? applyShapeFamily(e, shapeFam, shapeFamilyRnd(seed)) : e);
   // Passe 53 : famille d'iris (voir `eyeIris`), après la forme (sa géométrie est gardée) ; ni sur l'encre ni sur le cel, qui retirent tout ce qu'elle peint.
   const irisAuto = options.eyeIris === undefined || options.eyeIris === 'auto';
-  const irisFam = inkPair || finish === 'cel' || finish === 'flat' ? null : irisAuto ? (imposed || options.eyeFeatureVariation === 'rich' ? null : irisFamilyForSeed(seed)) : (options.eyeIris as string | null);
+  const irisFam = inkPair || finish === 'cel' || finish === 'flat' ? null : irisAuto ? (imposed || options.eyeFeatureVariation === 'rich' ? null : irisFamilyForSeed(seed, options0.diversity !== null)) : (options.eyeIris as string | null);
   const vary = options.eyeIrisVariation;
   const variant = typeof vary === 'number' ? vary : vary === null || (vary === undefined && !irisAuto) ? 0 : irisVariantForSeed(seed);
   const withIris = (e: EyeInput): EyeInput => (irisFam ? applyIrisFamily(e, irisFam, seed, variant) : e);
@@ -286,7 +286,7 @@ export function generateRandomFace(seed: number, options0: RandomFaceOptions = {
     const fin = (e as { finish?: 'shaded' | 'flat' | 'cel' }).finish ?? 'shaded'; const px = (e as { shape: { width: number } }).shape.width * fits[side].scale * Math.abs(t.scale ?? 1);
     const sq = squeezeOf(applyExpression(applyArchetype(EyeSpec.parse({ ...e, id: 'probe' }))).shape);   // fermeture de l'œil par l'expression (comme `resolveEye`)
     const withLid = options.eyeLidDetail === 'auto' ? { ...e, ...lidDetailPatch(seed, fin, e as never, px, sq) } : e;
-    const withFeat = options.eyeFeatureVariation ? { ...withLid, ...featureVariationPatch(seed, fin, withLid as never, px, options.persona?.age, undefined, options.eyeFeatureVariation, irisAuto) } : withLid;   // passe 45 : APRÈS le détail palpébral (lit ses `lids` / `canthi`)
+    const withFeat = options.eyeFeatureVariation ? { ...withLid, ...featureVariationPatch(seed, fin, withLid as never, px, options.persona?.age, undefined, options.eyeFeatureVariation, irisAuto && (options0.diversity === null ? 'historic' as const : true)) } : withLid;   // passe 45 : APRÈS le détail palpébral (lit ses `lids` / `canthi`)
     fits[side] = { ...fits[side], eye: pruneLidDetail(withFeat as EyeInput, { transform: fits[side].transform }).eye }; // la sonde juge l'œil à la taille de l'ajustement (échelle de la scène non incluse : choix conservateur, cohérent avec `verifyEye(objet)`)
   }
   if (shapeFam && fits.left.eye.kind === 'eye') {   // passe 51 : iris lisible sur les enveloppes tracées (expression comprise), même correction pour les deux yeux

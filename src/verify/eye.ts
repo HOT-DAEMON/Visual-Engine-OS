@@ -97,12 +97,14 @@ export function verifyEye(input: unknown, light: LightVector = lightVector(REFER
   }
   out.push(check('geometry', 'opening-simple', '==', selfX, 0, 'l’ouverture palpébrale se recoupe elle-même'));
   const openingArea = area(poly);
-  out.push(check('geometry', 'opening-area', '>=', openingArea / (g.w * g.h || 1), 0.15, 'ouverture quasi dégénérée (aire trop petite devant w × h)'));
+  // Passe 54 (audit universel § 10) : un œil volontairement plissé (`openness` < 0,3, jusqu'au clignement) n'est pas « dégénéré » : les deux planchers suivent alors l'ouverture demandée.
+  const squint = eye.shape.openness < 0.3 ? eye.shape.openness : 1;
+  out.push(check('geometry', 'opening-area', '>=', openingArea / (g.w * g.h || 1), 0.15 * squint, 'ouverture quasi dégénérée (aire trop petite devant w × h)'));
   // Rotation de tête (modèle `sphere`) : le rendu dessine l'iris dans son repère puis lui applique la matrice locale de la projection (`turnT`, globe-inner.ts) — on mesure l'iris TEL QUE DESSINÉ.
   const turnJac = turned?.jac ?? null;
   const toDrawn = (p: Vec): Vec => (turnJac ? applyTurnAbout(p, c, turnJac) : p);
   const irisVisible = irisShareInOpening(c, irisRx, irisRy, turnJac, poly);
-  out.push(check('geometry', 'iris-meets-opening', '>=', irisVisible, 0.2, 'l’iris est presque entièrement hors de l’ouverture'));
+  out.push(check('geometry', 'iris-meets-opening', '>=', irisVisible, 0.2 * squint, 'l’iris est presque entièrement hors de l’ouverture'));
   const pc = pupilContours(eye.pupil, eye.pupil.size, irisRx, irisRy, eye.seed);
   const worst = Math.max(...pc.contours.flatMap((k) => k.map((p) => Math.hypot(p.x / irisRx, p.y / irisRy))));
   out.push(check('geometry', 'pupil-inside-iris', '<=', worst, IRIS_FIT, 'la pupille sort de l’iris'));

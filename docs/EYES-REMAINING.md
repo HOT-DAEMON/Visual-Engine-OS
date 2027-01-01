@@ -126,5 +126,6 @@ Archives déplacées telles quelles ; leurs points ouverts encore valables sont 
 - ⬜ 04 Iris : 10b non retravaillé ; `gold-gem`, `rain-ring`, `koi-flame`, `kaleido-star` encore éloignés de leur référence (ΔE ≈ 19 à 20) ; flammes peu peintes (`dragon-ember`), mosaïque moins dense (25), lavis sans grain d'aquarelle (35).
 - ⬜ Juge : borne la charge, ne juge ni la composition ni le contraste ; bornes interprétées, non mesurées.
 - ⬜ Vérification : le budget par rapport à la famille n'est contrôlé que si on lui donne la famille d'origine (pas dans `verifyEye`).
-- ⬜ Rotation : braises, facettes, fentes, constellation et bulles toujours propres à la face ; reflets en losange et en étoile non peints.
+- ⬜ Rotation : braises, facettes, fentes, constellation et bulles toujours propres à la face ; reflets en losange et en étoile non peints ; ligne humide, microdétail, périoculaire absents ; caroncule absente à 90° ; cils des formes tracées non portés.
+- ⬜ Audit universel (`EYES-UNIVERSAL-AUDIT-54.md`) : § 3 et § 9 non traités, § 5, 7, 8, 10, 11 partiels.
 - ⬜ Enveloppes, cils, canthi : non retravaillés dans cette passe.

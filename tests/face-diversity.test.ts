@@ -69,7 +69,10 @@ describe('visages générés', () => {
     for (let seed = 1; seed <= 12; seed++) {
       const eyes = (o: object) => JSON.stringify(generateRandomFace(seed, o).objects.slice(1));
       const carries = eyes({ diversity: null }) !== eyes({ diversity: null, eyeIris: null });
-      expect(eyes({}) !== eyes({ eyeIris: null }), `graine ${seed}`).toBe(carries);
+      // Passe 54 : `eyeIris: null` retire AUSSI la famille que le mode `rich` échangerait ; un visage aux yeux riches peut donc différer sans famille de base.
+      const differs = eyes({}) !== eyes({ eyeIris: null });
+      if (carries) expect(differs, `graine ${seed}`).toBe(true);
+      else if (!generateRandomFace(seed).features?.richEyes) expect(differs, `graine ${seed}`).toBe(false);
     }
   }, 120_000);
   it('un détail du menton retire la barbe qui le couvrirait', () => {

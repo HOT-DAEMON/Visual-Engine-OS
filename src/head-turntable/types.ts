@@ -84,6 +84,10 @@ export interface HostEye {
    * pair/impair, les groupes s'additionnent. Présent : `upper` = `lower` = ligne de fermeture, et le cil de bout historique n'est pas peint.
    */
   readonly shutInk?: readonly (readonly (readonly { x: number; y: number }[])[])[];
+  /** Passe 54 : encre d'un œil OUVERT (cils hauts / bas, liner), un polygone par pièce ; présent (même vide), le cil de bout historique n'est pas peint. Absent : forme tracée. */
+  readonly openInk?: readonly (readonly { x: number; y: number }[])[];
+  /** Passe 54 : caroncule (contour fermé), peinte dans l'ouverture au canthus interne. */
+  readonly caruncle?: { readonly pts: readonly { x: number; y: number }[]; readonly color: string };
   /** Passe 48 : ce que le moteur d'œil dessine en plus de l'ouverture, de l'iris et de la pupille (iris-fleur, trame, profondeur de pupille, reflets, bord supérieur). Absent = rendu historique de l'hôte, octet pour octet. */
   readonly look?: HostEyeLook;
 }

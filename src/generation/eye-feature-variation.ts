@@ -35,7 +35,7 @@ export function eyeLatents(seed: number, age?: number): EyeLatents {
   return { wear: age === undefined ? uw : clamp01(0.6 * agingOf(age) + 0.4 * uw), moist };
 }
 
-export function featureVariationPatch(seed: number, finish: 'shaded' | 'flat' | 'cel', eye: Pick<EyeInput, 'kind'> & Obj, eyePx: number, age?: number, latentsOverride?: Partial<EyeLatents>, mode: FeatureVariationMode = 'auto', familySwap = true): Obj {
+export function featureVariationPatch(seed: number, finish: 'shaded' | 'flat' | 'cel', eye: Pick<EyeInput, 'kind'> & Obj, eyePx: number, age?: number, latentsOverride?: Partial<EyeLatents>, mode: FeatureVariationMode = 'auto', familySwap: boolean | 'historic' = true): Obj {
   const rnd = mulberry32((seed ^ FEATURE_VARIATION_SALT) >>> 0); rnd(); rnd();   // 2 premiers tirages = latents (voir eyeLatents)
   const lat = { ...eyeLatents(seed, age), ...latentsOverride }; const { wear, moist } = lat;
   const j = Array.from({ length: 16 }, () => rnd() - 0.5);   // jitters des feuilles pilotées par les latents, ordre FIXE

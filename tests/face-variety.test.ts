@@ -21,13 +21,15 @@ const hash = (seed: number, options: RandomFaceOptions): string => {
   return createHash('sha256').update(r.svg).digest('hex').slice(0, 16);
 };
 
+// Passe 54 : 5 empreintes AVEC tête tournée (graines multiples de 10) recalées : cils, liner et caroncule des yeux ouverts sont enfin peints en rotation (0 pixel avant). Preuve : SVG identiques
+// à l'octet près une fois les images intégrées retirées ; seules les images de `head_3d` changent.
 // Passe 44 : empreintes recalées après `applyEyeAxes` (pigment des cils partagé haut / bas). Diff structurel base / modifié, 8 visages : seules les couleurs hex des cils du BAS changent (24 remplacements, géométrie identique) ; seed 1 inchangée.
 // Passe 52 : empreintes recalées après le correctif des favoris (`sideburnPolys` : la bande à bout carré traversait l'oreille). Diff structurel base / modifié, graines 1, 10, 20 et 20 structurée : hors des sous-arbres `sideburn`, SVG identique.
 describe('NON-RÉGRESSION : sans option, les visages existants sont identiques octet pour octet', () => {
   it.each([
-    [1, {}, 'd1a6e7272d4b7d68'], [7, {}, '2cec8eff31e4f7d7'], [20, {}, '6203e46ffef35e15'], [10, {}, 'afc511fe41a0d59f'],
-    [3, { structure: true }, 'd22b0bea295b3260'], [30, { structure: true }, '6b5c706e09a928ae'], [20, { structure: true }, '57c344bffa495fcc'],
-    [5, { noseArchetype: 'random' }, '748e91323cbb26fb'], [40, { noseArchetype: 'random' }, '2702cc1601a9e423'],
+    [1, {}, 'd1a6e7272d4b7d68'], [7, {}, '2cec8eff31e4f7d7'], [20, {}, 'ef0920e214a61d14'], [10, {}, '9b6c4bcf648f6b9a'],
+    [3, { structure: true }, 'd22b0bea295b3260'], [30, { structure: true }, '68d839b461d7784a'], [20, { structure: true }, '90a3ceb40cb4ef8c'],
+    [5, { noseArchetype: 'random' }, '748e91323cbb26fb'], [40, { noseArchetype: 'random' }, '4d097dce2d7e75c5'],
   ] as const)('graine %i, options %j', (seed, options, expected) => {
     expect(hash(seed, options as RandomFaceOptions)).toBe(expected);
   });
