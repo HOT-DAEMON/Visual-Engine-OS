@@ -11,6 +11,10 @@ const FLEX = 0.3;
 const BODY = 0.85;
 /** Part de la demi-largeur gardée, pliée, au passage de la vrille. */
 const FOLD = 0.8;
+/** Tête couchée : hauteur d'attache moyenne, étagement d'un côté à l'autre, décollement des bords à la vrille (unités de tête). */
+const COUCHED = 0.36;
+const STAGGER = 0.3;
+const SPLAY = 0.12;
 const DOWN: V3 = [0, 1, 0];
 const cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const dot = (a: V3, b: V3): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -64,7 +68,13 @@ export function place(S: Shell, at: P2, side: Side, R: M3, lag: M3, pivot: V3): 
   // hauteur d'attache : basse au milieu (les cheveux plaquent jusqu'à la nuque), plus haute sur les côtés ; tête renversée, la retombée dessine un arc et non une règle
   // tête RENVERSÉE : la chevelure ne repose plus sur le crâne, elle pend de ses racines — l'attache remonte vers la calotte (de face, debout ou couchée sur le côté, rien ne change)
   const ref = section(S, SUPPORT, side); const e = clamp((at[0] - ref.c) / ref.a, -1, 1); const hung = hungOf(R);
-  const sup = lerp(SUPPORT + 0.1 - 0.22 * e * e, 0.2 + 0.1 * e * e, hung);
+  // TÊTE COUCHÉE sur le côté : avec une attache commune, les fils tombaient tous dans le même plan et la nappe se réduisait à un ruban. Les attaches s'ÉTAGENT d'un côté à l'autre (`e`), le sens s'échangeant
+  // passé le quart de tour (`flip`, vers 115° : plus tôt, la nappe se pinçait net entre 90° et 100°) ; à la vrille (vers 100-115°)
+  // les bords se décollent plus haut que le milieu : un écart PAIR ne s’annule pas quand les colonnes se croisent. Réservé à la tête couchée dont le visage reste de face
+  // (`lying`, éteint vers 37° de lacet ou de tangage) : au-delà, il allongeait la retombée hors cadre et couvrait le visage.
+  const g = applyT(R, DOWN); const flip = 2 * smooth((-0.295 - g[1]) / 0.25) - 1; const twist = Math.exp(-(((g[1] + 0.3) / 0.2) ** 2));
+  const couched = COUCHED + STAGGER * e * g[0] * flip - SPLAY * twist * (2 * e * e - 1); const lying = g[0] * g[0] * smooth((apply(R, [0, 0, 1])[2] - 0.8) / 0.2);
+  const sup = lerp(lerp(SUPPORT + 0.1 - 0.22 * e * e, 0.2 + 0.1 * e * e, hung), couched, lying);
   const run = at[1] - sup;
   if (run <= 0) return { p: move(R, rest), turn: (n) => apply(R, n) };
   // le fil de CE point : sous la même abscisse à la hauteur d'attache (continu en s : aucune pièce ne s'étire), l'évasement restant en décalage latéral

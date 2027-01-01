@@ -28,7 +28,7 @@
 ## Rendu
 - Un trait de silhouette léger apparaît dès que la chevelure bouge.
 - Vent ascendant vu de profil : petit jour possible au milieu de la masse.
-- Roulis 120° : la retombée se resserre en ruban ; tête retournée : masse en « cape ». Défauts de la passe 53
+- Roulis vers 110° : la vrille reste pincée ; tête retournée : masse en « cape ». Défauts de la passe 53
   (`HAIR-PASS53-REMAINING.md`), la dynamique ne les corrige pas.
 - Coût : simulation 10 à 23 ms par image ; le dessin tourné ou déformé coûte environ 1,3 s par image (coût de la
   passe 53). Rendu hors temps réel.

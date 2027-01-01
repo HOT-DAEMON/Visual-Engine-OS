@@ -42,6 +42,14 @@ retourne), ce qui évite d'intervertir l'avant et l'arrière.
 l'ouverture s'éteint plus tôt près de la racine que vers la pointe, la mèche se vrille comme un ruban, et à
 l'instant de la vrille (vers 110°) elle se plie en deux au lieu de tomber sur une ligne (`FOLD`).
 
+**Étagement (tête couchée).** Avec une attache à la même hauteur d'un côté à l'autre, les fils tombaient dans le
+même plan et la nappe se pinçait en ruban entre 50° et 130° de roulis. La hauteur d'attache varie désormais avec
+l'abscisse (`STAGGER`), le sens s'échangeant vers 115° ; à la vrille, les bords s'attachent plus haut que le
+milieu (`SPLAY`). L'effet est pondéré par la composante latérale de la gravité : nul de face et en tangage pur.
+Il ne vaut que pour un visage resté de face (il s'éteint vers 37° de lacet ou de tangage) : appliqué au-delà, la
+retombée sortait du cadre et couvrait le visage. Aire `checkPose` (graine 2) à roulis 100° : 1,02 → 1,82 ; à 90° :
+1,35 → 2,09 ; élargissement revu à l’œil sur les graines 1, 3, 5 et 8 à 70° et ±100°.
+
 **Le crâne n'est pas traversé.** Un fil qui tombe à travers la tête ressort par SON côté (l'arrière par
 l'arrière, l'avant par l'avant) depuis un centre décalé. Poussés depuis le centre, deux fils voisins partaient à
 l'opposé et une nappe se tendait en travers du visage.
@@ -97,11 +105,14 @@ Balayage final (`scripts/hair-grammar/verify-turn-pass53.ts`, 4 527 poses) :
 |---|---|
 | `out` > 0 | 0 pose |
 | `scalp` | mesuré sur 4 069 poses ; 33 sous 0,95 ; minimum 0,43 (caméra de dessous −70/−90, très peu de points de crâne visibles) |
-| `cover` | 31 sous 0,95 ; 7 sous 0,80 ; minimum 0,33 |
+| `cover` | 30 sous 0,95 ; 7 sous 0,80 ; minimum 0,33 |
 | `area` | 0,58 à 2,22 (les minima : caméra de dessous −70/−80) |
-| plus grand saut d'aire par axe (pas de 10°) | lacet 0,07 ; tangage 0,13 ; roulis 0,45 (−100→−90) et 0,39 (120→130) |
-| paires de poses voisines (7 776) | saut médian 0,033 ; 132 au-delà de 0,25 ; 8 au-delà de 0,40 |
+| plus grand saut d'aire relatif par axe (pas de 10°) | lacet 0,07 ; tangage 0,13 ; roulis 0,41 (−110→−100 et 110→120) |
+| paires de poses voisines (7 776) | saut médian 0,035 ; 141 au-delà de 0,25 ; 9 au-delà de 0,40 |
 
-Les sauts de roulis viennent du changement de régime de retombée (`docs/HAIR-PASS53-REMAINING.md`).
+Les sauts de roulis viennent du changement de régime de retombée (`docs/HAIR-PASS53-REMAINING.md`). Avec
+l'étagement, 9 poses (roulis 110°, lacet ou tangage faible) ont plus de 10 points de visage couvert en plus
+(0,14 → 0,29 en roulis pur) et 5 en ont moins. Les poses hors de sa zone reprennent les mesures précédentes : leur
+géométrie est identique par construction.
 
 Tests : `tests/hair-pass53.test.ts`.

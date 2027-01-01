@@ -17,8 +17,11 @@
   il manque un ou deux dessins intermédiaires. Une seule composition, sombre ; le cadre autour du visage est
   presque uni, son bord en festons réguliers.
 - Contre-plongée de 55° à 70° : le bas de la coiffure reste brouillé (bouts sombres, traits qui se croisent).
-- Roulis de 90° à 130° : la retombée se resserre à la vrille et sa largeur change vite d'un pas à l'autre (jusqu'à
-  45 % d'aire entre −100° et −90°).
+- Roulis vers 110° (des deux côtés) : la vrille reste pincée, des mèches barrent le visage, et la silhouette
+  change vite d'un pas à l'autre (chiffres dans `HAIR-PASS53-ROTATION.md`, Vérification).
+- Roulis combiné à un lacet ou un tangage marqué (vues de trois quarts, de profil, de dos, tête couchée) : la
+  retombée reste un ruban étroit. L'étagement des attaches ne corrige que la tête couchée vue de face ; ses
+  réglages sont choisis à l'œil et à l'aire, sur la graine 2.
 - Tête renversée : poses les plus faibles. Le profil renversé reste brouillon (transparences).
 - Menton levé de 60° à 80° avec roulis de ±130° : le visage se découpe dans la chevelure en une fenêtre nette,
   au bord lisse comme un masque ; il manque des mèches qui débordent sur ce bord. Vers 90° avec ce roulis, la
