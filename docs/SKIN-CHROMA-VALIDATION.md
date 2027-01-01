@@ -54,7 +54,23 @@ Un contrôle réussi ne prouve pas la beauté d'un rendu : la relecture des plan
 - Tête posée : un chevron clair près de la bouche, **présent aussi sans complexion** (moteur de bouche, non modifié).
 - Manga : les yeux gardent leur couleur (utiliser `renderMode: 'ink'` pour un noir et blanc complet).
 
-## Tests antérieurs en échec avant ce travail
+## Non-régression
 
-`neck-presets` (2) échoue à l'identique sur le commit d'origine. `neck-engine` et `neck-criteria` montrent 7 échecs sur l'origine,
-avec les mêmes noms observés sur cette version. Le typage (`tsc`) a des erreurs antérieures hors des fichiers de la complexion.
+- Sans `complexion`, le SVG de 15 scènes (visage, bouche ouverte, tête posée, tête 3D, corps) est identique octet pour octet à celui du commit `ce9db911`.
+- Typage (`tsc --noEmit`) : 22 erreurs avant, les mêmes 22 après.
+
+## Tests du dépôt en échec AVANT ce travail
+
+Rejoués sur `ce9db911` : mêmes noms de tests en échec sur les deux versions.
+
+| fichier | échecs |
+|---|---:|
+| `neck-engine` | 4 |
+| `neck-criteria` | 3 |
+| `neck-presets`, `neck-remaining` | 2 chacun |
+| `neck-body-junction`, `mouth3d`, `relief-lit`, `random-face`, `random-face-extended` | 1 chacun |
+| `head-turntable-neck-bell`, `-host`, `-jaw`, `-perspective` | 1 chacun |
+
+Dont `random-face` « est déterministe et varie selon la seed » : à traiter à part, ce n'est pas la complexion.
+La suite complète (412 fichiers) **n'a pas été lancée** ; seuls les tests de la peau, du cou, de la tête 3D, de la bouche, du relief,
+de la génération de visage, du schéma et du SVG l'ont été.
