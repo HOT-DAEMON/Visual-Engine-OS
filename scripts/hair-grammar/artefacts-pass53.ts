@@ -15,6 +15,8 @@ const wanted = process.argv.slice(3);
 const TILE = 320;
 /** Cadre commun : la tête entière et la chevelure qui pend, quelle que soit la pose. */
 const FRAME: TurnOpts = { size: TILE, span: 3.9, centre: 0.62 };
+/** Sous roulis, la retombée descend plus bas : cadre agrandi vers le bas pour ne rien couper. */
+const ROLLED: TurnOpts = { span: 4.5, centre: 0.9 };
 interface Shot { readonly label: string; readonly pose: HeadPose; readonly opts?: TurnOpts }
 
 function board(name: string, cols: number, shots: readonly Shot[]): void {
@@ -33,12 +35,12 @@ function board(name: string, cols: number, shots: readonly Shot[]): void {
 const turn = Array.from({ length: 36 }, (_, i) => -180 + 10 * i);
 board('lacet', 6, turn.map((a) => ({ label: `lacet ${a}°`, pose: { yaw: a } })));
 board('tangage', 6, turn.map((a) => ({ label: `tangage ${a}°`, pose: { pitch: a } })));
-board('roulis', 6, turn.map((a) => ({ label: `roulis ${a}°`, pose: { roll: a } })));
+board('roulis', 6, turn.map((a) => ({ label: `roulis ${a}°`, pose: { roll: a }, opts: ROLLED })));
 
 const yaws = [-135, -90, -45, 0, 45, 90, 135, 180];
 board('combinaisons', 8, [
   ...[-60, -30, 30, 60].flatMap((pitch) => yaws.map((yaw) => ({ label: `lacet ${yaw}° tangage ${pitch}°`, pose: { yaw, pitch } }))),
-  ...[-90, -45, 45, 90].flatMap((roll) => yaws.map((yaw) => ({ label: `lacet ${yaw}° roulis ${roll}°`, pose: { yaw, roll } }))),
+  ...[-90, -45, 45, 90].flatMap((roll) => yaws.map((yaw) => ({ label: `lacet ${yaw}° roulis ${roll}°`, pose: { yaw, roll }, opts: ROLLED }))),
   // huit pas consécutifs de 10° sur les trois axes à la fois : la continuité se lit à l'œil
   ...Array.from({ length: 8 }, (_, i) => ({ label: `3 axes ${10 * (i + 1)}°`, pose: { yaw: 10 * (i + 1), pitch: 10 * (i + 1), roll: 10 * (i + 1) } })),
 ]);
@@ -48,10 +50,10 @@ board('camera', 6, [-80, -55, -30, 30, 55, 80].flatMap((elevation) => [0, 45, 90
 // HORLOGE : la tête bascule de 120° dans le sens des aiguilles d'une montre puis s'arrête net ; la chevelure suit avec retard, dépasse, revient
 const path = (t: number): HeadPose => { const k = Math.min(1, t / 0.6); return { roll: 120 * k * k * (3 - 2 * k) }; };
 const frames = swing(path, 36, 24);
-board('horloge', 6, frames.filter((_, i) => i % 2 === 0).map((f, i) => ({ label: `${((i * 2) / 24).toFixed(2)} s, tête ${Math.round(f.pose.roll ?? 0)}°, cheveux ${Math.round(f.lag.roll ?? 0)}°`, pose: f.pose, opts: { lag: f.lag } })));
+board('horloge', 6, frames.filter((_, i) => i % 2 === 0).map((f, i) => ({ label: `${((i * 2) / 24).toFixed(2)} s, tête ${Math.round(f.pose.roll ?? 0)}°, cheveux ${Math.round(f.lag.roll ?? 0)}°`, pose: f.pose, opts: { ...ROLLED, lag: f.lag } })));
 if (!wanted.length || wanted.includes('horloge')) {
   const tmp = `${dir}/.images`; mkdirSync(tmp, { recursive: true });
-  frames.forEach((f, i) => writeFileSync(`${tmp}/${String(i).padStart(3, '0')}.png`, turnPng(2, f.pose, { ...FRAME, size: 400, lag: f.lag })));
+  frames.forEach((f, i) => writeFileSync(`${tmp}/${String(i).padStart(3, '0')}.png`, turnPng(2, f.pose, { ...FRAME, ...ROLLED, size: 400, lag: f.lag })));
   try { execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', '24', '-i', `${tmp}/%03d.png`, '-vf', 'split[a][b];[a]palettegen[p];[b][p]paletteuse', `${dir}/horloge.gif`]); } catch { console.warn('ffmpeg indisponible : pas d’animation'); }
   rmSync(tmp, { recursive: true, force: true });
 }
