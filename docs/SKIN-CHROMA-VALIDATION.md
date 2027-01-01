@@ -56,21 +56,32 @@ Un contrôle réussi ne prouve pas la beauté d'un rendu : la relecture des plan
 
 ## Non-régression
 
-- Sans `complexion`, le SVG de 15 scènes (visage, bouche ouverte, tête posée, tête 3D, corps) est identique octet pour octet à celui du commit `ce9db911`.
-- Typage (`tsc --noEmit`) : 22 erreurs avant, les mêmes 22 après.
+Référence : tête de branche `747f1ea3` (cheveux passe 53), sur laquelle la complexion a été rejouée sans conflit.
+
+- Sans `complexion`, le SVG de 15 scènes (visage, bouche ouverte, tête posée, tête 3D, corps) est identique octet pour octet.
+- Typage (`tsc --noEmit`) : aucune erreur nouvelle par rapport à la référence (29 erreurs antérieures).
 
 ## Tests du dépôt en échec AVANT ce travail
 
-Rejoués sur `ce9db911` : mêmes noms de tests en échec sur les deux versions.
+Les 24 échecs ci-dessous ont été rejoués sur la référence : mêmes noms de tests en échec avec et sans la complexion.
 
 | fichier | échecs |
 |---|---:|
 | `neck-engine` | 4 |
 | `neck-criteria` | 3 |
 | `neck-presets`, `neck-remaining` | 2 chacun |
-| `neck-body-junction`, `mouth3d`, `relief-lit`, `random-face`, `random-face-extended` | 1 chacun |
+| `neck-junction-render`, `relief-lit`, `random-face`, `random-face-extended` | 1 chacun |
 | `head-turntable-neck-bell`, `-host`, `-jaw`, `-perspective` | 1 chacun |
+| `nose-volume-light` | 2 |
+| `nose-volume`, `nose-volume-cel`, `nose-volume-rim-cap` | 1 chacun |
 
-Dont `random-face` « est déterministe et varie selon la seed » : à traiter à part, ce n'est pas la complexion.
-La suite complète (412 fichiers) **n'a pas été lancée** ; seuls les tests de la peau, du cou, de la tête 3D, de la bouche, du relief,
-de la génération de visage, du schéma et du SVG l'ont été.
+`random-face` « est déterministe et varie selon la seed » en fait partie : à traiter à part, ce n'est pas la complexion.
+
+## Tests NON lancés
+
+Un environnement à un cœur, avec 300 s par commande, n'a pas permis de tout exécuter. Ces tests ne sont **ni réussis ni échoués** :
+
+- `nose-volume-light` : 10 tests sur 25 (le groupe « géométrie » dépasse à lui seul la limite) ;
+- `nose-volume` : 16 tests sur 28 (règles de géométrie et effets visibles) ;
+- le reste de la suite : seuls les tests de la peau, du cou, de la tête 3D, de la bouche, du relief, du nez volumique,
+  de la génération de visage, du schéma et du SVG ont été visés.
