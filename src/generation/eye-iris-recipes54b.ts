@@ -98,14 +98,16 @@ export function buildIrisB(f: Photo5IrisFamily, k: IrisKit): IrisRecipe | null {
     }
     case 'rain-ring': {   // 42 pluie : calotte jaune brisée en éclairs, bas bleu nuit, pupille en anneau d'or
       const gold = pick(['#e8c634', '#f0ca2c', '#d8bc48']);
+      const olive = pick(['#8f7c30', '#9a8434', '#857430']);
       return {
         base: [{ offset: 0, color: '#1a1e5c' }, { offset: 0.55, color: '#23245e' }, { offset: 1, color: M.dark[1] }],
         layers: [{ color: M.dark[2], mask: 'ring', inner: 0.82, outer: 1, feather: 0.25, opacity: 0.75 }],
         highlights: [dab(j(0.52, 0.03), j(-0.14, 0.04), 0.14, 0.8, { shape: 'ellipse', aspect: 0.3 }), dab(-0.5, 0.2, 0.05, 0.75)],
         detail: det({ density: 0, contrast: 0, topShade: 0.2, motifs: [
-          crescent(gold, 0.66, 0.3, 200, 0.98, -90), crescent('#2a30a0', 0.55, 0.14, 210, 0.9, 90)],
-          ornaments: [{ shape: 'diamond', path: 'arc', count: pick([5, 6, 7]), radius: 0.56, heading: 0, span: 170, length: 0.26, width: 0.05, irregularity: 0.9, color: '#16161f', opacity: 0.96 },
-            at(0, 0.24, { shape: 'ring', length: 0.3, width: 0.065, color: gold, opacity: 0.98 }), at(0, 0.24, { shape: 'dot', length: 0.16, width: 0.11, color: '#14141c', opacity: 1 })] }),
+          crescent(gold, 0.74, 0.3, 190, 1, -90), crescent(gold, 0.6, 0.24, 150, 1, -90), crescent('#2a30a0', 0.62, 0.24, 200, 0.95, 90)],
+          ornaments: [{ shape: 'diamond', path: 'arc', count: pick([5, 6, 7]), radius: 0.5, heading: 0, span: 170, length: 0.3, width: 0.085, orient: 'radial', tilt: 38, irregularity: 0.8, color: '#101018', opacity: 0.98 },
+            { shape: 'diamond', path: 'arc', count: pick([7, 9]), radius: 0.34, heading: 0, span: 190, length: 0.12, width: 0.06, orient: 'inward', irregularity: 0.6, color: gold, opacity: 1 },
+            at(0, 0.24, { shape: 'ring', length: 0.24, width: 0.05, color: olive, opacity: 0.95 }), at(0, 0.24, { shape: 'dot', length: 0.14, width: 0.1, color: '#14141c', opacity: 1 })] }),
         pupil: { shape: 'round', size: 0.12, squash: 0 }, pupilStyle: { visible: false }, centered: true, limbalRing: 0.5, fibers: 0, glow: null, lift: 0, vibrance: 0.15,
       };
     }

@@ -15,6 +15,8 @@ import { sideOf } from '../anatomy/orbit';
 import { fx, fy } from '../head-turntable/engines/units';
 import type { HostBrow, HostEye, HostEyes } from '../head-turntable';
 import { hostEyeLook } from './head-3d-eye-look';
+import { hostEyePaint } from './head-3d-eye-paint';
+import type { LightVector } from '../lighting/light';
 
 const N = 24;
 
@@ -49,7 +51,7 @@ function closedInk(p: ClosedParts): Vec[][][] {
  * Retourne `undefined` s'il manque un côté : la tête garde alors les yeux de la planche (aucune invention d'un œil absent).
  * `sceneIntensity` (passe 22) : intensité de la lumière de scène, lue par `pupil.response.follow` comme dans le rendu de face (`compileEye`) ; absente ou `follow` = 0 : rendu historique.
  */
-export function hostEyesU(eyes: readonly PlacedEye[], faceH: number, sceneIntensity?: number): HostEyes | undefined {
+export function hostEyesU(eyes: readonly PlacedEye[], faceH: number, sceneIntensity?: number, light?: LightVector): HostEyes | undefined {
   const by: Partial<Record<'left' | 'right', HostEye>> = {};
   const k = 1000 / faceH, X = (v: number): number => Math.abs(fx(v * k)), Y = (v: number): number => fy(v * k);
   for (const placed of eyes) {
@@ -72,8 +74,9 @@ export function hostEyesU(eyes: readonly PlacedEye[], faceH: number, sceneIntens
     // Sourcil : MÊME géométrie que le dessin de face (`browGeometry`, pli de paupière compris), contour et ligne médiane ramenés dans le repère de l'hôte puis en U ; absent si l'œil n'a pas de sourcil.
     const eb = pe.eye.eyebrow, bg = eb ? browGeometry(g, eb, pe.eye.lids.crease.height) : null;
     const brow: HostBrow | undefined = eb && bg ? { outline: bg.outline.map((q) => pt(toHostFrame(q, pe))), line: bg.center.map((q) => pt(toHostFrame(q, pe))), widths: bg.widths.map((wd) => wd * s), color: dominantColor(eb.material.base) } : undefined;
+    const surface = pe.eye.lids.closed ? {} : hostEyePaint(pe, k, light);   // passe 55 : périoculaire, microdétail, ligne humide
     const look = hostEyeLook(pe.eye);   // passe 48 : iris-fleur, trame, profondeur de pupille, reflets, bord supérieur
-    by[side] = { upper, lower, iris: { cx: X(c.x), cy: Y(c.y), rx: ir.rx * s, ry: ir.ry * s }, pupil: { contours, color: dominantColor(pu.fill) }, ...(brow ? { brow } : {}), ...(look ? { look } : {}), ...(shutInk ? { shutInk } : {}), ...(open ? { openInk: open.map(host) } : {}), ...(ring ? { caruncle: { pts: host(ring), color: pe.eye.canthi.inner.color } } : {}) };
+    by[side] = { upper, lower, iris: { cx: X(c.x), cy: Y(c.y), rx: ir.rx * s, ry: ir.ry * s }, pupil: { contours, color: dominantColor(pu.fill) }, ...(brow ? { brow } : {}), ...(look ? { look } : {}), ...(shutInk ? { shutInk } : {}), ...(open ? { openInk: open.map(host) } : {}), ...surface, ...(ring ? { caruncle: { pts: host(ring), color: pe.eye.canthi.inner.color } } : {}) };
   }
   return by.left && by.right ? { left: by.left, right: by.right } : undefined;
 }

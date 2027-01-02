@@ -88,8 +88,20 @@ export interface HostEye {
   readonly openInk?: readonly (readonly { x: number; y: number }[])[];
   /** Passe 54 : caroncule (contour fermé), peinte dans l'ouverture au canthus interne. */
   readonly caruncle?: { readonly pts: readonly { x: number; y: number }[]; readonly color: string };
+  /**
+   * Passe 55 — PEAU et GLOBE : périoculaire, microrelief, microdétail et ligne humide du rendu de face, relus en formes peignables (`render/svg-paint.ts`).
+   * `frame` ramène un point de la tête (U, x = |x|) dans le repère local de l'œil, où vivent les formes. Absents : l'œil n'allume rien de tout cela.
+   */
+  readonly paint?: { readonly frame: readonly [number, number, number, number, number, number]; readonly skin: readonly PaintShape[]; readonly under: readonly PaintShape[]; readonly over: readonly PaintShape[] };
+  readonly wet?: { readonly color: string; readonly opacity: number; readonly width: number };
   /** Passe 48 : ce que le moteur d'œil dessine en plus de l'ouverture, de l'iris et de la pupille (iris-fleur, trame, profondeur de pupille, reflets, bord supérieur). Absent = rendu historique de l'hôte, octet pour octet. */
   readonly look?: HostEyeLook;
+}
+/** Passe 55 — forme peinte par pixel : surface (`half` absent, dégradé en boîte englobante possible) ou trait de demi-largeur `half`. `box` sert au rejet rapide. */
+export interface PaintShape {
+  readonly pts: readonly { readonly x: number; readonly y: number }[]; readonly box: readonly [number, number, number, number];
+  readonly color: string; readonly opacity: number; readonly half?: number;
+  readonly grad?: { readonly kind: 'radial' | 'linear'; readonly v: readonly [number, number, number, number]; readonly stops: readonly { readonly at: number; readonly color: string; readonly opacity: number }[] };
 }
 /** Passe 48 — `look` d'un œil d'hôte : mêmes valeurs que `EyeSpec` (couleurs en hexadécimal, positions en rayons d'iris, repère unitaire de l'iris, y vers le bas). */
 export interface HostEyeLook {

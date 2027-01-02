@@ -1,4 +1,5 @@
 import { hex, mix, type RGB } from './color';
+import { eyeSkinTint } from './eye-host-tex';
 import { blushAlpha, browTex, eyeTex, mouthTex, nostrilTex, paletteOf, type Pal, type Tex } from './face-tex';
 import { dirToCam, norm, rad, smooth, toCam, v3 } from './math';
 import { earRig } from './engines/ear3d';
@@ -125,7 +126,7 @@ export function paint(spec: HeadTurnSpec, g: GBuf, view: View, o: PaintOpts): Pa
       } else if (p.z > 0.2 && nh.z > 0.05) {   // le visage ne se peint que sur une surface tournée vers l'avant : sans cette condition la bouche et la rougeur débordaient sur le DESSOUS du menton (rectangle rose à 90° – 135°)
         const tx = eyeTex(spec, p, kw, pal) ?? browTex(spec, p, kw, pal) ?? mouthTex(spec, p, kw, pal) ?? (spec.nose.regions?.volume ? null : nostrilTex(spec, p, pal));   // nez volumétrique : narines creusées, rien à peindre
         if (tx) { col = tx.ink ? tx.c : lightOf(sh, rl, litB, t, tx.c, mix(tx.c, pal.shade, 0.35)); ink = tx.ink === true; reg = tx.region; }
-        else { const a = blushAlpha(p, spec); if (a > 0) col = mix(col, pal.blush, a); }
+        else { if (spec.eyeHost) col = eyeSkinTint(spec.eyeHost, p, col); const a = blushAlpha(p, spec); if (a > 0) col = mix(col, pal.blush, a); }
       }
     }
     if (id === PART.nose && !ink) col = shadeNose(spec, col, p, view, g.uv[2 * k]!, g.uv[2 * k + 1]!, pal, L && rl && sh ? { L, tones: rl.tones, sh: sh.lit, drawn } : null, round ? round(p, nh) : nh);

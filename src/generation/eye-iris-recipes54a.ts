@@ -10,13 +10,14 @@ export function buildIrisA(f: Photo5IrisFamily, k: IrisKit): IrisRecipe | null {
       const flame = pick(['#f8a81c', '#f59a18', '#fbb624']);
       return {
         layers: [{ color: '#2fc99a', mask: 'spot', angleDeg: 112, inner: 0.6, outer: 0.95, spotRadius: 0.45, feather: 0.55, opacity: 0.92 }, { color: '#2fc99a', mask: 'spot', angleDeg: 248, inner: 0.6, outer: 0.95, spotRadius: 0.45, feather: 0.55, opacity: 0.92 }, { color: '#e8da52', mask: 'spot', angleDeg: 180, inner: 0.6, outer: 0.95, spotRadius: 0.5, feather: 0.6, opacity: 0.92 }, { color: M.dark[2], mask: 'spot', angleDeg: 0, inner: 0.55, outer: 0.95, spotRadius: 0.6, feather: 0.45, opacity: 0.94 }, { color: '#150408', mask: 'ring', inner: 0, outer: 0.55, feather: 0.45, opacity: 0.75 }],
-        highlights: [dab(j(0.34, 0.03), j(-0.5, 0.03), 0.3, 0.92, { shape: 'ellipse', aspect: 0.8, softness: 0.06 }), dab(0.22, -0.12, 0.09, 0.95), dab(0.36, -0.04, 0.05, 0.85), dab(-0.2, 0.34, 0.035, 0.8)],
-        detail: det({ density: 0.55, contrast: 0.6, topShade: 0.95, filaments: [
+        highlights: [dab(j(0.24, 0.02), j(-0.62, 0.02), 0.13, 0.9, { shape: 'diamond', aspect: 1.15, rotationDeg: 40 }), dab(j(0.48, 0.02), j(-0.5, 0.02), 0.12, 0.82, { shape: 'diamond', aspect: 1.15, rotationDeg: 40 }), dab(0.22, -0.12, 0.09, 0.95), dab(0.36, -0.04, 0.05, 0.85), dab(-0.2, 0.34, 0.035, 0.8)],
+        detail: det({ density: 0.55, contrast: 0.6, topShade: 0.95, motifs: [crescent('#8a1c22', 0.46, 0.2, 210, 0.7, -90), crescent('#fff07a', 0.72, 0.16, 100, 0.85)], filaments: [
           { count: 150, from: 0.5, to: 0.96, width: 0.008, curl: 0, clump: 0.55, light: 0.85, delta: 0.55, branch: 0, opacity: 0.8, color: null },
           { count: 60, from: 0.66, to: 0.94, width: 0.008, curl: 0, clump: 0.6, light: 1, delta: 0.3, branch: 0, opacity: 0.7, color: '#eef27a' },
           { count: 90, from: 0.46, to: j(0.72, 0.04), width: 0.012, curl: 0, clump: 0.75, light: 1, delta: 0.3, branch: 0, opacity: 0.9, color: flame }],
           accent: { color: flame, reach: j(0.66, 0.04), spikes: pick([30, 36, 42]), opacity: 0.95 },
-          ornaments: [{ shape: 'bar', path: 'ring', count: pick([34, 40, 46]), radius: 0.64, length: 0.13, width: 0.016, irregularity: 0.95, color: flame, color2: '#e2461c', opacity: 0.9 }],
+          ornaments: [{ shape: 'bar', path: 'arc', count: pick([34, 40, 46]), radius: 0.62, heading: 190, span: 290, length: 0.16, width: 0.018, irregularity: 0.95, color: flame, color2: '#e2461c', opacity: 0.9 },
+            { shape: 'diamond', path: 'arc', count: pick([16, 20]), radius: 0.74, heading: 215, span: 170, length: 0.1, width: 0.035, irregularity: 1, color: '#ff7a14', color2: '#ffd23a', opacity: 0.85 }],
           grain: [{ count: 40, size: 0.01, spread: 0.85, zone: 'lower', tone: 'light', delta: 0.8, opacity: 0.85, soft: 0.1, ragged: 0.3, cluster: 0.5, color: '#d6fff0' }] }),
         pupil: { shape: 'round', size: j(0.45, 0.015), squash: 0 }, pupilStyle: { fill: { type: 'solid', color: '#240308' } }, limbalRing: 0.25, fibers: 90, glow: null, lift: 0.1, vibrance: 0.3,
       };
@@ -33,8 +34,10 @@ export function buildIrisA(f: Photo5IrisFamily, k: IrisKit): IrisRecipe | null {
           { kind: 'beads', count: pick([7, 9, 11]), rho: 0.6, spread: 0.08, size: 0.08, elong: 1.9, taper: 0.9, jitter: 0.6, twist: j(0, 30), fill: '#c57fd8', opacity: 0.6 },
           crescent('#ffe6a0', 0.6, 0.2, 130, 0.75)],
           ornaments: [
-            at(0.03, -0.02, { shape: 'star', points: 4, arms: [1.18, 0.95, 1.18, 0.95], length: j(0.82, 0.04), width: 0.13, color: star, stroke: '#f4c8a0', strokeWidth: 0.012, opacity: 0.98, glow: 0.5 }),
-            { shape: 'bar', path: 'ring', count: 16, radius: 0.8, length: 0.16, width: 0.012, irregularity: 0.9, color: '#b3122e', opacity: 0.85 }] }),
+            { shape: 'bar', path: 'ring', count: 16, radius: 0.8, length: 0.16, width: 0.012, irregularity: 0.9, color: '#b3122e', opacity: 0.85 },
+            { shape: 'diamond', path: 'scatter', count: pick([20, 24]), radius: 0.96, length: 0.19, width: 0.07, irregularity: 1, color: '#f6d9dc', color2: '#d8475a', opacity: 0.72, stroke: '#c0344a', strokeWidth: 0.012 },
+            { shape: 'diamond', path: 'scatter', count: pick([8, 10]), radius: 0.92, length: 0.15, width: 0.06, irregularity: 1, color: '#f7e9bf', color2: '#8fd0c8', opacity: 0.7 },
+            at(0.03, -0.02, { shape: 'star', points: 4, arms: [1.18, 0.95, 1.18, 0.95], length: j(0.96, 0.04), width: 0.23, color: star, stroke: '#f4c8a0', strokeWidth: 0.016, opacity: 0.99, glow: 0.6 })] }),
         pupil: { shape: 'round', size: 0.14, squash: 0 }, pupilStyle: { visible: false }, centered: true, limbalRing: 0.35, fibers: 0, glow: null, lift: 0.15, vibrance: 0.2,
       };
     }
@@ -121,9 +124,10 @@ export function buildIrisA(f: Photo5IrisFamily, k: IrisKit): IrisRecipe | null {
         layers: [{ color: M.dark[1], mask: 'ring', inner: 0.86, outer: 1, feather: 0.3, opacity: 0.55 }, { color: '#fff6b0', mask: 'ring', inner: 0, outer: 0.7, feather: 0.8, opacity: 0.72, glow: 0.25 }, { color: '#fff8c8', mask: 'spot', angleDeg: 180, inner: 0.5, outer: 0.8, spotRadius: 0.55, feather: 0.6, opacity: 0.75 }],
         highlights: [dab(j(0.02, 0.02), -0.7, 0.19, 1, { shape: 'diamond', aspect: 1.3, softness: 0 }), dab(0.01, 0.72, 0.25, 0.92, { shape: 'diamond', aspect: 1.2, softness: 0.35 }), spark(j(0.55, 0.05), -0.36, 0.13)],
         detail: det({ density: 0, contrast: 0.2, topShade: 0.35, bottomGlow: { color: '#fff2a4', strength: 0.6 },
-          facets: { count: pick([18, 21, 24]), rings: 3, contrast: j(0.82, 0.05), cut: 0.9, shard: 0.9, dust: 0, depth: 0.45, lit: '#fff6b4' },
-          ornaments: [ring(0.6, 0.008, '#b06a08', 0.55), { shape: 'diamond', path: 'scatter', count: pick([22, 28, 34]), radius: 0.88, length: 0.04, width: 0.024, irregularity: 1, color: '#fffbe0', opacity: 0.85, glow: 0.35 }] }),
-        pupil: { shape: 'round', size: j(0.55, 0.02), squash: 0 }, pupilStyle: { shape: 'lens', fill: { type: 'solid', color: '#2c1a02' }, depth: { rim: '#c99410', rimWidth: 0.12, rimOpacity: 0.85 } }, centered: true, limbalRing: 0.6, fibers: 0, glow: { color: '#ffd23a', strength: 0.3 }, lift: 0.45, vibrance: 0.3,
+          facets: { count: pick([24, 27, 30]), rings: 4, contrast: j(0.88, 0.05), cut: 1, shard: 0.3, dust: 0.35, depth: 0.22, lit: '#fffbd8' },
+          ornaments: [ring(0.6, 0.008, '#b06a08', 0.55), { shape: 'diamond', path: 'scatter', count: pick([44, 52, 60]), radius: 0.9, length: 0.04, width: 0.024, irregularity: 1, color: '#fffbe0', opacity: 0.9, glow: 0.35 },
+            { shape: 'star', points: 4, path: 'scatter', count: pick([7, 9]), radius: 0.8, length: 0.085, width: 0.016, irregularity: 0.8, color: '#ffffff', opacity: 0.95, glow: 0.4 }] }),
+        pupil: { shape: 'round', size: j(0.46, 0.02), squash: 0 }, pupilStyle: { shape: 'lens', fill: { type: 'solid', color: '#2c1a02' }, depth: { rim: '#c99410', rimWidth: 0.12, rimOpacity: 0.85 } }, centered: true, limbalRing: 0.6, fibers: 0, glow: { color: '#ffd23a', strength: 0.3 }, lift: 0.45, vibrance: 0.3,
       };
     }
     case 'confetti-mosaic': {   // 25 : mosaïque de confettis magenta / cyan / or sur fond sombre, gros reflets ronds blancs

@@ -1,11 +1,11 @@
 import { clamp } from './math';
 import { hex, mix, type RGB } from './color';
 import { WHITE } from './eye-colors';
-import { inPoly } from './engines/face-parts';
+import { distPolyline, inPoly } from './engines/face-parts';
 import { upperProfile48, INNER_CLEAR_TRIM } from '../render/eye/lid-edge-render';
 import { halftoneCovers } from '../render/eye/iris-halftone';
 import { chromaAt } from '../render/eye/iris-paint';
-import type { HostEye, HostEyeLook } from './types';
+import type { HostEye, HostEyeLook, PaintShape } from './types';
 
 /**
  * Passe 48 — l'iris-fleur, la trame de points, la profondeur de pupille, les reflets du moteur et le profil du bord supérieur, peints PAR PIXEL sur la tête (consomme `HostEye.look`, voir `render/head-3d-eye-look.ts`).
@@ -65,3 +65,26 @@ function nearPolyEdge(p: readonly { x: number; y: number }[], nx: number, ny: nu
   }
   return false;
 }
+
+/** Passe 55 — compose sur `base` les formes du rendu de face au point (x, y) du repère local de l'œil (surface : pair / impair ; trait : distance à la ligne ; dégradés interpolés). */
+export function samplePaint(shapes: readonly PaintShape[], x: number, y: number, base: RGB): RGB {
+  let out = base;
+  for (const s of shapes) {
+    if (x < s.box[0] || x > s.box[2] || y < s.box[1] || y > s.box[3]) continue;
+    const pts = s.pts as { x: number; y: number }[];
+    if (s.half !== undefined) { if (distPolyline(pts, x, y, s.half + 1) <= s.half) out = mix(out, hex(s.color), s.opacity); continue; }
+    if (!inPoly(pts, x, y)) continue;
+    const g = s.grad;
+    if (!g) { out = mix(out, hex(s.color), s.opacity); continue; }
+    const u = (x - s.box[0]) / Math.max(1e-9, s.box[2] - s.box[0]), v = (y - s.box[1]) / Math.max(1e-9, s.box[3] - s.box[1]);
+    const dx = g.v[2] - g.v[0], dy = g.v[3] - g.v[1];
+    const t = g.kind === 'radial' ? Math.hypot(u - g.v[0], v - g.v[1]) / Math.max(1e-9, g.v[2]) : ((u - g.v[0]) * dx + (v - g.v[1]) * dy) / Math.max(1e-9, dx * dx + dy * dy);
+    const k = g.stops.findIndex((q) => q.at >= t), b = g.stops[k < 0 ? g.stops.length - 1 : k]!, a = g.stops[k <= 0 ? (k < 0 ? g.stops.length - 1 : 0) : k - 1]!;
+    const f = b.at > a.at ? clamp((t - a.at) / (b.at - a.at), 0, 1) : 0, alpha = (a.opacity + (b.opacity - a.opacity) * f) * s.opacity;
+    if (alpha > 0) out = mix(out, mix(hex(a.color), hex(b.color), f), alpha);
+  }
+  return out;
+}
+
+/** Point de la tête (x = |x|) → repère local de l'œil. */
+export const toEyeLocal = (f: NonNullable<HostEye['paint']>['frame'], x: number, y: number): { x: number; y: number } => ({ x: f[0] * x + f[1] * y + f[2], y: f[3] * x + f[4] * y + f[5] });

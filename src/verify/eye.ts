@@ -29,6 +29,7 @@ import { checkPass52 } from './eye-pass52';
 import { checkClosedEye } from './eye-closed';
 import { checkIrisPaint } from './eye-iris-paint';
 import { checkIrisArt } from './eye-iris-art54';
+import { verifyEyeRelations } from './eye-relations';
 import { checkPupil49 } from './eye-pupil49';
 import { checkFeatureVariation } from './eye-variation45';
 import { checkRichVariation } from './eye-variation46';
@@ -132,6 +133,7 @@ export function verifyEye(input: unknown, light: LightVector = lightVector(REFER
   }
   out.push(...checkPupilFollow(raw, eye, irisRx));   // passe 43 : suivi de la pupille (iris.pupilFollow) : géométrie, anatomie, style
   out.push(...checkPupil47(eye, g, poly, eye.lids.thickness * eye.shape.height, irisRx, irisRy));   // passe 47 : silhouette / profondeur de la pupille, caroncule inclinée
+  out.push(...verifyEyeRelations(raw));   // passe 55 : graphe des relations entre composants (spec § 9)
   out.push(...checkIris48(eye, irisRx, withAutoLod(eye, 1, apparentWidthRatio(g0, turned)).eyePx / eye.shape.width));   // passe 48 : iris-fleur, trame de points
   out.push(...checkIris49(eye, irisRx, withAutoLod(eye, 1, apparentWidthRatio(g0, turned)).eyePx / eye.shape.width));   // passe 49 : emblème soleil / lune
   out.push(...checkPupil49(eye, irisRx, irisRy));   // passe 49 : pupilles multiples organiques

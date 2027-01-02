@@ -1,10 +1,10 @@
 import { clamp, smooth } from './math';
-import { hex, mix } from './color';
+import { hex, mix, type RGB } from './color';
 import { LID_SHADOW, WHITE } from './eye-colors';
 import { distPolyline, inPoly } from './engines/face-parts';
 import { REGION, type HostEye, type HostEyes, type V3 } from './types';
 import type { Pal, Tex } from './face-tex';
-import { engineHighlights, irisAtoms, pupilDepthColor, upperInk } from './eye-host-look';
+import { engineHighlights, irisAtoms, pupilDepthColor, samplePaint, toEyeLocal, upperInk } from './eye-host-look';
 
 /** Données dérivées d'un œil d'hôte, calculées UNE fois (le peintre les lit à chaque pixel du visage) : contour fermé, boîte, demi-largeur, canthus externe. */
 type Boxed = { readonly pts: { x: number; y: number }[]; readonly box: readonly [number, number, number, number] };
@@ -49,6 +49,13 @@ export function eyeTexHost(E: HostEyes, p: V3, k: number, pal: Pal): Tex | null 
   if (!ui.cut && (dUp < th * 0.6 || (dUp < th && !inside && y < upperY(e, x)))) return ink;
   if (Math.abs(au) < 0.95 && distPolyline(e.lower, x, y) < 0.0035 * k) return ink;
   if (!inside) return null;
+  // Passe 55 : la ligne humide court juste au-dessus du trait inférieur ; le microdétail passe sous l'iris (sclère) puis sur tout le globe (film, contact), comme sur la face.
+  const local = e.paint ? toEyeLocal(e.paint.frame, x, y) : null;
+  const film = (c: RGB): Tex => {
+    let out = local ? samplePaint(e.paint!.over, local.x, local.y, c) : c;
+    if (e.wet) { const d = distPolyline(e.lower, x, y) - 0.0035 * k; if (d >= 0 && d < e.wet.width) out = mix(out, hex(e.wet.color), e.wet.opacity); }
+    return { c: out, region: REGION.eye };
+  };
   const { iris: ir, pupil: pu } = e, dx = x - ir.cx, dy = y - ir.cy, rr = Math.hypot(dx / ir.rx, dy / ir.ry), R = ir.rx;
   if (rr < 1) {
     const lk = e.look;
@@ -60,14 +67,23 @@ export function eyeTexHost(E: HostEyes, p: V3, k: number, pal: Pal): Tex | null 
     const light = mix(pal.iris, WHITE, 0.42);
     const hit = pu.contours.find((c) => inPoly(c as { x: number; y: number }[], dx, dy));
     if (hit) {
-      if (!lk) return { c: hex(pu.color), region: REGION.eye };
+      if (!lk) return film(hex(pu.color));
       const pr = Math.max(1e-6, ...hit.map((q) => Math.hypot(q.x, q.y)));
-      return { c: engineHighlights(lk, pupilDepthColor(lk, hex(pu.color), Math.hypot(dx, dy) / pr), dx, dy, R), region: REGION.eye };
+      return film(engineHighlights(lk, pupilDepthColor(lk, hex(pu.color), Math.hypot(dx, dy) / pr), dx, dy, R));
     }
     const base = rr > 0.8 ? pal.deep : mix(pal.iris, light, smooth((dy / ir.ry) * 1.2) * 0.8);
-    if (!lk) return { c: base, region: REGION.eye };
-    return { c: engineHighlights(lk, irisAtoms(lk, base, dx / ir.rx, dy / ir.ry, rr, pal.deep, pal.iris), dx, dy, R), region: REGION.eye };
+    if (!lk) return film(base);
+    return film(engineHighlights(lk, irisAtoms(lk, base, dx / ir.rx, dy / ir.ry, rr, pal.deep, pal.iris), dx, dy, R));
   }
   if (e.caruncle && inPoly(e.caruncle.pts as { x: number; y: number }[], x, y)) return { c: hex(e.caruncle.color), region: REGION.eye };
-  return { c: y < upperY(e, x) + 0.022 ? LID_SHADOW : WHITE, region: REGION.eye };
+  const white = y < upperY(e, x) + 0.022 ? LID_SHADOW : WHITE;
+  return film(local ? samplePaint(e.paint!.under, local.x, local.y, white) : white);
+}
+
+/** Passe 55 — peau autour de l'œil (enveloppe périoculaire, raccord joue, microrelief) : teinte `c` de la peau éclairée au point `p`. Identité sans ces composants. */
+export function eyeSkinTint(E: HostEyes, p: V3, c: RGB): RGB {
+  const e = p.x >= 0 ? E.right : E.left;
+  if (!e.paint?.skin.length) return c;
+  const q = toEyeLocal(e.paint.frame, Math.abs(p.x), p.y);
+  return samplePaint(e.paint.skin, q.x, q.y, c);
 }
