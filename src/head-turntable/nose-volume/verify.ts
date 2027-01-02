@@ -21,6 +21,7 @@ import { noseVolumeFrame } from './verify-anatomy';
 import { noseRelationChecks } from './verify-relations';
 import { noseMorphGeometry, noseMorphStyle, sideChecks } from './verify-morph';
 import { noseTipChecks } from './verify-tip';
+import { noseDorsumShelfCheck, noseWedgeTipCheck } from './verify-silhouette';
 
 /**
  * VÉRIFICATION DU NEZ VOLUMÉTRIQUE en trois couches (`docs/NOSE-VOLUME-VERIFY.md`). Les bornes sont des CHOIX de canon et de style calibrés sur les rendus de ce moteur,
@@ -52,6 +53,7 @@ export function noseVolumeAnatomy(s: HeadTurnSpec): Check[] {
   const between = col > F.nostrils[0].c.x && col < F.nostrils[1].c.x ? 1 : 0;
   return [
     ...sideChecks(D),
+    noseDorsumShelfCheck(s),
     check(A, 'vol.nose.two-nostrils', 'Deux cavités narinaires distinctes et creusées (nombre de côtés avec des sommets profonds)', (m.cavityCount[0] > 12 ? 1 : 0) + (m.cavityCount[1] > 12 ? 1 : 0), 2, 2),
     check(A, 'vol.nose.septum', 'Cloison entre les deux cavités : épaisseur minimale (U)', m.septum, 0.004, 0.08),
     check(A, 'vol.nose.nostril-in-alae', 'Cavités à l\'intérieur du bord externe de l\'aile : bord de cavité ÷ crête', m.cavityOuter / crest, 0, 0.95),
@@ -131,5 +133,5 @@ const COMPUTED_ONLY: ReadonlySet<string> = new Set(['vol.nose.creases-in-shadow'
 function shadingChecks(s: HeadTurnSpec): Check[] {
   const all = [...noseVolumeViews(s), ...noseVolumeLights(s)];
   if (s.nose.regions!.volume!.v.material.shading === 'computed') return all;
-  return [...all.map((c): Check => (COMPUTED_ONLY.has(c.id) ? { ...c, kind: 'info', note: 'ombre dessinée : règle de l’ombre calculée, non bloquante' } : c)), noseCelCheck(s), noseCelIslands(s), ...noseMorphStyle(s), ...noseTipChecks(s, 'style')];
+  return [...all.map((c): Check => (COMPUTED_ONLY.has(c.id) ? { ...c, kind: 'info', note: 'ombre dessinée : règle de l’ombre calculée, non bloquante' } : c)), noseCelCheck(s), noseCelIslands(s), noseWedgeTipCheck(s), ...noseMorphStyle(s), ...noseTipChecks(s, 'style')];
 }

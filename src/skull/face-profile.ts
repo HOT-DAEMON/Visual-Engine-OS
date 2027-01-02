@@ -1,9 +1,14 @@
 import { foldDepth } from '../face/jaw/chin-forms';
 import { chinShape } from '../face/jaw/structure';
-import { bipolar, dorsumRelief, irregularWave } from '../face/nose/morph';
+import { bipolar, dorsumRelief, HUMP_CONVEX_SHARE, irregularWave } from '../face/nose/morph';
 import type { FaceParams } from '../schema';
 import type { Frame } from './frame';
 import type { CPoint, SkullParams } from './types';
+
+/** Part minimale de l'avancée de la corde nasion → supra-pointe gardée sous une bosse (1 = dos droit, 0 = plateau vertical). Choix de dessin. */
+export const DESCENT_KEEP = 0.5;
+/** Montée maximale du relief au-dessus de la corde, en multiples de l'avancée de la corde (le versant haut d'une bosse). Choix de dessin. */
+export const ASCENT_MAX = 0.9;
 
 /**
  * PROFIL DE LA FACE (peau), du glabelle au menton : nez (racine, dorsum droit / concave / convexe, rupture supra-pointe, pointe, columelle, sous-nasal),
@@ -22,13 +27,27 @@ export function facePoints(face: FaceParams, sk: SkullParams, fr: Frame): CPoint
   const dx = S.x - N.x, dy = S.y - N.y;
   const len = Math.hypot(dx, dy) || 1;
   const nrm = { x: dy / len, y: -dx / len };
+  const rounded = face.nose.volume !== undefined;   // lois anti-marche : nez volumétrique seul, les profils historiques ne changent pas d'un pixel
   const shape = face.nose.dorsum.shape;
   const c = face.nose.dorsum.curvature;
   // Écart du dorsum à la corde nasion → supra-pointe (px) : concave = creux, convexe = bosse ; sin(πt) s'annule aux deux bouts (raccord garanti).
-  const off = (t: number): number => (shape === 'concave' ? -0.014 * H * c : shape === 'convex' ? 0.018 * H * c * (1 + 0.4 * Math.sin(Math.PI * t * 0.8)) : 0) * Math.sin(Math.PI * t);
+  const off = (t: number): number => (shape === 'concave' ? -0.014 * H * c : shape === 'convex' ? 0.018 * H * c * (1 + 0.4 * Math.sin(Math.PI * t * 0.8)) * (1 - (rounded ? HUMP_CONVEX_SHARE * Math.min(1, Math.max(0, m.bridge.hump)) : 0)) : 0) * Math.sin(Math.PI * t);
   // Relief et irrégularités de `nose.morph.bridge` : mêmes lois que la vue de face (`face/nose/morph.ts`).
-  const bump = (t: number): number => H * (0.027 * dorsumRelief(t, m.bridge) + 0.007 * m.bridge.irregular * irregularWave(t));
-  const dorsum = (t: number, id?: string): CPoint => { const o = off(t) + bump(t); return { x: N.x + dx * t + nrm.x * o, y: N.y + dy * t + nrm.y * o, ...(id ? { id } : {}) }; };
+  const bump = (t: number): number => H * (0.027 * dorsumRelief(t, m.bridge, rounded) + 0.007 * m.bridge.irregular * irregularWave(t));
+  // PAS DE MARCHE sur un dos bossu : la bosse monte d'au plus `ASCENT_MAX` fois l'avancée de la corde en plus d'elle, et sous elle le profil en garde au
+  // moins `DESCENT_KEEP`. Sinon (bosse haute et courte, racine creusée, cartilage creux cumulés) il montait à angle droit puis descendait à la verticale.
+  // Le relief est réduit d'un seul facteur (forme conservée, continu en tous les paramètres) ; un dos sans bosse (creux, tremplin) n'est pas touché.
+  let fit = 1;
+  if (rounded && m.bridge.hump > 0) {
+    let fall = 0, rise = 0;
+    for (let t = 0.04; t < 0.72; t += 0.02) {
+      const slope = (off(t + 0.02) + bump(t + 0.02) - off(t) - bump(t)) / 0.02 * Math.abs(nrm.x);
+      fall = Math.max(fall, -slope); rise = Math.max(rise, slope);
+    }
+    fit = Math.min(1, fall > 0 ? ((1 - DESCENT_KEEP) * Math.abs(dx)) / fall : 1, rise > 0 ? (ASCENT_MAX * Math.abs(dx)) / rise : 1);
+    fit = 1 - (1 - fit) * Math.min(1, 2 * m.bridge.hump);   // fondu : la réduction naît avec la bosse, sans saut à hump = 0
+  }
+  const dorsum = (t: number, id?: string): CPoint => { const o = (off(t) + bump(t)) * fit; return { x: N.x + dx * t + nrm.x * o, y: N.y + dy * t + nrm.y * o, ...(id ? { id } : {}) }; };
   // Trois points suffisent à une courbe en demi-sinusoïde ; un relief localisé demande un échantillonnage plus serré.
   // Le relief cartilagineux culmine à 0,78 et un relief court (`humpSpan` < 0) passe entre des points espacés de 0,12 : échantillons ajoutés dans ces seuls cas.
   const mid = m.bridge.cartilage !== 0 || (m.bridge.hump !== 0 && m.bridge.humpSpan < 0) ? [0.34, 0.42, 0.5, 0.58, 0.66, 0.74, 0.82, 0.9]

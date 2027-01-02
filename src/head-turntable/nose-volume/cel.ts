@@ -54,6 +54,8 @@ const WALL_READ = 0.8;
 const STRAIGHT_RISE = 0.2;
 /** Nez épaté : la naissance du plan latéral descend de cette part du trajet racine → pointe. */
 const FLAT_DROP = 0.2;
+/** Hauteurs de coin (U) entre lesquelles le bord interne passe de droit à galbé par le relief. */
+const SHORT_WEDGE = 0.04, LONG_WEDGE = 0.08;
 /** Vu d'en dessous, la queue du coin se réduit à une aiguille : sa naissance descend entre ces tangages (degrés), de cette part du segment racine → pointe. */
 const LOW_FROM = 8, LOW_TO = 32, LOW_DROP = 0.24;
 /** Écart minimal (U) entre le flanc du lobule et le point d'aile de la limite de base. */
@@ -104,6 +106,13 @@ export function noseCel(spec: HeadTurnSpec, view: View, L: LightModel): NoseCel 
     const read = D.height > 0 ? Math.max(mean, -DIP_AFTER_BUMP * D.weight - (1 - D.weight)) : mean;
     return [Math.max(floor * t, half(y) - HUMP_READ * read * smooth(0, 0.6 - 0.35 * D.weight, t)), y];   // fondu au sommet : le coin naît en pointe
   });
+  // COIN COURT (creux bas : la naissance touche presque le plan de base) : sur quelques millièmes de hauteur, le relief reporté sur le bord interne le faisait
+  // serpenter (petite flamme en S). Le bord redevient droit à mesure que le coin raccourcit.
+  const bent = smooth(SHORT_WEDGE, LONG_WEDGE, mid - top);
+  for (const point of inner) {
+    const straight = half(top) + 0.001 + (half(mid) - half(top) - 0.001) * (point[1] - top) / (mid - top);
+    point[0] = straight + (point[0] - straight) * bent;
+  }
   // flanc externe du coin : il se RESSERRE en montant ; sur un nez large le point haut dépassait le point bas et posait une encoche en S
   const data = spec.nose.regions!.volume!, wallK = 1 - WALL_READ * (data.slopes[shade > 0 ? 1 : 0] - data.slope);
   const sideHigh = Math.max(half(mid) + 0.012 * wallK, 1.16 * A.tipHalf + 1.5 * WING_CLEAR * wallK);
@@ -128,8 +137,11 @@ export function noseCel(spec: HeadTurnSpec, view: View, L: LightModel): NoseCel 
     point[0] = Math.min(point[0], u0 + ((u1 - u0) * (y - y0)) / (y1 - y0) - OUTER_GAP);
     break;
   }
+  // LA POINTE DU COIN prolonge son bord interne. Posée au ras de l'arête alors que ce bord part vers l'extérieur (creux du retroussé), elle faisait un crochet :
+  // une petite queue en S au sommet de l'ombre.
+  const apexU = Math.max(half(top) + 0.001, Math.min(inner[0]![0] + Math.max(0, inner[0]![0] - inner[1]![0]), upper[upper.length - 1]![0] - OUTER_GAP));
   const ring: [number, number][] = [
-    [half(top) + 0.001, top], ...inner, [half(mid), mid], [Math.max(half(mid), 0.5 * A.tipHalf), T.y - 0.95 * A.tipRy], ...bite, [1.06 * A.tipHalf, T.y - 0.12 * A.tipRy], [0.96 * A.tipHalf, T.y + 0.5 * A.tipRy],
+    [apexU, top], ...inner, [half(mid), mid], [Math.max(half(mid), 0.5 * A.tipHalf), T.y - 0.95 * A.tipRy], ...bite, [1.06 * A.tipHalf, T.y - 0.12 * A.tipRy], [0.96 * A.tipHalf, T.y + 0.5 * A.tipRy],
     [0.9 * A.tipHalf, spec.nose.baseY + 0.05], [wingOut + 0.08, spec.nose.baseY + 0.05], [wingOut + 0.08, w.c.y - 0.7 * w.ey], [wingOut, w.c.y - 0.66 * w.ey], [Math.max(0.68 * wingOut, 1.16 * A.tipHalf + 0.5 * WING_CLEAR, sideHigh + 0.004), Math.min(w.c.y - 1.08 * w.ey, T.y - 0.45 * A.tipRy)],
     [sideHigh, mid - 0.2 * A.tipRy], ...upper,
   ];
