@@ -6,6 +6,7 @@ import { lobuleInside } from './sulcus';
 import { monotoneCurve, smoothClosed, type Pt } from './curves';
 import { DIP_MAX, DRAWN_FROM, dorsumRead } from './dorsum-read';
 import { PINCH_DRAWN } from './crease-stroke';
+import { castLobe, tipRead, underTipEdge } from './tip-read';
 
 /**
  * OMBRE DESSINÉE du nez (`docs/NOSE-CEL-SHADOW.md`), styles à aplats : le ton n'est pas calculé pixel par pixel (ombre propre, cœur, rebond, plis : des petites
@@ -27,6 +28,10 @@ const smooth = (a: number, b: number, v: number): number => { const t = Math.max
 const EDGE = 0.0009;
 /** Part de la demi-hauteur d'aile dont la limite suit `alarRim`. */
 const ARC_FOLLOW = 0.45;
+/** Profondeur minimale (U) de l'ombre sur la jupe du nez quand l'ombre portée est coupée : sans elle un liseré clair borde le plan de base. */
+const SKIRT = 0.006;
+/** Épaisseur (U) sous laquelle l'ombre portée n'est plus dessinée. */
+const THIN = 0.0018;
 /** Hauteur de la limite de base sur l'aile (en demi-hauteurs sous son centre), côté lumière et côté ombre. */
 const LIT_WING = 0.68, SHADE_WING = 0.44, LIT_TAIL = 0.3;   // côté lumière le plan de base s'effile en pointe au bord de l'aile
 /** Part du relief de profil (U) reportée sur le bord du plan latéral ; bord le plus proche de l'arête (U) ; points d'échantillonnage. */
@@ -47,6 +52,8 @@ const OUTER_READ = 0.17, OUTER_MARGIN = 0.0075, OUTER_GAP = 0.003;
 const WALL_READ = 0.8;
 /** Arête continue (grec) : remontée de la naissance, en part du trajet racine → pointe. */
 const STRAIGHT_RISE = 0.2;
+/** Nez épaté : la naissance du plan latéral descend de cette part du trajet racine → pointe. */
+const FLAT_DROP = 0.2;
 /** Vu d'en dessous, la queue du coin se réduit à une aiguille : sa naissance descend entre ces tangages (degrés), de cette part du segment racine → pointe. */
 const LOW_FROM = 8, LOW_TO = 32, LOW_DROP = 0.24;
 /** Écart minimal (U) entre le flanc du lobule et le point d'aile de la limite de base. */
@@ -65,12 +72,13 @@ export function noseCel(spec: HeadTurnSpec, view: View, L: LightModel): NoseCel 
   // l'aile côté LUMIÈRE garde un croissant éclairé plus bas que l'aile à l'ombre : sans cet écart le dessous se lisait comme un bloc
   const low = (s: number): number => (s === side ? LIT_WING : SHADE_WING) - arc, outer = (s: number): number => (s === side ? LIT_WING + LIT_TAIL : SHADE_WING - 0.34);
   // les points d'aile restent HORS du lobule : sur une pointe plus large que l'entraxe des ailes, l'ordre s'inversait et la limite tombait d'une marche verticale
-  const aX = Math.min(a.c.x, T.x - A.tipHalf - WING_CLEAR), bX = Math.max(b.c.x, T.x + A.tipHalf + WING_CLEAR);
-  const pts: [number, number][] = [
-    [aX - a.ex, a.c.y + outer(-1) * a.ey], [aX, a.c.y + low(-1) * a.ey], [T.x - A.tipHalf, T.y + 0.46 * A.tipRy], [T.x, T.y + 0.7 * A.tipRy],
-    [T.x + A.tipHalf, T.y + 0.46 * A.tipRy], [bX, b.c.y + low(1) * b.ey], [bX + b.ex, b.c.y + outer(1) * b.ey],
+  // SOUS LA POINTE, le bord dit sa forme (`tip-read.ts`) : V, U, plat, goutte, accolade
+  const read = tipRead(spec), under = underTipEdge(read, T, A.tipHalf, A.tipRy), room = Math.max(A.tipHalf, under.half) + WING_CLEAR;
+  const aX = Math.min(a.c.x, T.x - room), bX = Math.max(b.c.x, T.x + room);
+  const pts: Pt[] = [
+    [aX - a.ex, a.c.y + outer(-1) * a.ey], [aX, a.c.y + low(-1) * a.ey], ...under.pts, [bX, b.c.y + low(1) * b.ey], [bX + b.ex, b.c.y + outer(1) * b.ey],
   ];
-  const base = monotoneCurve(pts);
+  const base = monotoneCurve(pts, new Set(under.sharp.map((i) => i + 2)));
   const edge = (x: number): number => base(x) + 0.12 * l.x * (x - T.x);   // inclinaison : l'ombre monte du côté opposé à la lumière
   // PLAN LATÉRAL : contour fermé dans le plan frontal (écart à l'arête vers le côté OMBRÉ, hauteur). Il naît en pointe sur le dos, descend le long de l'arête,
   // contourne le lobule, rejoint le plan de base et remonte par le haut de l'aile.
@@ -78,7 +86,8 @@ export function noseCel(spec: HeadTurnSpec, view: View, L: LightModel): NoseCel 
   // l'aile du contour reste HORS du lobule : sur une grosse pointe (charnu) le contour se croisait et l'ombre se cassait en tache détachée
   const wingOut = Math.max(Math.abs(w.c.x - T.x) + w.ex, 1.16 * A.tipHalf + WING_CLEAR);
   const D = dorsumRead(spec), mid = T.y - 1.7 * A.tipRy;
-  const plain = SIDE_START - STRAIGHT_RISE * D.straight, part = (D.y - rootY) / (T.y - rootY);
+  // une arête ÉPATÉE est basse : son flanc ne porte ombre que près de la pointe (née à mi-nez, l'ombre montait en aiguille)
+  const plain = SIDE_START - STRAIGHT_RISE * D.straight + FLAT_DROP * read.flat, part = (D.y - rootY) / (T.y - rootY);
   const above = D.height > 0 ? Math.max(TOP_MIN, Math.min(plain, part - ABOVE)) : Math.min(DIP_MAX, Math.max(plain, part + DIP_BELOW));
   // un creux à demi pondéré laissait l'ombre naître AU-DESSUS de lui : la descente est complète dès que le relief doit être dit
   const blend = D.height > 0 ? D.weight : Math.min(1, D.weight / DRAWN_FROM);
@@ -135,15 +144,24 @@ export function noseCel(spec: HeadTurnSpec, view: View, L: LightModel): NoseCel 
   };
   // croissant porté sur la lèvre : largeur des ailes, profondeur de `volume.shadow`, pointe de la courbe du côté opposé à la lumière
   const depth = 0.03 * spec.nose.regions.volume.v.shadow, baseY = spec.nose.baseY, reach = 0.5 * (b.c.x + b.ex - (a.c.x - a.ex)) * 0.92, at = T.x - side * 0.22 * reach;
+  // BORD BAS de l'ombre sous le nez (croissant + lobe sous la pointe, `castLobe`) : le MÊME sur la joue et sur la jupe du nez, qui déborde sous la base.
+  const below = (x: number, v: number, deep: number): number => {
+    const u = (x - at) / reach, inside = Math.abs(u) < 1, lobe = castLobe(read, x - T.x, A.tipHalf, deep);
+    if (!inside && lobe <= 0) return 0;
+    // bouts en puissance 4 : un croissant en (1 − u²) finissait en un long fil d'un pixel, déchiqueté (« queue » sale du côté éclairé)
+    const crescent = inside ? deep * (1 - u ** 4) * (1 - u * u) ** 0.25 * (1 - 0.18 * u * side) * (1 - 0.35 * read.upturn) : 0;
+    // sous l'épaisseur minimale, le bout effilé ne laissait que des pixels isolés
+    return crescent + lobe < THIN ? 0 : 1 - smooth(-EDGE, EDGE, v - crescent - lobe);
+  };
   return {
     outline: { control: ring, curve, corners: [...cornerAt].map((i) => ring[i]!) },
     cast: (p) => {
       const u = (p.x - at) / reach, v = p.y - baseY;
-      if (depth <= 0 || Math.abs(u) >= 1 || v < -0.012 * (1 - u * u) || v > depth) return 0;   // pointes effilées aux deux bouts
-      return 1 - smooth(-EDGE, EDGE, v - depth * (1 - u * u) * (1 - 0.3 * u * side));
+      return depth <= 0 || v < -0.012 * Math.max(0, 1 - u * u) ? 0 : below(p.x, v, depth);
     },
     // sous la limite de base, la couture est dessinée aussi : sinon un liseré clair séparait le plan de base de son croissant porté
     covers: (p) => p.z - F.face(p.x, p.y) > CEL_SEAM || p.y > edge(p.x),
-    lit: (p) => 1 - Math.max(smooth(-EDGE, EDGE, p.y + A.gutter(p.x, p.z) - edge(p.x)), flank(p)),   // les couloirs narinaires restent DANS le plan de base
+    // les couloirs narinaires restent DANS le plan de base ; sous la base, la jupe ne s'assombrit que dans la forme de l'ombre portée
+    lit: (p) => 1 - Math.max(Math.min(smooth(-EDGE, EDGE, p.y + A.gutter(p.x, p.z) - edge(p.x)), p.y > baseY ? below(p.x, p.y - baseY, Math.max(depth, SKIRT)) : 1), flank(p)),
   };
 }

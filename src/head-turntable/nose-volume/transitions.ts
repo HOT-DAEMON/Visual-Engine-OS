@@ -11,7 +11,7 @@ import { clamp } from './prims';
 /** Demi-largeur de la bande en multiples de la demi-largeur de columelle : pieds, taille (et sa position 0 pied → 1 pointe), lobule infratipien. */
 const FOOT = 1.75, WAIST = 0.85, WAIST_AT = 0.45, TOP = 1.4;
 /** Normale vers le bas (+y) à partir de laquelle une surface fait partie du dessous, et rampe. */
-const DOWN = 0.3, DOWN_EASE = 0.12;
+const DOWN = 0.3, DOWN_EASE = 0.025;
 /** Demi-largeur (U) du bord : anticrénelage. Longueur (U) sur laquelle la bande s'éteint aux deux bouts. */
 const EDGE = 0.0009, END = 0.005;
 const ease = (a: number, b: number, v: number): number => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };

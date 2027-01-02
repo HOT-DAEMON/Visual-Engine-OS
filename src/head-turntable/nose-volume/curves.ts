@@ -51,8 +51,9 @@ export function maxTurnDeg(poly: readonly Pt[], isCorner: (p: Pt) => boolean): n
 /**
  * Courbe y(x) MONOTONE par morceaux (Fritsch-Carlson) : passe par les points, sans dépassement et sans les paliers à pente nulle
  * d'un enchaînement de `smoothstep` (qui faisaient onduler le bord du plan de base). `pts` triés par x ; constante au-delà des bouts.
+ * `sharp` : indices des points qui restent des ANGLES (chaque segment y arrive avec sa propre pente).
  */
-export function monotoneCurve(pts: readonly Pt[]): (x: number) => number {
+export function monotoneCurve(pts: readonly Pt[], sharp: ReadonlySet<number> = new Set()): (x: number) => number {
   const n = pts.length, d: number[] = [], m: number[] = new Array(n).fill(0);
   for (let i = 0; i + 1 < n; i++) d.push((pts[i + 1]![1] - pts[i]![1]) / Math.max(1e-6, pts[i + 1]![0] - pts[i]![0]));
   m[0] = d[0] ?? 0; m[n - 1] = d[n - 2] ?? 0;
@@ -67,6 +68,7 @@ export function monotoneCurve(pts: readonly Pt[]): (x: number) => number {
     let i = 0;
     while (i < n - 2 && x > pts[i + 1]![0]) i++;
     const [x0, y0] = pts[i]!, [x1, y1] = pts[i + 1]!, h = Math.max(1e-6, x1 - x0), t = (x - x0) / h, t2 = t * t, t3 = t2 * t;
-    return (2 * t3 - 3 * t2 + 1) * y0 + (t3 - 2 * t2 + t) * h * m[i]! + (-2 * t3 + 3 * t2) * y1 + (t3 - t2) * h * m[i + 1]!;
+    const m0 = sharp.has(i) ? d[i]! : m[i]!, m1 = sharp.has(i + 1) ? d[i]! : m[i + 1]!;
+    return (2 * t3 - 3 * t2 + 1) * y0 + (t3 - 2 * t2 + t) * h * m0 + (-2 * t3 + 3 * t2) * y1 + (t3 - t2) * h * m1;
   };
 }

@@ -20,6 +20,7 @@ import { noseVolumeTransition } from './verify-transition';
 import { noseVolumeFrame } from './verify-anatomy';
 import { noseRelationChecks } from './verify-relations';
 import { noseMorphGeometry, noseMorphStyle, sideChecks } from './verify-morph';
+import { noseTipChecks } from './verify-tip';
 
 /**
  * VÉRIFICATION DU NEZ VOLUMÉTRIQUE en trois couches (`docs/NOSE-VOLUME-VERIFY.md`). Les bornes sont des CHOIX de canon et de style calibrés sur les rendus de ce moteur,
@@ -41,6 +42,7 @@ export function noseVolumeGeometry(s: HeadTurnSpec): Check[] {
     ...noseVolumeFrame(s),
     ...noseRelationChecks(s, 'geometry'),
     ...noseMorphGeometry(s),
+    ...noseTipChecks(s, 'geometry'),
   ];
 }
 
@@ -57,6 +59,7 @@ export function noseVolumeAnatomy(s: HeadTurnSpec): Check[] {
     check(A, 'vol.nose.tip-inside-alae', 'Demi-largeur du lobule ÷ crête de l\'aile la plus étroite (la pointe reste entre les ailes)', F.anchors.tipHalf / Math.min(D.alae[0].crest, D.alae[1].crest), 0, 0.95),
     check(A, 'vol.nose.front-width', 'Emprise de face du volume ÷ silhouette 2D (unification 2D / 3D)', m.halfWidth / d2, 0.88, 1.15),
     ...noseRelationChecks(s, 'anatomy'),
+    ...noseTipChecks(s, 'anatomy'),
   ];
 }
 
@@ -128,5 +131,5 @@ const COMPUTED_ONLY: ReadonlySet<string> = new Set(['vol.nose.creases-in-shadow'
 function shadingChecks(s: HeadTurnSpec): Check[] {
   const all = [...noseVolumeViews(s), ...noseVolumeLights(s)];
   if (s.nose.regions!.volume!.v.material.shading === 'computed') return all;
-  return [...all.map((c): Check => (COMPUTED_ONLY.has(c.id) ? { ...c, kind: 'info', note: 'ombre dessinée : règle de l’ombre calculée, non bloquante' } : c)), noseCelCheck(s), noseCelIslands(s), ...noseMorphStyle(s)];
+  return [...all.map((c): Check => (COMPUTED_ONLY.has(c.id) ? { ...c, kind: 'info', note: 'ombre dessinée : règle de l’ombre calculée, non bloquante' } : c)), noseCelCheck(s), noseCelIslands(s), ...noseMorphStyle(s), ...noseTipChecks(s, 'style')];
 }
