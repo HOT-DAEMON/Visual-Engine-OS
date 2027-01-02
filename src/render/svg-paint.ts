@@ -41,7 +41,8 @@ function gradients(defs: string): Map<string, Grad> {
   for (const [, kind, head, body] of defs.matchAll(/<(radialGradient|linearGradient)([^>]*)>(.*?)<\/\1>/g)) {
     const a = attrs(head!), n = (k: string, d: number): number => (a[k] === undefined ? d : Number(a[k]));
     const stops = [...body!.matchAll(/<stop[^>]*>/g)].map((s) => { const t = attrs(s[0]); return { at: Number(t.offset ?? 0), color: t['stop-color'] ?? '#000000', opacity: Number(t['stop-opacity'] ?? 1) }; });
-    out.set(a.id!, kind === 'radialGradient' ? { kind: 'radial', v: [n('cx', 0.5), n('cy', 0.5), n('r', 0.5), 0], stops } : { kind: 'linear', v: [n('x1', 0), n('y1', 0), n('x2', 1), n('y2', 0)], stops });
+    const user = a.gradientUnits === 'userSpaceOnUse';   // coordonnées absolues (calques d'iris) et non en boîte englobante
+    out.set(a.id!, kind === 'radialGradient' ? { kind: 'radial', user, v: [n('cx', 0.5), n('cy', 0.5), n('r', 0.5), 0], stops } : { kind: 'linear', v: [n('x1', 0), n('y1', 0), n('x2', 1), n('y2', 0)], stops });
   }
   return out;
 }

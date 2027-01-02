@@ -1,0 +1,55 @@
+{
+ "geometry:pixels-probe-bites:error": {
+  "n": 70,
+  "fail": 0,
+  "who": []
+ },
+ "geometry:pixels-iris-contained:error": {
+  "n": 70,
+  "fail": 0,
+  "who": []
+ },
+ "anatomy:pixels-sclera-visible:warn": {
+  "n": 70,
+  "fail": 0,
+  "who": []
+ },
+ "anatomy:pixels-lid-line:warn": {
+  "n": 70,
+  "fail": 0,
+  "who": []
+ },
+ "style:pixels-pupil-darker:warn": {
+  "n": 41,
+  "fail": 4,
+  "who": [
+   "scallop-bloom=-70.563",
+   "crimson-star=-46.323",
+   "visage3=-2.654",
+   "visage14=0.000"
+  ]
+ },
+ "style:pixels-catchlight:warn": {
+  "n": 70,
+  "fail": 1,
+  "who": [
+   "spiral-sun=170.443"
+  ]
+ },
+ "style:pixels-iris-separation:warn": {
+  "n": 70,
+  "fail": 10,
+  "who": [
+   "prism-star=16.791",
+   "emerald-facets=15.992",
+   "camellia=16.116",
+   "kaleido-star=7.210",
+   "astrolabe-moon=10.836",
+   "ember-target=19.014",
+   "hanging-moon=6.245",
+   "confetti-mosaic=18.863",
+   "jade-dew=11.042",
+   "snow-dots=1.848"
+  ]
+ }
+}

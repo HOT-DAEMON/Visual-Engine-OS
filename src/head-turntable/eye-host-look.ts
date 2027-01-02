@@ -15,6 +15,7 @@ import type { HostEye, HostEyeLook, PaintShape } from './types';
 /** Atomes d'iris sous la pupille : fleur (fond sombre entre les pétales, pétales dégradés de la base au bout) puis trame de points, par-dessus la couleur `c` de l'iris. */
 export function irisAtoms(l: HostEyeLook, c: RGB, nx: number, ny: number, rho: number, deep: RGB, mid: RGB): RGB {
   let out = l.chroma ? mix(c, hex(chromaAt(l.chroma, rho, Math.atan2(ny, nx))), l.chroma.opacity) : c;
+  if (l.layers) out = samplePaint(l.layers, nx * 1000, ny * 1000, out);   // passe 55 : sous les atomes de détail, comme sur la face
   for (const s of l.strokes ?? []) if (nx >= s.box[0] && nx <= s.box[2] && ny >= s.box[1] && ny <= s.box[3] && inPoly(s.pts as { x: number; y: number }[], nx, ny)) out = mix(out, hex(s.color), s.opacity);   // passe 54 : mèches, emblème
   const f = l.flower;
   if (f && rho < f.reach * 0.94) {
@@ -29,6 +30,7 @@ export function irisAtoms(l: HostEyeLook, c: RGB, nx: number, ny: number, rho: n
   }
   for (const o of l.ornaments ?? []) if (inPoly(o.pts as { x: number; y: number }[], nx, ny)) out = mix(out, hex(o.color), o.opacity);
   for (const g of l.grain ?? []) if ((nx - g.x) ** 2 + (ny - g.y) ** 2 < g.r * g.r) out = mix(out, hex(g.color), g.opacity);
+  if (l.constellation) out = samplePaint(l.constellation, nx * 1000, ny * 1000, out);
   const h = l.halftone;
   if (h && halftoneCovers({ pitch: h.pitch, angle: h.angle, size: h.size, falloff: h.falloff, axisDeg: h.axisDeg, shape: h.shape, color: null, opacity: h.opacity }, nx, ny)) out = mix(out, hex(h.color), h.opacity);
   return out;
@@ -76,7 +78,7 @@ export function samplePaint(shapes: readonly PaintShape[], x: number, y: number,
     if (!inPoly(pts, x, y)) continue;
     const g = s.grad;
     if (!g) { out = mix(out, hex(s.color), s.opacity); continue; }
-    const u = (x - s.box[0]) / Math.max(1e-9, s.box[2] - s.box[0]), v = (y - s.box[1]) / Math.max(1e-9, s.box[3] - s.box[1]);
+    const u = g.user ? x : (x - s.box[0]) / Math.max(1e-9, s.box[2] - s.box[0]), v = g.user ? y : (y - s.box[1]) / Math.max(1e-9, s.box[3] - s.box[1]);
     const dx = g.v[2] - g.v[0], dy = g.v[3] - g.v[1];
     const t = g.kind === 'radial' ? Math.hypot(u - g.v[0], v - g.v[1]) / Math.max(1e-9, g.v[2]) : ((u - g.v[0]) * dx + (v - g.v[1]) * dy) / Math.max(1e-9, dx * dx + dy * dy);
     const k = g.stops.findIndex((q) => q.at >= t), b = g.stops[k < 0 ? g.stops.length - 1 : k]!, a = g.stops[k <= 0 ? (k < 0 ? g.stops.length - 1 : 0) : k - 1]!;

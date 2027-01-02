@@ -101,12 +101,15 @@ export interface HostEye {
 export interface PaintShape {
   readonly pts: readonly { readonly x: number; readonly y: number }[]; readonly box: readonly [number, number, number, number];
   readonly color: string; readonly opacity: number; readonly half?: number;
-  readonly grad?: { readonly kind: 'radial' | 'linear'; readonly v: readonly [number, number, number, number]; readonly stops: readonly { readonly at: number; readonly color: string; readonly opacity: number }[] };
+  readonly grad?: { readonly kind: 'radial' | 'linear'; readonly user?: boolean; readonly v: readonly [number, number, number, number]; readonly stops: readonly { readonly at: number; readonly color: string; readonly opacity: number }[] };
 }
 /** Passe 48 — `look` d'un œil d'hôte : mêmes valeurs que `EyeSpec` (couleurs en hexadécimal, positions en rayons d'iris, repère unitaire de l'iris, y vers le bas). */
 export interface HostEyeLook {
   /** Passe 53 : ornements d'iris, polygones en rayons d'iris (repère unitaire), peints sous la pupille. */
   readonly ornaments?: readonly { pts: readonly { x: number; y: number }[]; color: string; opacity: number }[];
+  /** Passe 55 : calques de couleur (`iris.layers`) et constellation, relus du rendu de face sur un disque de rayon 1000 (x, y = rayons d'iris × 1000). */
+  readonly layers?: readonly PaintShape[];
+  readonly constellation?: readonly PaintShape[];
   /** Passe 53 : fond peint (`iris.chroma`), évalué par `chromaAt` comme sur la face. */
   readonly chroma?: IrisChromaSpec;
   /** Passe 53 : grain de peinture, disques en rayons d'iris (repère unitaire). */

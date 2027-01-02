@@ -4,6 +4,8 @@ import { IRIS_REGISTRY } from '../src/generation/eye-iris-registry';
 import { samplePaint } from '../src/head-turntable/eye-host-look';
 import { resolveEye } from '../src/render/eye/eye';
 import { paintShapes } from '../src/render/svg-paint';
+import { hostEyeLook } from '../src/render/head-3d-eye-look';
+import { irisAtoms } from '../src/head-turntable/eye-host-look';
 import { EyeSpec } from '../src/schema';
 import { EYE_RELATIONS, eyeRelations, verifyEyeRelations } from '../src/verify/eye-relations';
 import { verifyEyePixels } from '../src/verify/eye-pixels';
@@ -56,4 +58,17 @@ describe('passe 55 — relecture SVG pour les têtes en rotation', () => {
     expect(samplePaint(shapes, 24.5, 0, white)[0]).toBeGreaterThan(200);
     expect(samplePaint(shapes, 50, 50, white)).toEqual([255, 255, 255]);
   });
+});
+
+describe('passe 55 — calques et constellation en rotation', () => {
+  it('ice-star : les calques et la constellation arrivent au peintre et changent les pixels ; un iris sans eux n’en reçoit pas', () => {
+    const look = hostEyeLook(resolveEye(EyeSpec.parse(isolatedEye('ice-star'))))!;
+    expect(look.layers!.length).toBeGreaterThan(0);
+    expect(look.constellation!.length).toBeGreaterThan(0);
+    const base: [number, number, number] = [30, 35, 60];
+    let changed = 0, total = 0;
+    for (let y = -0.9; y <= 0.9; y += 0.1) for (let x = -0.9; x <= 0.9; x += 0.1) { if (x * x + y * y > 0.81) continue; total++; const c = irisAtoms(look, base, x, y, Math.hypot(x, y), base, base); if (Math.abs(c[0] - base[0]) + Math.abs(c[1] - base[1]) + Math.abs(c[2] - base[2]) > 12) changed++; }
+    expect(changed / total).toBeGreaterThan(0.5);
+    expect(hostEyeLook(resolveEye(EyeSpec.parse({ kind: 'eye', id: 'nu' })))?.layers).toBeUndefined();
+  }, 60000);
 });

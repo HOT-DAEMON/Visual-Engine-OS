@@ -129,3 +129,13 @@ Archives déplacées telles quelles ; leurs points ouverts encore valables sont 
 - ⬜ Rotation : braises, facettes, fentes, constellation et bulles toujours propres à la face ; reflets en losange et en étoile non peints ; ligne humide, microdétail, périoculaire absents ; caroncule absente à 90° ; cils des formes tracées non portés.
 - ⬜ Audit universel (`EYES-UNIVERSAL-AUDIT-54.md`) : § 3 et § 9 non traités, § 5, 7, 8, 10, 11 partiels.
 - ⬜ Enveloppes, cils, canthi : non retravaillés dans cette passe.
+
+### Passe 55 (`EYES-PASS-55.md`)
+- ✅ Résout de la passe 54 : 10b, `gold-gem`, `rain-ring`, `koi-flame`, `kaleido-star` retravaillés ; en rotation ligne humide, microdétail, périoculaire, calques d'iris, constellation ; § 9 (graphe des relations).
+- 🟡 04 Iris : ΔE encore entre 15,6 et 20,9 ; 10b bande 0,45–0,6 trop sombre ; `koi-flame` presque inchangé en mesure.
+- 🟡 Rotation : cyan d'`ice-star` plus pâle que de face ; `gold-gem` perd sa mosaïque ; halos flous des calques non portés ; caroncule entre 50° et 80° non vérifiée.
+- ⬜ Rotation : braises, facettes, fentes, bulles, reflets en losange et en étoile, cils des formes tracées.
+- ⬜ Audit universel : § 3 (catalogue par famille) ; § 5, 7, 8, 10, 11 toujours partiels.
+- ⬜ Enveloppes (formes d'yeux), cils, canthi : non retravaillés.
+- ⬜ Vérification pixels : yeux fermés et tournés non couverts ; avertissements de style non corrigés.
+- ⬜ Tests : les échecs préexistants listés dans `EYES-PASS-55.md` restent à corriger.
